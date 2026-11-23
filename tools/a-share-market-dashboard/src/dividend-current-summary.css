@@ -1,0 +1,61 @@
+.dcs-sheet{--dcs-ink:#202c37;--dcs-muted:#5c6c7d;--dcs-line:#dce3eb;--dcs-action:#2464bf;background:#fff;border:1px solid var(--dcs-line);border-radius:14px;margin-bottom:20px;overflow:hidden;color:var(--dcs-ink);font-variant-numeric:tabular-nums}
+.dcs-sheet :is(h2,h3,h4,p,dl,dd){margin:0}
+.dcs-sheet header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 28px;border-bottom:1px solid var(--dcs-line)}
+.dcs-sheet h2{font-size:18px;font-weight:650}
+.dcs-sheet header p{display:flex;gap:20px;font-size:12px;color:var(--dcs-muted)}
+.dcs-sheet header time{color:var(--dcs-ink);font-size:13px}
+.dcs-sheet button{min-height:44px;background:var(--dcs-action);border:1px solid var(--dcs-action);border-radius:6px;padding:10px 20px;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.dcs-sheet button:hover{background:#1b529f}
+.dcs-sheet :is(button,summary):focus-visible{outline:2px solid var(--dcs-action);outline-offset:3px}
+.dcs-sheet ::selection{background:#dce9fb;color:var(--dcs-ink)}
+.dcs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) minmax(0,1fr)}
+.dcs-grid>section{min-width:0;padding:28px}
+.dcs-grid h3{font-size:14px;font-weight:600;margin-bottom:18px}
+.dcs-grid h3 span{font-size:12px;color:var(--dcs-muted);margin-left:8px;font-weight:400}
+.dcs-grid small{font-size:13px;color:var(--dcs-muted);font-weight:400}
+.dcs-grid p,.dcs-sheet footer,.dcs-details{font-size:12px;line-height:1.8;color:var(--dcs-muted);overflow-wrap:anywhere}
+.dcs-progress{text-align:center}
+.dcs-dial{max-width:224px;margin:0 auto}
+.dcs-dial svg{display:block;width:100%;overflow:visible}
+.dcs-dial path{fill:none;stroke-width:10}
+.dcs-dial-track{stroke:var(--dcs-line)}
+.dcs-dial-fill{stroke:var(--dcs-action)}
+.dcs-dial line{stroke:var(--dcs-ink);stroke-width:3;stroke-linecap:round}
+.dcs-dial circle{fill:var(--dcs-action)}
+.dcs-dial text{fill:var(--dcs-muted);font:11px system-ui,sans-serif}
+.dcs-bought{display:block;font-size:36px;line-height:1.3;font-weight:650;margin:8px 0 4px}
+.dcs-quota-line{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:1.8;margin-top:8px;color:var(--dcs-muted);text-align:left}
+.dcs-quota-line:first-of-type{margin-top:20px}
+.dcs-quota-line b{color:var(--dcs-ink);font-weight:500}
+.dcs-today{background:#f2f7fc;border-inline:1px solid var(--dcs-line);display:flex;align-items:center;flex-direction:column;text-align:center;justify-content:center}
+.dcs-today .dcs-basis,.dcs-today .dcs-instruction,.dcs-today .dcs-today-reasons{color:#49617b}
+.dcs-headline{display:block;font-size:52px;line-height:1.2;font-weight:650;letter-spacing:-.025em;margin:22px 0 16px;text-wrap:balance}
+.dcs-today .dcs-instruction{max-width:34ch;font-size:13px}
+.dcs-actions{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:18px 0;margin:20px 0;width:min(100%,320px);border-block:1px solid #d3e0ee}
+.dcs-actions dt{font-size:12px;color:#49617b;margin-bottom:4px}
+.dcs-actions dd{font-size:25px;font-weight:600}
+.dcs-actions small{margin-left:5px;color:#49617b}
+.dcs-today-reasons:empty{display:none}
+.dcs-today-reasons b{font-weight:600;color:var(--dcs-ink)}
+.dcs-today-reasons p:last-child{margin-bottom:12px}
+.dcs-today button{margin-top:18px}
+.dcs-reading+.dcs-reading{border-top:1px solid var(--dcs-line);margin-top:20px;padding-top:20px}
+.dcs-reading>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.dcs-reading h4{font-size:13px;font-weight:500}
+.dcs-reading strong{font-size:28px;line-height:1.3;font-weight:600}
+.dcs-reading p+p{margin-top:4px}
+.dcs-observation .dcs-observation-note{margin-top:18px}
+.dcs-sheet .dcs-warning,.dcs-sheet .dcs-warning b{color:#83500b}
+.dcs-sheet .dcs-error{color:#b32631}
+.dcs-sheet[data-dcs-state="unknown"] .dcs-headline{color:#83500b}
+.dcs-sheet footer{padding:12px 28px;border-top:1px solid var(--dcs-line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 20px}
+.dcs-sheet footer .dcs-error{flex-basis:100%}
+.dcs-details{border-top:1px solid var(--dcs-line);padding:0 28px 12px}
+.dcs-details summary{min-height:44px;display:list-item;align-content:center;cursor:pointer;color:var(--dcs-muted);padding:10px 0}
+.dcs-details:not([open]){padding-bottom:0}
+.dcs-history{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:8px 0 16px}
+.dcs-history h3{font-size:13px;font-weight:600;color:var(--dcs-ink);margin-bottom:8px}
+.dcs-history b{font-weight:500;color:var(--dcs-ink)}
+@media(max-width:1100px){.dcs-grid>section{padding:24px 20px}.dcs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}.dcs-reading>div{display:block}.dcs-reading h4{margin-bottom:6px}.dcs-headline{font-size:42px}}
+@media(max-width:760px){.dcs-sheet header{align-items:flex-start;padding:18px 20px}.dcs-sheet header p{flex-direction:column;gap:2px;text-align:right}.dcs-grid{grid-template-columns:1fr 1fr}.dcs-today{grid-column:1/-1;grid-row:1;border-inline:0;border-bottom:1px solid var(--dcs-line)}.dcs-observation{border-left:1px solid var(--dcs-line)}.dcs-sheet footer{padding:12px 20px}.dcs-details{padding-inline:20px}.dcs-headline{font-size:44px;margin-top:18px}.dcs-history{grid-template-columns:1fr;gap:18px}}
+@media(max-width:430px){.dcs-sheet header{gap:10px}.dcs-sheet header span{max-width:20ch}.dcs-sheet h2{white-space:nowrap}.dcs-grid{grid-template-columns:1fr}.dcs-today{grid-column:1}.dcs-progress{border-bottom:1px solid var(--dcs-line)}.dcs-observation{border-left:0}.dcs-dial{max-width:200px}.dcs-quota-line{max-width:260px;margin-inline:auto}.dcs-reading>div{display:flex}.dcs-reading h4{margin-bottom:0}.dcs-headline{font-size:40px}.dcs-grid>section{padding:24px 20px}.dcs-sheet footer{display:block}.dcs-sheet footer p+p{margin-top:4px}}

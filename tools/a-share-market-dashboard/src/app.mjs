@@ -1,3 +1,13 @@
+import { chartReadoutAttributes, initChartReadouts } from './chart-readout.mjs';
+import { calculateDividendPriceRsi, renderDividendPriceRsiChart, initDividendPriceRsiCharts } from './dividend-price-rsi.mjs';
+import { initFeaturedReader } from './featured-reader.mjs';
+import { dividendTemperatureTechnicals, dividendRsiSeries } from './dividend-temperature.mjs';
+import { initFiveYearPlan } from './five-year-plan.mjs';
+import { renderDividendYearComparison, initDividendYearComparisons } from './dividend-year-comparison.mjs';
+import { initDividendTemperaturePage } from './dividend-temperature-view.mjs';
+import { initDividendPlan } from './dividend-plan-view.mjs';
+import { renderDividendCurrentSummaryFromStorage } from './dividend-current-summary.mjs';
+import { initEventCalendar } from './event-calendar.mjs';
 import { dailyDropComparisons, dailyDropViewState, bindDailyDropDetails } from './daily-drop-detail.mjs';
 import { initLiquidityDashboard } from './liquidity-dashboard.mjs';
 import { initSourceCatalog } from './source-catalog.mjs';
@@ -10,11 +20,11 @@ import {
 import { initRiskSourceScreen, updateRiskSourceScreen, refreshWindRiskIndicators } from './risk-screen.mjs';
 import { dividendWorkbookPayload, runDividendBacktest, backtestDate, dividendEntryDate } from './dividend-backtest.mjs';
 import { calculateDividendWeeklyBollinger, loadDividendBollingerHistory, mergeDividendIndexHistory } from './dividend-bollinger.mjs';
-import { renderDividendTaskMonitor, renderDividendTaskSummary } from './dividend-task-monitor.mjs';
+import { renderDividendTaskMonitor, renderDividendTaskSummary, dividendValuationFreshness } from './dividend-task-monitor.mjs';
 import { DIVIDEND_INSTRUMENTS, DIVIDEND_INSTRUMENT_STORAGE_KEY, SP_DIVIDEND_BOOTSTRAP, dividendInstrument,
   readInstrumentStrategy, saveInstrumentStrategy, normalizeDividendInstrumentData, loadDividendInstrumentData,
-  dividendInstrumentAnnualSeed, dividendInstrumentDayCounts } from './dividend-instruments.mjs';
-import { createStartupScreen, marketStartupResult } from './startup-checks.mjs';
+  dividendInstrumentAnnualSeed, dividendInstrumentDayCounts, etfDividendYieldHistory } from './dividend-instruments.mjs';
+import { createStartupScreen, marketStartupResult, runStartupChecks, homeRefreshDay, readHomeDailyCache, saveHomeDailyCache, HOME_DAILY_FIELDS } from './startup-checks.mjs';
 import {
   BASE_WEIGHTS,
   calculateGreedMetrics,
@@ -67,6 +77,9 @@ const FUGUI_STRATEGY_RULES = Object.freeze({
 });
 const YOUZHIYOUXING_TEMPERATURE_URL = 'https://youzhiyouxing.cn/data';
 const NASDAQ100_SOURCE_URL = 'https://finance.yahoo.com/quote/%5ENDX/';
+const ETF_RSI_SNAPSHOT = {
+  // ETF_RSI_SNAPSHOT
+};
 const NASDAQ_ETF_SNAPSHOT = {
   // NASDAQ_ETF_SNAPSHOT
 };
@@ -102,10 +115,102 @@ export function marketTurnoverRequestError(payload, status) {
     : `成交额加载失败：HTTP ${status}`;
 }
 
-export function renderMarketTurnoverCard(entry = { status: 'loading' }) {
+export function marketTurnoverRanking(data, options = {}) {
+  const all = data?.points ?? [];
+  const latest = all.at(-1);
+  if (!latest) return { points: [], ranked: [], latest: null };
+  const months = [3, 6, 12].includes(Number(options.months)) ? Number(options.months) : 12;
+  const cutoff = new Date(`${latest.date}T00:00:00Z`);
+  const day = cutoff.getUTCDate();
+  cutoff.setUTCDate(1);
+  cutoff.setUTCMonth(cutoff.getUTCMonth() - months);
+  const lastDay = new Date(Date.UTC(cutoff.getUTCFullYear(), cutoff.getUTCMonth() + 1, 0)).getUTCDate();
+  cutoff.setUTCDate(Math.min(day, lastDay));
+  const points = all.filter(row => row.date > cutoff.toISOString().slice(0, 10));
+  const direction = options.order === 'desc' ? -1 : 1;
+  const sorted = [...points].sort((a, b) => direction * (a.amount - b.amount) || b.date.localeCompare(a.date));
+  let rank = 0;
+  const ranked = sorted.map((row, i) => {
+    if (!i || row.amount !== sorted[i - 1].amount) rank = i + 1;
+    return { ...row, rank };
+  });
+  return { points, ranked, latest, months };
+}
+
+function renderTurnoverRanking(ranking, options) {
+  const { ranked, latest } = ranking;
+  const descending = options.order === 'desc';
+  const limit = options.expanded ? ranked.length : 10;
+  const format = value => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `<section class="turnover-ranking" aria-labelledby="turnover-ranking-heading">
+    <div class="turnover-ranking-toolbar"><h3 id="turnover-ranking-heading">成交额排名</h3>
+      <div class="turnover-sort" role="group" aria-label="成交额排序方向">${[['asc','从低到高 ↑'],['desc','从高到低 ↓']].map(([value,label]) => `<button type="button" data-turnover-order="${value}" aria-pressed="${descending === (value === 'desc')}">${label}</button>`).join('')}</div>
+    </div>
+    <div class="turnover-rank-summary"><p>最近交易日在 <strong>${ranked.length}</strong> 个交易日中${descending ? '由高到低' : '由低到高'}排 <strong>第 ${ranked.find(row => row.date === latest.date).rank} 名</strong></p><button type="button" data-turnover-locate>定位最近交易日</button></div>
+    <div class="turnover-ranking-scroll${options.expanded ? ' is-expanded' : ''}"><table><thead><tr><th scope="col">排名</th><th scope="col">交易日期</th><th scope="col" aria-sort="${descending ? 'descending' : 'ascending'}">成交额（亿元） ${descending ? '↓' : '↑'}</th></tr></thead><tbody>${ranked.slice(0,limit).map(row => `<tr data-turnover-row="${row.date}" class="${row.date === latest.date ? 'is-latest' : ''}${row.date === options.selectedDate ? ' is-selected' : ''}"><td>${row.rank}</td><td><button type="button" data-turnover-date="${row.date}" aria-label="在走势图定位${row.date}">${row.date}</button>${row.date === latest.date ? '<span class="turnover-latest-badge">最新</span>' : ''}</td><td>${format(row.amount)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="turnover-ranking-footer"><span>显示 ${Math.min(limit,ranked.length)} / ${ranked.length} 个交易日</span>${ranked.length > 10 ? `<button class="button-secondary" type="button" data-turnover-expand>${options.expanded ? '收起为前10名' : '展开全部交易日'}</button>` : ''}</div>
+  </section>`;
+}
+
+export function initMarketTurnoverCard(root, getEntry) {
+  const options = { months: 12, order: 'asc', expanded: false, selectedDate: null };
+  const render = () => {
+    const open = root.querySelector('.turnover-method')?.open;
+    root.innerHTML = renderMarketTurnoverCard(getEntry(), options);
+    if (open) root.querySelector('.turnover-method')?.setAttribute('open', '');
+  };
+  const selectDate = date => {
+    const { points } = marketTurnoverRanking(getEntry().data, options);
+    const index = points.findIndex(row => row.date === date), point = points[index];
+    if (!point) return;
+    options.selectedDate = date;
+    const slider = root.querySelector('#turnover-date-slider');
+    const text = `${date} · ${formatNumber(point.amount, 2)} 亿元`;
+    slider.value = String(index); slider.setAttribute('aria-valuetext', text);
+    root.querySelector('#turnover-selected-value').textContent = text;
+    const marker = root.querySelector('#turnover-selected-point');
+    marker.setAttribute('cx', String(4 + index / Math.max(1, points.length - 1) * 292));
+    marker.setAttribute('cy', String(82 - point.amount / (Math.max(...points.map(row => row.amount)) * 1.05) * 74));
+    root.querySelectorAll('[data-turnover-row]').forEach(row => row.classList.toggle('is-selected', row.dataset.turnoverRow === date));
+  };
+  root.addEventListener('input', event => {
+    if (event.target.id !== 'turnover-date-slider') return;
+    const { points } = marketTurnoverRanking(getEntry().data, options);
+    selectDate(points[Number(event.target.value)]?.date);
+  });
+  root.addEventListener('change', event => {
+    if (!event.target.matches('[data-turnover-months]')) return;
+    options.months = Number(event.target.value); options.expanded = false;
+    render(); root.querySelector('[data-turnover-months]').focus();
+  });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button'); if (!button) return;
+    if (button.dataset.turnoverDate) return selectDate(button.dataset.turnoverDate);
+    if (button.dataset.turnoverOrder) {
+      options.order = button.dataset.turnoverOrder; options.expanded = false;
+      render(); root.querySelector(`[data-turnover-order="${options.order}"]`).focus();
+    } else if (button.hasAttribute('data-turnover-expand')) {
+      options.expanded = !options.expanded; render(); root.querySelector('[data-turnover-expand]')?.focus();
+    } else if (button.hasAttribute('data-turnover-locate')) {
+      options.expanded = true; options.selectedDate = getEntry().data?.points.at(-1)?.date;
+      render(); root.querySelector('[data-turnover-locate]').focus();
+      root.querySelector('.turnover-ranking-scroll .is-latest')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  });
+  render();
+  return { render };
+}
+
+export function renderMarketTurnoverCard(entry = { status: 'loading' }, options = {}) {
   const heading = '<div><h2 id="market-turnover-heading">每日成交额</h2><small>沪深两市 · 含 A/B 股 · 亿元</small></div>';
   if (!entry.data) return `${heading}<p role="status">${entry.status === 'loading' ? '正在加载近一年数据…' : '成交额待验证'}</p><small>${escapeHtml(entry.error ?? '')}</small>`;
-  const { points, incompleteDays = 0 } = entry.data;
+  const ranking = marketTurnoverRanking(entry.data, options);
+  const { points, months } = ranking;
+  const { incompleteDays = 0 } = entry.data;
+  const foundIndex = points.findIndex(row => row.date === options.selectedDate);
+  const selectedIndex = foundIndex >= 0 ? foundIndex : points.length - 1;
+  const selected = points[selectedIndex];
+  const rangeLabel = months === 12 ? '近一年' : months === 6 ? '近六个月' : '近三个月';
   const latest = points.at(-1);
   const high = points.reduce((a, b) => a.amount >= b.amount ? a : b);
   const low = points.reduce((a, b) => a.amount <= b.amount ? a : b);
@@ -113,21 +218,27 @@ export function renderMarketTurnoverCard(entry = { status: 'loading' }) {
   const x = index => 4 + index / Math.max(1, points.length - 1) * 292;
   const y = amount => 82 - amount / ceiling * 74;
   const path = points.map((point, index) => `${index ? 'L' : 'M'}${x(index).toFixed(2)},${y(point.amount).toFixed(2)}`).join(' ');
-  return `${heading}
+  return `<div class="turnover-layout"><div class="turnover-trend"><div class="turnover-card-heading">${heading}<label>统计范围 <select data-turnover-months aria-label="成交额统计范围">${[[12,'近一年'],[6,'近六个月'],[3,'近三个月']].map(([value,label]) => `<option value="${value}"${months === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label></div>
     <div class="turnover-current"><small>最近交易日成交额 · ${escapeHtml(latest.date)}</small><strong>${formatNumber(latest.amount, 2)}</strong><small>截至前一天 · 已发布日度统计</small></div>
     <figure class="turnover-chart">
-      <svg viewBox="0 0 300 88" role="img" aria-label="近一年沪深股票成交额曲线，单位亿元，纵轴从零开始">
-        <title>近一年成交额：${points[0].date} 至 ${latest.date}，${points.length} 个交易日</title>
+      <svg ${chartReadoutAttributes(points.map((point,i) => ({x:x(i),y:y(point.amount),label:`${point.date}\n成交额 ${formatNumber(point.amount,2)} 亿元`})),8,82)} viewBox="0 0 300 88" preserveAspectRatio="none" role="img" aria-label="${rangeLabel}沪深股票成交额曲线，单位亿元，纵轴从零开始">
+        <title>${rangeLabel}成交额：${points[0].date} 至 ${latest.date}，${points.length} 个交易日</title>
         <path d="M4,82 H296" stroke="#d5dde4"/>
         <path d="${path}" fill="none" stroke="#0f8a78" stroke-width="1.6"/>
-        <circle id="turnover-selected-point" cx="${x(points.length - 1)}" cy="${y(latest.amount)}" r="3" fill="#d18a20"/>
+        <circle id="turnover-selected-point" cx="${x(selectedIndex)}" cy="${y(selected.amount)}" r="3" fill="#2464bf"/>
       </svg>
       <figcaption><span>${points[0].date}</span><span>${latest.date}</span></figcaption>
-      <input id="turnover-date-slider" type="range" min="0" max="${points.length - 1}" value="${points.length - 1}" step="1" aria-label="查看每日成交额" aria-valuetext="${latest.date}，${formatNumber(latest.amount, 2)}亿元">
-      <output id="turnover-selected-value" for="turnover-date-slider">${latest.date} · ${formatNumber(latest.amount, 2)} 亿元</output>
+      <input id="turnover-date-slider" type="range" min="0" max="${points.length - 1}" value="${selectedIndex}" step="1" aria-label="查看每日成交额" aria-valuetext="${selected.date}，${formatNumber(selected.amount, 2)}亿元">
+      <output id="turnover-selected-value" for="turnover-date-slider" aria-live="polite">${selected.date} · ${formatNumber(selected.amount, 2)} 亿元</output>
     </figure>
-    <div class="turnover-extrema"><div><small>近一年最高</small><strong>${formatNumber(high.amount, 2)}</strong><small>${high.date}</small></div><div><small>近一年最低</small><strong>${formatNumber(low.amount, 2)}</strong><small>${low.date}</small></div></div>
-    <small class="turnover-source"><a href="https://tushare.pro/document/2?doc_id=215" target="_blank" rel="noopener noreferrer">Tushare · 日度统计</a> · ${points.length} 日${incompleteDays ? ` · ${incompleteDays} 日缺少单边数据，已排除` : ''}${entry.status === 'missing' ? ` · 刷新失败，保留上次结果：${escapeHtml(entry.error)}` : ''}</small>`;
+    </div>
+    ${renderTurnoverRanking(ranking, { ...options, selectedDate: selected.date })}
+    </div>
+    ${entry.status === 'missing' ? `<p class="turnover-refresh-error" role="status">刷新失败，保留上次结果：${escapeHtml(entry.error)}</p>` : ''}
+    <details class="turnover-method"><summary>数据来源与排名口径</summary>
+    <p>走势图与排名共用所选范围。相同成交额并列排名，同值按日期从新到旧排列。最近交易日以有效统计数据为准；缺失日期不补零。</p>
+    <div class="turnover-extrema"><div><small>${rangeLabel}最高</small><strong>${formatNumber(high.amount, 2)}</strong><small>${high.date}</small></div><div><small>${rangeLabel}最低</small><strong>${formatNumber(low.amount, 2)}</strong><small>${low.date}</small></div></div>
+    <small class="turnover-source"><a href="https://tushare.pro/document/2?doc_id=215" target="_blank" rel="noopener noreferrer">Tushare · 日度统计</a> · ${points.length} 日${incompleteDays ? ` · ${incompleteDays} 日缺少单边数据，已排除` : ''}${entry.status === 'missing' ? ` · 刷新失败，保留上次结果：${escapeHtml(entry.error)}` : ''}</small></details>`;
 }
 
 const CSI_DIVIDEND_SIGNAL_SOURCE_URL = '../../sources/automations/中证红利信号/最新信号.md';
@@ -202,6 +313,15 @@ const CSI_DIVIDEND_SIGNAL = Object.freeze(
 const CSI_DIVIDEND_YIELD_HISTORY = Object.freeze(
   // CSI_DIVIDEND_YIELD_HISTORY
 );
+const CSI500_HISTORY = Object.freeze(
+  // CSI500_HISTORY
+  []
+);
+const CHINEXT_HISTORY = Object.freeze(
+  // CHINEXT_HISTORY
+  []
+);
+
 const CSI_DIVIDEND_INDEX_HISTORY = Object.freeze(
   // CSI_DIVIDEND_INDEX_HISTORY
 );
@@ -385,7 +505,7 @@ export function renderMarketSourceDetails(state = {}, derived = {}) {
       const entry = derived[key];
       return row(label, entry?.source, entry?.data?.at(-1)?.date, statusText(entry));
     }),
-    row('每日跟踪与事件日历', '本地归档：BBXM每日汇总；data/市场总览/event-calendar.json', '', '本地内容', '文章按归档日期、事件按计划日期展示；不代表实时行情或事件已经发生。'),
+    row('每日跟踪与事件日历', '本地归档：BBXM每日汇总、老木匠每日汇总；data/市场总览/event-calendar.json', '', '本地内容', '文章按归档日期、事件按计划日期展示；不代表实时行情或事件已经发生。'),
   ];
   return `<ul>${rows.join('')}</ul><p>风险等级是页面规则判断：美债10年收益率高于4.5%、美元指数高于100或美元兑日元达到160时提示高风险，其余情况暂空。示例、缓存、缺失数据均按上方状态披露；暂空不代表低风险。各来源更新节奏和交易日可能不同。</p>`;
 }
@@ -433,6 +553,7 @@ export function parseNasdaqEtfHistory(payload, now = new Date()) {
   const peak = points.reduce((best, point) => point.high >= best.high ? point : best);
   const latest = completedPoints.at(-1);
   return {
+    daily: completedPoints.map(({ date, close }) => ({ date, close })),
     highPrice: peak.high,
     highDate: peak.date,
     close: latest.close,
@@ -1188,15 +1309,17 @@ export async function loadDividendLiveReturns({ snapshot, baseHistory = [], asOf
   const indexHistory = mergeDividendIndexHistory(baseHistory, daily.value);
   let history = buildDividendLiveReturnHistory(snapshot, indexHistory, { asOf });
   const warnings = [];
+  let monthlyQuote = null;
   if (quote.status === 'fulfilled') {
     try {
       history = buildDividendLiveReturnHistory(snapshot, indexHistory, { asOf, quote: quote.value?.data, quoteSource: quote.value?.proxySource || '指数实时报价' });
       if (!history.quoteAt) throw new Error('未取得有效指数报价');
+      monthlyQuote = quote.value;
       if (history.quoteDate !== dividendCalendarClock(asOf).today && isTradingSession(asOf)) warnings.push(`报价日期为${history.quoteDate}，尚未取得今日行情`);
     } catch (error) { warnings.push(`实时报价未采用：${error.message}`); }
   } else warnings.push(`实时报价读取失败：${quote.reason.message ?? quote.reason}`);
   if (warnings.length && snapshot?.quoteAt && history.lastDate < snapshot.lastDate) history = snapshot;
-  return { history, indexHistory, warnings, fetchedAt: asOf.toISOString() };
+  return { history, indexHistory, warnings, monthlyQuote, fetchedAt: asOf.toISOString() };
 }
 
 export function calculateDividendMonthlyReturns(points, annual) {
@@ -1246,17 +1369,48 @@ export function storedDividendMonthlyReturns(annual) {
   return Math.abs(compounded - annual.annualReturn) <= 0.02 ? months : null;
 }
 
+export function monthlyPriceDetails(annual, month, daily) {
+  const points = indexYearPoints(daily, annual).filter(point => Number(point.date.slice(5, 7)) === month);
+  if (points.length < 2) return null;
+  const first = points[0];
+  let peak = first, low = first, maxDrawdown = 0, peakDate = null, troughDate = null;
+  for (const point of points) {
+    if (point.close > peak.close) peak = point;
+    if (point.close < low.close) low = point;
+    const drawdown = (point.close / peak.close - 1) * 100;
+    if (drawdown < maxDrawdown) { maxDrawdown = drawdown; peakDate = peak.date; troughDate = point.date; }
+  }
+  const partial = ['成立首年', '样本首年'].includes(annual.status) && first.date === annual.startDate;
+  return { startDate:first.date, lowDate:low.date, startToLow:(low.close / first.close - 1) * 100,
+    maxDrawdown, peakDate, troughDate, baselineLabel:partial ? '样本起点' : '月初' };
+}
+
 export function renderDividendMonthlyCards(months, options = {}) {
   return months.map(month => {
     const isDrawdown = options.metric === 'drawdown';
     const drawdown = Number.isFinite(month.maxDrawdown) && month.maxDrawdown <= 0 && month.maxDrawdown >= -100 ? month.maxDrawdown : null;
-    const value = isDrawdown ? drawdown : month.value;
-    const status = value === null ? (isDrawdown && month.value !== null ? '数据不足' : month.status) : `${month.status} · 截至 ${month.endDate.slice(5)}`;
+    const isStartLow = options.metric === 'year-start-low';
+    const details = month.priceDetails;
+    const value = typeof month.endDate !== 'string' ? null : isStartLow ? details?.startToLow ?? null : isDrawdown ? drawdown : month.value;
+    let dates = '';
+    if (isStartLow) dates = details
+      ? `${escapeHtml(details.baselineLabel)} <time>${escapeHtml(details.startDate)}</time><br>最低点 <time>${escapeHtml(details.lowDate)}</time>${value === 0 ? '<br>未跌破起点' : ''}` : '日线不足，待核验';
+    else if (isDrawdown && value !== null) {
+      const matched = details && Math.abs(details.maxDrawdown - value) <= 0.00500001;
+      dates = !matched ? '回撤日期待核验' : details.peakDate
+        ? `高点 <time>${escapeHtml(details.peakDate)}</time><br>低点 <time>${escapeHtml(details.troughDate)}</time>` : '月内无回撤';
+    }
+    if (value === null && month.status === '未开始') dates = '';
+    const status = value === null ? ((isDrawdown || isStartLow) && month.status !== '未开始' ? '数据不足' : month.status) : `${month.status} · 截至 ${month.endDate.slice(5)}`;
+    const range = isStartLow ? details && [details.startDate, details.lowDate]
+      : isDrawdown ? details && value !== null && Math.abs(details.maxDrawdown - value) <= 0.00500001 && details.peakDate && [details.peakDate, details.troughDate]
+        : value !== null && [month.startDate, month.endDate];
+    if (!isDrawdown && !isStartLow && range) dates = `<time>${escapeHtml(range[0])}</time> 至 <time>${escapeHtml(range[1])}</time>`;
     const tag = options.interactive ? 'button' : 'article';
-    const attributes = options.interactive ? ` type="button" data-index-month="${month.month}" aria-pressed="false"${options.points?.filter(p => Number(p.date.slice(5, 7)) === month.month).length >= 2 ? '' : ' disabled'}` : '';
+    const attributes = options.interactive ? ` type="button" data-index-month="${month.month}" data-index-start="${escapeHtml(range?.[0] ?? '')}" data-index-end="${escapeHtml(range?.[1] ?? '')}" aria-pressed="false"${options.points?.filter(p => Number(p.date.slice(5, 7)) === month.month).length >= 2 ? '' : ' disabled'}` : '';
     return `<${tag}${attributes} class="dividend-month-card ${value > 0 ? 'is-gain' : value < 0 ? 'is-loss' : 'is-flat'}">
     <h3>${month.month}月</h3><strong>${value === null ? '—' : formatSignedPercent(value)}</strong>
-    <small>${escapeHtml(status)}</small>
+    <small>${escapeHtml(status)}${dates ? `<span class="dividend-card-range">${dates}</span>` : ''}</small>
   </${tag}>`;
   }).join('');
 }
@@ -1375,6 +1529,52 @@ export function renderAnnualDrawdownFrequency(rows, { daily = false } = {}) {
   </section>`;
 }
 
+// Keep the first occurrence when peaks or maximum drawdowns tie.
+export function annualDrawdownInterval(row, daily) {
+  const points = indexYearPoints(daily, row);
+  if (points.length < 2 || !Number.isFinite(row.maxDrawdown) || row.maxDrawdown > 0 || row.maxDrawdown < -100) return null;
+  let peak = points[0], worst = 0, peakDate = null, troughDate = null;
+  for (const point of points) {
+    if (point.close > peak.close) peak = point;
+    const drawdown = (point.close / peak.close - 1) * 100;
+    if (drawdown < worst) {
+      worst = drawdown;
+      peakDate = peak.date;
+      troughDate = point.date;
+    }
+  }
+  // Dates must explain the displayed number, allowing its two-decimal rounding.
+  if (Math.abs(worst - row.maxDrawdown) > 0.00500001) return null;
+  return { peakDate, troughDate, maxDrawdown: worst };
+}
+
+export function annualStartToLow(row, daily) {
+  const points = indexYearPoints(daily, row);
+  if (points.length < 2) return null;
+  const first = points[0];
+  // Including the baseline makes a year that never falls below it exactly zero.
+  const low = points.reduce((lowest, point) => point.close < lowest.close ? point : lowest, first);
+  const partial = ['成立首年', '样本首年'].includes(row.status) || first.date.slice(5, 7) !== '01';
+  return { value: (low.close / first.close - 1) * 100, startDate: first.date,
+    lowDate: low.date, baselineLabel: partial ? '样本起点' : '年初' };
+}
+
+// Ordered lows prevent an earlier high from becoming an impossible later gain.
+export function annualGainInterval(row, daily, fromStart = false) {
+  const points = indexYearPoints(daily, row);
+  if (points.length < 2) return null;
+  const first = points[0];
+  let low = first, start = first, high = first, value = 0;
+  for (const point of points) {
+    if (!fromStart && point.close < low.close) low = point;
+    const gain = (point.close / low.close - 1) * 100;
+    if (gain > value) { value = gain; start = low; high = point; }
+  }
+  const partial = ['成立首年', '样本首年'].includes(row.status) || first.date.slice(5, 7) !== '01';
+  return { value, startDate: start.date, highDate: high.date,
+    baselineLabel: fromStart ? (partial ? '样本起点' : '年初') : '低点' };
+}
+
 export function renderDividendAnnualPerformance(history, options = {}) {
   const namespace = ['nasdaq', 'spdividend'].includes(options.namespace) ? options.namespace : 'dividend';
   const rows = Array.isArray(history?.rows) ? [...history.rows].sort((left, right) => right.year - left.year) : [];
@@ -1385,13 +1585,17 @@ export function renderDividendAnnualPerformance(history, options = {}) {
   const toneClass = value => value > 0 ? 'is-gain' : value < 0 ? 'is-loss' : 'is-flat';
   const mode = options.mode === 'year' ? 'year' : 'month';
   const selected = rows.find(row => row.year === Number(options.year)) ?? rows[0];
-  const metric = options.metric === 'drawdown' ? 'drawdown' : 'return';
+  const isAnnualGain = mode === 'year' && ['max-gain', 'year-start-high'].includes(options.metric);
+  const metric = isAnnualGain ? options.metric : options.metric === 'year-start-low' ? 'year-start-low' : options.metric === 'drawdown' ? 'drawdown' : 'return';
+  const metricLabel = metric === 'max-gain' ? '年度最大涨幅' : metric === 'year-start-high' ? '年初至最高点' : metric === 'year-start-low' ? '年初至最低点' : metric === 'drawdown' ? '年度最大回撤' : '年度收益率';
   const metricPeriod = mode === 'year' ? '年度' : '月度';
   const monthlyState = namespace === 'dividend' ? options.monthlyState ?? dividendMonthlyHistory.get(dividendMonthKey(selected)) : null;
-  const months = monthlyState?.months ?? storedDividendMonthlyReturns(selected);
+  let months = monthlyState?.months ?? storedDividendMonthlyReturns(selected);
+  const chartPoints = indexYearPoints(selected.daily ?? monthlyState?.points ?? options.daily, selected);
+  if (!months && chartPoints.length >= 2) months = calculateDividendMonthlyReturns(chartPoints, selected);
+  if (months) months = months.map(month => ({...month, priceDetails:monthlyPriceDetails(selected, month.month, chartPoints)}));
   const drawdownPending = namespace === 'dividend' && metric === 'drawdown' && !monthlyState?.months
     && !months?.every(month => month.value === null || Object.hasOwn(month, 'maxDrawdown'));
-  const chartPoints = indexYearPoints(selected.daily ?? monthlyState?.points ?? options.daily, selected);
   const annualRows = rows.map(row => ({ ...row, chartPoints: indexYearPoints(row.daily ?? dividendMonthlyHistory.get(dividendMonthKey(row))?.points ?? options.daily, row) }));
   const annualPoints = annualRows.flatMap(row => row.chartPoints).sort((a, b) => a.date.localeCompare(b.date));
   const annualRange = { startDate: annualPoints[0]?.date ?? history.firstDate, endDate: annualPoints.at(-1)?.date ?? history.lastDate };
@@ -1404,7 +1608,7 @@ export function renderDividendAnnualPerformance(history, options = {}) {
   const yearStep = (step, label) => `<button type="button" data-${namespace}-calendar-step="${step}" aria-label="${label}" title="${label}" aria-controls="${namespace}-calendar-content"${rows.some(row => row.year === selected.year + step) ? '' : ' disabled'}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="${step < 0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg></button>`;
   return `<article class="panel dividend-annual-panel">
     <div class="dividend-annual-head">
-      <div><div class="nasdaq-calendar-metric-switch" role="group" aria-label="${metricPeriod}统计指标">${[['return', `${metricPeriod}收益`], ['drawdown', `${metricPeriod}回撤`]].map(([value, label]) => `<button type="button" data-${namespace}-calendar-metric="${value}" aria-pressed="${metric === value}" aria-controls="${namespace}-calendar-content">${label}</button>`).join('')}</div><p>${escapeHtml(mode === 'year' ? `${period} · ${rows.length}个年度` : `${selected.year}年 · ${selected.startDate} 至 ${selected.endDate}`)}</p></div>
+      <div><div class="nasdaq-calendar-metric-switch" role="group" aria-label="${metricPeriod}统计指标">${[['return', `${metricPeriod}收益`], ...(mode === 'year' ? [['max-gain', '年度最大涨幅'], ['year-start-high', '年初至最高点']] : []), ['drawdown', `${metricPeriod}最大回撤`], ['year-start-low', mode === 'year' ? '年初至最低点' : '月初至最低点']].map(([value, label]) => `<button type="button" data-${namespace}-calendar-metric="${value}" aria-pressed="${metric === value}" aria-controls="${namespace}-calendar-content">${label}</button>`).join('')}</div><p>${escapeHtml(mode === 'year' ? `${period} · ${rows.length}个年度` : `${selected.year}年 · ${selected.startDate} 至 ${selected.endDate}`)}</p></div>
       <div class="dividend-calendar-switch" role="group" aria-label="收益日历显示方式"><span>收益日历：</span>${[['year', '年'], ['month', '月']].map(([value, label]) => `<button type="button" data-${namespace}-calendar-mode="${value}" aria-pressed="${mode === value}" aria-controls="${namespace}-calendar-content">${label}</button>`).join('')}</div>
     </div>
     ${live ? `<div class="dividend-calendar-live" role="status"><span>${escapeHtml(liveMessage)}</span><button type="button" class="button-secondary" data-dividend-calendar-refresh${live.status === 'loading' ? ' disabled' : ''}>${live.status === 'loading' ? '刷新中…' : live.status === 'error' ? '重试' : '刷新'}</button></div>` : ''}
@@ -1412,26 +1616,46 @@ export function renderDividendAnnualPerformance(history, options = {}) {
     ${mode === 'month' ? `<div class="dividend-calendar-months dividend-calendar-grid">
       <div class="dividend-calendar-year"><span>年份</span><div class="dividend-calendar-year-controls">${yearStep(-1, '上一年')}<select data-${namespace}-calendar-year aria-label="收益日历年份">${rows.map(row => `<option value="${row.year}"${row.year === selected.year ? ' selected' : ''}>${row.year}年</option>`).join('')}</select>${yearStep(1, '下一年')}</div><p class="dividend-calendar-total"><span>${selected.status === '年内' ? '年内累计收益' : selected.status === '成立首年' ? '成立首年收益' : selected.status === '样本首年' ? '样本期累计收益' : '年度总体收益'}</span><strong class="${toneClass(selected.annualReturn)}">${escapeHtml(formatSignedPercent(selected.annualReturn))}</strong></p></div>
       <div class="monthly-index-row"><div class="monthly-index-calendar">
-      ${drawdownPending ? `<p class="dividend-calendar-empty" role="status">${monthlyState?.status === 'error' ? `月度回撤读取失败：${escapeHtml(monthlyState.error)} <button type="button" class="button-secondary" data-dividend-calendar-retry>重新读取</button>` : '正在读取所选年份日线并计算月度回撤…'}</p>` : months ? `<div class="dividend-monthly-grid" aria-label="${selected.year}年月${metric === 'drawdown' ? '度最大回撤' : '收益率'}">${renderDividendMonthlyCards(months, { metric, interactive: true, points: chartPoints })}</div>` : '<p class="dividend-calendar-empty" role="status">该年份的月度数据缺失或校验未通过，请切回“年”查看年度结果；也可点击该年份重新读取月度数据。</p>'}
+      ${drawdownPending ? `<p class="dividend-calendar-empty" role="status">${monthlyState?.status === 'error' ? `月度回撤读取失败：${escapeHtml(monthlyState.error)} <button type="button" class="button-secondary" data-dividend-calendar-retry>重新读取</button>` : '正在读取所选年份日线并计算月度回撤…'}</p>` : months ? `<div class="dividend-monthly-grid" aria-label="${selected.year}年${metric === 'year-start-low' ? '月初至最低点' : metric === 'drawdown' ? '月度最大回撤' : '月收益率'}">${renderDividendMonthlyCards(months, { metric, interactive: true, points: chartPoints })}</div>` : '<p class="dividend-calendar-empty" role="status">该年份的月度数据缺失或校验未通过，请切回“年”查看年度结果；也可点击该年份重新读取月度数据。</p>'}
       <p class="monthly-index-help">点击月份高亮对应走势，再次点击取消。</p></div>
-      ${renderMonthlyIndexChart(selected, { namespace, points: chartPoints, months, status: monthlyState?.status, error: monthlyState?.error })}</div>
-      <p class="monthly-index-note">纵轴：${namespace === 'spdividend' ? 'ETF前复权价格（元，非零起点）' : '指数点位（非零起点）'}；横轴：交易日期。高亮时坐标保持不变，超过7天的日线间隔断开显示（含长假），不插值补点。月收益使用上月末基准，高亮仅覆盖当月交易日。</p>
-      <p class="dividend-calendar-note">${metric === 'drawdown' ? '月度最大回撤按当月日收盘价相对当月此前最高收盘价计算，每月重新起算；少于两个有效交易日显示“—”。当前月份统计截至最新可用交易日。' : namespace === 'spdividend' ? 'ETF前复权月末收盘价相对上月末计算；首月沿用年度首日基准，未结束月份为月内累计。' : '月末收盘价相对上月末计算；首个统计月沿用年度首个交易日基准。价格收益不含分红再投资，未结束月份为月内累计。'}</p>
+      ${renderMonthlyIndexChart(selected, { namespace, points: chartPoints, benchmark: namespace === 'nasdaq' ? undefined : CSI500_HISTORY, growthBenchmark: namespace === 'nasdaq' ? undefined : CHINEXT_HISTORY, months, status: monthlyState?.status, error: monthlyState?.error })}</div>
+      <p class="monthly-index-note">纵轴：${namespace === 'nasdaq' ? '指数点位（非零起点）' : '累计涨幅（%）；价格模式为原价格／点位'}；横轴：交易日期。聚焦时横纵轴随可见区间调整${namespace === 'nasdaq' ? '' : '，累计涨幅按所选区间共同首日归零'}，${namespace === 'nasdaq' ? '超过7天的日线间隔断开显示' : '正常休市前后连线，缺少交易日或交易日历未覆盖的区间断开'}，不补造日线数据。月收益使用上月末基准，高亮范围与卡片起止日期一致。</p>
+      <p class="dividend-calendar-note">${metric === 'year-start-low' ? '月初至最低点＝（当月最低收盘价÷当月首个交易日收盘价－1）×100%。最低点含起始日，未跌破起点为0%；相同低点取首次日期，成立或样本首月以样本起点计算。少于两个有效交易日显示“—”；当月截至当前数据日期，盘中读数为暂估。' : metric === 'drawdown' ? '月度最大回撤按当月日收盘价相对当月此前最高收盘价计算，每月重新起算；少于两个有效交易日显示“—”。当前月份统计截至最新可用交易日。' : namespace === 'spdividend' ? 'ETF前复权月末收盘价相对上月末计算；首月沿用年度首日基准，未结束月份为月内累计。' : '月末收盘价相对上月末计算；首个统计月沿用年度首个交易日基准。价格收益不含分红再投资，未结束月份为月内累计。'}</p>
     </div>` : `<div class="dividend-calendar-years dividend-calendar-grid"><div class="monthly-index-row annual-index-row"><div class="monthly-index-calendar">
-      <div class="dividend-monthly-grid" aria-label="年度${metric === 'drawdown' ? '最大回撤' : '收益率'}">${rows.map(row => {
-        const rawValue = metric === 'drawdown' ? row.maxDrawdown : row.annualReturn;
+      <div class="dividend-monthly-grid" aria-label="${metricLabel}">${rows.map(row => {
+        const yearPoints = annualRows.find(r => r.year === row.year)?.chartPoints ?? [];
+        const startToLow = metric === 'year-start-low' ? annualStartToLow(row, yearPoints) : null;
+        const gain = isAnnualGain ? annualGainInterval(row, yearPoints, metric === 'year-start-high') : null;
+        const rawValue = isAnnualGain ? gain?.value : metric === 'year-start-low' ? startToLow?.value : metric === 'drawdown' ? row.maxDrawdown : row.annualReturn;
         const value = Number.isFinite(rawValue) && (metric !== 'drawdown' || (rawValue <= 0 && rawValue >= -100)) ? rawValue : null;
-        return `<button type="button" class="dividend-month-card dividend-year-card ${toneClass(value)}" data-index-year="${row.year}" aria-pressed="false" ${annualRows.find(r => r.year === row.year)?.chartPoints.length >= 2 ? '' : 'disabled'} aria-label="${escapeHtml(`${row.year}年${metric === 'drawdown' ? '年度最大回撤' : '年度收益率'} ${value === null ? '数据不足' : formatSignedPercent(value)}，${row.status || '完整年度'}，${row.startDate} 至 ${row.endDate}，高亮年度走势`)}">
+        const interval = metric === 'drawdown' ? annualDrawdownInterval(row, yearPoints) : null;
+        const highLabel = metric === 'max-gain' ? '高点' : '最高点';
+        const gainDateText = !gain ? '日线不足，待核验' : gain.value === 0 ? (metric === 'max-gain' ? '年内无上涨' : '未突破起点') : `${gain.baselineLabel} ${gain.startDate} → ${highLabel} ${gain.highDate}`;
+        const dateText = isAnnualGain ? gainDateText : metric === 'year-start-low' ? (startToLow ? `${startToLow.baselineLabel} ${startToLow.startDate} → 最低点 ${startToLow.lowDate}` : '日线不足，待核验') : metric !== 'drawdown' ? `${row.startDate} 至 ${row.endDate}`
+          : value === null ? '回撤日期不可用' : !interval ? '回撤日期待核验'
+            : interval.peakDate ? `高点 ${interval.peakDate} → 低点 ${interval.troughDate}` : '年内无回撤';
+        const dates = isAnnualGain ? (gain && gain.value > 0
+          ? `${gain.baselineLabel} <time>${escapeHtml(gain.startDate)}</time><br>${highLabel} <time>${escapeHtml(gain.highDate)}</time>`
+          : escapeHtml(gainDateText)) : metric === 'year-start-low' ? (startToLow
+          ? `${startToLow.baselineLabel} <time>${escapeHtml(startToLow.startDate)}</time><br>最低点 <time>${escapeHtml(startToLow.lowDate)}</time>${startToLow.value === 0 ? '<br>未跌破起点' : ''}`
+          : escapeHtml(dateText)) : metric === 'drawdown' && interval?.peakDate
+          ? `高点 <time>${escapeHtml(interval.peakDate)}</time><br>低点 <time>${escapeHtml(interval.troughDate)}</time>`
+          : metric === 'drawdown' ? escapeHtml(dateText)
+            : `<time>${escapeHtml(row.startDate)}</time> 至 <time>${escapeHtml(row.endDate)}</time>`;
+        const range = isAnnualGain ? gain && gain.value > 0 && [gain.startDate, gain.highDate] : metric === 'year-start-low' ? startToLow && [startToLow.startDate, startToLow.lowDate]
+          : metric === 'drawdown' ? interval?.peakDate && [interval.peakDate, interval.troughDate] : [row.startDate, row.endDate];
+        return `<button type="button" class="dividend-month-card dividend-year-card ${toneClass(value)}" data-index-year="${row.year}" aria-pressed="false" data-index-start="${escapeHtml(range?.[0] ?? '')}" data-index-end="${escapeHtml(range?.[1] ?? '')}" ${annualRows.find(r => r.year === row.year)?.chartPoints.length >= 2 ? '' : 'disabled'} aria-label="${escapeHtml(`${row.year}年${metricLabel} ${value === null ? '数据不足' : formatSignedPercent(value)}，${row.status || '完整年度'}，${dateText}，高亮年度走势`)}">
           <span class="dividend-card-period">${escapeHtml(row.year)}年<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
           <strong>${value === null ? '—' : escapeHtml(formatSignedPercent(value))}</strong>
-          <small>${value === null ? '数据不足' : escapeHtml(row.status || '完整年度')}${row.isIntraday ? ' · 盘中动态' : ''}<span class="dividend-card-range"><time>${escapeHtml(row.startDate)}</time> 至 <time>${escapeHtml(row.endDate)}</time></span></small>
+          <small>${value === null ? '数据不足' : escapeHtml(row.status || '完整年度')}${row.isIntraday ? ' · 盘中动态' : ''}<span class="dividend-card-range">${dates}</span></small>
         </button>`;
-      }).join('')}</div><p class="monthly-index-help">点击年份高亮对应走势，再次点击取消。可在图表摘要中查看该年月度。</p></div>
-      ${renderMonthlyIndexChart(annualRange, { namespace, points: annualPoints, period: 'year', rows: rows.map(({year, annualReturn, maxDrawdown}) => ({year, annualReturn, maxDrawdown})) })}</div>
+      }).join('')}</div><p class="monthly-index-help">${isAnnualGain ? (metric === 'max-gain' ? '年度最大涨幅＝年内先出现的低点至后续高点的最大收盘价涨幅，不将高点之前的上涨与之后的低点倒序组合。无上涨为0%。' : '年初至最高点＝（年内最高收盘价÷年初首个交易日收盘价－1）×100%。最高点含起始日，未突破起点为0%；非完整年度以样本起点计算。') + '相同幅度取首次区间；不足两个有效交易日显示“—”。当年截至当前数据日期，盘中读数为暂估。' : metric === 'year-start-low' ? '年初至最低点＝（年内最低收盘价÷年初首个交易日收盘价－1）×100%。最低点含起始日，未跌破起点为0%；同价取首次日期，非完整年度以样本起点计算。当年统计截至当前数据日期，盘中读数为暂估。' : metric === 'drawdown' ? '卡片日期为最大回撤的高点与后续低点；相同幅度取首次发生的区间。' : ''}点击年份高亮对应走势，再次点击取消。可通过图表按钮查看该年月度。</p></div>
+      ${renderMonthlyIndexChart(annualRange, { namespace, points: annualPoints, period: 'year', benchmark: namespace === 'nasdaq' ? undefined : CSI500_HISTORY, growthBenchmark: namespace === 'nasdaq' ? undefined : CHINEXT_HISTORY, rows: rows.map(({year, annualReturn, maxDrawdown}) => ({year, annualReturn, maxDrawdown})) })}</div>
       ${options.annualError ? `<p role="status" class="dividend-calendar-empty">${escapeHtml(options.annualError)} <button type="button" class="button-secondary" data-annual-history-retry>重新读取历史日线</button></p>` : ''}
-      <p class="monthly-index-note">已核验日线覆盖${annualRows.filter(r => r.chartPoints.length >= 2).length}/${rows.length}个年度；无日线的年份不可高亮。纵轴为价格或指数点位，按可用数据自动设定范围；横轴为交易日期。选择年份不改变坐标范围，超过7天的间隔断开显示。</p>
+      <p class="monthly-index-note">已核验日线覆盖${annualRows.filter(r => r.chartPoints.length >= 2).length}/${rows.length}个年度；无日线的年份不可高亮。累计涨幅以所显示曲线的共同起点为0%，价格模式显示原始价格或点位；横轴为交易日期。高亮与卡片日期一致，聚焦时横纵轴随可见区间调整${namespace === 'nasdaq' ? '' : '，累计涨幅按所选区间共同首日归零'}；${namespace === 'nasdaq' ? '超过7天的间隔断开显示' : '正常休市前后连线，缺少交易日或交易日历未覆盖的区间断开'}。</p>
     </div>`}
     </div>
+    ${mode === 'year' && namespace !== 'nasdaq' ? renderDividendYearComparison(annualRows, namespace) : ''}
     ${history.historyNote ? `<p class="dividend-calendar-empty" role="status">${escapeHtml(history.historyNote)}</p>` : ''}
     <p class="dividend-annual-note">${escapeHtml(history.returnConvention || '收益率按每年首个交易日至末个交易日收盘价计算')}；${escapeHtml(history.drawdownConvention || '最大回撤按年内日收盘价计算')}。${history.isIntraday ? '当年盘中以最新点位作为当日暂定收盘价动态估算，收盘后以最新日线核对；不统计分时最低点回撤。' : ''}来源：${escapeHtml(history.source || '中证指数官网')}。</p>
   </article>`;
@@ -1478,6 +1702,217 @@ export function renderDividendStrategyDetails(strategy = DIVIDEND_DEFAULT_STRATE
 
 function dividendStrategySummary(strategy) {
   return DIVIDEND_SCORE_KEYS.map(key => `${DIVIDEND_SCORE_LABELS[key]} ${Number.isFinite(strategy.weights[key]) ? strategy.weights[key] : '—'}%`).join(' · ');
+}
+
+function dividendClosedDailyRows(indexHistory = [], { asOf = new Date() } = {}) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', hourCycle: 'h23',
+  }).formatToParts(asOf).map(part => [part.type, part.value]));
+  const today = `${parts.year}-${parts.month}-${parts.day}`;
+  const rows = mergeDividendIndexHistory(indexHistory).filter(row => row.date < today || row.date === today && Number(parts.hour) >= 15);
+  return { rows, today };
+}
+
+export function calculateDividendMonthlyRsi(indexHistory = [], options = {}) {
+  const { rows, today } = dividendClosedDailyRows(indexHistory, options);
+  const months = new Map();
+  for (const row of rows) months.set(row.date.slice(0, 7), row);
+  const monthly = [...months.values()];
+  const values = dividendRsiSeries(monthly.map(row => row.close), 6);
+  const rsi = values.at(-1) ?? null;
+  const date = monthly.at(-1)?.date ?? null;
+  return { rsi, previousRsi: values.at(-2) ?? null, date, close: monthly.at(-1)?.close ?? null,
+    count: monthly.length, isPartialMonth: Boolean(date && date.slice(0, 7) === today.slice(0, 7)),
+    series: monthly.flatMap((row, i) => values[i] === null ? [] : [{ date: row.date, rsi: values[i] }]),
+    status: rsi !== null ? 'ready' : monthly.length ? 'insufficient' : 'missing' };
+}
+
+function rsiWeekKey(date) {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7);
+  return day.toISOString().slice(0, 10);
+}
+
+export function calculateDividendWeeklyRsi(indexHistory = [], options = {}) {
+  const { rows, today } = dividendClosedDailyRows(indexHistory, options);
+  const weeks = new Map();
+  for (const row of rows) weeks.set(rsiWeekKey(row.date), row);
+  const weekly = [...weeks.values()];
+  const values = dividendRsiSeries(weekly.map(row => row.close), 6);
+  const rsi = values.at(-1) ?? null;
+  const date = weekly.at(-1)?.date ?? null;
+  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+  return { rsi, previousRsi: values.at(-2) ?? null, date, close: weekly.at(-1)?.close ?? null,
+    count: weekly.length,
+    isPartialWeek: Boolean(date && rsiWeekKey(date) === rsiWeekKey(today) && weekday >= 1 && weekday <= 5 && (weekday < 5 || date !== today)),
+    series: weekly.flatMap((row, i) => values[i] === null ? [] : [{ date: row.date, rsi: values[i] }]),
+    status: rsi !== null ? 'ready' : weekly.length ? 'insufficient' : 'missing' };
+}
+
+export function renderQqqWeeklyIndicator(envelope = {}, options = {}) {
+  return renderDividendMarketIndicators(envelope.data?.daily ?? [], { ...options, namespace: 'qqq-159941',
+    signalProfile: 'qqq', unit: '元', indexCode: '159941', indexName: '广发纳指100 ETF',
+    indexStatus: envelope.error ? 'error' : envelope.status,
+    indexError: envelope.error, indexSource: `${envelope.data?.source || '已保存ETF行情'}（159941前复权日线）` });
+}
+
+export function calculateDividendDailyRsi(indexHistory = [], options = {}) {
+  const { rows } = dividendClosedDailyRows(indexHistory, options);
+  // Use the shared Wilder calculation with its fixed default 14-day period.
+  const technical = dividendTemperatureTechnicals(rows);
+  const values = dividendRsiSeries(rows.map(row => row.close), 14);
+  const series = rows.flatMap((row, i) => values[i] === null ? [] : [{ date: row.date, rsi: values[i] }]);
+  return { ...technical, series, close: rows.at(-1)?.close ?? null,
+    status: technical.rsi !== null ? 'ready' : rows.length ? 'insufficient' : 'missing' };
+}
+
+const RSI_CHART_RANGES = Object.freeze([['1y', '近1年'], ['3y', '近3年'], ['5y', '近5年'], ['all', '全部']]);
+const RSI_CHART_RANGE_KEY = 'a-share-market-dashboard:rsi-chart-ranges:v1';
+let rsiChartRanges = {};
+
+export function selectRsiChartPoints(series = [], range = '1y') {
+  if (!series.length || range === 'all') return series;
+  const years = { '1y': 1, '3y': 3, '5y': 5 }[range] ?? 1;
+  const last = new Date(`${series.at(-1).date}T00:00:00Z`);
+  const year = last.getUTCFullYear() - years, month = last.getUTCMonth();
+  const day = Math.min(last.getUTCDate(), new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+  const cutoff = new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+  return series.filter(point => point.date >= cutoff);
+}
+
+export function initRsiChartRanges(document, storage) {
+  if (document.documentElement.dataset.rsiRangesBound) return;
+  document.documentElement.dataset.rsiRangesBound = 'true';
+  try {
+    const saved = JSON.parse(storage.getItem(RSI_CHART_RANGE_KEY) || '{}');
+    rsiChartRanges = Object.fromEntries(Object.entries(saved ?? {}).filter(([, value]) => RSI_CHART_RANGES.some(([range]) => range === value)));
+  } catch { rsiChartRanges = {}; }
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-rsi-range]');
+    const figure = button?.closest('[data-rsi-chart-key]');
+    if (!figure) return;
+    const range = button.dataset.rsiRange;
+    if (!RSI_CHART_RANGES.some(([value]) => value === range)) return;
+    rsiChartRanges[figure.dataset.rsiChartKey] = range;
+    try { storage.setItem(RSI_CHART_RANGE_KEY, JSON.stringify(rsiChartRanges)); } catch { /* Keep the selection in this session. */ }
+    const key = figure.dataset.rsiChartKey;
+    const options = { chartKey: key, range, weekly: figure.dataset.rsiPeriod === 'week', monthly: figure.dataset.rsiPeriod === 'month' };
+    const host = figure.parentElement;
+    figure.outerHTML = renderDividendRsiChart(JSON.parse(figure.dataset.rsiSeries), options);
+    [...host.querySelectorAll('[data-rsi-chart-key]')].find(chart => chart.dataset.rsiChartKey === key)
+      ?.querySelector(`[data-rsi-range="${range}"]`)?.focus({ preventScroll: true });
+  });
+}
+
+export function renderDividendRsiChart(series = [], { monthly = false, weekly = false, chartKey = '', range } = {}) {
+  const period = monthly || weekly ? 6 : 14;
+  const timeframe = weekly ? '周线' : monthly ? '月线' : '日线';
+  const key = chartKey || `rsi-${weekly ? 'week' : monthly ? 'month' : 'day'}`;
+  const selected = range ?? rsiChartRanges[key] ?? '1y';
+  const activeRange = RSI_CHART_RANGES.some(([value]) => value === selected) ? selected : '1y';
+  const points = selectRsiChartPoints(series, activeRange);
+  if (!points.length) return '';
+  const x = i => points.length === 1 ? 280 : 4 + i / (points.length - 1) * 552;
+  const y = value => 4 + (100 - value) / 100 * 172;
+  const path = points.map((point, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(point.rsi).toFixed(2)}`).join(' ');
+  return `<figure class="dividend-rsi-chart" data-rsi-chart-key="${escapeHtml(key)}" data-rsi-period="${weekly ? 'week' : monthly ? 'month' : 'day'}" data-rsi-series="${escapeHtml(JSON.stringify(series))}">
+    <figcaption>${timeframe}走势 <span>${RSI_CHART_RANGES.find(([value]) => value === activeRange)[1]} · ${points.length}${weekly ? '周' : monthly ? '个月' : '个交易日'}</span></figcaption>
+    <div class="dividend-rsi-ranges" role="group" aria-label="${timeframe}RSI显示范围">${RSI_CHART_RANGES.map(([value, label]) => `<button type="button" data-rsi-range="${value}" aria-pressed="${value === activeRange}">${label}</button>`).join('')}</div>
+    <div class="dividend-rsi-plot">
+      <div class="dividend-rsi-axis" aria-hidden="true">${[100,80,50,20,0].map(value => `<span style="top:${y(value)/180*100}%">${value}</span>`).join('')}</div>
+      <svg ${chartReadoutAttributes(points.map((point,i) => ({x:x(i),y:y(point.rsi),label:`${point.date}\n${timeframe} RSI(${period}) ${formatNumber(point.rsi,2)} / 100`})),4,176)} viewBox="0 0 560 180" preserveAspectRatio="none" role="img" aria-label="RSI(${period})${timeframe}折线图，${points[0].date}至${points.at(-1).date}，最新${formatNumber(points.at(-1).rsi,2)}，参考线20和80">
+        ${[100,80,50,20,0].map(value => `<line class="${value === 20 || value === 80 ? 'rsi-reference' : 'rsi-grid'}" x1="0" x2="560" y1="${y(value)}" y2="${y(value)}"/>`).join('')}
+        <path class="rsi-line" d="${path}"/>
+        ${points.map((point,i) => `<circle class="rsi-point${i === points.length-1 ? ' is-latest' : ''}" cx="${x(i)}" cy="${y(point.rsi)}" r="${i === points.length-1 ? 3 : 5}"><title>${point.date} · RSI ${formatNumber(point.rsi,2)}</title></circle>`).join('')}
+      </svg>
+    </div>
+    <div class="dividend-rsi-dates"><span>${points[0].date}</span><span>${points.at(-1).date}</span></div>
+  </figure>`;
+}
+
+export function renderDividendMarketIndicators(indexHistory = [], options = {}) {
+  const headingId = `${options.namespace ?? 'dividend'}-market-indicators-heading`;
+  return `<section class="panel dividend-market-indicators" aria-labelledby="${headingId}">
+    <div class="dividend-buy-decision-heading"><h3 id="${headingId}">${options.signalProfile === 'qqq' ? '价格走势与信号' : '价格走势与 RSI 信号'}</h3><p>${escapeHtml(options.indexName ?? '中证红利')} · ${escapeHtml(options.indexCode ?? '000922')}</p></div>
+    ${renderDividendPriceRsiChart(indexHistory, options)}
+  </section>`;
+}
+
+export const ETF_RSI_INSTRUMENTS = Object.freeze([
+  { code: '159915', name: '创业板 ETF' },
+  { code: '510500', name: '中证500 ETF' },
+]);
+
+export function renderEtfRsiCards(states = {}, options = {}) {
+  return ETF_RSI_INSTRUMENTS.map(({ code, name }) => {
+    const state = states[code] ?? {};
+    return `<article class="panel etf-rsi-card" data-etf-rsi="${code}">
+      <header><h2>${name}</h2><span>${code}</span></header>
+      ${renderDividendRsiStrategy(state.data?.daily ?? [], {
+        ...options, namespace: `etf-${code}`, rsiTimeframe: 'month', unit: '元', decimals: 3,
+        indexStatus: state.status ?? 'snapshot', indexError: state.error,
+        indexSource: state.data?.source ?? 'Tushare fund_daily + fund_adj（前复权）',
+      })}
+    </article>`;
+  }).join('');
+}
+
+export function initEtfRsiPage(root, { snapshots = ETF_RSI_SNAPSHOT, fetcher = fetchJson, location = globalThis.location } = {}) {
+  if (!root) return null;
+  const states = Object.fromEntries(ETF_RSI_INSTRUMENTS.map(({ code }) => [code, { data: snapshots[code], status: 'snapshot' }]));
+  const content = root.querySelector('[data-etf-rsi-content]');
+  const button = root.querySelector('[data-etf-rsi-refresh]');
+  let pending = null;
+  const render = () => { content.innerHTML = renderEtfRsiCards(states); };
+  render();
+  const load = () => {
+    if (pending) return pending;
+    button.disabled = true;
+    button.textContent = '更新中…';
+    pending = Promise.all(ETF_RSI_INSTRUMENTS.map(async ({ code }) => {
+      states[code].status = 'loading';
+      render();
+      try {
+        const payload = await fetcher(buildLocalProxyUrl('/api/etf-rsi-history', { code }, location), 120_000);
+        if (payload?.code !== code || payload.adjustment !== 'qfq' || !Array.isArray(payload.daily) || !payload.daily.length
+            || payload.daily.some(row => !/^\d{4}-\d{2}-\d{2}$/.test(row.date) || !Number.isFinite(row.close) || row.close <= 0)) {
+          throw new Error('返回的ETF数据不完整或标的不匹配');
+        }
+        states[code] = { data: payload, status: 'latest' };
+      } catch (error) {
+        states[code] = { ...states[code], status: 'error', error: error.message || '行情暂不可用' };
+      }
+      render();
+    })).finally(() => { pending = null; button.disabled = false; button.textContent = '刷新数据'; });
+    return pending;
+  };
+  button.addEventListener('click', load);
+  return { load };
+}
+
+export function renderDividendRsiStrategy(indexHistory = [], options = {}) {
+  const monthly = options.rsiTimeframe === 'month';
+  const weekly = options.rsiTimeframe === 'week';
+  const unit = weekly ? '周' : monthly ? '月' : '日';
+  const period = monthly || weekly ? 6 : 14;
+  const timeframe = `${unit}线`;
+  const result = weekly ? calculateDividendWeeklyRsi(indexHistory, options) : monthly ? calculateDividendMonthlyRsi(indexHistory, options) : calculateDividendDailyRsi(indexHistory, options);
+  const ready = result.status === 'ready';
+  const status = options.indexStatus ?? 'snapshot';
+  const headingId = `${options.namespace ?? 'dividend'}${weekly ? '-weekly' : monthly ? '-monthly' : ''}-rsi-strategy-heading`;
+  const label = !ready ? `${timeframe} RSI 待判断` : result.rsi <= 30 ? '超卖区间' : result.rsi >= 70 ? '超买区间' : '中性区间';
+  const badge = status === 'loading' ? '更新中' : status === 'error' ? '更新失败' : ready ? '' : '数据不足';
+  return `<section class="dividend-rsi-strategy" aria-labelledby="${headingId}" data-status="${result.status}" data-rsi-timeframe="${weekly ? 'week' : monthly ? 'month' : 'day'}" id="${headingId}-panel"${options.switchable && options.selectedTimeframe !== (weekly ? 'week' : monthly ? 'month' : 'day') ? ' hidden' : ''}>
+    <div class="dividend-detail-hero"><div>
+      <h4 id="${headingId}" class="dividend-strategy-title"${options.switchable ? ' hidden' : ''}>RSI(${period}) <span class="dividend-strategy-period">${timeframe}</span></h4>
+      <p class="dividend-strategy-verdict">${label}</p>
+      <p class="dividend-strategy-score">RSI(${period}) <strong>${formatNumber(result.rsi, 2)}</strong><span> / 100</span></p>
+      <p class="dividend-detail-date">收盘日 ${result.date ?? '待确认'}${weekly && result.isPartialWeek ? ' · 本周未收盘（动态值）' : monthly && result.isPartialMonth ? ' · 本月未收盘（动态值）' : ''}</p></div>${badge ? `<span class="status-badge">${badge}</span>` : ''}</div>
+    ${ready ? renderDividendRsiChart(result.series, { monthly, weekly, chartKey: headingId }) : `<p class="dividend-bollinger-note" role="status">有效历史${result.count}个${weekly ? '周' : monthly ? '月' : ''}收盘价，至少需要${period + 1}个${weekly ? '周' : monthly ? '月' : ''}收盘价计算${period}次${unit}涨跌。</p>`}
+    <details class="dividend-bollinger-method" data-dividend-disclosure="${monthly ? 'monthly-rsi-method' : 'rsi-method'}"><summary>详情</summary><p class="dividend-bollinger-note">${weekly ? '每周（周一至周日）取最后一个有效交易日的收盘价，当前周采用最新已收盘日线，本周值随后续收盘价变化；缺失周不补值。按周收盘价' : monthly ? '每月取最后一个有效交易日的收盘价，当前月采用最新已收盘日线，本月值随后续收盘价变化；缺失月份不补值。按月收盘价' : '按日收盘价'}计算 RSI(${period})，使用 Wilder 平滑：初始平均涨跌幅取${period}次${unit}涨跌的均值，此后按（前值×${period - 1}＋当期涨跌幅）÷${period}递推。仅采用已收盘日线；RSI≤30为超卖区间，RSI≥70为超买区间，其余为中性区间；无涨跌时记为50。图表虚线位于20和80；区间仅作技术参考。来源：${escapeHtml(options.indexSource ?? 'Tushare指数日线＋已保存历史')}。</p></details>
+    ${status === 'error' ? `<p class="dividend-bollinger-note is-error" role="status">更新失败：${escapeHtml(options.indexError || '行情暂不可用')} ${ready ? '保留本地数据，请以所示数据日期为准。' : '可稍后重新进入本页重试。'}</p>` : ''}
+  </section>`;
 }
 
 export function renderDividendBollingerStrategy(indexHistory = [], options = {}) {
@@ -1567,12 +2002,14 @@ function renderEtfDayCounts(data) {
 export function renderSpDividendIndexView(model, options = {}) {
   const { data, annual, annualError } = model;
   const signal = etfSignalModel(model);
-  const yieldHistory = (data?.records ?? []).map(r => ({ date: r.dates.index, recordDate: r.recordDate, value: r.input?.dividendYield, headline: '' }));
-  if (data?.valuation && !yieldHistory.some(r => r.date === data.valuation.date)) yieldHistory.push({ date: data.valuation.date, value: data.valuation.dividendYield, headline: '' });
-  const detail = renderDividendSignalDetail(signal, { score: model.score, instrument: 'etf', indexName: '南方红利低波50ETF', indexCode: '515450', namespace: 'spdividend', unit: '元', decimals: 3,
+  const yieldHistory = etfDividendYieldHistory(data);
+  if (!yieldHistory.length && data?.valuation) yieldHistory.push({ date: data.valuation.date, value: data.valuation.dividendYield });
+  const detail = renderDividendSignalDetail(signal, { omitCurrentSignal: true, score: model.score, instrument: 'etf', indexName: '南方红利低波50ETF', indexCode: '515450', namespace: 'spdividend', unit: '元', decimals: 3,
     indexSource: data?.source || '已保存ETF日线', indexHistory: hasIncompleteSpHistory(data) ? [] : data?.daily ?? [], yieldHistory,
+    yieldIndexHistory: data?.unadjustedDaily?.length ? data.unadjustedDaily : data?.lastPoint ? [data.lastPoint] : [],
     missingNote: data?.dataQuality?.note || 'ETF日线完整性待核验，暂不生成周线轨道。', indexStatus: options.error || data?.sourceStatus.error ? 'error' : 'snapshot', indexError: options.error || data?.sourceStatus.error });
-  return `<div data-sp-index-view>${renderDividendTaskSummary(null, 'ETF按页面查询更新；尚未配置每日任务')}${detail.replaceAll('dividend-buy-decision-heading', 'spdividend-buy-decision-heading').replaceAll('dividend-yield-strategy-heading', 'spdividend-yield-strategy-heading')}
+  const statusNote = [options.error || data?.sourceStatus.error, data?.dataQuality?.note].filter(Boolean).join('；');
+  return `<div data-sp-index-view>${statusNote ? `<p class="dividend-calendar-note" role="status">${escapeHtml(statusNote)}</p>` : ''}${renderDividendTaskSummary(null, 'ETF按页面查询更新；尚未配置每日任务')}${detail.replaceAll('dividend-buy-decision-heading', 'spdividend-buy-decision-heading').replaceAll('dividend-yield-strategy-heading', 'spdividend-yield-strategy-heading')}
     <details class="dividend-history-disclosure" open><summary>年度收益与历史统计 <span>展开查看长期表现和对照指数</span></summary><div class="dividend-history-body">
     ${annual ? renderDividendAnnualPerformance(annual, { ...options.calendar, namespace: 'spdividend' }) : `<p class="dividend-calendar-empty">${escapeHtml(annualError || '等待ETF历史日线后计算收益与回撤。')}</p>`}${renderEtfDayCounts(data)}</div></details>
     ${renderDrawdownSection(annual, { namespace: 'spdividend', error: annualError })}</div>`;
@@ -1586,14 +2023,14 @@ export function renderSpDividendManagement(model, notice = '', backtest = null) 
     .replaceAll('data-dividend-undo', 'data-sp-undo').replaceAll('data-dividend-reset', 'data-sp-reset')
     .replaceAll('data-dividend-apply', 'data-sp-apply').replaceAll('data-open-dividend-backtest', 'data-sp-backtest')
     .replace('data-dividend-errors', 'data-sp-settings-notice').replaceAll('id="dividend-strategy-heading"', 'id="spdividend-strategy-heading"')
-    .replace('回测使用本次编辑值，无需先保存；“保存并应用到每日测算”会立即重算当前Excel，并更新查看页和后续每日任务。重算前自动备份。', '回测使用本次编辑值，无需先保存；ETF历史评分记录尚待实际采集。现金分红率采用ETF近365天已除息分红口径。');
+    .replace('回测使用本次编辑值，无需先保存；“保存并应用到每日测算”会立即重算当前Excel，并更新查看页和后续每日任务。重算前自动备份。', '回测使用本次编辑值，无需先保存；ETF历史评分记录尚待实际采集。ETF股息率采用近365天已除息分红除以未复权收盘价口径。');
   if (validateDividendStrategy(strategy).length) editor = editor.replaceAll('data-sp-save', 'data-sp-save disabled');
   if (unavailable) editor = editor.replaceAll('data-sp-backtest', 'data-sp-backtest disabled');
   return `<div class="dividend-detail-layout">${editor}<article class="panel dividend-backtest-panel" aria-labelledby="spdividend-backtest-title"><header class="dividend-backtest-heading"><div><h3 id="spdividend-backtest-title" tabindex="-1">策略回测</h3><p class="dividend-backtest-lead">比较不同等级信号之后的ETF表现</p></div><div class="dividend-backtest-controls"><button type="button" class="button-primary" data-sp-backtest${unavailable ? ' disabled' : ''}>读取记录并回测</button></div></header><p class="dividend-backtest-status" data-sp-settings-notice role="status">${escapeHtml(notice || `历史评分记录${data?.records.length ?? 0}条；回测需要实际采集的ETF历史输入。`)}</p>${backtest ? renderDividendBacktest(backtest) : ''}</article>${renderEtfSource(data)}</div>`;
 }
 
 export function renderSpDividendMonitor(data, options = {}) {
-  const checks = [{ label: 'ETF日线', ok: Boolean(data?.daily.length), detail: `${data?.daily.length ?? 0}条` }, { label: 'ETF现金分红率', ok: Boolean(data?.valuation), detail: data?.valuation ? `${formatNumber(data.valuation.dividendYield, 2)}%` : '未取得' }];
+  const checks = [{ label: 'ETF日线', ok: Boolean(data?.daily.length), detail: `${data?.daily.length ?? 0}条` }, { label: 'ETF股息率', ok: Boolean(data?.valuation), detail: data?.valuation ? `${formatNumber(data.valuation.dividendYield, 2)}%` : '未取得' }];
   const payload = { name: '南方红利低波50ETF每日信号', checkedAt: data?.checkedAt ?? '',
     schedule: { label: '尚未配置', graceMinutes: 0 }, current: { source: 'artifact', status: 'unconfirmed', runDate: data?.checkedAt?.slice(0, 10) ?? '', recordedAt: null },
     validation: { ok: checks.every(c => c.ok), checks, dates: { index: data?.valuation?.date, quote: data?.lastPoint?.date }, artifacts: [{ ok: Boolean(data?.daily.length), name: 'ETF行情与分红数据', href: 'data/红利信号/南方红利低波50ETF.json', message: '查询缓存；不作为每日评分执行凭证。' }], warnings: ['尚未配置每日任务；当前行情查询记录不等于每日评分记录。'] }, history: [], boundary: 'ETF数据与中证红利任务独立保存。' };
@@ -1603,14 +2040,17 @@ export function renderSpDividendMonitor(data, options = {}) {
 export function renderDividendSignalDetail(signal, trialOptions = {}) {
   const dailyScore = trialOptions.score ?? (signal ? dividendScoringForSignal(signal) : null);
   const etf = trialOptions.instrument === 'etf';
+  const freshness = !etf && signal ? dividendValuationFreshness(signal.indexDate, trialOptions.indexHistory ?? CSI_DIVIDEND_INDEX_HISTORY, trialOptions.asOf) : null;
   const quality = (dailyScore?.quality ?? []).filter(label => label !== '数据完整')
     .map(label => label === '历史数据试算' ? '历史试算' : label === '本地参考快照' ? '参考快照' : label);
+  if (freshness) quality.push('估值待更新');
   if (signal?.status === 'recalculated' && !quality.includes('历史试算')) quality.push('历史试算');
   const buyDecision = `<section class="panel dividend-buy-decision" aria-labelledby="dividend-buy-decision-heading">
     <div class="dividend-buy-decision-heading"><h3 id="dividend-buy-decision-heading">当前信号</h3><p>${etf ? '南方红利低波50ETF · 515450' : '中证红利 · 000922'}</p></div>
+    ${freshness ? `<p class="task-summary-warning" role="status">${escapeHtml(freshness.message)}</p>` : ''}
     <div class="dividend-buy-strategies">
     <section class="dividend-detail-summary" aria-labelledby="dividend-yield-strategy-heading">
-    <h4 id="dividend-yield-strategy-heading" class="dividend-strategy-title">信号1：${etf ? '现金分红率' : '股息率'} <span class="dividend-strategy-policy">${etf ? '参考评分' : '仅A级买入'}</span></h4>
+    <h4 id="dividend-yield-strategy-heading" class="dividend-strategy-title">信号1：${etf ? 'ETF股息率' : '股息率'} <span class="dividend-strategy-policy">${etf ? '参考评分' : '仅A级买入'}</span></h4>
     ${!signal ? `<div class="dividend-detail-empty">
       <p class="dividend-strategy-verdict">未找到本地最新信号记录</p>
       <p>尚无已保存的红利记录。完成每日信号采集后，再查看评分与指标。</p>
@@ -1624,7 +2064,7 @@ export function renderDividendSignalDetail(signal, trialOptions = {}) {
       ${quality.length ? `<span class="dividend-signal-quality">${escapeHtml(quality.join(' · '))}</span>` : ''}
     </div>
     <div class="dividend-detail-metrics" aria-label="红利信号核心指标">
-      <article><small>${etf ? '近12个月现金分红率' : '股息率2'}</small><strong>${formatNumber(signal.dividendYield2, 2)}%</strong></article>
+      <article><small>${etf ? 'ETF股息率（近12个月）' : '股息率2'}</small><strong>${formatNumber(signal.dividendYield2, 2)}%</strong></article>
       <article><small>10年国债</small><strong>${formatNumber(signal.bond10yYield, 2)}%</strong></article>
       <article><small>股债利差</small><strong>${formatNumber(signal.spread, 2)}个百分点</strong></article>
       <article><small>股债倍数</small><strong>${formatNumber(dailyScore.components.ratio.value, 2)}倍</strong></article>
@@ -1635,13 +2075,13 @@ export function renderDividendSignalDetail(signal, trialOptions = {}) {
       ${signal.recalculatedAt ? `<p>重算时间：${escapeHtml(signal.recalculatedAt)}；使用Excel已保存指标，历史重算不作为当时已发布的每日信号。</p>` : ''}
     </details>`}
     </section>
-    ${renderDividendBollingerStrategy(trialOptions.indexHistory ?? CSI_DIVIDEND_INDEX_HISTORY ?? [], trialOptions)}
     </div>
   </section>`;
-  if (!signal) return `<div class="dividend-detail-layout">${buyDecision}</div>`;
+  if (trialOptions.currentSignalOnly) return `<div class="dividend-detail-layout">${buyDecision}</div>`;
+  if (!signal) return trialOptions.omitCurrentSignal ? '' : `<div class="dividend-detail-layout">${buyDecision}</div>`;
   return `<div class="dividend-detail-layout">
-    ${buyDecision}
-    ${renderDividendYieldChart(trialOptions.yieldHistory ?? CSI_DIVIDEND_YIELD_HISTORY, trialOptions.indexHistory ?? CSI_DIVIDEND_INDEX_HISTORY, { instrument: etf ? 'etf' : 'index', indexName: trialOptions.indexName, indexCode: trialOptions.indexCode })}
+    ${trialOptions.omitCurrentSignal ? '' : buyDecision}
+    ${etf ? '' : renderDividendYieldChart(trialOptions.yieldHistory ?? CSI_DIVIDEND_YIELD_HISTORY, trialOptions.indexHistory ?? CSI_DIVIDEND_INDEX_HISTORY, { indexName: trialOptions.indexName, indexCode: trialOptions.indexCode })}
     <details class="dividend-view-disclosure" data-dividend-disclosure="score-breakdown"><summary>评分拆解 <span>查看两项贡献与公式</span></summary>${renderDividendScorePanel(dailyScore, etf ? 'ETF参考结果' : signal.recalculatedAt ? '当前策略重算结果' : '每日记录结果')}</details>
   </div>`;
 }
@@ -1820,7 +2260,7 @@ export function renderDividendYieldChart(points = [], indexPoints = [], options 
     </article>`;
   }
   const indexRows = (Array.isArray(indexPoints) ? indexPoints : []).map(point => ({ ...point, date: backtestDate(point.date) }))
-    .filter(point => point.date && (etf || point.date >= valid[0].date) && point.date <= valid.at(-1).date);
+    .filter(point => point.date && point.date >= valid[0].date);
   const calendar = [...new Set(indexRows.map(point => point.date))].sort();
   const closes = new Map(indexRows
     .filter(point => point.close != null && Number.isFinite(Number(point.close)) && Number(point.close) > 0)
@@ -1873,7 +2313,7 @@ export function renderDividendYieldChart(points = [], indexPoints = [], options 
     const xAt = date => padding.left + (dates.length === 1 ? plotWidth / 2 : datePositions.get(date) / (dates.length - 1) * plotWidth);
     const yAt = value => padding.top + (yMax - value) / (yMax - yMin) * plotHeight;
     const priceYAt = close => padding.top + (priceMax - close) / (priceMax - priceMin) * plotHeight;
-    const path = valid.map((point, index) => `${index ? 'L' : 'M'}${xAt(point.date).toFixed(2)},${yAt(point.value).toFixed(2)}`).join(' ');
+    const path = valid.map((point, index) => `${index && (!etf || Date.parse(point.date) - Date.parse(valid[index - 1].date) <= 7 * 86400000) ? 'L' : 'M'}${xAt(point.date).toFixed(2)},${yAt(point.value).toFixed(2)}`).join(' ');
     const indexPath = dates.filter(date => closes.has(date)).map((date, index) =>
       `${index ? 'L' : 'M'}${xAt(date).toFixed(2)},${priceYAt(closes.get(date)).toFixed(2)}`).join(' ');
     const tickCount = mobile ? 4 : 6;
@@ -1931,30 +2371,32 @@ export function renderDividendYieldChart(points = [], indexPoints = [], options 
           <path class="dividend-yield-line" d="${path}"></path>
           ${indexPath ? `<path class="dividend-index-line" d="${indexPath}"></path>` : ''}
           <g class="dividend-buy-markers" aria-label="指数线上的A级信号场外假设买入点">${buyMarkers}</g>
-          ${labels.map(date => `<text class="x-label" x="${xAt(date).toFixed(2)}" y="${height - 20}" ${mobile ? 'text-anchor="middle"' : `transform="rotate(-40 ${xAt(date).toFixed(2)} ${height - 20})"`}>${escapeHtml(date.slice(5))}</text>`).join('')}
+          ${labels.map(date => `<text class="x-label" x="${xAt(date).toFixed(2)}" y="${height - 20}" ${mobile ? 'text-anchor="middle"' : `transform="rotate(-40 ${xAt(date).toFixed(2)} ${height - 20})"`}>${escapeHtml(etf ? date.slice(0, 7) : date.slice(5))}</text>`).join('')}
           ${hoverMarkers}
         </svg>`;
   };
+  const freshness = !etf ? dividendValuationFreshness(latest.date, indexPoints, options.asOf) : null;
   const html = `<article class="dividend-yield-chart-card">
     <div class="dividend-yield-chart-head">
-      <div><h3>指数与股息率走势</h3><p>${escapeHtml(valid[0].date)} 至 ${escapeHtml(latest.date)}</p></div>
-      <span>指数 ${escapeHtml(indexCode)} · ${escapeHtml(options.yieldSource ?? (etf ? '现金分红率为实际查询记录，历史未采集部分不补画' : '股息率来自每日信号.xlsx'))}</span>
+      <div><h3>指数与股息率走势</h3><p>${escapeHtml(valid[0].date)} 至 ${escapeHtml(dates.at(-1))} · 指数截至 ${escapeHtml(latestIndexDate || '待验证')} · 股息率截至 ${escapeHtml(latest.date)}</p></div>
+      <span>指数 ${escapeHtml(indexCode)} · ${escapeHtml(options.yieldSource ?? (etf ? '近365天现金分红 ÷ 当日未复权收盘价' : '股息率来自每日信号.xlsx'))}</span>
     </div>
-    <div class="dividend-buy-legend" aria-label="走势与买点图例"><span class="is-index">${escapeHtml(indexName)}（左轴）</span><span class="is-yield">股息率（右轴）</span><span class="is-grade-a">A · 场外假设买入点</span><small>${candidates.length}条A级信号 · ${buysByDate.size}个假设买入日${skippedText ? ` · 未标记：${skippedText}` : ''}</small></div>
-    <p class="dividend-calendar-note">圆点按记录日之后首个交易日收盘价定位，与回测的“（假设）买入日”一致；同一估值日取最早记录。股息率曲线仍按估值日绘制，圆点仅为场外申购的指数参考。</p>
+    ${freshness ? `<p class="task-summary-warning" role="status">${escapeHtml(freshness.message)}</p>` : ''}
+    <div class="dividend-buy-legend" aria-label="走势与买点图例"><span class="is-index">${escapeHtml(indexName)}（左轴）</span><span class="is-yield">股息率（右轴）</span>${etf ? '' : `<span class="is-grade-a">A · 场外假设买入点</span><small>${candidates.length}条A级信号 · ${buysByDate.size}个假设买入日${skippedText ? ` · 未标记：${skippedText}` : ''}</small>`}</div>
+    <p class="dividend-calendar-note">${etf ? 'ETF自身现金分红收益率，非跟踪指数股息率。历史曲线从首条已知分红满365天后计算；缺少分红覆盖或未复权价格的日期留空。' : '圆点按记录日之后首个交易日收盘价定位，与回测的“（假设）买入日”一致；同一估值日取最早记录。股息率曲线仍按估值日绘制，圆点仅为场外申购的指数参考。'}</p>
     ${!prices.length ? '<p class="dividend-index-notice">指数点位暂缺，买点待取得买入日的指数收盘价后显示。</p>' : ''}
     <div class="dividend-yield-chart-layout">
       <div class="dividend-yield-plot">${renderPlot(false)}${renderPlot(true)}</div>
       <aside class="dividend-yield-chart-stats" aria-label="指数与股息率统计">
         <div class="dividend-index-stat"><small>最新指数点位</small><strong>${latestIndexDate ? formatNumber(closes.get(latestIndexDate), etf ? 3 : 2) : '—'}</strong><span>${escapeHtml(latestIndexDate || '待验证')}</span></div>
-        <div><small>最新股息率</small><strong>${formatNumber(latest.value, 2)}%</strong><span>${escapeHtml(latest.date)}</span></div>
+        <div><small>${freshness ? '最近可用股息率' : '最新股息率'}</small><strong>${formatNumber(latest.value, 2)}%</strong><span>${escapeHtml(latest.date)}</span></div>
         <div><small>区间最高</small><strong>${formatNumber(maxPoint.value, 2)}%</strong><span>${escapeHtml(maxPoint.date)}</span></div>
         <div><small>区间最低</small><strong>${formatNumber(minPoint.value, 2)}%</strong><span>${escapeHtml(minPoint.date)}</span></div>
         <div><small>区间均值</small><strong>${formatNumber(average, 2)}%</strong><span>${valid.length} 条记录</span></div>
       </aside>
     </div>
   </article>`;
-  return etf ? html.replaceAll('指数与股息率走势', 'ETF与现金分红率走势').replaceAll('股息率', '现金分红率').replaceAll('最新指数点位', '最新ETF价格').replaceAll('指数（点）', 'ETF（元）').replaceAll(' 点', ' 元').replaceAll('指数 515450', 'ETF 515450') : html;
+  return etf ? html.replaceAll('指数与股息率走势', 'ETF价格与股息率（近12个月）走势').replaceAll('最新指数点位', '最新ETF价格').replaceAll('指数（点）', 'ETF（元）').replaceAll(' 点', ' 元').replaceAll('指数 515450', 'ETF 515450').replaceAll('指数 ', 'ETF ') : html;
 }
 
 function renderYouzhiyouxingTemperatureCard(envelope) {
@@ -1999,7 +2441,7 @@ export function renderNasdaq100Card(envelope) {
     const updatedText = data.updatedText || formatTime(data.updatedAt);
     const percent = value => Number.isFinite(value) ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : '待验证';
     const metric = (label, value) => `<div><small>${label}</small><strong>${value}</strong></div>`;
-    return `<button class="overview-card nasdaq-card is-clickable-card" type="button" data-open-nasdaq-grid aria-label="打开纳斯达克网格策略">
+    return `<button class="overview-card nasdaq-card is-clickable-card" type="button" data-open-nasdaq-grid aria-label="打开QQQ策略">
       <div class="overview-card-head"><span>纳斯达克100指数</span><strong>NASDAQ 100</strong></div>
       <div class="nasdaq-main">
         <small>当前点位</small>
@@ -2021,9 +2463,6 @@ export function renderNasdaq100Card(envelope) {
         <span>PE-TTM：${Number.isFinite(data.peTtm) ? `${data.peTtm.toFixed(1)}倍` : '待验证'} · 近10年分位：${Number.isFinite(data.pePercentile10y) ? `${data.pePercentile10y.toFixed(0)}%` : '待验证'}</span>
         <span>200日均线：${Number.isFinite(data.ma200) ? `${formatNumber(data.ma200, 2)}点` : '待验证'} · 偏离 ${percent(data.ma200DeviationPercent)}</span>
         <span>${escapeHtml(data.marketDate?.slice(0, 4) || '本年')}年内当前回撤：${percent(data.yearDrawdownPercent)}</span>
-        <small>周/月自上周末/上月末收盘计算；均线含当前点位；年内回撤相对本年最高收盘点。</small>
-        <small>${escapeHtml(data.valuationNote || '指数估值数据待验证')}</small>
-        ${data.dailyMetricsNote ? `<small>${escapeHtml(data.dailyMetricsNote)}</small>` : ''}
       </div>
       <span class="source-link">查看网格策略 →</span>
     </button>`;
@@ -2031,11 +2470,18 @@ export function renderNasdaq100Card(envelope) {
   const copy = envelope?.status === 'loading'
     ? '正在读取纳斯达克100指数行情。'
     : envelope?.error || '启动本地代理后读取纳斯达克100指数。';
-  return `<button class="overview-card nasdaq-card is-pending is-clickable-card" type="button" data-open-nasdaq-grid aria-label="打开纳斯达克网格策略">
+  return `<button class="overview-card nasdaq-card is-pending is-clickable-card" type="button" data-open-nasdaq-grid aria-label="打开QQQ策略">
     <div class="overview-card-head"><span>纳斯达克100指数</span><strong>待连接</strong></div>
     <p class="nasdaq-empty">${escapeHtml(copy)}</p>
     <span class="source-link">查看网格策略 →</span>
   </button>`;
+}
+
+export function renderNasdaqSourceDetails(envelope) {
+  const data = envelope?.data;
+  return `<p>周/月自上周末/上月末收盘计算；均线含当前点位；年内回撤相对本年最高收盘点。</p>
+    <p>${escapeHtml(data?.valuationNote || '指数估值数据待验证')}</p>
+    ${data?.dailyMetricsNote ? `<p>${escapeHtml(data.dailyMetricsNote)}</p>` : ''}`;
 }
 
 export function renderNasdaqGridStrategy(envelope, unitAmount) {
@@ -2307,35 +2753,6 @@ function updateRiskMonitor(derived) {
   }
 }
 
-function renderEventCalendar(events = EVENT_CALENDAR) {
-  const list = document.getElementById('event-calendar-list');
-  const count = document.getElementById('event-calendar-count');
-  if (!list || !count) return;
-  const today = new Date().toISOString().slice(0, 10);
-  const sorted = [...events]
-    .filter(event => event && typeof event === 'object')
-    .sort((left, right) => String(left.date).localeCompare(String(right.date)));
-  count.textContent = `${sorted.length} 项`;
-  if (!sorted.length) {
-    list.innerHTML = '<p class="event-calendar-empty">暂无事件。可在 data/市场总览/event-calendar.json 中维护财报、政策、会议、解禁、复核节点等事件。</p>';
-    return;
-  }
-  list.innerHTML = sorted.map(event => {
-    const date = String(event.date ?? '');
-    const isPast = date && date < today;
-    const isToday = date === today;
-    const badge = isToday ? '今日' : isPast ? '已过' : '待跟踪';
-    return `<article class="event-calendar-item ${isToday ? 'is-today' : isPast ? 'is-past' : ''}">
-      <time datetime="${escapeHtml(date)}">${escapeHtml(date || '待定')}</time>
-      <div>
-        <div class="event-calendar-title"><span>${escapeHtml(event.type || '事件')}</span><strong>${escapeHtml(event.title || '未命名事件')}</strong></div>
-        <p>${escapeHtml(event.note || event.scope || '待补充说明')}</p>
-      </div>
-      <b>${badge}</b>
-    </article>`;
-  }).join('');
-}
-
 function detailCard(metric) {
   const status = metricStatus(metric);
   return `<article class="detail-card">
@@ -2374,7 +2791,7 @@ function renderDerived(derived, officialTemperature = { status: 'loading' }, nas
   byId('youzhiyouxing-temperature-card').innerHTML = renderYouzhiyouxingTemperatureCard(officialTemperature);
   byId('dividend-signal-card').innerHTML = renderDividendSignalCard(dividendSignal);
   for (const [id, html] of [
-    ['dividend-signal-detail', () => renderDividendSignalDetail(dividendSignal, dividendTrialOptions)],
+    ['dividend-signal-detail', () => renderDividendSignalDetail(dividendSignal, { ...dividendTrialOptions, omitCurrentSignal: true })],
     ['dividend-management-detail', () => renderDividendManagement(dividendSignal, dividendTrialOptions)],
     ['dividend-management-source', () => renderDividendManagementSource(dividendSignal, dividendTrialOptions.indexHistoryMeta)],
   ]) {
@@ -2392,6 +2809,7 @@ function renderDerived(derived, officialTemperature = { status: 'loading' }, nas
     }) : '';
   }
   byId('nasdaq100-card').innerHTML = renderNasdaq100Card(nasdaq100);
+  byId('nasdaq-source-content').innerHTML = renderNasdaqSourceDetails(nasdaq100);
   const nasdaqCalendar = byId('nasdaq-annual-detail');
   if (!nasdaqCalendar.contains(document.activeElement)) {
     nasdaqCalendar.innerHTML = renderNasdaqAnnualPerformance(nasdaq100, {
@@ -2409,7 +2827,6 @@ function renderDerived(derived, officialTemperature = { status: 'loading' }, nas
     byId('margin-balance-card').innerHTML = renderMarginBalanceCard(derived.margin);
   }
   updateRiskMonitor(derived);
-  renderEventCalendar();
 
   byId('metric-list').innerHTML = derived.metrics.map(metric => {
     const missing = !Number.isFinite(metric.score);
@@ -2662,6 +3079,13 @@ function loadPortfolio(storage) {
   }
 }
 
+const DIVIDEND_PAGE_VIEWS = new Set(['dividend-signal-view', 'dividend-history-view', 'dividend-management-view', 'dividend-task-monitor-view']);
+
+function menuViewFor(viewId) {
+  return DIVIDEND_PAGE_VIEWS.has(viewId) ? 'dividend-management-view'
+    : viewId === 'indicator-signals-view' ? 'dual-index-rotation-strategy' : viewId;
+}
+
 export function resolveTreeNavigation(activeViews, requestedDomain, requestedView = null) {
   const defaults = {
     thermometer: 'market-summary',
@@ -2671,7 +3095,8 @@ export function resolveTreeNavigation(activeViews, requestedDomain, requestedVie
     changelog: 'changelog-view',
   };
   const domain = Object.hasOwn(defaults, requestedDomain) ? requestedDomain : 'thermometer';
-  return { domain, viewId: requestedView ?? activeViews[domain] ?? defaults[domain] };
+  const viewId = requestedView ?? activeViews[domain] ?? defaults[domain];
+  return { domain: DIVIDEND_PAGE_VIEWS.has(viewId) ? 'strategy' : domain, viewId };
 }
 
 export function shouldApplyPortfolioLoad(requestVersion, currentVersion) {
@@ -2679,16 +3104,27 @@ export function shouldApplyPortfolioLoad(requestVersion, currentVersion) {
 }
 
 function startApp() {
+  initFiveYearPlan(document.getElementById('dual-index-rotation-strategy'), CHINEXT_HISTORY);
   initSourceCatalog(document);
+  initEventCalendar({ document, localEvents: EVENT_CALENDAR });
+  const temperatureController=initDividendTemperaturePage(document.getElementById('dividend-temperature-page'),{live:true});
+  const dividendPlanController = initDividendPlan(document.getElementById('dividend-plan'), { onRefresh: () => refreshAlternateDividendInstrument(true) });
+  document.addEventListener('dividend-temperature-refresh',()=>{dividendSignalLoadedAt=0;void refreshDividendSignalFromSource();});
+  initChartReadouts(document);
+  initDividendPriceRsiCharts(document);
   initMonthlyIndexCharts(document);
+  initDividendYearComparisons(document);
   const startup = createStartupScreen();
   let startingUp = true;
   const instrumentStorage = resolveStorage();
+  initRsiChartRanges(document, instrumentStorage);
   let selectedDividendInstrument = dividendInstrument(instrumentStorage.getItem(DIVIDEND_INSTRUMENT_STORAGE_KEY)).id;
   let spData = null;
   let spNotice = '';
   let spError = '';
   let spLoading = false;
+  let spMonthlyQuote = null;
+  let spMonthlyQuoteError = '';
   let spLoadedAt = 0;
   let spBacktest = null;
   let spStrategy = structuredClone(DIVIDEND_DEFAULT_STRATEGY);
@@ -2714,11 +3150,14 @@ function startApp() {
   let dividendTaskRequest = null;
   let dividendTaskLoadedAt = 0;
   let dividendTaskRendered = '';
+  let dividendTaskIndexHistory = CSI_DIVIDEND_INDEX_HISTORY;
   const taskContent = document.getElementById('dividend-task-monitor-content');
   const taskRefreshButton = document.getElementById('refresh-dividend-task');
-  const renderTaskMonitor = () => {
+  const renderTaskMonitor = (indexHistory = dividendTaskIndexHistory) => {
+    dividendTaskIndexHistory = indexHistory;
     if (selectedDividendInstrument !== '000922') return;
-    const signature = JSON.stringify([dividendTaskPayload ? { ...dividendTaskPayload, checkedAt: '' } : null, dividendTaskError]);
+    const freshness = dividendValuationFreshness(dividendTaskPayload?.validation?.dates?.index, indexHistory);
+    const signature = JSON.stringify([freshness, dividendTaskPayload ? { ...dividendTaskPayload, checkedAt: '' } : null, dividendTaskError]);
     if (signature === dividendTaskRendered) {
       const checked = taskContent.querySelector('[data-task-check-time]');
       if (checked && dividendTaskPayload) {
@@ -2732,13 +3171,13 @@ function startApp() {
     const expanded = new Set([...taskContent.querySelectorAll('[data-task-run-id][open]')].map(item => item.dataset.taskRunId));
     const validationOpen = taskContent.querySelector('.task-validation-details')?.open;
     const overviewOpen = taskContent.querySelector('.task-overview-details')?.open;
-    taskContent.innerHTML = renderDividendTaskMonitor(dividendTaskPayload, dividendTaskError);
+    taskContent.innerHTML = renderDividendTaskMonitor(dividendTaskPayload, dividendTaskError, freshness);
     taskContent.querySelectorAll('[data-task-run-id]').forEach(item => { item.open = expanded.has(item.dataset.taskRunId); });
     const validationDetails = taskContent.querySelector('.task-validation-details');
     if (validationDetails) validationDetails.open = Boolean(validationOpen);
     const overviewDetails = taskContent.querySelector('.task-overview-details');
     if (overviewDetails) overviewDetails.open = Boolean(overviewOpen);
-    document.getElementById('dividend-task-summary').innerHTML = renderDividendTaskSummary(dividendTaskPayload, dividendTaskError);
+    document.getElementById('dividend-task-summary').innerHTML = renderDividendTaskSummary(dividendTaskPayload, dividendTaskError, freshness);
   };
   const refreshDividendTaskMonitor = (force = false) => {
     if (selectedDividendInstrument !== '000922') return Promise.resolve();
@@ -2779,7 +3218,7 @@ function startApp() {
   taskRefreshButton.addEventListener('click', () => refreshDividendTaskMonitor(true));
   renderTaskMonitor();
   setInterval(() => {
-    if (!document.hidden && document.querySelector('#dividend-signal-view.is-active, #dividend-task-monitor-view.is-active')) refreshDividendTaskMonitor();
+    if (!document.hidden && document.querySelector('#dividend-signal-view.is-active, #dividend-history-view.is-active, #dividend-task-monitor-view.is-active')) refreshDividendTaskMonitor();
   }, 30_000);
   const monthlyDialog = document.getElementById('dividend-monthly-dialog');
   const monthlyBody = document.getElementById('dividend-monthly-grid');
@@ -2791,6 +3230,8 @@ function startApp() {
   let annualHistoryKey = '';
   const ensureAnnualDividendHistory = async () => {
     const history = state.dividendReturnHistory;
+    if (history.rows.every(row => indexYearPoints(row.daily, row).length
+      || indexYearPoints(state.dividendIndexHistory, row).length)) return;
     const key = `${history.firstDate}:${history.lastDate}`;
     if (annualHistoryKey === key) return;
     annualHistoryKey = key;
@@ -2984,6 +3425,7 @@ function startApp() {
     marketTurnover: { status: 'loading' },
     nasdaqEtf: { status: 'snapshot', data: NASDAQ_ETF_SNAPSHOT },
     dividendSignal: CSI_DIVIDEND_SCORE_PAYLOAD?.latest ? signalFromDividendPayload(CSI_DIVIDEND_SCORE_PAYLOAD) : CSI_DIVIDEND_SIGNAL,
+    dividendSignalError: '',
     dividendPayload: CSI_DIVIDEND_SCORE_PAYLOAD,
     dividendIndexHistory: CSI_DIVIDEND_INDEX_HISTORY ?? [],
     dividendReturnHistory: CSI_DIVIDEND_ANNUAL_PERFORMANCE,
@@ -2995,14 +3437,17 @@ function startApp() {
     fuguiStrategy: { items: [] },
   };
   const storage = resolveStorage();
+  const homeDailyCache = readHomeDailyCache(storage);
+  if (homeDailyCache) for (const key of HOME_DAILY_FIELDS) state[key] = homeDailyCache.state[key];
+  if (!state.nasdaqEtf.data?.daily?.length) state.nasdaqEtf = { status: 'snapshot', data: NASDAQ_ETF_SNAPSHOT };
   let dividendSavedStrategy = readDividendTrial(storage);
   let dividendDraftStrategy = structuredClone(dividendSavedStrategy);
   let dividendStorageNotice = '';
-  let dividendDailySettings = null;
+  let dividendDailySettings = homeDailyCache?.settings ?? null;
   let dividendApplying = false;
   let dividendDraftEdited = false;
   let dividendHasLocalTrial = Boolean(storage.getItem(DIVIDEND_TRIAL_STORAGE_KEY));
-  let dividendDailyNotice = isLocalProxyLocation() ? '正在读取每日策略配置…' : '请通过启动面板保存并应用策略，立即重算Excel和刷新查看页。';
+  let dividendDailyNotice = dividendDailySettings ? '已读取今日保存的策略配置；保存时将核对版本。' : isLocalProxyLocation() ? '正在读取每日策略配置…' : '请通过启动面板保存并应用策略，立即重算Excel和刷新查看页。';
   async function refreshDailyDividendSettings() {
     if (!isLocalProxyLocation()) return;
     try {
@@ -3093,9 +3538,10 @@ function startApp() {
         const view = dividendViewFromData(settings.recalculation.view);
         dividendSignalRequest += 1;
         state.dividendSignal = view.signal;
+        state.dividendSignalError = '';
         state.dividendPayload = view.payload;
         state.dividendYieldHistory = view.yieldHistory;
-        state.dividendIndexHistory = mergeDividendIndexHistory(state.dividendIndexHistory, view.indexHistory);
+        state.dividendIndexHistory = mergeDividendIndexHistory(view.indexHistory, state.dividendIndexHistory);
         state.dividendIndexHistoryMeta = view.indexHistoryMeta ?? state.dividendIndexHistoryMeta;
         dividendSignalLoadedAt = Date.now();
         dividendDailyNotice = `已保存并应用 ${settings.strategy.version}，重算Excel ${settings.recalculation.updatedRows} 条记录；查看页、评分和走势图已同步更新。后续每日任务也使用此策略；重算前文件已备份。`;
@@ -3234,6 +3680,11 @@ function startApp() {
   let fuguiTtmSortMode = 'none';
   let dividendSignalLoadedAt = 0;
   let dividendSignalRequest = 0;
+  let dividendMetricsLoading = false;
+  let dividendMetricsCheckedAt = 0;
+  let dividendMetricsNotice = '';
+  let dividendMetricsError = '';
+  let dividendDailyJob = null;
   let dividendIndexLoadedAt = 0;
   let dividendIndexLoading = false;
   const reportSummaryCache = new Map();
@@ -4455,14 +4906,18 @@ function startApp() {
     render();
     try {
       const result = await loadDividendLiveReturns({ snapshot: state.dividendReturnHistory, baseHistory: state.dividendIndexHistory });
-      state.dividendIndexHistory = result.indexHistory;
+      // A full-history request may finish while the live request is in flight.
+      state.dividendIndexHistory = mergeDividendIndexHistory(state.dividendIndexHistory, result.indexHistory);
       state.dividendReturnHistory = result.history;
+      if (result.monthlyQuote && (!state.dividendMonthlyQuote || result.monthlyQuote.data?.quoteTimestamp >= state.dividendMonthlyQuote.data?.quoteTimestamp)) state.dividendMonthlyQuote = result.monthlyQuote;
+      state.dividendMonthlyQuoteError = result.warnings.join('；');
       state.dividendCalendarLiveState = { status: 'loaded', warnings: result.warnings, fetchedAt: result.fetchedAt };
       for (const row of result.history.rows) dividendMonthlyHistory.delete(dividendMonthKey(row));
       state.dividendIndexStatus = 'loaded';
     } catch (error) {
       state.dividendIndexStatus = 'error';
       state.dividendIndexError = error instanceof Error ? error.message : String(error);
+      state.dividendMonthlyQuoteError = `报价更新失败：${state.dividendIndexError}`;
       state.dividendCalendarLiveState = { ...state.dividendCalendarLiveState, status: 'error', error: state.dividendIndexError };
     } finally {
       dividendIndexLoading = false;
@@ -4472,6 +4927,7 @@ function startApp() {
 
   async function refreshDividendSignalFromSource() {
     if (!isLocalProxyLocation()) return null;
+    if (dividendMetricsLoading) return state.dividendSignal;
     if (Date.now() - dividendSignalLoadedAt < 15_000) return state.dividendSignal;
     dividendSignalLoadedAt = Date.now();
     const request = ++dividendSignalRequest;
@@ -4484,9 +4940,10 @@ function startApp() {
         const view = dividendViewFromData(await response.json());
         if (request !== dividendSignalRequest) return state.dividendSignal;
         state.dividendSignal = view.signal;
+        state.dividendSignalError = dividendMetricsError;
         state.dividendPayload = view.payload;
         state.dividendYieldHistory = view.yieldHistory;
-        state.dividendIndexHistory = mergeDividendIndexHistory(state.dividendIndexHistory, view.indexHistory);
+        state.dividendIndexHistory = mergeDividendIndexHistory(view.indexHistory, state.dividendIndexHistory);
         state.dividendIndexHistoryMeta = view.indexHistoryMeta ?? state.dividendIndexHistoryMeta;
         render();
         return view.signal;
@@ -4507,9 +4964,13 @@ function startApp() {
       if (request !== dividendSignalRequest) return state.dividendSignal;
       state.dividendPayload = signalPayload;
       state.dividendSignal = signal;
+      state.dividendSignalError = dividendMetricsError;
       render();
       return signal;
-    } catch {
+    } catch (error) {
+      if (request !== dividendSignalRequest) return state.dividendSignal;
+      state.dividendSignalError = `股息率与国债更新失败：${error.message ?? error}。${state.dividendSignal ? '保留最近记录，请以各自日期为准。' : '暂无可用记录。'}`;
+      render();
       return null;
     }
   }
@@ -4522,10 +4983,13 @@ function startApp() {
   const render = () => {
     const derived = deriveDashboard(state.snapshot, state.windowYears);
     renderMarketSources(derived);
-    renderDerived(derived, state.youzhiyouxingTemperature, state.nasdaq100, state.dividendSignal, { strategy: dividendDraftStrategy, storageNotice: dividendStorageNotice, yieldHistory: state.dividendYieldHistory, indexHistory: state.dividendIndexHistory, indexStatus: state.dividendIndexStatus, indexError: state.dividendIndexError, indexHistoryMeta: state.dividendIndexHistoryMeta, returnHistory: state.dividendReturnHistory, annualError: state.dividendAnnualHistoryError, calendarLiveState: state.dividendCalendarLiveState, dailyOptions: { ready: Boolean(dividendDailySettings), notice: dividendDailyNotice } });
-    if (document.querySelector('#dividend-signal-view.is-active')) void ensureDividendDrawdown();
+    temperatureController?.setSignal(state.dividendSignal);
+    renderDerived(derived, state.youzhiyouxingTemperature, state.nasdaq100, state.dividendSignal, { strategy: dividendDraftStrategy, storageNotice: dividendStorageNotice, yieldHistory: state.dividendYieldHistory, indexHistory: state.dividendIndexHistory, indexStatus: state.dividendIndexStatus, indexError: state.dividendIndexError, monthlyQuote: state.dividendMonthlyQuote, monthlyQuoteError: state.dividendMonthlyQuoteError, indexHistoryMeta: state.dividendIndexHistoryMeta, returnHistory: state.dividendReturnHistory, annualError: state.dividendAnnualHistoryError, calendarLiveState: state.dividendCalendarLiveState, dailyOptions: { ready: Boolean(dividendDailySettings), notice: dividendDailyNotice } });
+    if (document.querySelector('#dividend-history-view.is-active')) void ensureDividendDrawdown();
     updateDividendParameterValidation();
     renderAlternateDividendInstrument();
+    renderTaskMonitor(state.dividendIndexHistory);
+    document.getElementById('qqq-weekly-rsi').innerHTML = renderQqqWeeklyIndicator(state.nasdaqEtf);
     const grid = renderNasdaqGridStrategy(state.nasdaqEtf, nasdaqGridUnitAmount);
     document.getElementById('nasdaq-grid-reference').textContent = grid.referenceText;
     const gridSummary = document.getElementById('nasdaq-grid-summary');
@@ -4535,8 +4999,95 @@ function startApp() {
     document.querySelectorAll('[data-window]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.window) === state.windowYears)));
   };
 
+  async function refreshDividendMetrics(force = false) {
+    if (!isLocalProxyLocation()) {
+      dividendMetricsNotice = '请通过本地面板启动服务更新股息率与国债；当前显示已保存值。';
+      renderAlternateDividendInstrument();
+      return null;
+    }
+    if (dividendMetricsLoading || !force && Date.now() - dividendMetricsCheckedAt < 15 * 60_000) return state.dividendSignal;
+    dividendMetricsLoading = true;
+    dividendMetricsNotice = '正在通过AKShare采集股息率与国债，完成后保存到现有Excel…';
+    const request = ++dividendSignalRequest;
+    renderAlternateDividendInstrument();
+    try {
+      const response = await fetch('/api/dividend-metrics/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ force }), signal: AbortSignal.timeout(55_000) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+      if (result.metrics?.status !== 'success') throw new Error('采集或Excel保存未得到成功确认');
+      const view = dividendViewFromData(result.view);
+      if (request !== dividendSignalRequest) return state.dividendSignal;
+      state.dividendSignal = view.signal;
+      state.dividendPayload = view.payload;
+      state.dividendYieldHistory = view.yieldHistory;
+      state.dividendIndexHistory = mergeDividendIndexHistory(view.indexHistory, state.dividendIndexHistory);
+      state.dividendIndexHistoryMeta = view.indexHistoryMeta ?? state.dividendIndexHistoryMeta;
+      state.dividendSignalError = '';
+      dividendSignalLoadedAt = Date.now();
+      dividendMetricsCheckedAt = Date.now();
+      dividendMetricsError = '';
+      const stamp = new Date(result.metrics.checkedAt);
+      const checked = Number.isFinite(stamp.getTime()) ? stamp.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false }) : '时间待核对';
+      dividendMetricsNotice = `AKShare · ${result.metrics.message || '已保存到现有Excel'} · 核对时间 ${checked}${result.metrics.cacheHit ? '（15分钟内缓存）' : ''}`;
+      render();
+      return view.signal;
+    } catch (error) {
+      dividendMetricsCheckedAt = Date.now() - 14 * 60_000;
+      dividendMetricsError = `股息率与国债采集／保存失败：${error.message}。保留最近记录及其日期，可点击“刷新数据”重试。`;
+      state.dividendSignalError = dividendMetricsError;
+      dividendMetricsNotice = '';
+      return null;
+    } finally {
+      dividendMetricsLoading = false;
+      renderAlternateDividendInstrument();
+    }
+  }
+
+  function renderCurrentDividendSummary() {
+    const market = calculateDividendPriceRsi(spData?.daily ?? [], { indexCode: '515450', unit: '元',
+      monthlyQuote: spMonthlyQuote, monthlyQuoteError: spMonthlyQuoteError,
+      unadjustedHistory: spData?.unadjustedDaily, distributions: spData?.distributions });
+    renderDividendCurrentSummaryFromStorage(document.getElementById('dividend-current-summary'), dividendPlanController?.getData() ?? { signals: [] },
+      { loading: spLoading, error: spError || spData?.sourceStatus?.error, job: dividendDailyJob, market });
+  }
+  window.addEventListener('dividend-plan-changed', renderCurrentDividendSummary);
+  window.addEventListener('storage', renderCurrentDividendSummary);
+
+  async function readSavedDividendDashboard() {
+    const result = await fetchJson(buildLocalProxyUrl('/api/dividend-dashboard'), requestTimeout());
+    const view = dividendViewFromData(result.view);
+    if (!dividendMetricsLoading) {
+      state.dividendSignal = view.signal;
+      state.dividendPayload = view.payload;
+      state.dividendYieldHistory = view.yieldHistory;
+      state.dividendIndexHistory = mergeDividendIndexHistory(view.indexHistory, state.dividendIndexHistory);
+      state.dividendIndexHistoryMeta = view.indexHistoryMeta ?? state.dividendIndexHistoryMeta;
+      dividendMetricsNotice = result.metrics?.checkedAt ? `AKShare · 已保存到现有Excel · 核对时间 ${result.metrics.checkedAt.replace('T', ' ').slice(0, 19)}` : '显示最近保存的数据';
+      if (result.metrics?.status === 'failed') dividendMetricsError = `股息率与国债更新失败：${result.metrics.error || '请查看任务记录'}`;
+      else if (result.metrics?.status === 'success') dividendMetricsError = '';
+      state.dividendSignalError = dividendMetricsError;
+    }
+    dividendDailyJob = result.job;
+    return normalizeDividendInstrumentData(result.etf, '515450');
+  }
+
   function renderAlternateDividendInstrument() {
     renderInstrumentPickers();
+    dividendPlanController?.setData(spData?.daily ?? SP_DIVIDEND_BOOTSTRAP?.daily ?? [], { loading: spLoading, error: spError || spData?.sourceStatus.error });
+    renderCurrentDividendSummary();
+    const market = document.getElementById('dividend-price-dashboard');
+    const expanded = new Set([...market.querySelectorAll('details[open][data-dividend-disclosure]')].map(node => node.dataset.dividendDisclosure));
+    market.innerHTML = renderDividendMarketIndicators(spData?.daily ?? [], {
+      namespace: 'spdividend', indexName: '南方红利低波50ETF', indexCode: '515450', unit: '元', decimals: 3,
+      csiSignal: state.dividendSignal ?? null, csiSignalError: state.dividendSignalError,
+      csiRefreshNotice: dividendMetricsNotice, csiRefreshing: dividendMetricsLoading,
+      monthlyQuote: spMonthlyQuote, monthlyQuoteError: spMonthlyQuoteError, unadjustedHistory: spData?.unadjustedDaily, distributions: spData?.distributions,
+      indexSource: spData?.source || '已保存ETF前复权日线',
+      indexStatus: spError || spData?.sourceStatus.error ? 'error' : spLoading ? 'loading' : 'snapshot',
+      indexError: spError || spData?.sourceStatus.error,
+    });
+    market.querySelectorAll('[data-dividend-disclosure]').forEach(node => { node.open = expanded.has(node.dataset.dividendDisclosure); });
     if (selectedDividendInstrument === '000922') return;
     const model = spDividendModel(spData, spStrategy, { value: state.dividendSignal?.bond10yYield, date: state.dividendSignal?.bondDate });
     document.querySelector('[data-dividend-alternate-content="view"]').innerHTML = renderSpDividendIndexView(model, { calendar: spCalendar, error: spError, loading: spLoading });
@@ -4547,15 +5098,28 @@ function startApp() {
     document.querySelector('[data-dividend-alternate-content="monitor"]').innerHTML = renderSpDividendMonitor(spData, { error: spError, loading: spLoading });
   }
 
-  async function refreshAlternateDividendInstrument(force = false) {
-    if (spLoading || (!force && Date.now() - spLoadedAt < 60_000)) return;
+  async function refreshAlternateDividendInstrument(force = false, poll = false) {
+    if (spLoading || (!force && !poll && Date.now() - spLoadedAt < 60_000)) return;
     spLoading = true;
     spError = '';
+    spMonthlyQuoteError = '';
     renderAlternateDividendInstrument();
     try {
-      spData = await loadDividendInstrumentData('515450');
+      const [daily, quote] = await Promise.allSettled([
+        !force && isLocalProxyLocation() ? readSavedDividendDashboard() : loadDividendInstrumentData('515450'),
+        isLocalProxyLocation() ? fetchJson(buildLocalProxyUrl('/api/stock-quote', { secid: '1.515450' }), requestTimeout()) : Promise.reject(new Error('请通过本地面板读取参考报价')),
+      ]);
+      if (quote.status === 'fulfilled') {
+        const next = quote.value?.data;
+        if (next?.code !== '515450' || !Number.isFinite(next.price) || next.price <= 0 || !Number.isFinite(next.quoteTimestamp)
+            || next.quoteTimestamp <= 0 || next.quoteTimestamp * 1000 > Date.now() + 60_000) spMonthlyQuoteError = '报价代码、价格或时间无效，保留已有值及时间。';
+        else if (!spMonthlyQuote || next.quoteTimestamp >= spMonthlyQuote.data?.quoteTimestamp) spMonthlyQuote = quote.value;
+        else spMonthlyQuoteError = '报价时间早于上次结果，保留原报价时间。';
+      } else spMonthlyQuoteError = `报价更新失败：${quote.reason.message ?? quote.reason}；保留已有值及时间。`;
+      if (daily.status === 'rejected') throw daily.reason;
+      spData = daily.value;
       spBacktest = null;
-    } catch (error) { spError = `标普指数资料读取失败：${error.message}；保留已核验的资料。`; }
+    } catch (error) { spError = `515450 ETF资料读取失败：${error.message}；保留已核验的资料。`; }
     finally {
       spLoading = false;
       spLoadedAt = Date.now();
@@ -4691,13 +5255,14 @@ function startApp() {
   };
 
   let marketTurnoverLoading = false;
-  let marketTurnoverData = null;
+  let marketTurnoverData = state.marketTurnover.data ?? null;
   const turnoverCard = document.getElementById('market-turnover-card');
+  const turnoverController = initMarketTurnoverCard(turnoverCard, () => state.marketTurnover);
   const loadMarketTurnover = async () => {
     if (marketTurnoverLoading) return;
     marketTurnoverLoading = true;
     state.marketTurnover = { status: 'loading', data: marketTurnoverData };
-    turnoverCard.innerHTML = renderMarketTurnoverCard(state.marketTurnover);
+    turnoverController.render();
     renderMarketSources();
     try {
       if (!isLocalProxyLocation()) throw new Error('请通过本地看板服务读取');
@@ -4710,23 +5275,12 @@ function startApp() {
       state.marketTurnover = { status: 'missing', data: marketTurnoverData, error: error instanceof Error ? error.message : String(error) };
     } finally {
       marketTurnoverLoading = false;
-      turnoverCard.innerHTML = renderMarketTurnoverCard(state.marketTurnover);
+      turnoverController.render();
       renderMarketSources();
     }
   };
-  turnoverCard.addEventListener('input', event => {
-    if (event.target.id !== 'turnover-date-slider' || !marketTurnoverData) return;
-    const { points } = marketTurnoverData;
-    const index = Number(event.target.value);
-    const point = points[index];
-    if (!point) return;
-    const value = `${point.date} · ${formatNumber(point.amount, 2)} 亿元`;
-    document.getElementById('turnover-selected-value').textContent = value;
-    event.target.setAttribute('aria-valuetext', value);
-    const marker = document.getElementById('turnover-selected-point');
-    marker.setAttribute('cx', String(4 + index / Math.max(1, points.length - 1) * 292));
-    marker.setAttribute('cy', String(82 - point.amount / (Math.max(...points.map(row => row.amount)) * 1.05) * 74));
-  });
+  document.getElementById('liquidity-refresh').addEventListener('click', loadMarketTurnover);
+
 
   let nasdaqEtfLoading = false;
   const loadNasdaqEtf = async () => {
@@ -4825,8 +5379,8 @@ function startApp() {
   const readStoredActiveView = () => {
     const [domain, viewId] = String(storage.getItem(ACTIVE_VIEW_STORAGE_KEY) ?? '').split(':');
     if (!domain || !viewId) return null;
-    const button = [...document.querySelectorAll('[data-view]')].find(item => item.dataset.view === viewId);
-    if (!button && !['nasdaq-grid-view', 'dividend-task-monitor-view', 'liquidity-view'].includes(viewId)) return null;
+    const button = [...document.querySelectorAll('[data-view]')].find(item => item.dataset.view === menuViewFor(viewId));
+    if (!button && !['nasdaq-grid-view', 'dividend-task-monitor-view', 'dividend-history-view', 'liquidity-view'].includes(viewId)) return null;
     return { domain: button ? shellForButton(button) : 'thermometer', viewId };
   };
 
@@ -4864,30 +5418,23 @@ function startApp() {
     if (empty) empty.hidden = visibleCount > 0;
   };
 
+  const featuredReaders = [...document.querySelectorAll('[data-featured-author-panel]')]
+    .map(panel => ({ panel, reader: initFeaturedReader(panel) }));
   const applyFeaturedFilter = () => {
     const activeFilter = document.querySelector('.featured-filter-tabs button.is-active')?.dataset.featuredFilter ?? 'all';
-    let visibleCount = 0;
     document.querySelectorAll('[data-featured-filters]').forEach(item => {
       const filters = (item.dataset.featuredFilters ?? '').split(',').map(value => value.trim()).filter(Boolean);
       const deleted = featuredDeletedIds.has(item.dataset.featuredId ?? '');
       const visible = !deleted && (activeFilter === 'all' || filters.includes(activeFilter));
       item.hidden = !visible;
-      if (visible && item.classList.contains('featured-card')) visibleCount += 1;
     });
     document.querySelectorAll('.featured-day').forEach(day => {
       day.hidden = day.querySelectorAll('.featured-card:not([hidden])').length === 0;
     });
-    const empty = document.querySelector('.featured-empty-results');
-    if (empty) empty.hidden = visibleCount > 0;
-  };
-
-  const decodeFeaturedOriginal = encoded => {
-    try {
-      const binary = atob(encoded);
-      const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-      return new TextDecoder().decode(bytes);
-    } catch {
-      return '原文读取失败。';
+    for (const { panel, reader } of featuredReaders) {
+      const empty = panel.querySelector('.featured-empty-results');
+      if (empty) empty.hidden = !!panel.querySelector('.featured-card:not([hidden])');
+      reader.sync();
     }
   };
 
@@ -5412,7 +5959,7 @@ function startApp() {
   };
 
   const setActiveView = viewId => {
-    const button = [...document.querySelectorAll('[data-view]')].find(item => item.dataset.view === (viewId === 'dividend-task-monitor-view' ? 'dividend-signal-view' : viewId));
+    const button = [...document.querySelectorAll('[data-view]')].find(item => item.dataset.view === menuViewFor(viewId));
     const shell = button ? shellForButton(button) : 'thermometer';
     activeViewByShell[shell] = viewId;
     if (button || ['nasdaq-grid-view', 'liquidity-view'].includes(viewId)) storage.setItem(ACTIVE_VIEW_STORAGE_KEY, `${shell}:${viewId}`);
@@ -5423,18 +5970,15 @@ function startApp() {
       else item.removeAttribute('aria-current');
     });
     document.querySelectorAll('.view').forEach(view => view.classList.toggle('is-active', view.id === viewId));
-    pageTitle.textContent = (viewId === 'liquidity-view' ? '资金面日报' : viewId === 'dividend-management-view' ? '股息率回测' : labelForView(button)) || (viewId === 'nasdaq-grid-view' ? '纳斯达克网格策略' : pageTitle.textContent);
-    if (['dividend-signal-view', 'dividend-task-monitor-view'].includes(viewId)) refreshDividendTaskMonitor();
+    pageTitle.textContent = (['dividend-signal-view', 'dividend-history-view', 'dividend-management-view', 'dividend-task-monitor-view'].includes(viewId) ? '红利信号策略' : viewId === 'liquidity-view' ? '资金面日报' : labelForView(button)) || (viewId === 'nasdaq-grid-view' ? 'QQQ策略' : pageTitle.textContent);
+    if (['dividend-signal-view', 'dividend-history-view', 'dividend-task-monitor-view'].includes(viewId)) refreshDividendTaskMonitor();
     if (viewId === 'risk-monitor') { refreshRiskMarginChart(); refreshWindRiskIndicators(); }
+    if (viewId === 'indicator-signals-view') void etfRsiController.load();
     if (viewId === 'liquidity-view') void liquidityController.load();
     if (viewId === 'nasdaq-grid-view' && !startingUp) loadNasdaqEtf();
     if (viewId === 'review-diary-view' && !reviewDiariesLoaded) refreshReviewDiaries();
     if (viewId === 'position-manager') refreshTodoList();
-    if (!startingUp && selectedDividendInstrument === '000922' && ['market-summary', 'dividend-signal-view', 'dividend-management-view'].includes(viewId)) {
-      const refreshed = refreshDividendSignalFromSource();
-      if (viewId === 'dividend-signal-view') void refreshDividendIndexHistory();
-    }
-    if (!startingUp && selectedDividendInstrument === '515450' && ['dividend-signal-view', 'dividend-management-view', 'dividend-task-monitor-view'].includes(viewId)) void refreshAlternateDividendInstrument();
+    if (!startingUp) refreshActiveDividendData();
     if (viewId.startsWith('industry-')) hydrateIndustryReportRows(document.getElementById(viewId));
   };
 
@@ -5448,14 +5992,17 @@ function startApp() {
       const children = group.querySelector('.tree-children');
       if (children) children.hidden = !expanded;
     });
-    marketActions.hidden = ['dividend-management-view', 'dividend-task-monitor-view', 'liquidity-view', 'source-catalog-view'].includes(navigation.viewId) || (targetShell !== 'thermometer' && targetShell !== 'strategy');
+    marketActions.hidden = ['dual-index-rotation-strategy', 'dividend-management-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId) || (targetShell !== 'thermometer' && targetShell !== 'strategy');
     topbar.hidden = targetShell === 'changelog' || navigation.viewId === 'source-catalog-view';
-    notice.hidden = targetShell !== 'thermometer' || navigation.viewId === 'source-catalog-view';
+    notice.hidden = targetShell !== 'thermometer' || ['indicator-signals-view', 'source-catalog-view', 'dividend-signal-view'].includes(navigation.viewId);
     const marketRefreshDetails = document.getElementById('market-refresh-details');
-    marketRefreshDetails.hidden = targetShell !== 'thermometer' || ['dividend-task-monitor-view', 'liquidity-view', 'source-catalog-view'].includes(navigation.viewId);
+    const refreshSlot = document.getElementById(navigation.viewId === 'dividend-history-view'
+      ? 'dividend-history-refresh-slot' : 'market-refresh-default-slot');
+    if (marketRefreshDetails.parentElement !== refreshSlot) refreshSlot.append(marketRefreshDetails);
+    marketRefreshDetails.hidden = targetShell !== 'thermometer' && navigation.viewId !== 'dividend-history-view' || ['dividend-signal-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId);
     marketRefreshDetails.open = navigation.viewId !== 'dividend-signal-view';
-    sidebarFooter.hidden = targetShell !== 'thermometer' || ['dividend-task-monitor-view', 'liquidity-view', 'source-catalog-view'].includes(navigation.viewId);
-    pageEyebrow.hidden = ['liquidity-view', 'source-catalog-view'].includes(navigation.viewId);
+    sidebarFooter.hidden = targetShell !== 'thermometer' || ['dividend-signal-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId);
+    pageEyebrow.hidden = ['liquidity-view', 'source-catalog-view', 'dividend-signal-view', 'dividend-history-view', 'dividend-management-view', 'dividend-task-monitor-view', 'nasdaq-grid-view'].includes(navigation.viewId);
     pageEyebrow.textContent = {
       thermometer: 'MARKET VALUATION MONITOR',
       strategy: 'STRATEGY MENU',
@@ -5471,7 +6018,7 @@ function startApp() {
     const button = event.target.closest('[data-dividend-view]');
     if (!button) return;
     const viewId = button.dataset.dividendView;
-    setShell(viewId === 'dividend-management-view' ? 'strategy' : 'thermometer', viewId);
+    setShell('strategy', viewId);
     window.scrollTo({ top: 0 });
     document.getElementById(viewId)?.querySelector('.dividend-page-nav [aria-current="page"]')?.focus({ preventScroll: true });
   });
@@ -5506,6 +6053,29 @@ function startApp() {
     const item = trackingItems.find(entry => entry.id === button.dataset.trackingId);
     if (item) openReviewDiary(item);
   }));
+  const authorTabs = [...document.querySelectorAll('[data-featured-author]')];
+  function selectFeaturedAuthor(tab) {
+    authorTabs.forEach(button => {
+      const active = button === tab;
+      button.setAttribute('aria-selected', String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    featuredReaders.forEach(({ panel }) => {
+      panel.hidden = panel.dataset.featuredAuthorPanel !== tab.dataset.featuredAuthor;
+    });
+    applyFeaturedFilter();
+  }
+  authorTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectFeaturedAuthor(tab));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? authorTabs.length - 1
+        : (index + (event.key === 'ArrowRight' ? 1 : authorTabs.length - 1)) % authorTabs.length;
+      selectFeaturedAuthor(authorTabs[next]);
+      authorTabs[next].focus();
+    });
+  });
   document.querySelectorAll('.featured-filter-tabs button').forEach(button => button.addEventListener('click', event => {
     document.querySelectorAll('.featured-filter-tabs button').forEach(item => {
       const active = item === event.currentTarget;
@@ -5514,19 +6084,7 @@ function startApp() {
     });
     applyFeaturedFilter();
   }));
-  document.querySelectorAll('.featured-original-toggle').forEach(button => button.addEventListener('click', event => {
-    const toggle = event.currentTarget;
-    const original = toggle.closest('.featured-card-inner')?.querySelector('.featured-original');
-    if (!original) return;
-    const expanded = toggle.getAttribute('aria-expanded') === 'true';
-    if (!expanded && original.dataset.loaded !== 'true') {
-      original.querySelector('pre').textContent = decodeFeaturedOriginal(original.dataset.featuredOriginal ?? '');
-      original.dataset.loaded = 'true';
-    }
-    original.hidden = expanded;
-    toggle.setAttribute('aria-expanded', String(!expanded));
-    toggle.textContent = expanded ? '显示原文' : '收起原文';
-  }));
+  applyFeaturedFilter();
   document.querySelectorAll('.featured-delete').forEach(button => button.addEventListener('click', event => {
     const card = event.currentTarget.closest('.featured-card');
     const featuredId = card?.dataset.featuredId;
@@ -5678,7 +6236,7 @@ function startApp() {
     }
   });
   document.getElementById('dividend-signal-card')?.addEventListener('click', event => {
-    if (event.target.closest('[data-open-dividend-signal]')) setShell('thermometer', 'dividend-signal-view');
+    if (event.target.closest('[data-open-dividend-signal]')) setShell('strategy', 'dividend-signal-view');
   });
   document.getElementById('dividend-management-view')?.addEventListener('click', async event => {
     const button = event.target.closest('[data-open-dividend-source]');
@@ -5694,9 +6252,27 @@ function startApp() {
       button.textContent = '打开信号源（Excel）';
     }
   });
+  const etfRsiController = initEtfRsiPage(document.getElementById('indicator-signals-view'));
+  document.querySelectorAll('[data-rotation-view]').forEach(button => {
+    button.addEventListener('click', () => setShell('strategy', button.dataset.rotationView));
+  });
   const liquidityController = initLiquidityDashboard({ document, openView: view => setShell('thermometer', view) });
   document.getElementById('nasdaq100-card')?.addEventListener('click', event => {
-    if (event.target.closest('[data-open-nasdaq-grid]')) setShell('thermometer', 'nasdaq-grid-view');
+    if (event.target.closest('[data-open-nasdaq-grid]')) setShell('strategy', 'nasdaq-grid-view');
+  });
+  const nasdaqTabStorageKey = 'a-share-market-dashboard:nasdaq-tab:v1';
+  const selectNasdaqTab = selected => {
+    const tab = selected === 'view' ? 'history' : ['signals', 'history', 'strategy', 'monitor'].includes(selected) ? selected : 'signals';
+    document.querySelectorAll('[data-nasdaq-tab]').forEach(button => {
+      if (button.dataset.nasdaqTab === tab) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('[data-nasdaq-panel]').forEach(panel => { panel.hidden = panel.dataset.nasdaqPanel !== tab; });
+    storage.setItem(nasdaqTabStorageKey, tab);
+  };
+  selectNasdaqTab(storage.getItem(nasdaqTabStorageKey));
+  document.querySelectorAll('[data-nasdaq-tab]').forEach(button => {
+    button.addEventListener('click', () => selectNasdaqTab(button.dataset.nasdaqTab));
   });
   document.getElementById('nasdaq-grid-back')?.addEventListener('click', () => {
     setShell('thermometer', 'market-summary');
@@ -5946,12 +6522,12 @@ function startApp() {
     }
   });
   refreshButton.addEventListener('click', () => {
-    refreshLive();
-    loadYouzhiyouxingTemperature();
-    loadNasdaq100();
-    loadNasdaqEtf();
+    if (document.querySelector('#dividend-signal-view.is-active, #dividend-history-view.is-active, #dividend-management-view.is-active')) {
+      void refreshDividendMetrics(true);
+      void refreshAlternateDividendInstrument(true);
+    }
+    void refreshHomeDaily(true);
     refreshTrackingQuotes();
-    loadMarketTurnover();
   });
   fuguiProviderToggle?.addEventListener('click', () => {
     fuguiDataProvider = fuguiDataProvider === 'akshare' ? 'tushare' : 'akshare';
@@ -5975,7 +6551,7 @@ function startApp() {
   const checkEntry = (entry, detail, valid = true) => entry?.status === 'latest' && !valid
     ? { status: 'failed', detail: '返回数据缺少有效数值，请进入面板核对数据来源。' }
     : { status: entry?.status === 'latest' ? 'passed' : entry?.data ? 'warning' : 'failed', detail: entry?.status === 'latest' ? detail : entry?.error || '仅有本地快照，最新数据待验证。' };
-  startup.run([
+  const homeChecks = [
     { id: 'service', label: '本地面板服务', run: async () => {
       if (!isLocalProxyLocation()) throw new Error('请通过“启动面板.command”或“启动面板.cmd”打开本地面板。');
       const health = await fetchJson(buildLocalProxyUrl('/health'), 5_000);
@@ -6010,34 +6586,82 @@ function startApp() {
       await loadMarketTurnover();
       return checkEntry(state.marketTurnover, `Tushare；最近交易日 ${state.marketTurnover.data?.points?.at(-1)?.date || '待确认'}。`);
     } },
-  ]).catch(error => startup.fail(error)).finally(() => {
-    startingUp = false;
-    if (!document.hidden && selectedDividendInstrument === '515450'
-        && document.querySelector('#dividend-signal-view.is-active, #dividend-management-view.is-active, #dividend-task-monitor-view.is-active')) {
-      void refreshAlternateDividendInstrument();
-    } else if (!document.hidden && document.getElementById('dividend-signal-view').classList.contains('is-active')) {
-      if (selectedDividendInstrument === '000922') void refreshDividendIndexHistory();
+  ];
+  let homeRefreshRunning = false;
+  let homeAttemptDay = homeDailyCache?.day ?? '';
+  const refreshHomeDaily = async (force = false, showStartup = false) => {
+    if (homeRefreshRunning || state.busy || (!force && homeAttemptDay === homeRefreshDay())) return;
+    homeRefreshRunning = true;
+    const startedAt = Date.now();
+    homeAttemptDay = homeRefreshDay(startedAt);
+    const outcomes = new Array(homeChecks.length);
+    let finished = 0;
+    const checks = homeChecks.map((check, index) => ({ ...check, run: async report => {
+      try {
+        const result = await check.run(report);
+        outcomes[index] = {id:check.id, label:check.label, ...result};
+        return result;
+      } catch (error) {
+        outcomes[index] = {id:check.id, label:check.label, status:'failed', detail:error.message};
+        throw error;
+      } finally {
+        finished++;
+        if (finished === homeChecks.length) {
+          // Persist only actual completed requests, never a still-pending startup timeout.
+          saveHomeDailyCache(storage, state, outcomes, dividendDailySettings, startedAt);
+          homeRefreshRunning = false;
+        }
+      }
+    }}));
+    await (showStartup ? startup.run(checks) : runStartupChecks(checks)).catch(error => {
+      if (showStartup) startup.fail(error);
+    });
+  };
+  function refreshActiveDividendData() {
+    if (document.hidden) return;
+    if(document.getElementById('dividend-management-view').classList.contains('is-active')) {
+      temperatureController?.setSignal(state.dividendSignal);void temperatureController?.refresh();void refreshDividendSignalFromSource();
     }
+    const priceVisible = document.getElementById('dividend-signal-view').classList.contains('is-active');
+    const signalVisible = priceVisible || document.getElementById('dividend-history-view').classList.contains('is-active');
+    if (signalVisible || (selectedDividendInstrument === '000922' && document.getElementById('dividend-management-view').classList.contains('is-active'))) {
+      void refreshDividendSignalFromSource();
+      if (signalVisible) void refreshDividendIndexHistory();
+    }
+    if (priceVisible || document.getElementById('dividend-management-view').classList.contains('is-active') || selectedDividendInstrument === '515450' && document.querySelector('#dividend-history-view.is-active, #dividend-task-monitor-view.is-active')) {
+      void refreshAlternateDividendInstrument();
+    }
+  }
+  if (homeDailyCache) {
+    startingUp = false;
+    exampleToggle.checked = false;
+    notice.textContent = `今日已刷新（${formatTime(homeDailyCache.savedAt)}），当前显示已保存的数据；缺失与异常标记保留，可手动刷新。`;
+    startup.restore(homeDailyCache.checks);
+    refreshActiveDividendData();
+  } else void refreshHomeDaily(false, true).finally(() => {
+    startingUp = false;
+    refreshActiveDividendData();
   });
-  setInterval(loadMarketTurnover, 300_000);
+  const refreshHomeOnNewDay = () => {
+    if (!document.hidden) void refreshHomeDaily();
+  };
+  setInterval(refreshHomeOnNewDay, 60_000);
+  document.addEventListener('visibilitychange', refreshHomeOnNewDay);
   setInterval(() => {
     if (!document.hidden && document.getElementById('nasdaq-grid-view').classList.contains('is-active')) loadNasdaqEtf();
   }, 60_000);
   setInterval(() => {
-    if (!document.hidden && document.getElementById('dividend-signal-view').classList.contains('is-active')) {
-      if (selectedDividendInstrument === '000922') void refreshDividendIndexHistory(true);
-      else void refreshAlternateDividendInstrument(true);
+    if (!document.hidden && document.getElementById('dividend-management-view').classList.contains('is-active')) void refreshAlternateDividendInstrument(false, true);
+    if (!document.hidden && document.querySelector('#dividend-signal-view.is-active, #dividend-history-view.is-active')) {
+      void refreshDividendIndexHistory(true);
+      if (selectedDividendInstrument === '515450' || document.getElementById('dividend-signal-view').classList.contains('is-active')) void refreshAlternateDividendInstrument(false, true);
     }
   }, 60_000);
   setInterval(() => {
     if (isTradingSession() && state.snapshot.mode === 'live') {
-      refreshLive(['shanghaiHistory', 'csi300History', 'csiAllHistory']);
       refreshTrackingQuotes();
     }
   }, 60_000);
-  setInterval(() => {
-    if (isTradingSession() && state.snapshot.mode === 'live') refreshLive(['market']);
-  }, 300_000);
 }
 
 if (typeof document !== 'undefined') {

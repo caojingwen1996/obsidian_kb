@@ -1,0 +1,11 @@
+{
+  "pendingOpacity": 0.3,
+  "confirmedRemainSolid": true,
+  "manualConfirmationFills": true,
+  "inputUpdatesPendingOnly": true,
+  "crossQuotaColors": true,
+  "skipClearsPending": true,
+  "sellDoesNotCreateBuySegments": true,
+  "narrowLargeQuantityFits": true,
+  "pageErrors": []
+}

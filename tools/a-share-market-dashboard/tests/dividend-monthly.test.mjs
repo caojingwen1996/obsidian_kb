@@ -113,7 +113,7 @@ test('return calendar still supports explicit annual returns with year/month sel
   assert.match(html, /data-dividend-calendar-mode="year" aria-pressed="true"/);
   assert.match(html, /data-dividend-calendar-mode="month" aria-pressed="false"/);
   assert.match(html, /年度收益/);
-  assert.match(html, /年度回撤/);
+  assert.match(html, /年度最大回撤/);
   assert.match(html, /dividend-calendar-years dividend-calendar-grid/);
   assert.doesNotMatch(html, /打开年度数据|dividend-calendar-months/);
 });
@@ -135,7 +135,8 @@ test('annual metric cards display the saved values, periods and statuses without
   assert.match(drawdowns, /data-dividend-calendar-metric="drawdown" aria-pressed="true"/);
   for (const html of [returns, drawdowns]) {
     assert.equal((html.match(/class="dividend-month-card dividend-year-card /g) ?? []).length, 4);
-    assert.match(html, /<time>2026-01-05<\/time> 至 <time>2026-03-03<\/time>/);
+    if (html === returns) assert.match(html, /<time>2026-01-05<\/time> 至 <time>2026-03-03<\/time>/);
+    else { assert.match(html, /回撤日期待核验/); assert.doesNotMatch(html, /<time>/); }
     for (const status of ['年内', '完整年度', '成立首年', '数据不足']) assert.ok(html.includes(status));
     assert.doesNotMatch(html, /NaN|Infinity/);
     assert.doesNotMatch(html, /<table class="dividend-annual-table"/);

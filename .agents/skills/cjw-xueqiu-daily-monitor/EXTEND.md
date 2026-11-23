@@ -13,9 +13,6 @@ Maintain accounts in the following format.
 
 - [enabled] name: 冰冰小美
   url: https://xueqiu.com/u/7143769715
-
-- [enabled] name: 买股票的老木匠
-  url: https://xueqiu.com/u/2573414707
 ```
 
 Rules:
@@ -24,6 +21,20 @@ Rules:
 - `url` must be the Xueqiu homepage URL
 - only `enabled` accounts are included in the daily workflow
 - `note` is optional and for operator context only
+
+## Bilibili Accounts
+
+- [enabled] name: 老木匠内容来源
+  url: https://space.bilibili.com/3546781568731724/dynamic
+  note: 替换原有老木匠雪球抓取账号；仅处理动态或链接文章标题包含“老木匠”的文字资料，保留真实发布者与转述性质。
+
+- [enabled] name: 老木匠直播文字版（牛牛牛233333）
+  url: https://space.bilibili.com/22450804/dynamic
+  note: 第三方直播转录／整理账号；仅处理动态或链接文章标题包含“老木匠”的文字资料，保留实际发布者、动态与文章各自的ID和发布时间。沿用老木匠原文目录及单个任务日志，按实际发布账号独立去重和报告。
+
+“涨知识的小老鼠”（雪球账号 `2573414707`）已移出活动抓取与路由配置；历史原文和日志保留，不再按默认配置抓取。
+
+通过专用 Chrome for Testing / Chromium 的 CDP 访问动态页，展开文字并打开链接文章获取全文，不调用雪球提取器。按动态发布时间筛选目标日期，分别保留动态与文章的 URL、ID 和发布时间；仅视频且无文字稿时报告正文不可得，不将简介当作全文。定时任务的保存路径、日志及仅抓取约定见项目 `.agents/automations/bbxm_daliy_brief.md`。
 
 ## Weibo Accounts
 
@@ -147,8 +158,9 @@ These are operator defaults for this repository. Capture and summary commands mu
   },
   "routes": [
     {"accounts": ["https://xueqiu.com/u/7143769715", "冰冰小美"], "profile": "bbxm"},
-    {"accounts": ["https://xueqiu.com/u/3058599833", "买股票的老木匠"], "profile": "laomujiang"},
-    {"accounts": ["https://xueqiu.com/u/2573414707"], "title_contains": "老木匠", "profile": "laomujiang"}
+    {"accounts": ["https://space.bilibili.com/3546781568731724/dynamic", "老木匠内容来源"], "title_contains": "老木匠", "profile": "laomujiang"},
+    {"accounts": ["https://space.bilibili.com/22450804/dynamic", "老木匠直播文字版（牛牛牛233333）"], "title_contains": "老木匠", "profile": "laomujiang"},
+    {"accounts": ["https://xueqiu.com/u/3058599833", "买股票的老木匠"], "profile": "laomujiang"}
   ]
 }
 ```

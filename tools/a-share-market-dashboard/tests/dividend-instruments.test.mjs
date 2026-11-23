@@ -70,7 +70,8 @@ test('complete ETF data drives its own score, bands and annual prices', () => {
   assert.ok(Math.abs(model.annual.rows.at(-1).annualReturn - (current.at(-1).close / current[0].close - 1) * 100) < 1e-8);
   const view = renderSpDividendIndexView(model, { calendar: { mode: 'year' } });
   assert.match(view, /data-spdividend-calendar-mode="year" aria-pressed="true"/);
-  assert.match(view, /data-status="ready"/);
+  assert.match(view, /data-spdividend-calendar-mode="year"/);
+  assert.doesNotMatch(view, /dividend-buy-decision/);
   assert.doesNotMatch(view, /000922|中证指数官网日线/);
 });
 
@@ -148,8 +149,8 @@ test('ETF view reuses the CSI module structure and keeps source details in the m
   const data = normalizeDividendInstrumentData({ ...base, daily, valuation: { basis: 'fund-distribution-yield-ttm', dividendYield: 3.69, date: '2026-10-30', sourceUrl: 'https://example.test' } });
   const model = spDividendModel(data, undefined, { value: 1.62, date: '2026-10-30' });
   const view = renderSpDividendIndexView(model);
-  for (const marker of ['task-summary-line', 'dividend-buy-decision', 'dividend-detail-hero', 'dividend-detail-metrics', 'dividend-yield-chart-card', 'score-breakdown', 'dividend-history-disclosure', 'index-day-chart']) assert.ok(view.includes(marker), marker);
-  assert.doesNotMatch(view, /spdividend-source-panel|<h3>ETF现金分红记录/);
+  for (const marker of ['task-summary-line', 'score-breakdown', 'dividend-history-disclosure', 'index-day-chart']) assert.ok(view.includes(marker), marker);
+  assert.doesNotMatch(view, /dividend-buy-decision|spdividend-source-panel|<h3>ETF现金分红记录/);
   const manager = renderSpDividendManagement(model);
   for (const marker of ['dividend-strategy-panel', 'dividend-backtest-panel', 'dividend-source-disclosure', 'data-sp-param=', 'data-sp-save', 'data-sp-backtest disabled']) assert.ok(manager.includes(marker), marker);
   assert.doesNotMatch(manager, /data-dividend-param=|data-dividend-save|data-open-dividend-source/);

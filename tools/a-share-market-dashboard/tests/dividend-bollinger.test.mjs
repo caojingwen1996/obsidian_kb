@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { calculateDividendWeeklyBollinger, dividendBollingerPosition, loadDividendBollingerHistory, mergeDividendIndexHistory } from '../src/dividend-bollinger.mjs';
-import { renderDividendBollingerStrategy, renderDividendSignalDetail } from '../src/app.mjs';
+import { renderDividendBollingerStrategy, renderDividendMarketIndicators } from '../src/app.mjs';
 
 const asOf = new Date('2026-06-15T09:00:00Z');
 const localLocation = { protocol: 'http:', hostname: '127.0.0.1', origin: 'http://127.0.0.1:49888' };
@@ -96,13 +96,12 @@ test('live loader requests a full history for 000922 and reports failed or insuf
 });
 
 test('cards retain snapshot values after a failed refresh and work independently of dividend score data', () => {
-  const html = renderDividendSignalDetail(null, { indexHistory: weeklyCloses, asOf, indexStatus: 'error', indexError: 'HTTP 503 <unavailable>' });
+  const html = renderDividendMarketIndicators(weeklyCloses, { asOf, indexStatus: 'error', indexError: 'HTTP 503 <unavailable>' });
   assert.match(html, /data-status="ready"/);
-  assert.match(html, /收盘日 2026-05-22/);
-  assert.match(html, /<small>周线中轨<\/small><strong>10.5<\/strong>/);
-  assert.match(html, /%B /);
+  assert.match(html, /日收盘指数 · 点 · 数据截至 2026-05-22/);
+  assert.match(html, /RSI\(6\)/);
   assert.match(html, /更新失败：HTTP 503 &lt;unavailable&gt;/);
-  assert.match(html, /保留本地数据/);
+  assert.match(html, /保留已有数据/);
   assert.doesNotMatch(html, /数据未接入|NaN|Infinity/);
   const missing = renderDividendBollingerStrategy(weeklyCloses.slice(1), { asOf });
   assert.match(missing, /有效历史仅19周/);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderDividendTaskMonitor, renderDividendTaskSummary, dividendTaskStatus, dividendTaskSteps } from '../src/dividend-task-monitor.mjs';
+import { renderDividendTaskMonitor, renderDividendTaskSummary, dividendTaskStatus, dividendTaskSteps, dividendValuationFreshness } from '../src/dividend-task-monitor.mjs';
 
 function payload() {
   return {
@@ -12,6 +12,13 @@ function payload() {
     boundary: '历史执行过程未记录', errors: [],
   };
 }
+
+test('paused automation shows panel collection mode without a daily schedule claim', () => {
+  const data = payload(); data.current.status = 'paused'; data.schedule = { mode: 'panel', time: '', label: '面板按需更新' };
+  const html = renderDividendTaskMonitor(data);
+  assert.match(html, /已停用/); assert.match(html, /面板按需更新/);
+  assert.doesNotMatch(html, /每天执行，Asia\/Shanghai/);
+});
 
 test('previous-day inputs and legacy provenance remain visible without invented completion times', () => {
   const html = renderDividendTaskMonitor(payload());
@@ -67,4 +74,36 @@ test('missing or malformed source dates show a warning tag without breaking moni
   assert.match(html, /is-missing/);
   assert.match(html, /待核验/);
   assert.match(html, /未取得/);
+});
+
+
+test('freshness compares actual completed price dates without inventing holiday sessions', () => {
+  const asOf = new Date('2026-11-16T02:00:00Z');
+  const history = [{date:'2026-11-13',close:5510.92}, {date:'2026-11-16',close:5500}, {date:'2026-11-17',close:5500}];
+  const stale = dividendValuationFreshness('2026-11-11', history, asOf);
+  assert.equal(stale.referenceDate, '2026-11-13');
+  assert.match(stale.message, /估值待更新/);
+  assert.equal(dividendValuationFreshness('2026-11-13', history, asOf), null);
+  assert.equal(dividendValuationFreshness('2026-11-11', [], asOf), null);
+  assert.equal(dividendValuationFreshness('invalid', history, asOf), null);
+  assert.equal(dividendValuationFreshness('2026-11-13', history, new Date('2026-11-16T08:00:00Z')).referenceDate, '2026-11-16');
+});
+
+test('execution success and stale valuation are disclosed separately without rewriting the receipt', () => {
+  const data = payload(); data.current.status = 'success';
+  const before = structuredClone(data);
+  const freshness = dividendValuationFreshness('2026-10-20', [{date:'2026-10-22',close:100}], new Date('2026-10-23T02:00:00Z'));
+  for (const html of [renderDividendTaskSummary(data, '', freshness), renderDividendTaskMonitor(data, '', freshness)]) {
+    assert.match(html, /执行成功/);
+    assert.match(html, /估值待更新/);
+    assert.match(html, /当前评分沿用旧估值/);
+  }
+  assert.deepEqual(data, before);
+});
+
+test('program monitoring reflects partial source failures and non-trading skips', () => {
+  const run = { source:'execution', status:'partial', steps:{metrics:{status:'failed'},prices:{status:'success'},index:{status:'success'},signals:{status:'success'}} };
+  assert.deepEqual(dividendTaskSteps(run, {}).map(item=>item.state), ['failed','done','failed','failed']);
+  assert.deepEqual(dividendTaskSteps({status:'skipped',steps:{}}, {}).map(item=>item.state), ['pending','pending','pending','pending']);
+  assert.equal(dividendTaskStatus('skipped')[0], '非交易日跳过');
 });

@@ -27,19 +27,25 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 try:
+    from .etf_rsi_data import etf_rsi_history
+    from .akshare_dividend_history import AKShareDividendHistory
     from .lixinger_data import get_nasdaq_valuation
     from .yahoo_data import YahooChartClient, YahooDataError, stock_quote as yahoo_stock_quote, daily_chart_payload, risk_readings as yahoo_risk_readings
     from .shared_market_data import kline_payload, csi_dividend_payload, TushareClientError
     from .dividend_signal_query import DividendSignalQuery, resolve_code
     from .dividend_index_history import refresh_index_history, index_history_metadata
     from .dividend_recalculation import iso_date, number, save_and_recalculate
+    from .dividend_metrics import DividendMetrics
 except ImportError:
+    from etf_rsi_data import etf_rsi_history
+    from akshare_dividend_history import AKShareDividendHistory
     from lixinger_data import get_nasdaq_valuation
     from yahoo_data import YahooChartClient, YahooDataError, stock_quote as yahoo_stock_quote, daily_chart_payload, risk_readings as yahoo_risk_readings
     from shared_market_data import kline_payload, csi_dividend_payload, TushareClientError
     from dividend_signal_query import DividendSignalQuery, resolve_code
     from dividend_index_history import refresh_index_history, index_history_metadata
     from dividend_recalculation import iso_date, number, save_and_recalculate
+    from dividend_metrics import DividendMetrics
 
 
 VENDOR_PYTHON_PATH = Path(__file__).resolve().parents[1] / "vendor" / "python"
@@ -52,7 +58,7 @@ if TUSHARE_CLIENT_PATH.exists() and str(TUSHARE_CLIENT_PATH) not in sys.path:
 TODO_DATA_LOCK = Lock()
 
 ALLOWED_SECIDS = {"1.000001", "1.000300", "1.000985", "0.159941"}
-ALLOWED_INDEX_CODES = {"000300", "000985", "000922"}
+ALLOWED_INDEX_CODES = {"000300", "000985", "000922", "000905", "399006"}
 TENCENT_SYMBOLS = {
     "0.159941": "sz159941",
     "1.000001": "sh000001",
@@ -1320,6 +1326,8 @@ def fetch_index_history(secid, limit=3000, api=None):
 def fetch_dividend_daily(url, source=None):
     query = parse_qs(urlparse(url).query)
     try:
+        if _one(query, "indexCode", "000922") in {"000905", "399006"}:
+            return csi_dividend_payload(_one(query, "startDate"), _one(query, "endDate"), index_code=_one(query, "indexCode"))
         return csi_dividend_payload(_one(query, "startDate"), _one(query, "endDate"))
     except TushareClientError as error:
         raise UpstreamError(error.source) from error
@@ -2559,7 +2567,47 @@ def read_dividend_task_monitor(vault_root):
     # Share validation with the daily runner; reading this endpoint never starts a task.
     dividend_strategy_store()
     module = importlib.import_module("dashboard_dividend_runtime.run_monitor")
-    return module.monitor_payload(Path(vault_root) / DIVIDEND_WORKBOOK_PATH.parent)
+    payload = module.monitor_payload(Path(vault_root) / DIVIDEND_WORKBOOK_PATH.parent)
+    config = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex') / 'automations/automation/automation.toml'
+    try:
+        paused = bool(re.search(r'^status\s*=\s*"PAUSED"', config.read_text(encoding='utf-8'), re.M))
+    except OSError:
+        paused = False
+    daily_dir = Path(vault_root) / DIVIDEND_WORKBOOK_PATH.parent / '每日更新'
+    if (daily_dir / '配置.json').exists() and json.loads((daily_dir / '配置.json').read_text(encoding='utf-8')).get('enabled'):
+        current = json.loads((daily_dir / '状态.json').read_text(encoding='utf-8')) if (daily_dir / '状态.json').exists() else {'status': 'pending', 'runDate': datetime.now().strftime('%Y-%m-%d')}
+        payload['name'] = '红利面板每日更新'
+        payload['schedule'] = {**payload['schedule'], 'time': '09:00', 'label': '每天09:00 · 非交易日跳过', 'mode': 'program'}
+        payload['current'] = {**current, 'source': 'execution'}
+        payload['history'] = [json.loads(path.read_text(encoding='utf-8')) for path in sorted((daily_dir / '运行记录').glob('*.json'), reverse=True)[:30]]
+        checks = [{'label': {'metrics': '股息率与国债保存', 'prices': 'ETF价格更新', 'index': '指数价格更新', 'signals': '策略信号生成'}.get(key, key), 'ok': item.get('status') in ('success', 'updated')} for key, item in current.get('steps', {}).items()]
+        metrics = current.get('steps', {}).get('metrics', {}).get('metrics') or {}
+        payload['validation'] = {**payload['validation'], 'ok': current.get('status') == 'success', 'checks': checks,
+            'recordDate': current.get('runDate'), 'dates': {'index': metrics.get('indexDate'), 'bond': metrics.get('bondDate'), 'quote': current.get('steps', {}).get('prices', {}).get('priceThrough')},
+            'errors': [current['error']] if current.get('error') else [], 'warnings': []}
+        outputs = [('中证红利每日信号.xlsx', 'metrics'), ('评分记录.json', 'metrics'), ('最新信号.md', 'metrics'), ('中证红利指数日线.json', 'index'), ('每日更新/策略信号.json', 'signals')]
+        payload['validation']['artifacts'] = [{'name': name, 'href': '/sources/automations/中证红利信号/' + name,
+            'ok': (daily_dir.parent / name).is_file() and current.get('steps', {}).get(step, {}).get('status') == 'success',
+            'message': '本次更新成功' if current.get('steps', {}).get(step, {}).get('status') == 'success' else '本次未更新，保留已有文件及日期'} for name, step in outputs]
+        payload['errors'] = payload['validation']['errors']
+    elif paused:
+        payload['name'] = '中证红利原每日任务（已停用）'
+        payload['schedule'] = {**payload['schedule'], 'time': '', 'label': '面板按需更新', 'mode': 'panel'}
+        payload['current'] = {**payload['current'], 'status': 'paused', 'stage': '自动任务已停用'}
+    return payload
+
+
+def read_dividend_dashboard(vault_root):
+    """Read atomically saved files only; polling never starts provider requests."""
+    root = Path(vault_root)
+    directory = root / DIVIDEND_WORKBOOK_PATH.parent
+    etf = json.loads((root / 'tools/a-share-market-dashboard/data/红利信号/南方红利低波50ETF.json').read_text(encoding='utf-8-sig'))
+    if etf.get('instrumentId') != '515450' or etf.get('priceBasis') != 'qfq':
+        raise ValueError('ETF缓存身份或复权口径无效')
+    def optional(path):
+        return json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else None
+    return {'view': read_dividend_view_data(root), 'etf': etf, 'metrics': optional(directory / '面板采集状态.json'),
+            'job': optional(directory / '每日更新/状态.json')}
 
 
 def create_server(
@@ -2573,9 +2621,12 @@ def create_server(
     node_executable=None,
     dividend_strategy_path=None,
     dividend_quote_fetcher=None,
+    dividend_history_loader=None,
+    dividend_metrics_loader=None,
 ):
     """Create a loopback-only dashboard server with fixed proxy routes."""
     artifact = Path(dashboard_path or Path(__file__).resolve().parents[1] / "a-share-market-dashboard.html").resolve()
+    akshare_dividend = AKShareDividendHistory(artifact.parent / "data" / "红利信号" / "中证红利AKShare日线.json", loader=dividend_history_loader)
     dividend_query = DividendSignalQuery(artifact.parent, lambda: read_dividend_view_data(artifact.parents[2]),
         **({"fetcher": dividend_quote_fetcher} if dividend_quote_fetcher is not None else {}))
     portfolio_file = Path(
@@ -2584,6 +2635,9 @@ def create_server(
     dividend_settings_file = Path(dividend_strategy_path or artifact.parents[2] / dividend_strategy_store().SETTINGS_RELATIVE_PATH).resolve()
     todo_data_file = (artifact.parent / "data" / "需求清单" / "todo.json").resolve()
     vault_root = artifact.parents[2]
+    metrics_store = dividend_strategy_store()
+    dividend_metrics = DividendMetrics(vault_root, metrics_store, importlib.import_module(metrics_store.__package__ + '.scoring'),
+                                       read_dividend_backtest_data, loader=dividend_metrics_loader)
     review_diary_dir = Path(
         review_diary_dir or vault_root / "workbench" / "journal"
     ).resolve()
@@ -2613,6 +2667,11 @@ def create_server(
         from .liquidity_data import liquidity_snapshot, read_etf_metric
     except ImportError:
         from liquidity_data import liquidity_snapshot, read_etf_metric
+
+    try:
+        from .economic_calendar import economic_calendar
+    except ImportError:
+        from economic_calendar import economic_calendar
 
     class DashboardHandler(BaseHTTPRequestHandler):
         server_version = "AShareDashboard/1.0"
@@ -2878,6 +2937,24 @@ def create_server(
 
         def do_GET(self):
             parsed = urlparse(self.path)
+            if parsed.path == "/api/etf-rsi-history":
+                query = parse_qs(parsed.query, keep_blank_values=True)
+                if set(query) != {"code"} or len(query["code"]) != 1 or query["code"][0] not in {"159915", "510500"}:
+                    return self.send_json(400, {"error": "只支持159915与510500"})
+                try:
+                    return self.send_json(200, etf_rsi_history(query["code"][0]))
+                except Exception:
+                    return self.send_json(503, {"error": "ETF行情更新失败，请稍后重试"})
+            if parsed.path == "/api/economic-calendar":
+                query = parse_qs(parsed.query, keep_blank_values=True)
+                if set(query) - {"month", "country"} or len(query.get("month", [])) != 1 or any(len(v) != 1 for v in query.values()):
+                    return self.send_json(400, {"error": "invalid calendar query"})
+                try:
+                    return self.send_json(200, economic_calendar(query["month"][0], query.get("country", [None])[0]))
+                except ValueError:
+                    return self.send_json(400, {"error": "invalid calendar month or country"})
+                except Exception:
+                    return self.send_json(503, {"error": "财经日历读取失败，请稍后重试；本地事项仍可查看。"})
             if parsed.path in ("/api/risk-indicators", "/api/wind-risk"):
                 if parsed.query:
                     return self.send_json(400, {"error": "只允许读取固定指标"})
@@ -2911,6 +2988,12 @@ def create_server(
                 return self.send_dashboard()
             if parsed.path == "/api/dividend-strategy":
                 return self.send_dividend_strategy()
+            if parsed.path == "/api/dividend-index-history":
+                query = parse_qs(parsed.query, keep_blank_values=True)
+                if set(query) - {"code", "refresh"} or any(len(value) != 1 for value in query.values()) or query.get("code", ["000922"]) != ["000922"] or query.get("refresh", ["0"])[0] not in ("0", "1"):
+                    return self.send_json(400, {"error": "仅支持固定中证红利000922及refresh=0或1"})
+                payload = akshare_dividend.query(force=query.get("refresh") == ["1"])
+                return self.send_json(503 if payload["status"] == "missing" else 200, payload)
             if parsed.path == "/api/dividend-task-monitor":
                 if parsed.query:
                     return self.send_json(400, {"error": "任务监控只允许读取当前固定任务"})
@@ -2918,6 +3001,13 @@ def create_server(
                     return self.send_json(200, read_dividend_task_monitor(vault_root))
                 except (OSError, ValueError, KeyError, TypeError) as error:
                     return self.send_json(422, {"error": f"任务监控读取失败：{error}"})
+            if parsed.path == "/api/dividend-dashboard":
+                if parsed.query:
+                    return self.send_json(400, {"error": "只允许读取固定面板快照"})
+                try:
+                    return self.send_json(200, read_dividend_dashboard(vault_root))
+                except (OSError, ValueError, TypeError, KeyError, IndexError, zipfile.BadZipFile, ET.ParseError) as error:
+                    return self.send_json(422, {"error": f"面板快照读取失败：{error}"})
             if parsed.path == "/api/dividend-view-data":
                 if parsed.query:
                     return self.send_json(400, {"error": "查看页只允许读取当前固定文件"})
@@ -2967,7 +3057,7 @@ def create_server(
                         _one(query, "secid"),
                         _bounded_int(_one(query, "limit", "3000"), 250, 4000),
                     )
-                elif parsed.path == "/api/csindex-performance" and _one(query, "indexCode", "000300") == "000922":
+                elif parsed.path == "/api/csindex-performance" and _one(query, "indexCode", "000300") in {"000922", "000905", "399006"}:
                     payload = fetch_dividend_daily(build_upstream_url(parsed.path, query))
                 elif parsed.path == "/api/stock-lookup":
                     payload = fetch_stock_lookup(_one(query, "name"))
@@ -3047,6 +3137,24 @@ def create_server(
 
         def do_POST(self):
             parsed = urlparse(self.path)
+            if parsed.path == '/api/dividend-metrics/refresh':
+                origin = self.headers.get('Origin', '')
+                port = self.server.server_address[1]
+                if origin and origin not in {f'http://127.0.0.1:{port}', f'http://localhost:{port}'}:
+                    return self.send_json(403, {'error': '请从本地面板更新股息率与国债'})
+                if parsed.query or self.headers.get_content_type() != 'application/json':
+                    return self.send_json(400, {'error': '双指标采集请求格式无效'})
+                try:
+                    request = self.read_todo_item_payload()
+                    if not isinstance(request, dict) or set(request) != {'force'} or not isinstance(request['force'], bool):
+                        raise ValueError('请求只允许force布尔参数')
+                except (ValueError, UnicodeDecodeError) as error:
+                    return self.send_json(400, {'error': str(error)})
+                try:
+                    result = dividend_metrics.refresh(force=request['force'])
+                    return self.send_json(200, {'metrics': result, 'view': dividend_query.query('000922')})
+                except Exception as error:
+                    return self.send_json(502, {'error': str(error), 'metrics': dividend_metrics.status()})
             if parsed.path == "/api/dividend-strategy":
                 return self.save_dividend_strategy()
             if parsed.path == "/api/open-dividend-source":

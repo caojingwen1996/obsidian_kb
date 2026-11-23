@@ -1,0 +1,7 @@
+{
+  "stage": "timeline_api_and_navigation",
+  "reason": "雪球API第二页Runtime.evaluate超时；新页导航超时；已从专用浏览器完整可见列表及Vue精确时间恢复",
+  "recovered": true,
+  "recovery": "dedicated Chrome for Testing CDP; 21 exact timestamps and chronological lower boundary verified",
+  "coverage_until": "2026-11-16T01:30:46.848Z"
+}

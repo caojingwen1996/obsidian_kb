@@ -1,0 +1,941 @@
+{
+  "fetched_at": "2026-11-11T20:19:20.113Z",
+  "url": "https://space.bilibili.com/3546781568731724/dynamic",
+  "title": "买股票的老木匠个人动态-买股票的老木匠动态记录-哔哩哔哩视频",
+  "cards": [
+    {
+      "id": "1269215513805848600",
+      "type": "DYNAMIC_TYPE_DRAW",
+      "basic": {
+        "rid_str": "415117791",
+        "comment_type": 11,
+        "comment_id_str": "415117791",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": true,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "//www.bilibili.com/opus/1269215513805848600",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1794350665",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_BLOCKED",
+          "none": null,
+          "blocked": {
+            "blocked_type": 3,
+            "bg_img": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png"
+            },
+            "icon": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png"
+            },
+            "title": "会员专属阅读专属动态",
+            "hint_message": "加入当前UP主的「18元档包月充电」即可解锁观看",
+            "button": {
+              "icon": "",
+              "text": "18元充电",
+              "jump_url": "https://www.bilibili.com/h5/upower/index?businessId=1269215513805848600&close_view=1&default_level=100&isHideCustom=1&levels=100&mid=3546781568731724&navhide=1&prePage=onlyFansDynMdlBlocked",
+              "handle_type": 2
+            }
+          },
+          "archive": null,
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n18小时前\n会员专属阅读专属动态\n加入当前UP主的「18元档包月充电」即可解锁观看\n18元充电\n转发\n点赞"
+    },
+    {
+      "id": "1268978298461880328",
+      "type": "DYNAMIC_TYPE_DRAW",
+      "basic": {
+        "rid_str": "415053751",
+        "comment_type": 11,
+        "comment_id_str": "415053751",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": true,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "//www.bilibili.com/opus/1268978298461880328",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1794295434",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_BLOCKED",
+          "none": null,
+          "blocked": {
+            "blocked_type": 3,
+            "bg_img": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png"
+            },
+            "icon": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png"
+            },
+            "title": "会员专属阅读专属动态",
+            "hint_message": "加入当前UP主的「18元档包月充电」即可解锁观看",
+            "button": {
+              "icon": "",
+              "text": "18元充电",
+              "jump_url": "https://www.bilibili.com/h5/upower/index?businessId=1268978298461880328&close_view=1&default_level=100&isHideCustom=1&levels=100&mid=3546781568731724&navhide=1&prePage=onlyFansDynMdlBlocked",
+              "handle_type": 2
+            }
+          },
+          "archive": null,
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n2天前\n会员专属阅读专属动态\n加入当前UP主的「18元档包月充电」即可解锁观看\n18元充电\n转发\n点赞"
+    },
+    {
+      "id": "1268854581913190408",
+      "type": "DYNAMIC_TYPE_DRAW",
+      "basic": {
+        "rid_str": "415018717",
+        "comment_type": 11,
+        "comment_id_str": "415018717",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": true,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "//www.bilibili.com/opus/1268854581913190408",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1794266629",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_BLOCKED",
+          "none": null,
+          "blocked": {
+            "blocked_type": 3,
+            "bg_img": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png"
+            },
+            "icon": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png"
+            },
+            "title": "会员专属阅读专属动态",
+            "hint_message": "加入当前UP主的「18元档包月充电」即可解锁观看",
+            "button": {
+              "icon": "",
+              "text": "18元充电",
+              "jump_url": "https://www.bilibili.com/h5/upower/index?businessId=1268854581913190408&close_view=1&default_level=100&isHideCustom=1&levels=100&mid=3546781568731724&navhide=1&prePage=onlyFansDynMdlBlocked",
+              "handle_type": 2
+            }
+          },
+          "archive": null,
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n2天前\n会员专属阅读专属动态\n加入当前UP主的「18元档包月充电」即可解锁观看\n18元充电\n转发\n点赞"
+    },
+    {
+      "id": "1268492821125398530",
+      "type": "DYNAMIC_TYPE_WORD",
+      "basic": {
+        "rid_str": "1268492821125398530",
+        "comment_type": 17,
+        "comment_id_str": "1268492821125398530",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": false,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "//www.bilibili.com/opus/1268492821125398530",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1794182400",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_OPUS",
+          "none": null,
+          "blocked": null,
+          "archive": null,
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": {
+            "jump_url": "//www.bilibili.com/opus/1268492821125398530",
+            "title": "",
+            "summary": {
+              "text": "点击预约按钮，不错过直播",
+              "rich_text_nodes": [
+                {
+                  "text": "点击预约按钮，不错过直播",
+                  "orig_text": "点击预约按钮，不错过直播",
+                  "type": "RICH_TEXT_NODE_TYPE_TEXT",
+                  "jump_url": "",
+                  "icon_url": "",
+                  "icon_name": "",
+                  "rid": "",
+                  "emoji": null,
+                  "goods": null,
+                  "style": null,
+                  "pics": [],
+                  "video": null
+                }
+              ],
+              "paragraphs": [],
+              "has_more": false
+            },
+            "style": 0,
+            "pics": [],
+            "fold_action": [
+              "展开",
+              "收起"
+            ],
+            "paywall": null
+          }
+        },
+        "additional": {
+          "type": "ADDITIONAL_TYPE_RESERVE",
+          "goods": null,
+          "vote": null,
+          "common": null,
+          "match": null,
+          "ugc": null,
+          "reserve": {
+            "title": "直播预约：周三下午 3 点会员直播。",
+            "desc1": {
+              "text": "11-11 15:00 直播",
+              "style": 0,
+              "jump_url": "",
+              "icon_url": "",
+              "visible": false
+            },
+            "desc2": {
+              "text": "836人预约",
+              "style": 0,
+              "jump_url": "",
+              "icon_url": "",
+              "visible": true
+            },
+            "desc3": null,
+            "premiere": null,
+            "badge_text": "",
+            "jump_url": "",
+            "button": {
+              "type": 2,
+              "jump_style": null,
+              "jump_url": "",
+              "check": {
+                "icon_url": "",
+                "text": "已预约",
+                "interactive": null,
+                "bg_style": 0,
+                "toast": "",
+                "disable": 0
+              },
+              "uncheck": {
+                "icon_url": "",
+                "text": "已结束",
+                "interactive": null,
+                "bg_style": 0,
+                "toast": "直播已结束",
+                "disable": 1
+              },
+              "status": 1,
+              "click_type": 0
+            },
+            "rid": 5869402,
+            "reserve_total": 836,
+            "state": 0,
+            "stype": 2,
+            "up_mid": "3546781568731724"
+          },
+          "upower_lottery": null
+        }
+      },
+      "text": "买股票的老木匠\n3天前\n\n点击预约按钮，不错过直播\n\n直播预约：周三下午 3 点会员直播。\n11-11 15:00 直播 836人预约\n已结束\n转发\n12\n39"
+    },
+    {
+      "id": "1268484974183448582",
+      "type": "DYNAMIC_TYPE_DRAW",
+      "basic": {
+        "rid_str": "414913679",
+        "comment_type": 11,
+        "comment_id_str": "414913679",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": true,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "//www.bilibili.com/opus/1268484974183448582",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1794180573",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_BLOCKED",
+          "none": null,
+          "blocked": {
+            "blocked_type": 3,
+            "bg_img": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png"
+            },
+            "icon": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png"
+            },
+            "title": "会员专属阅读专属动态",
+            "hint_message": "加入当前UP主的「18元档包月充电」即可解锁观看",
+            "button": {
+              "icon": "",
+              "text": "18元充电",
+              "jump_url": "https://www.bilibili.com/h5/upower/index?businessId=1268484974183448582&close_view=1&default_level=100&isHideCustom=1&levels=100&mid=3546781568731724&navhide=1&prePage=onlyFansDynMdlBlocked",
+              "handle_type": 2
+            }
+          },
+          "archive": null,
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n3天前\n会员专属阅读专属动态\n加入当前UP主的「18元档包月充电」即可解锁观看\n18元充电\n转发\n点赞"
+    },
+    {
+      "id": "1268173047914823687",
+      "type": "DYNAMIC_TYPE_AV",
+      "basic": {
+        "rid_str": "117578622109411",
+        "comment_type": 1,
+        "comment_id_str": "117578622109411",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": false,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1794107947",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_ARCHIVE",
+          "none": null,
+          "blocked": null,
+          "archive": {
+            "type": 1,
+            "bvid": "BV1BE4x6gEzs",
+            "aid": "117578622109411",
+            "cover": "http://i0.hdslb.com/bfs/archive/079bfc12b1e6e23af6cdad2230663d970a1db04b.png",
+            "jump_url": "//www.bilibili.com/video/BV1BE4x6gEzs",
+            "stat": {
+              "danmaku": "2553",
+              "play": "4716",
+              "vt": ""
+            },
+            "duration_text": "02:14:04",
+            "title": "【直播回放】评书 2026年11月08日08点场",
+            "desc": "",
+            "badge": {
+              "icon_url": "",
+              "text": "直播回放",
+              "bg_color": "#FB7299",
+              "color": "#FFFFFF"
+            },
+            "enable_vt": 0,
+            "disable_preview": 0,
+            "premiere_online": "",
+            "stat_hidden": 0
+          },
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n11月8日 · 投稿了直播回放\n直播回放\n02:14:04\n【直播回放】评书 2026年11月08日08点场\n4716\n2553\n2\n10\n106"
+    },
+    {
+      "id": "1267909104976789525",
+      "type": "DYNAMIC_TYPE_DRAW",
+      "basic": {
+        "rid_str": "414731256",
+        "comment_type": 11,
+        "comment_id_str": "414731256",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": true,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "//www.bilibili.com/opus/1267909104976789525",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1794046493",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_BLOCKED",
+          "none": null,
+          "blocked": {
+            "blocked_type": 3,
+            "bg_img": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png"
+            },
+            "icon": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png"
+            },
+            "title": "会员专属阅读专属动态",
+            "hint_message": "加入当前UP主的「18元档包月充电」即可解锁观看",
+            "button": {
+              "icon": "",
+              "text": "18元充电",
+              "jump_url": "https://www.bilibili.com/h5/upower/index?businessId=1267909104976789525&close_view=1&default_level=100&isHideCustom=1&levels=100&mid=3546781568731724&navhide=1&prePage=onlyFansDynMdlBlocked",
+              "handle_type": 2
+            }
+          },
+          "archive": null,
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n11月7日\n会员专属阅读专属动态\n加入当前UP主的「18元档包月充电」即可解锁观看\n18元充电\n转发\n点赞"
+    },
+    {
+      "id": "1267433222626607113",
+      "type": "DYNAMIC_TYPE_DRAW",
+      "basic": {
+        "rid_str": "414572129",
+        "comment_type": 11,
+        "comment_id_str": "414572129",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": true,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "//www.bilibili.com/opus/1267433222626607113",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1793935693",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_BLOCKED",
+          "none": null,
+          "blocked": {
+            "blocked_type": 3,
+            "bg_img": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png"
+            },
+            "icon": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png"
+            },
+            "title": "会员专属阅读专属动态",
+            "hint_message": "加入当前UP主的「18元档包月充电」即可解锁观看",
+            "button": {
+              "icon": "",
+              "text": "18元充电",
+              "jump_url": "https://www.bilibili.com/h5/upower/index?businessId=1267433222626607113&close_view=1&default_level=100&isHideCustom=1&levels=100&mid=3546781568731724&navhide=1&prePage=onlyFansDynMdlBlocked",
+              "handle_type": 2
+            }
+          },
+          "archive": null,
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n11月6日\n会员专属阅读专属动态\n加入当前UP主的「18元档包月充电」即可解锁观看\n18元充电\n转发\n点赞"
+    },
+    {
+      "id": "1267211224359108612",
+      "type": "DYNAMIC_TYPE_AV",
+      "basic": {
+        "rid_str": "117563941978247",
+        "comment_type": 1,
+        "comment_id_str": "117563941978247",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": false,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1793884005",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_ARCHIVE",
+          "none": null,
+          "blocked": null,
+          "archive": {
+            "type": 1,
+            "bvid": "BV1fw4b6mEbS",
+            "aid": "117563941978247",
+            "cover": "http://i0.hdslb.com/bfs/archive/079bfc12b1e6e23af6cdad2230663d970a1db04b.png",
+            "jump_url": "//www.bilibili.com/video/BV1fw4b6mEbS",
+            "stat": {
+              "danmaku": "4032",
+              "play": "5211",
+              "vt": ""
+            },
+            "duration_text": "02:04:40",
+            "title": "【直播回放】评书 2026年11月05日18点场",
+            "desc": "",
+            "badge": {
+              "icon_url": "",
+              "text": "直播回放",
+              "bg_color": "#FB7299",
+              "color": "#FFFFFF"
+            },
+            "enable_vt": 0,
+            "disable_preview": 0,
+            "premiere_online": "",
+            "stat_hidden": 0
+          },
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n11月5日 · 投稿了直播回放\n直播回放\n02:04:40\n【直播回放】评书 2026年11月05日18点场\n5211\n4032\n1\n24\n137"
+    },
+    {
+      "id": "1267141633000865841",
+      "type": "DYNAMIC_TYPE_DRAW",
+      "basic": {
+        "rid_str": "414481634",
+        "comment_type": 11,
+        "comment_id_str": "414481634",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": true,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "//www.bilibili.com/opus/1267141633000865841",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1793867802",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_BLOCKED",
+          "none": null,
+          "blocked": {
+            "blocked_type": 3,
+            "bg_img": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png"
+            },
+            "icon": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png"
+            },
+            "title": "会员专属阅读专属动态",
+            "hint_message": "加入当前UP主的「18元档包月充电」即可解锁观看",
+            "button": {
+              "icon": "",
+              "text": "18元充电",
+              "jump_url": "https://www.bilibili.com/h5/upower/index?businessId=1267141633000865841&close_view=1&default_level=100&isHideCustom=1&levels=100&mid=3546781568731724&navhide=1&prePage=onlyFansDynMdlBlocked",
+              "handle_type": 2
+            }
+          },
+          "archive": null,
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n11月5日\n会员专属阅读专属动态\n加入当前UP主的「18元档包月充电」即可解锁观看\n18元充电\n转发\n点赞"
+    },
+    {
+      "id": "1267078917893652500",
+      "type": "DYNAMIC_TYPE_DRAW",
+      "basic": {
+        "rid_str": "414461911",
+        "comment_type": 11,
+        "comment_id_str": "414461911",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": true,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "//www.bilibili.com/opus/1267078917893652500",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1793853200",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_BLOCKED",
+          "none": null,
+          "blocked": {
+            "blocked_type": 3,
+            "bg_img": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png"
+            },
+            "icon": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png"
+            },
+            "title": "会员专属阅读专属动态",
+            "hint_message": "加入当前UP主的「18元档包月充电」即可解锁观看",
+            "button": {
+              "icon": "",
+              "text": "18元充电",
+              "jump_url": "https://www.bilibili.com/h5/upower/index?businessId=1267078917893652500&close_view=1&default_level=100&isHideCustom=1&levels=100&mid=3546781568731724&navhide=1&prePage=onlyFansDynMdlBlocked",
+              "handle_type": 2
+            }
+          },
+          "archive": null,
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n11月5日\n会员专属阅读专属动态\n加入当前UP主的「18元档包月充电」即可解锁观看\n18元充电\n转发\n点赞"
+    },
+    {
+      "id": "1267042049868169224",
+      "type": "DYNAMIC_TYPE_DRAW",
+      "basic": {
+        "rid_str": "414452256",
+        "comment_type": 11,
+        "comment_id_str": "414452256",
+        "like_icon": {
+          "id": "0",
+          "start_url": "",
+          "action_url": "",
+          "end_url": ""
+        },
+        "in_audit": false,
+        "is_only_fans": true,
+        "editable": false,
+        "open_app_extra": "",
+        "jump_url": "//www.bilibili.com/opus/1267042049868169224",
+        "aigc": false
+      },
+      "author": {
+        "mid": 3546781568731724,
+        "name": "买股票的老木匠",
+        "pub_ts": "1793844616",
+        "is_top": false
+      },
+      "dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_BLOCKED",
+          "none": null,
+          "blocked": {
+            "blocked_type": 3,
+            "bg_img": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/SKx66iAKxP.png"
+            },
+            "icon": {
+              "img_day": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png",
+              "img_dark": "https://i0.hdslb.com/bfs/activity-plat/static/20240603/3b3c5705bda98d50983f6f47df360fef/ZA8c60qRzh.png"
+            },
+            "title": "会员专属阅读专属动态",
+            "hint_message": "加入当前UP主的「18元档包月充电」即可解锁观看",
+            "button": {
+              "icon": "",
+              "text": "18元充电",
+              "jump_url": "https://www.bilibili.com/h5/upower/index?businessId=1267042049868169224&close_view=1&default_level=100&isHideCustom=1&levels=100&mid=3546781568731724&navhide=1&prePage=onlyFansDynMdlBlocked",
+              "handle_type": 2
+            }
+          },
+          "archive": null,
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "text": "买股票的老木匠\n11月5日\n会员专属阅读专属动态\n加入当前UP主的「18元档包月充电」即可解锁观看\n18元充电\n转发\n点赞"
+    }
+  ]
+}

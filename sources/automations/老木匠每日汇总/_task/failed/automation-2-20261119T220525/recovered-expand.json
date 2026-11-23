@@ -1,0 +1,7 @@
+{
+  "stage": "expand_dynamic",
+  "error": "首轮展开控件在可见性检查后定位超时",
+  "recovered": true,
+  "recovery": "重载专用浏览器动态页后读取卡片和Vue元数据，12条精确发布时间跨过日期下界",
+  "coverage_until": "2026-11-19T14:06:33.506Z"
+}

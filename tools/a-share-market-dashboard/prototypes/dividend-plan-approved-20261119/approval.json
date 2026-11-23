@@ -1,0 +1,33 @@
+{
+  "status": "user-approved-design",
+  "approvedAt": "2026-11-19T17:47:32.824718+08:00",
+  "request": "保留这一版本设计",
+  "referenceScope": "用户截图确认年度四项指标和额度条外观；保留此前已确认的交互规则。",
+  "implementationStatus": "prototype-only",
+  "files": {
+    "fragment.html": {
+      "source": "/Users/cjw/.codex/visualizations/2026/11/19/01a1f14d-dbee-73e2-837a-ee5b057f3858/dividend-plan-preview.html",
+      "sha256": "e9244cd6d48c70e904fceadb4325f085c3949b0e5794317171b6b27d284e6f4f"
+    },
+    "reference.png": {
+      "source": "/var/folders/hh/5jrmgmsx377fsl_56cz7q13w0000gn/T/codex-clipboard-ab91b48c-4647-44a9-a92f-b937c2f19f22.png",
+      "sha256": "24ebfa557e0d80a9d5bf1b81d0a2e95ad97c9ff4480ef9ae75e63b94a13efa89"
+    },
+    "pending-desktop.png": {
+      "source": "/Users/cjw/.codex/visualizations/2026/11/19/01a1f14d-dbee-73e2-837a-ee5b057f3858/dividend-pending-1060.png",
+      "sha256": "959ad978bff421e1488ffcf48b0ccdee8c64cf6caede118726417152c1d5c7df"
+    },
+    "pending-mobile.png": {
+      "source": "/Users/cjw/.codex/visualizations/2026/11/19/01a1f14d-dbee-73e2-837a-ee5b057f3858/dividend-pending-390.png",
+      "sha256": "aeac3f043a9ef2720c17e6536cf540e65f358459afdf4ff864d1bc607d8138e2"
+    },
+    "verification-pending.json": {
+      "source": "/Users/cjw/.codex/visualizations/2026/11/19/01a1f14d-dbee-73e2-837a-ee5b057f3858/dividend-pending-verification.json",
+      "sha256": "e77f98aacf0620c9c8dd36113fff89905362d18e374ba365cf2a0fe8d815274d"
+    },
+    "verification-actions.json": {
+      "source": "/Users/cjw/.codex/visualizations/2026/11/19/01a1f14d-dbee-73e2-837a-ee5b057f3858/dividend-plan-preview-verification.json",
+      "sha256": "8017295cc4aab724c07def8df104e967832b6a04f9a255e1e8a365b2c19da413"
+    }
+  }
+}

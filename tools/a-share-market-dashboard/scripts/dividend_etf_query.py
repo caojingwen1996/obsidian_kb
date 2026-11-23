@@ -1,6 +1,7 @@
 """515450 ETF prices and trailing cash distributions, separate from its index."""
 from copy import deepcopy
 from datetime import datetime, time, timedelta
+import fcntl
 import json
 import re
 from threading import Lock
@@ -108,7 +109,12 @@ class DividendEtfQuery:
         self.cached, self.expires = None, 0
 
     def query(self):
-        with self.lock:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.lock, self.path.with_suffix('.lock').open('a', encoding='utf-8') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            fingerprint = self.path.stat().st_mtime_ns if self.path.exists() else None
+            if fingerprint != getattr(self, 'fingerprint', None):
+                self.cached = None
             if self.cached is not None and monotonic() < self.expires:
                 return deepcopy(self.cached)
             now = datetime.now(SHANGHAI)
@@ -125,17 +131,23 @@ class DividendEtfQuery:
             try:
                 prices = self.price_loader("qfq", now)
                 raw = self.price_loader("none", now)
+                prices = validated_prices(list(prices.values()), now)
+                validated_prices(list(raw.values()), now)
                 last_day = max(prices)
+                if last_day < max((point['date'] for point in original.get('daily', [])), default=''):
+                    raise ValueError("ETF来源日期倒退，保留原价格与日期")
                 if last_day not in raw:
                     raise ValueError("ETF复权与未复权收盘日期不一致")
                 # Replace the entire adjusted series; old cached scales must not be merged.
                 result.update(daily=[prices[day] for day in sorted(prices)],
+                              unadjustedDaily=[raw[day] for day in sorted(raw)],
+                              unadjustedPriceBasis="unadjusted-close",
                               lastPoint={**raw[last_day], "instrumentId": CODE, "kind": "etf-close"},
                               historyCoverage="available-history", fetchedAt=stamp, checkedAt=stamp,
                               source="Tushare fund_daily + fund_adj via tushare-data", sourceUrl=SOURCE_URL)
                 result["sourceStatus"] = {"status": "updated", "lastAttemptAt": stamp,
                     "daily": f"已读取{len(prices)}条ETF前复权日线；最新收盘{last_day}。",
-                    "task": "查看本页时每分钟查询，服务缓存60秒；未配置独立定时任务。"}
+                    "task": "每天北京时间09:00后台更新，非交易日跳过；页面每分钟读取保存结果，支持手动刷新。"}
             except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
                 result["sourceStatus"] = {**result.get("sourceStatus", {}),
                     "status": "cached" if original.get("daily") else "missing", "lastAttemptAt": stamp,
@@ -156,4 +168,5 @@ class DividendEtfQuery:
             if result.get("daily"):
                 save_snapshot(self.path, result, backup_name="南方ETF接入前.json")
             self.cached, self.expires = deepcopy(result), monotonic() + 60
+            self.fingerprint = self.path.stat().st_mtime_ns if self.path.exists() else None
             return result

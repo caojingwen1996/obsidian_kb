@@ -1,0 +1,25 @@
+{
+  "fetched_at": "2026-11-11T22:12:48.603Z",
+  "title": "验证码_哔哩哔哩",
+  "url": "https://www.bilibili.com/opus/1269215513805848600",
+  "text": "请在下图依次点击,看不清可刷新\n确定\n关闭验证\n刷新验证",
+  "links": [],
+  "expand": [
+    {
+      "text": "关闭验证",
+      "cls": "geetest_close_0e5a1460 geetest_close"
+    },
+    {
+      "text": "刷新验证",
+      "cls": "geetest_refresh_0e5a1460 geetest_refresh"
+    },
+    {
+      "text": "视觉障碍",
+      "cls": "geetest_voice_0e5a1460 geetest_voice geetest_hide"
+    },
+    {
+      "text": "返回",
+      "cls": "geetest_back_0e5a1460 geetest_back geetest_hide"
+    }
+  ]
+}

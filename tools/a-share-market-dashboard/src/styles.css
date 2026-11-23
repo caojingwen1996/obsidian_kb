@@ -384,7 +384,7 @@ button.nasdaq-card { width: 100%; border-top: 0; border-right: 0; border-bottom:
 .dividend-strategy-score { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .dividend-strategy-score strong { margin-left: 6px; color: var(--ink); font-size: 24px; font-variant-numeric: tabular-nums; }
 .dividend-strategy-score span { font-size: 11px; }
-.dividend-bollinger-strategy .dividend-strategy-verdict { color: #667781; font-size: 18px; }
+:is(.dividend-bollinger-strategy, .dividend-rsi-strategy) .dividend-strategy-verdict { color: #667781; font-size: 18px; }
 .dividend-bollinger-note { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
 .dividend-bollinger-note.is-error { color: #914127; }
 .dividend-detail-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -726,38 +726,38 @@ button.nasdaq-card { width: 100%; border-top: 0; border-right: 0; border-bottom:
 
 /* The signal reader shares the management page's quiet, progressive hierarchy. */
 .market-refresh-details > summary { display: none; }
-.main-content:has(#dividend-signal-view.is-active) .topbar .eyebrow,
-.main-content:has(#dividend-signal-view.is-active) #fugui-provider-toggle { display: none; }
-.main-content:has(#dividend-signal-view.is-active) .market-refresh-details { margin-bottom: 14px; font-size: 12px; color: #53616c; }
-.main-content:has(#dividend-signal-view.is-active) .market-refresh-details > summary { display: list-item; cursor: pointer; padding: 10px 0; }
+.main-content:has(:is(#dividend-signal-view, #dividend-history-view).is-active) .topbar .eyebrow,
+.main-content:has(:is(#dividend-signal-view, #dividend-history-view).is-active) #fugui-provider-toggle { display: none; }
+.main-content:has(:is(#dividend-signal-view, #dividend-history-view).is-active) .market-refresh-details { margin-bottom: 14px; font-size: 12px; color: #53616c; }
+.main-content:has(:is(#dividend-signal-view, #dividend-history-view).is-active) .market-refresh-details > summary { display: list-item; cursor: pointer; padding: 10px 0; }
 .market-refresh-details > summary span { margin-left: 12px; font-size: 11px; }
-.main-content:has(#dividend-signal-view.is-active) .market-refresh-details .notice { margin: 0 0 10px; border-left: 0; border-radius: 6px; }
-#dividend-signal-view { --signal-muted: #53616c; }
-#dividend-signal-view ::selection { background: #dbe8fa; color: var(--ink); }
-#dividend-signal-view .panel { box-shadow: none; }
-#dividend-signal-view .dividend-buy-decision { padding: 24px 28px; border: 0; }
-#dividend-signal-view .dividend-buy-decision-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 0 0 22px; }
-#dividend-signal-view .dividend-buy-decision-heading h3 { margin: 0; font-size: 17px; }
-#dividend-signal-view .dividend-buy-decision-heading p { margin: 0; color: var(--signal-muted); font-size: 12px; }
-#dividend-signal-view .dividend-buy-strategies { gap: 28px; }
-#dividend-signal-view .dividend-buy-strategies > section { padding: 0; border: 0; border-radius: 0; }
-#dividend-signal-view .dividend-buy-strategies > section + section { border-left: 1px solid var(--line); padding-left: 28px; }
-#dividend-signal-view .dividend-strategy-title { margin: 0 0 14px; color: var(--signal-muted); font-size: 14px; font-weight: 600; }
+.main-content:has(:is(#dividend-signal-view, #dividend-history-view).is-active) .market-refresh-details .notice { margin: 0 0 10px; border-left: 0; border-radius: 6px; }
+:is(#dividend-signal-view, #dividend-history-view) { --signal-muted: #53616c; }
+:is(#dividend-signal-view, #dividend-history-view) ::selection { background: #dbe8fa; color: var(--ink); }
+:is(#dividend-signal-view, #dividend-history-view) .panel { box-shadow: none; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-buy-decision { padding: 24px 28px; border: 0; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-buy-decision-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 0 0 22px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-buy-decision-heading h3 { margin: 0; font-size: 17px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-buy-decision-heading p { margin: 0; color: var(--signal-muted); font-size: 12px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-buy-strategies { gap: 28px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-buy-strategies > section { padding: 0; border: 0; border-radius: 0; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-buy-strategies > section + section { border-left: 1px solid var(--line); padding-left: 28px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-strategy-title { margin: 0 0 14px; color: var(--signal-muted); font-size: 14px; font-weight: 600; }
 .dividend-strategy-policy { margin-left: 12px; font-size: 12px; font-weight: 400; white-space: nowrap; }
-#dividend-signal-view .dividend-strategy-verdict { margin: 0; color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1.5; }
-#dividend-signal-view .dividend-strategy-score { margin-top: 10px; color: var(--signal-muted); font-size: 12px; }
-#dividend-signal-view .dividend-strategy-score strong { font-size: 23px; }
-#dividend-signal-view .dividend-detail-date { margin: 8px 0 0; color: var(--signal-muted); font-size: 13px; line-height: 1.7; }
-#dividend-signal-view .dividend-detail-hero { flex-direction: row; align-items: flex-start; gap: 12px; }
-#dividend-signal-view .dividend-signal-quality { color: #775326; font-size: 12px; line-height: 1.7; text-align: right; max-width: 14ch; }
-#dividend-signal-view .status-badge { background: #eef2f5; color: #53616c; }
-#dividend-signal-view .status-badge.is-latest { background: #e9f3ef; color: #28624e; }
-#dividend-signal-view .dividend-detail-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; margin-top: 18px; padding-top: 18px; }
-#dividend-signal-view .dividend-detail-metrics article { padding: 0; border: 0; }
-#dividend-signal-view .dividend-detail-metrics small { color: var(--signal-muted); font-size: 13px; font-weight: 400; }
-#dividend-signal-view .dividend-detail-metrics strong { margin: 6px 0; font-size: 18px; }
-#dividend-signal-view .dividend-bollinger-strategy .dividend-detail-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-#dividend-signal-view .dividend-bollinger-strategy .dividend-detail-metrics strong { font-size: 15px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-strategy-verdict { margin: 0; color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1.5; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-strategy-score { margin-top: 10px; color: var(--signal-muted); font-size: 12px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-strategy-score strong { font-size: 23px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-detail-date { margin: 8px 0 0; color: var(--signal-muted); font-size: 13px; line-height: 1.7; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-detail-hero { flex-direction: row; align-items: flex-start; gap: 12px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-signal-quality { color: #775326; font-size: 12px; line-height: 1.7; text-align: right; max-width: 14ch; }
+:is(#dividend-signal-view, #dividend-history-view) .status-badge { background: #eef2f5; color: #53616c; }
+:is(#dividend-signal-view, #dividend-history-view) .status-badge.is-latest { background: #e9f3ef; color: #28624e; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-detail-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; margin-top: 18px; padding-top: 18px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-detail-metrics article { padding: 0; border: 0; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-detail-metrics small { color: var(--signal-muted); font-size: 13px; font-weight: 400; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-detail-metrics strong { margin: 6px 0; font-size: 18px; }
+:is(#dividend-signal-view, #dividend-history-view) :is(.dividend-bollinger-strategy, .dividend-rsi-strategy) .dividend-detail-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+:is(#dividend-signal-view, #dividend-history-view) :is(.dividend-bollinger-strategy, .dividend-rsi-strategy) .dividend-detail-metrics strong { font-size: 15px; }
 .dividend-band-position { margin: 20px 0 0; }
 .dividend-band-track { position: relative; height: 4px; background: #e0e7ed; margin: 10px 4px; }
 .dividend-band-track::before { content: ''; position: absolute; left: 50%; top: -3px; width: 1px; height: 10px; background: #8998a6; }
@@ -766,40 +766,40 @@ button.nasdaq-card { width: 100%; border-top: 0; border-right: 0; border-bottom:
 .dividend-bollinger-method, .dividend-signal-method { margin-top: 12px; font-size: 13px; color: #53616c; line-height: 1.8; }
 .dividend-bollinger-method > summary, .dividend-signal-method > summary { padding: 10px 0; cursor: pointer; min-height: 44px; }
 .dividend-signal-method p { margin: 8px 0 0; max-width: 65ch; }
-#dividend-signal-view .dividend-bollinger-note { margin: 8px 0 0; color: #53616c; font-size: 12px; }
-#dividend-signal-view .dividend-bollinger-note.is-error { color: #a12d24; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-bollinger-note { margin: 8px 0 0; color: #53616c; font-size: 12px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-bollinger-note.is-error { color: #a12d24; }
 .dividend-view-disclosure, .dividend-history-disclosure { border-top: 1px solid var(--line); font-size: 13px; line-height: 1.8; }
 .dividend-view-disclosure > summary, .dividend-history-disclosure > summary { padding: 18px 4px; cursor: pointer; font-weight: 600; }
 .dividend-view-disclosure > summary span, .dividend-history-disclosure > summary span { margin-left: 14px; color: #53616c; font-size: 12px; font-weight: 400; }
 .dividend-view-disclosure > summary:hover, .dividend-history-disclosure > summary:hover { color: var(--blue); }
-#dividend-signal-view summary:focus-visible, .market-refresh-details > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-#dividend-signal-view .dividend-score-panel { border: 0; border-radius: 0; background: transparent; padding: 8px 4px 22px; }
-#dividend-signal-view .dividend-score-heading .eyebrow { letter-spacing: 0; font-size: 12px; color: #53616c; }
-#dividend-signal-view .dividend-score-table th { color: #53616c; }
-#dividend-signal-view .dividend-score-footnote { color: #53616c; font-size: 12px; }
+:is(#dividend-signal-view, #dividend-history-view) summary:focus-visible, .market-refresh-details > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-score-panel { border: 0; border-radius: 0; background: transparent; padding: 8px 4px 22px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-score-heading .eyebrow { letter-spacing: 0; font-size: 12px; color: #53616c; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-score-table th { color: #53616c; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-score-footnote { color: #53616c; font-size: 12px; }
 .dividend-history-disclosure { margin-top: 13px; }
 .dividend-history-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 8px 0 16px; }
-#dividend-signal-view .dividend-annual-head .eyebrow { display: none; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-annual-head .eyebrow { display: none; }
 @media (max-width: 900px) {
-  #dividend-signal-view .dividend-buy-strategies { grid-template-columns: 1fr; gap: 22px; }
-  #dividend-signal-view .dividend-buy-strategies > section + section { border-left: 0; border-top: 1px solid var(--line); padding: 22px 0 0; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-buy-strategies { grid-template-columns: 1fr; gap: 22px; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-buy-strategies > section + section { border-left: 0; border-top: 1px solid var(--line); padding: 22px 0 0; }
 }
 @media (max-width: 700px) {
-  .main-content:has(#dividend-signal-view.is-active) .topbar { flex-direction: row; align-items: center; margin-bottom: 10px; }
-  .main-content:has(#dividend-signal-view.is-active) .topbar > div:first-child { flex-shrink: 0; }
-  .main-content:has(#dividend-signal-view.is-active) .top-actions { width: auto; margin-left: auto; }
-  .main-content:has(#dividend-signal-view.is-active) #refresh-data { min-height: 44px; }
-  #dividend-signal-view .dividend-buy-decision { padding: 20px 16px; }
-  #dividend-signal-view .dividend-buy-decision-heading { margin-bottom: 20px; }
-  #dividend-signal-view .dividend-detail-hero { flex-direction: row; }
-  #dividend-signal-view .dividend-strategy-verdict { font-size: 18px; }
-  #dividend-signal-view .dividend-bollinger-strategy .dividend-detail-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #dividend-signal-view .dividend-yield-chart-card { padding: 20px 16px; }
-  #dividend-signal-view .dividend-yield-chart-head > span { color: #53616c; }
-  #dividend-signal-view .dividend-yield-chart-stats { gap: 16px; }
-  #dividend-signal-view .dividend-yield-chart-stats div { min-height: 0; padding: 0; border: 0; }
-  #dividend-signal-view .dividend-yield-chart-stats div:last-child { grid-column: auto; }
-  #dividend-signal-view .dividend-yield-chart-stats strong { font-size: 18px; }
+  .main-content:has(:is(#dividend-signal-view, #dividend-history-view).is-active) .topbar { flex-direction: row; align-items: center; margin-bottom: 10px; }
+  .main-content:has(:is(#dividend-signal-view, #dividend-history-view).is-active) .topbar > div:first-child { flex-shrink: 0; }
+  .main-content:has(:is(#dividend-signal-view, #dividend-history-view).is-active) .top-actions { width: auto; margin-left: auto; }
+  .main-content:has(:is(#dividend-signal-view, #dividend-history-view).is-active) #refresh-data { min-height: 44px; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-buy-decision { padding: 20px 16px; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-buy-decision-heading { margin-bottom: 20px; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-detail-hero { flex-direction: row; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-strategy-verdict { font-size: 18px; }
+  :is(#dividend-signal-view, #dividend-history-view) :is(.dividend-bollinger-strategy, .dividend-rsi-strategy) .dividend-detail-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-yield-chart-card { padding: 20px 16px; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-yield-chart-head > span { color: #53616c; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-yield-chart-stats { gap: 16px; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-yield-chart-stats div { min-height: 0; padding: 0; border: 0; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-yield-chart-stats div:last-child { grid-column: auto; }
+  :is(#dividend-signal-view, #dividend-history-view) .dividend-yield-chart-stats strong { font-size: 18px; }
   .dividend-view-disclosure > summary span, .dividend-history-disclosure > summary span { display: block; margin: 5px 0 0; }
   .market-refresh-details > summary span { display: block; margin: 4px 0 0; }
 }
@@ -2282,10 +2282,8 @@ button.nasdaq-card { width: 100%; border-top: 0; border-right: 0; border-bottom:
 .liquidity-funding-title > span, .liquidity-funding-heading > span { color: var(--liquidity-muted); font-size: 12px; flex-shrink: 0; }
 .liquidity-funding p { line-height: 1.8; }
 .liquidity-funding-intro, .liquidity-funding-footnote { color: var(--liquidity-muted); font-size: 13px; max-width: 95ch; }
-.liquidity-funding-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 22px; align-items: start; }
-.liquidity-funding-card { min-width: 0; border: 1px solid var(--line); border-top: 3px solid #9ca8b2; border-radius: 8px; padding: 20px; }
-.liquidity-funding-card.is-inflow { border-top-color: #ac3532; }
-.liquidity-funding-card.is-outflow { border-top-color: #16734d; }
+.liquidity-funding-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 22px; align-items: start; }
+.liquidity-funding-card { min-width: 0; border-top: 1px solid var(--line); padding: 24px 0 0; }
 .liquidity-funding-card.is-inflow .liquidity-funding-value { color: #ac3532; }
 .liquidity-funding-card.is-outflow .liquidity-funding-value { color: #16734d; }
 .liquidity-funding-card .liquidity-funding-value { font-size: clamp(25px, 3vw, 32px); font-weight: 650; font-variant-numeric: tabular-nums; margin: 18px 0 0; line-height: 1.3; }
@@ -2423,3 +2421,804 @@ button.nasdaq-card { width: 100%; border-top: 0; border-right: 0; border-bottom:
 }
 
 .drawdown-statistics-body { padding: 8px 0 20px; min-width: 0; }
+
+/* Shared historical chart viewport controls. */
+.monthly-index-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.monthly-index-controls button { font: inherit; font-size: 12px; }
+.monthly-index-window { margin: 8px 0; color: #53616c; font-size: 12px; font-variant-numeric: tabular-nums; }
+.monthly-index-controls ~ .monthly-index-help { margin: 0 0 16px; }
+.monthly-index-svg.is-zoomed { cursor: grab; }
+.monthly-index-svg.is-dragging { cursor: grabbing; user-select: none; }
+
+/* Funding trends follow the dividend chart's quiet, full-width reading layout. */
+.tree-children .nav-subitem { padding-left: 48px; font-size: 13px; }
+.funding-period, .funding-legend { color: var(--liquidity-muted); font-size: 12px; margin: 10px 0; }
+.funding-legend { display: flex; align-items: center; gap: 8px; color: var(--liquidity-focus); }
+.funding-legend > span { width: 16px; height: 2px; background: currentColor; }
+.funding-trend-chart { overflow-x: auto; }
+.funding-trend-chart svg { display: block; width: 100%; min-width: 560px; }
+.funding-trend-chart text { font-size: 12px; fill: var(--liquidity-muted); font-variant-numeric: tabular-nums; }
+.funding-gridline { stroke: var(--line); stroke-dasharray: 2 4; }
+.funding-zero { stroke: var(--liquidity-muted); stroke-dasharray: 6 4; }
+.funding-observation { fill: var(--liquidity-focus); stroke: var(--card); stroke-width: 1; }
+.funding-trend-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; border-top: 1px solid var(--line); padding-top: 20px; margin: 12px 0 20px; }
+.funding-trend-stats dt, .funding-trend-stats span { color: var(--liquidity-muted); font-size: 12px; }
+.funding-trend-stats dd { margin: 8px 0; font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.funding-trend-stats small { font-size: 12px; font-weight: 400; }
+.funding-trend-stats > div:first-child dd { color: var(--liquidity-focus); }
+@media (max-width: 700px) {
+  .liquidity-funding-grid .liquidity-funding-card { padding: 20px 0 0; }
+  .funding-trend-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .funding-trend-chart { scrollbar-width: thin; scrollbar-color: var(--liquidity-muted) var(--paper); }
+}
+.funding-scroll-hint { display: none; }
+.funding-trend-chart:focus-visible { outline: 2px solid var(--liquidity-focus); outline-offset: 3px; }
+@media (max-width: 700px) { .funding-scroll-hint { display: block; color: var(--liquidity-muted); font-size: 12px; } }
+
+/* Dividend V2 extends the existing blue-grey dashboard; all rules are surface scoped. */
+#dividend-management-view .dt-page { display:grid; gap:18px; margin-top:20px; }
+#dividend-management-view .dt-page .panel { padding:28px; box-shadow:none; min-width:0; }
+#dividend-management-view .dt-section-head { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:24px; }
+#dividend-management-view .dt-section-head h3 { font-size:20px; line-height:1.45; margin:0 0 6px; }
+#dividend-management-view .dt-section-head p, #dividend-management-view .dt-muted { color:#53616c; font-size:13px; line-height:1.7; margin:0; }
+#dividend-management-view .dt-status { font-size:12px; line-height:1.6; color:#775326; padding:6px 10px; background:#f7efdf; border-radius:5px; flex-shrink:0; }
+#dividend-management-view .dt-live-summary { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:0 0 24px; }
+#dividend-management-view .dt-live-summary h4 { margin:6px 0; font-size:23px; }
+#dividend-management-view .dt-live-summary p { font-size:13px; color:#53616c; margin:0; line-height:1.7; max-width:70ch; }
+#dividend-management-view .dt-live-score { flex-shrink:0; text-align:right; }
+#dividend-management-view .dt-live-score > span { display:block; font-size:12px; color:#53616c; }
+#dividend-management-view .dt-live-score strong { font-size:30px; font-variant-numeric:tabular-nums; }
+#dividend-management-view .dt-live-score small { font-size:14px; font-weight:400; }
+#dividend-management-view .dt-scale { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; }
+#dividend-management-view .dt-band { border-top:5px solid currentColor; text-align:center; padding:12px 2px 8px; }
+#dividend-management-view .dt-band strong { display:block; font-size:20px; }
+#dividend-management-view .dt-band span, #dividend-management-view .dt-band small { display:block; font-size:12px; margin-top:4px; }
+#dividend-management-view .dt-band small { color:#53616c; font-size:11px; }
+#dividend-management-view .dt-cold { color:#245a9a; }
+#dividend-management-view .dt-cool { color:#24695e; }
+#dividend-management-view .dt-neutral { color:#53616c; }
+#dividend-management-view .dt-warm { color:#8b581c; }
+#dividend-management-view .dt-hot { color:#a23b36; }
+#dividend-management-view .dt-band.is-selected { background:#f0f4f7; outline:1px solid currentColor; outline-offset:-1px; border-radius:0 0 4px 4px; }
+#dividend-management-view .dt-scale-note { color:#53616c; font-size:12px; line-height:1.6; margin:12px 0 20px; }
+#dividend-management-view .dt-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid #dfe5e9; padding-top:20px; gap:22px; font-variant-numeric:tabular-nums; }
+#dividend-management-view .dt-metrics > div > span { font-size:13px; color:#53616c; display:flex; justify-content:space-between; gap:6px; }
+#dividend-management-view .dt-metrics small { font-weight:400; font-size:11px; }
+#dividend-management-view .dt-metrics strong { display:block; font-size:23px; margin:6px 0; }
+#dividend-management-view .dt-contribution { display:flex; gap:12px; color:#53616c; font-size:12px; }
+#dividend-management-view .dt-dates { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:12px; color:#53616c; padding:20px 0 0; }
+#dividend-management-view .dt-disclosure { border-top:1px solid #dfe5e9; margin-top:22px; padding-top:16px; }
+#dividend-management-view .dt-disclosure > summary { cursor:pointer; min-height:28px; font-size:13px; font-weight:600; }
+#dividend-management-view .dt-disclosure > summary span { font-weight:400; color:#53616c; margin-left:8px; }
+#dividend-management-view .dt-detail-copy { max-width:78ch; font-size:13px; line-height:1.85; color:#53616c; }
+#dividend-management-view .dt-sim-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:40px; }
+#dividend-management-view .dt-inputs { min-width:0; }
+#dividend-management-view .dt-presets { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:20px; font-size:12px; }
+#dividend-management-view .dt-presets > span { color:#53616c; }
+#dividend-management-view .dt-presets button { background:#fff; color:#245a9a; border:1px solid #c8d6e3; border-radius:5px; padding:8px 10px; min-height:40px; cursor:pointer; }
+#dividend-management-view .dt-presets button:hover { background:#eef4fb; }
+#dividend-management-view .dt-field { margin-bottom:22px; }
+#dividend-management-view .dt-field > div { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+#dividend-management-view .dt-field label { font-size:13px; font-weight:600; }
+#dividend-management-view .dt-field > div > span { display:flex; align-items:center; gap:6px; }
+#dividend-management-view .dt-field input[type=number] { width:85px; padding:8px; min-height:42px; border:1px solid #bdcbd7; border-radius:5px; background:white; color:#18232c; font:inherit; font-variant-numeric:tabular-nums; }
+#dividend-management-view .dt-field input[type=range] { width:100%; min-height:26px; accent-color:#2464bf; cursor:pointer; }
+#dividend-management-view .dt-field input[aria-invalid=true] { border-color:#a23b36; }
+#dividend-management-view .dt-check { display:flex; align-items:flex-start; gap:10px; font-size:14px; line-height:1.6; cursor:pointer; margin:6px 0 16px; }
+#dividend-management-view .dt-check input { accent-color:#2464bf; width:18px; height:18px; margin-top:3px; flex-shrink:0; }
+#dividend-management-view .dt-check small { display:block; color:#53616c; font-size:12px; }
+#dividend-management-view .dt-sim-output { border-left:1px solid #dfe5e9; padding-left:32px; min-width:0; }
+#dividend-management-view #dt-sim-result > p { font-size:13px; line-height:1.7; }
+#dividend-management-view .dt-sim-output .dt-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+#dividend-management-view .dt-spread { display:flex; align-items:baseline; gap:8px; }
+#dividend-management-view .dt-spread strong { font-size:20px; }
+#dividend-management-view [data-dt-record] { margin:24px 0 10px; min-height:44px; }
+#dividend-management-view [data-dt-record]:disabled { opacity:1; background:#e8edf1; color:#53616c; cursor:not-allowed; }
+#dividend-management-view .dt-error { color:#a23b36; }
+#dividend-management-view .dt-history { padding:0; margin:12px 0 0; list-style:none; max-height:280px; overflow:auto; }
+#dividend-management-view .dt-history li { display:flex; gap:14px; padding:12px 0; border-bottom:1px solid #dfe5e9; font-size:12px; line-height:1.7; }
+#dividend-management-view .dt-history time { color:#53616c; flex-shrink:0; font-variant-numeric:tabular-nums; }
+#dividend-management-view .dt-formula { background:#f3f5f6; padding:16px 20px; font-size:14px; line-height:1.8; margin:0; }
+#dividend-management-view .dt-formula small { display:block; color:#53616c; font-size:12px; }
+#dividend-management-view .dt-table-scroll { overflow:auto; margin-top:14px; }
+#dividend-management-view .dt-table-scroll table { border-collapse:collapse; width:100%; min-width:720px; font-size:12px; text-align:left; }
+#dividend-management-view .dt-table-scroll th, #dividend-management-view .dt-table-scroll td { padding:14px 10px; border-bottom:1px solid #dfe5e9; }
+#dividend-management-view .dt-table-scroll thead { background:#f3f5f6; }
+#dividend-management-view .dt-execution { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:26px; }
+#dividend-management-view .dt-execution h4 { font-size:16px; margin:0 0 10px; }
+#dividend-management-view .dt-execution p { color:#53616c; font-size:13px; line-height:1.8; margin:8px 0; max-width:65ch; }
+#dividend-management-view .dt-execution strong { font-size:14px; }
+#dividend-management-view .dt-legacy { margin-top:24px; padding:20px 0; border-top:1px solid #cbd5dd; }
+#dividend-management-view .dt-legacy > summary { font-size:14px; font-weight:600; cursor:pointer; }
+#dividend-management-view .dt-legacy > summary span { font-size:12px; color:#53616c; font-weight:400; margin-left:12px; }
+#dividend-management-view .dt-legacy > .dividend-instrument-picker { margin-top:22px; }
+#dividend-management-view .dt-page :focus-visible, #dividend-management-view .dt-legacy > summary:focus-visible { outline:3px solid #2464bf; outline-offset:3px; }
+#dividend-management-view .dt-page ::selection { background:#dbe9f9; color:#18232c; }
+#dividend-management-view .dt-page input { caret-color:#2464bf; }
+@media (max-width:1100px) {
+  #dividend-management-view .dt-sim-layout { grid-template-columns:1fr; gap:28px; }
+  #dividend-management-view .dt-sim-output { border-left:0; border-top:1px solid #dfe5e9; padding:24px 0 0; }
+  #dividend-management-view .dt-sim-output .dt-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (max-width:700px) {
+  #dividend-management-view .dt-page .panel { padding:20px 16px; }
+  #dividend-management-view .dt-section-head { flex-direction:column; gap:10px; margin-bottom:20px; }
+  #dividend-management-view .dt-section-head h3 { font-size:18px; }
+  #dividend-management-view .dt-live-summary { align-items:flex-start; gap:14px; }
+  #dividend-management-view .dt-live-summary h4 { font-size:18px; }
+  #dividend-management-view .dt-live-score strong { font-size:24px; }
+  #dividend-management-view .dt-live-score { min-width:74px; }
+  #dividend-management-view .dt-band span { font-size:11px; }
+  #dividend-management-view .dt-band small { font-size:10px; }
+  #dividend-management-view .dt-metrics, #dividend-management-view .dt-sim-output .dt-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+  #dividend-management-view .dt-execution { grid-template-columns:1fr; gap:20px; }
+  #dividend-management-view .dt-legacy > summary span { display:block; margin:8px 0; }
+}
+
+/* Calculator summary: market temperature and confirmed trading signal are separate. */
+#dividend-management-view .dt-simulator { border:1px solid #dfe5e9; }
+#dividend-management-view .dt-simulator .dt-section-head { align-items:center; margin-bottom:18px; }
+#dividend-management-view .dt-reset { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:36px; padding:5px 14px; background:transparent; color:#53616c; border:1px solid #d1d5da; border-radius:20px; cursor:pointer; font:inherit; font-size:14px; flex-shrink:0; }
+#dividend-management-view .dt-reset:hover { background:#eef2f5; color:#18232c; }
+#dividend-management-view .dt-simulator .dt-sim-layout { display:flex; flex-direction:column; gap:0; }
+#dividend-management-view .dt-simulator .dt-sim-output { order:-1; border:0; padding:0; }
+#dividend-management-view .dt-calculator-reading { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; }
+#dividend-management-view .dt-calculator-reading > div > span { display:block; font-size:13px; color:#65696e; margin-bottom:8px; }
+#dividend-management-view .dt-calculator-reading strong { display:block; color:#17191b; font-size:28px; line-height:1.3; font-variant-numeric:tabular-nums; }
+#dividend-management-view .dt-calculator-reading small { font-size:13px; font-weight:400; color:#65696e; margin-left:4px; }
+#dividend-management-view .dt-market-reading { text-align:right; }
+#dividend-management-view .dt-market-reading strong { font-size:20px; }
+#dividend-management-view .dt-thermometer { margin:40px 20px 34px; }
+#dividend-management-view .dt-thermometer-track { position:relative; }
+#dividend-management-view .dt-temperature-segments { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; height:30px; }
+#dividend-management-view .dt-temperature-segments span { border-radius:4px; }
+#dividend-management-view .dt-segment-cold { background:#2b78b8; }
+#dividend-management-view .dt-segment-cool { background:#74abc6; }
+#dividend-management-view .dt-segment-neutral { background:#9da1a8; }
+#dividend-management-view .dt-segment-warm { background:#d99843; }
+#dividend-management-view .dt-segment-hot { background:#c95853; }
+#dividend-management-view .dt-temperature-pointer { position:absolute; top:-14px; bottom:-6px; width:3px; background:#111; transform:translateX(-50%); }
+#dividend-management-view .dt-temperature-pointer::before { content:""; position:absolute; top:-14px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-top:14px solid #111; }
+#dividend-management-view .dt-temperature-labels { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; text-align:center; margin-top:14px; font-size:22px; color:#17191b; }
+#dividend-management-view .dt-calculator-breakdown { border:0; margin-top:14px; padding-top:0; }
+#dividend-management-view .dt-simulator .dt-inputs { margin-top:24px; padding-top:24px; border-top:1px solid #dfe5e9; display:grid; grid-template-columns:1fr 1fr; column-gap:36px; }
+#dividend-management-view .dt-input-heading { font-size:16px; margin:0 0 16px; }
+#dividend-management-view .dt-input-heading, #dividend-management-view .dt-inputs .dt-presets, #dividend-management-view .dt-inputs .dt-check, #dividend-management-view #dt-sim-help { grid-column:1 / -1; }
+@media (max-width:700px) {
+  #dividend-management-view .dt-simulator .dt-section-head { flex-direction:row; gap:12px; align-items:flex-start; }
+  #dividend-management-view .dt-simulator .dt-section-head h3 { font-size:18px; }
+  #dividend-management-view .dt-simulator .dt-section-head p { font-size:12px; }
+  #dividend-management-view .dt-reset { min-height:44px; padding:6px 10px; }
+  #dividend-management-view .dt-thermometer { margin:40px 12px 30px; }
+  #dividend-management-view .dt-temperature-labels { font-size:20px; }
+  #dividend-management-view .dt-simulator .dt-inputs { grid-template-columns:1fr; }
+}
+
+/* Final trade signal follows the supplied condition checklist card. */
+#dividend-management-view .dt-final-signal { border:1px solid #dfe2e5; border-radius:22px; background:#fcfcfc; padding:20px; margin-top:24px; color:#17191b; }
+#dividend-management-view .dt-final-header, #dividend-management-view .dt-final-overview, #dividend-management-view .dt-strategy-heading, #dividend-management-view .dt-strategy-action { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+#dividend-management-view .dt-final-header h4 { margin:0; color:#65696e; font-size:18px; line-height:1.5; }
+#dividend-management-view .dt-final-header > span { color:#65696e; font-size:12px; text-align:right; }
+#dividend-management-view .dt-final-overview { padding:20px 0 26px; }
+#dividend-management-view .dt-final-overview > strong { font-size:28px; line-height:1.4; }
+#dividend-management-view .dt-final-overview > div { text-align:right; }
+#dividend-management-view .dt-final-overview > div > span { display:block; color:#65696e; font-size:13px; margin-bottom:6px; }
+#dividend-management-view .dt-final-overview > div > strong { font-size:17px; }
+#dividend-management-view .dt-strategy-details { border-top:1px solid #e8eaed; border-bottom:1px solid #e8eaed; padding:24px 0 22px; }
+#dividend-management-view .dt-strategy-heading h5 { font-size:17px; margin:0; }
+#dividend-management-view .dt-strategy-heading > span { font-size:13px; color:#65696e; }
+#dividend-management-view .dt-confirmation-list { list-style:none; padding:0; margin:14px 0 0; }
+#dividend-management-view .dt-confirmation-list li { display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:42px; font-size:14px; line-height:1.6; padding:5px 0; }
+#dividend-management-view .dt-condition { display:flex; align-items:center; gap:10px; }
+#dividend-management-view .dt-condition svg { flex-shrink:0; color:#65696e; }
+#dividend-management-view [data-met=true] .dt-condition svg { color:#087a32; }
+#dividend-management-view .dt-condition-status { color:#303438; background:#eff0f1; border-radius:12px; padding:2px 9px; font-size:13px; line-height:1.5; flex-shrink:0; }
+#dividend-management-view .dt-condition-status.is-met { color:#087a32; background:#dff3e5; }
+#dividend-management-view .dt-strategy-action { padding:24px 0 0; font-size:15px; }
+#dividend-management-view .dt-strategy-action > span { color:#65696e; }
+#dividend-management-view .dt-strategy-action > strong { font-size:17px; text-align:right; }
+#dividend-management-view .dt-final-note { margin:14px 0 0; font-size:12px; line-height:1.7; color:#65696e; }
+#dividend-management-view .dt-confirmation-inputs { grid-column:1 / -1; border:0; padding:0; margin:4px 0 16px; min-width:0; }
+#dividend-management-view .dt-confirmation-inputs legend { padding:0; margin-bottom:12px; font-size:14px; font-weight:600; }
+#dividend-management-view .dt-confirmation-inputs .dt-check { min-height:44px; align-items:center; margin:0; }
+#dividend-management-view .dt-confirmation-inputs .dt-check input { margin-top:0; }
+#dividend-management-view .dt-confirmation-inputs [hidden] { display:none; }
+@media (max-width:700px) {
+  #dividend-management-view .dt-final-signal { padding:18px 14px; border-radius:18px; }
+  #dividend-management-view .dt-final-header { gap:10px; }
+  #dividend-management-view .dt-final-header h4 { font-size:16px; }
+  #dividend-management-view .dt-final-header > span { font-size:11px; }
+  #dividend-management-view .dt-confirmation-list li { gap:10px; font-size:13px; }
+  #dividend-management-view .dt-condition { gap:8px; }
+  #dividend-management-view .dt-condition-status { font-size:12px; padding:2px 7px; }
+}
+
+/* Parallel buy/sell confirmation follows the supplied two-column reference. */
+#dividend-management-view .dt-trade-confirmation { border-top:1px solid #e8eaed; border-bottom:1px solid #e8eaed; padding:24px 0 18px; }
+#dividend-management-view .dt-confirmation-heading { display:flex; align-items:center; gap:16px; margin-bottom:16px; }
+#dividend-management-view .dt-confirmation-heading > svg { flex-shrink:0; }
+#dividend-management-view .dt-confirmation-heading h4 { font-size:18px; margin:0 0 4px; }
+#dividend-management-view .dt-confirmation-heading p { color:#65696e; font-size:13px; margin:0; line-height:1.7; }
+#dividend-management-view .dt-confirmation-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+#dividend-management-view .dt-confirmation-card { border:1px solid #dfe2e5; border-radius:18px; padding:18px 16px 14px; min-width:0; }
+#dividend-management-view .dt-confirmation-card > header { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+#dividend-management-view .dt-confirmation-card h5 { display:flex; align-items:center; gap:10px; font-size:17px; margin:0; }
+#dividend-management-view .dt-confirmation-card > header > span { font-size:13px; color:#65696e; }
+#dividend-management-view .dt-direction-icon { display:flex; color:#0871cf; }
+#dividend-management-view .dt-direction-sell { color:#c63d43; transform:scaleY(-1); }
+#dividend-management-view .dt-confirmation-card ul { list-style:none; padding:0; margin:8px 0 0; }
+#dividend-management-view .dt-confirmation-card li { display:flex; gap:10px; min-height:112px; padding:20px 0; border-bottom:1px solid #e8eaed; }
+#dividend-management-view .dt-confirmation-card li > svg { margin-top:2px; color:#65696e; flex-shrink:0; }
+#dividend-management-view .dt-confirmation-card li[data-met=true] > svg, #dividend-management-view .dt-confirmation-card li[data-met=true] .dt-check-status { color:#087a32; }
+#dividend-management-view .dt-confirmation-card li strong { font-size:14px; font-weight:500; }
+#dividend-management-view .dt-confirmation-card li p { margin:5px 0; font-size:13px; color:#65696e; line-height:1.6; }
+#dividend-management-view .dt-check-status { font-size:13px; color:#65696e; }
+#dividend-management-view .dt-confirmation-card footer { padding-top:24px; }
+#dividend-management-view .dt-confirmation-card footer > div { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+#dividend-management-view .dt-confirmation-card footer span { font-size:13px; color:#65696e; }
+#dividend-management-view .dt-confirmation-card footer strong { font-size:18px; font-weight:500; font-variant-numeric:tabular-nums; }
+#dividend-management-view .dt-confirmation-card footer p { font-size:14px; line-height:1.6; color:#53616c; margin:18px 0 0; }
+#dividend-management-view .dt-confirmation-footnote { font-size:12px; color:#65696e; line-height:1.8; margin:14px 0 0; }
+#dividend-management-view .dt-previous-rsi { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:14px; margin-bottom:14px; }
+#dividend-management-view .dt-previous-rsi input { width:120px; min-height:42px; padding:8px; border:1px solid #bdcbd7; border-radius:5px; font:inherit; }
+#dividend-management-view .dt-previous-rsi small { font-size:12px; color:#65696e; }
+#dividend-management-view .dt-manual-confirmations { display:grid; grid-template-columns:1fr 1fr; column-gap:20px; }
+@media (max-width:700px) {
+  #dividend-management-view .dt-confirmation-columns, #dividend-management-view .dt-manual-confirmations { grid-template-columns:1fr; }
+  #dividend-management-view .dt-confirmation-heading { gap:10px; }
+  #dividend-management-view .dt-confirmation-heading h4 { font-size:16px; }
+}
+
+/* Keep temperature readings and final signal within one card. */
+#dividend-management-view .dt-final-signal > .dt-final-header { border-top:1px solid #e8eaed; padding-top:22px; }
+#dividend-management-view .dt-sim-output > #dt-sim-result > .dt-final-signal { margin-top:0; }
+
+/* Strategy parameters: compact configuration table and five-band score legend. */
+#dividend-management-view .dt-parameters { border:1px solid #dfe2e5; }
+#dividend-management-view .dt-backtest-results { border:1px solid #dfe2e5; min-height:180px; }
+#dividend-management-view .dt-parameters .dt-section-head { align-items:center; margin-bottom:18px; }
+#dividend-management-view .dt-parameters-heading { margin:0 0 20px; font-size:16px; }
+#dividend-management-view .dt-period-fields { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
+#dividend-management-view .dt-period-fields label { display:grid; gap:8px; color:#53616c; font-size:14px; }
+#dividend-management-view .dt-parameters input { width:100%; min-width:0; min-height:36px; padding:6px 12px; border:1px solid #d1d5da; border-radius:9px; background:#fcfcfc; color:#18232c; font:inherit; font-size:14px; font-variant-numeric:tabular-nums; }
+#dividend-management-view .dt-parameters input[aria-invalid=true] { border-color:#a23b36; background:#fff7f6; }
+#dividend-management-view .dt-parameters-table { overflow:auto; }
+#dividend-management-view .dt-parameters table { width:100%; table-layout:fixed; border-collapse:collapse; text-align:left; min-width:610px; }
+#dividend-management-view .dt-parameters th:first-child { width:26%; }
+#dividend-management-view .dt-parameters thead th { color:#65696e; font-size:12px; font-weight:400; padding:0 8px 7px; }
+#dividend-management-view .dt-parameters tbody th, #dividend-management-view .dt-parameters td { border-top:1px solid #e8eaed; padding:7px 8px; }
+#dividend-management-view .dt-parameters tbody th strong { display:block; font-size:14px; font-weight:500; }
+#dividend-management-view .dt-parameters tbody th small { display:block; font-size:11px; font-weight:400; color:#65696e; margin-top:3px; }
+#dividend-management-view .dt-parameters td input { max-width:108px; min-height:32px; padding:5px 10px; }
+#dividend-management-view .dt-parameter-scale { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; margin:14px 0 12px; }
+#dividend-management-view .dt-parameter-scale strong { display:block; padding:12px 4px; text-align:center; border-radius:6px; color:white; font-size:20px; }
+#dividend-management-view .dt-parameter-scale .dt-segment-cool, #dividend-management-view .dt-parameter-scale .dt-segment-neutral, #dividend-management-view .dt-parameter-scale .dt-segment-warm { color:#18232c; }
+#dividend-management-view .dt-parameter-scale span { display:block; text-align:center; margin-top:6px; color:#65696e; font-size:12px; }
+#dividend-management-view .dt-parameters-note { font-size:12px; line-height:1.8; color:#65696e; margin:8px 0; max-width:100ch; }
+#dividend-management-view .dt-parameters-actions { display:flex; align-items:center; gap:16px; margin:20px 0 12px; }
+#dividend-management-view .dt-parameters-actions p { font-size:13px; line-height:1.7; color:#53616c; margin:0; }
+#dividend-management-view .dt-parameters-actions p.dt-error { color:#a23b36; }
+#dividend-management-view .dt-parameters-actions button { min-height:44px; width:auto; flex:0 0 auto; }
+#dividend-management-view .dt-parameters-actions button:disabled { background:#e8edf1; color:#53616c; cursor:not-allowed; }
+@media (max-width:700px) {
+  #dividend-management-view .dt-parameters .dt-section-head { flex-direction:row; gap:12px; align-items:flex-start; }
+  #dividend-management-view .dt-parameters .dt-section-head h3 { font-size:18px; }
+  #dividend-management-view .dt-period-fields { grid-template-columns:1fr; }
+  #dividend-management-view .dt-parameters input, #dividend-management-view .dt-parameters td input { min-height:44px; }
+  #dividend-management-view .dt-parameters-actions { align-items:flex-start; }
+}
+
+#dividend-management-view .dt-parameters-actions > p { min-width:0; flex:1; overflow-wrap:anywhere; }
+
+/* Execution rules use the same paired buy/sell layout as signal confirmation. */
+#dividend-management-view .dt-execution-parameters { padding-top:24px; }
+#dividend-management-view .dt-execution-parameters h4 { margin:0; font-size:18px; }
+#dividend-management-view .dt-execution-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+#dividend-management-view .dt-execution-card { min-width:0; border:1px solid #dfe2e5; border-radius:18px; padding:20px 16px 16px; }
+#dividend-management-view .dt-execution-card h5 { display:flex; align-items:center; gap:10px; margin:0 0 28px; font-size:17px; }
+#dividend-management-view .dt-execution-base { margin:0 12px 18px; }
+#dividend-management-view .dt-execution-base > span { color:#65696e; font-size:13px; }
+#dividend-management-view .dt-execution-base > strong { display:block; margin:8px 0; font-size:16px; }
+#dividend-management-view .dt-execution-card p { color:#65696e; font-size:12px; line-height:1.8; margin:6px 0 0; }
+#dividend-management-view .dt-execution-option { padding:8px 0 20px; border-bottom:1px solid #e8eaed; margin-bottom:16px; }
+#dividend-management-view .dt-execution-toggle { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; font-size:16px; }
+#dividend-management-view .dt-execution-toggle input[type=checkbox] { width:20px; height:20px; min-height:20px; flex:0 0 20px; padding:0; margin:0; accent-color:#18232c; cursor:pointer; }
+#dividend-management-view .dt-execution-field { display:flex; align-items:center; gap:10px; min-height:44px; flex-wrap:wrap; font-size:14px; color:#65696e; }
+#dividend-management-view .dt-execution-field strong { color:#18232c; }
+#dividend-management-view .dt-execution-field + .dt-execution-field { margin-top:8px; }
+#dividend-management-view .dt-execution-field input[type=number] { width:98px; min-height:34px; }
+#dividend-management-view .dt-execution-field input:disabled { color:#65696e; background:#f0f2f3; cursor:not-allowed; }
+#dividend-management-view .dt-execution-card footer { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:6px; }
+#dividend-management-view .dt-execution-card footer > span { font-size:12px; color:#65696e; }
+#dividend-management-view .dt-execution-card footer > strong { font-size:14px; text-align:right; }
+@media (max-width:700px) {
+  #dividend-management-view .dt-execution-columns { grid-template-columns:1fr; }
+  #dividend-management-view .dt-execution-base { margin-inline:0; }
+  #dividend-management-view .dt-execution-field input[type=number] { min-height:44px; }
+}
+
+/* Composite weights and ordered temperature sliders share the parameter form. */
+#dividend-management-view .dt-composite-parameters { border-top:1px solid #e8eaed; border-bottom:1px solid #e8eaed; margin-top:28px; padding:24px 0; }
+#dividend-management-view .dt-composite-heading { display:flex; justify-content:space-between; align-items:baseline; gap:16px; margin-bottom:20px; }
+#dividend-management-view .dt-composite-heading h4 { margin:0; font-size:16px; }
+#dividend-management-view .dt-composite-heading > span { font-size:12px; color:#65696e; font-variant-numeric:tabular-nums; }
+#dividend-management-view .dt-composite-heading > .dt-error { color:#a23b36; }
+#dividend-management-view .dt-composite-parameters fieldset { min-width:0; border:0; margin:0 0 20px; padding:0; }
+#dividend-management-view .dt-composite-parameters legend { padding:0; margin-bottom:10px; font-size:14px; font-weight:600; }
+#dividend-management-view .dt-composite-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+#dividend-management-view .dt-composite-grid label { display:grid; gap:6px; min-width:0; color:#65696e; font-size:13px; }
+#dividend-management-view .dt-band-sliders label > span { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+#dividend-management-view .dt-band-sliders output { color:#18232c; font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; }
+#dividend-management-view .dt-band-sliders input[type=range] { padding:0; border:0; min-height:44px; margin:0; background:transparent; accent-color:#2b78b8; cursor:pointer; }
+#dividend-management-view .dt-parameters input:focus-visible { outline:2px solid #2b78b8; outline-offset:3px; }
+#dividend-management-view .dt-score-formula { padding:2px 12px 0; }
+#dividend-management-view .dt-score-formula h5 { margin:0 0 8px; font-size:14px; }
+#dividend-management-view .dt-score-formula > p { margin:0; font-size:14px; line-height:1.8; overflow-wrap:anywhere; }
+#dividend-management-view .dt-score-formula > .dt-parameters-note { font-size:12px; }
+@media (max-width:700px) {
+  #dividend-management-view .dt-composite-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  #dividend-management-view .dt-composite-heading { gap:10px; flex-wrap:wrap; }
+  #dividend-management-view .dt-score-formula { padding-inline:0; }
+}
+
+.dividend-year-comparison { margin:24px 20px 0; padding:24px 0 8px; border-top:1px solid var(--line); min-width:0; }
+.dividend-year-comparison h3 { margin:0 0 8px; font-size:17px; }
+.year-comparison-summary { margin:0 0 16px; color:var(--muted); font-size:13px; }
+.year-comparison-summary strong { color:var(--ink); font-size:17px; font-variant-numeric:tabular-nums; }
+.year-comparison-legend { display:flex; flex-wrap:wrap; gap:8px 16px; }
+.year-comparison-legend button { display:flex; align-items:center; gap:8px; min-height:44px; padding:6px 4px; border:0; background:transparent; font:inherit; color:var(--series-color); cursor:pointer; }
+.year-comparison-legend button span { width:24px; border-top:3px solid currentColor; }
+.year-comparison-legend button[aria-pressed="false"] { color:var(--muted); text-decoration:line-through; }
+.year-comparison-legend button[aria-pressed="false"] span { border-top-style:dashed; }
+.year-comparison-legend button:disabled { color:var(--muted); cursor:default; }
+.year-comparison-legend button:hover:not(:disabled) { background:var(--paper); }
+.year-comparison-legend button:focus-visible, .year-comparison-svg:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+.year-comparison-svg { display:block; width:100%; margin-top:10px; overflow:hidden; }
+.year-comparison-svg text { font:12px Inter,"PingFang SC",sans-serif; fill:var(--muted); }
+.year-comparison-readout { display:flex; flex-wrap:wrap; gap:12px 24px; min-height:54px; padding:12px 0; font-size:13px; font-variant-numeric:tabular-nums; }
+.year-comparison-readout > span:first-child { color:var(--muted); }
+.year-comparison-readout small { display:block; color:var(--muted); font-size:12px; }
+.year-comparison-note { margin:8px 0 0; max-width:85ch; color:var(--muted); font-size:12px; line-height:1.8; }
+@media (max-width:600px) {
+  .dividend-year-comparison { margin:20px 0 0; }
+  .year-comparison-legend { gap:4px 12px; }
+  .year-comparison-readout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .year-comparison-readout > span:first-child { grid-column:1/-1; }
+}
+
+.year-comparison-svg > * { pointer-events:none; }
+.year-comparison-svg .year-comparison-label-value { fill:var(--series-color); font-size:14px; font-weight:600; }
+.year-comparison-svg .year-comparison-label-date { fill:var(--muted); font-size:12px; }
+/* The same readings remain available to assistive technology beside the SVG. */
+.dividend-year-comparison .year-comparison-readout { position:absolute; width:1px; height:1px; min-height:0; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+.monthly-index-benchmark-note { margin:0 0 12px; font-size:12px; line-height:1.8; color:var(--muted); overflow-wrap:anywhere; }
+.monthly-index-controls [data-index-metric][aria-pressed="true"] { background:#2464bf; color:white; border-color:#2464bf; }
+
+/* Five-year planning research within the rotation strategy view. */
+.plan-study { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:28px; color:var(--ink); }
+.plan-study h2 { font-size:22px; line-height:1.4; margin:0 0 24px; }
+.plan-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.plan-method { color:#53616c; font-size:14px; line-height:1.8; }
+.plan-filters { display:flex; align-items:center; gap:16px; min-width:0; }
+.plan-policy-toggle { display:flex; align-items:center; gap:8px; min-height:44px; flex:none; white-space:nowrap; font-size:14px; cursor:pointer; }
+.plan-policy-toggle input { width:16px; height:16px; margin:0; accent-color:#2464bf; }
+.plan-controls { display:flex; gap:8px; flex-wrap:wrap; font-size:14px; }
+.plan-controls button { min-height:44px; padding:8px 16px; border:1px solid var(--line); border-radius:6px; background:white; color:var(--ink); cursor:pointer; }
+.plan-controls button[aria-pressed="true"] { background:#2464bf; color:white; border-color:#2464bf; }
+.plan-controls button:hover { border-color:#2464bf; }
+.plan-study :focus-visible { outline:2px solid #2464bf; outline-offset:3px; }
+.plan-picker { position:relative; width:fit-content; max-width:100%; margin:0; font-size:14px; }
+.plan-picker summary { display:flex; align-items:center; gap:12px; min-height:44px; padding:8px 14px; border:1px solid var(--line); border-radius:6px; cursor:pointer; list-style:none; }
+.plan-picker summary::-webkit-details-marker { display:none; }
+.plan-picker summary:hover { border-color:#2464bf; }
+.plan-picker summary > svg { flex:none; }
+.plan-picker[open] summary > svg { transform:rotate(180deg); }
+.plan-picker-label { flex:none; white-space:nowrap; }
+.plan-picker [data-plan-selection] { line-height:1.8; min-width:0; }
+.plan-picker [data-plan-selection] span { display:inline-block; white-space:nowrap; }
+.plan-picker-menu { position:absolute; top:calc(100% + 6px); right:0; z-index:5; width:350px; max-width:calc(100vw - 76px); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; }
+.plan-picker-actions { display:flex; gap:8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+.plan-picker-actions button { min-height:44px; padding:8px 12px; color:#2464bf; background:none; border:0; border-radius:5px; cursor:pointer; }
+.plan-picker-actions button:hover,.plan-picker label:hover { background:var(--paper); }
+.plan-picker fieldset { border:0; padding:8px 0 0; margin:0; min-width:0; }
+.plan-picker legend { font-size:14px; color:#53616c; padding:8px 8px 0; }
+.plan-picker label { display:flex; align-items:center; gap:8px; min-height:44px; padding:8px; cursor:pointer; border-radius:5px; }
+.plan-picker input { width:16px; height:16px; margin:0; accent-color:#2464bf; flex:none; }
+.plan-picker i { width:20px; height:3px; background:var(--plan-color); flex:none; }
+.plan-empty { padding:24px 0; line-height:1.8; color:#53616c; }
+.plan-plot { overflow-x:auto; }
+.plan-plot svg { width:100%; min-width:640px; display:block; }
+.plan-plot text { fill:#53616c; font-size:13px; font-family:inherit; }
+.plan-readout { font-size:13px; line-height:1.8; min-height:48px; font-variant-numeric:tabular-nums; }
+.plan-table-wrap { overflow-x:auto; margin:24px 0; }
+.plan-study table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.plan-study caption { text-align:left; font-weight:600; padding-bottom:14px; }
+.plan-study th,.plan-study td { text-align:left; padding:12px; border-bottom:1px solid var(--line); }
+.plan-study small { display:block; color:#53616c; margin-top:5px; }
+.plan-reading { border-top:1px solid var(--line); padding-top:20px; }
+.plan-reading h3 { font-size:17px; margin:0 0 12px; }
+.plan-reading p,.plan-method p { max-width:75ch; font-size:14px; line-height:1.9; }
+.plan-method { margin-top:24px; }
+.plan-method summary { cursor:pointer; padding:12px 0; }
+.plan-method a { color:#2464bf; text-underline-offset:3px; }
+@media(max-width:700px){ .plan-study { padding:16px; } .plan-study h2 { font-size:20px; } }
+
+
+@media(max-width:700px){ .plan-plot text { font-size:20px; } }
+
+.dividend-rsi-chart { margin: 20px 0 16px; }
+.dividend-rsi-chart figcaption { display: flex; justify-content: space-between; gap: 12px; color: #53616c; font-size: 12px; margin-bottom: 12px; }
+.dividend-rsi-plot { display: grid; grid-template-columns: 28px minmax(0, 1fr); height: 180px; }
+.dividend-rsi-plot svg { display: block; width: 100%; height: 180px; overflow: visible; }
+.dividend-rsi-axis { position: relative; font-size: 11px; color: #53616c; }
+.dividend-rsi-axis span { position: absolute; left: 0; transform: translateY(-50%); }
+.dividend-rsi-plot line { vector-effect: non-scaling-stroke; stroke-width: 1; }
+.dividend-rsi-plot .rsi-grid { stroke: #dfe5e9; }
+.dividend-rsi-plot .rsi-reference { stroke: #8998a6; stroke-dasharray: 4 4; }
+.dividend-rsi-plot .rsi-line { fill: none; stroke: #2464bf; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.dividend-rsi-plot .rsi-point { fill: transparent; }
+.dividend-rsi-plot .rsi-point:hover, .dividend-rsi-plot .rsi-point.is-latest { fill: #2464bf; }
+.dividend-rsi-dates { display: flex; justify-content: space-between; margin: 8px 0 0 28px; font-size: 11px; color: #53616c; }
+
+#dividend-price-dashboard { min-width:0; margin-bottom:16px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-market-indicators { padding: 24px 28px; border: 0; }
+@media (max-width: 700px) { :is(#dividend-signal-view, #dividend-history-view) .dividend-market-indicators { padding: 20px 16px; } }
+
+.dividend-market-indicators > .dividend-rsi-strategy + .dividend-rsi-strategy { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+
+.dividend-price-rsi { --rsi-down-30:#ffdb72; --rsi-down-25:#f28a00; --rsi-down-20:#b8264b; --rsi-up-80:#28643c; container-type:inline-size; }
+.price-rsi-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 24px; margin:20px 0; padding-bottom:20px; border-bottom:1px solid var(--line); }
+.price-rsi-metrics.has-yields { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.price-rsi-metrics.has-yields .price-rsi-latest > span:first-child { flex-basis:100%; }
+.price-rsi-latest { display:flex; align-content:start; align-items:baseline; flex-wrap:wrap; gap:4px 12px; margin:0; color:var(--ink); font-size:13px; line-height:1.8; }
+.price-rsi-latest strong { font-size:24px; line-height:1.4; font-variant-numeric:tabular-nums; }
+.price-rsi-latest-date { flex-basis:100%; color:var(--muted); font-size:12px; }
+.price-rsi-subtitle, .price-rsi-dates, .price-rsi-note { margin:12px 0; color:var(--muted); font-size:12px; line-height:1.8; }
+.price-rsi-legend { display:flex; flex-wrap:wrap; gap:8px 16px; margin:16px 0 12px; font-size:12px; color:var(--ink); }
+.price-rsi-legend > span { display:inline-flex; align-items:center; gap:6px; }
+.price-rsi-legend svg { display:block; flex:none; }
+.price-rsi-line-key { width:20px; height:2px; background:var(--blue); }
+.price-rsi-plot { width:100%; min-width:0; }
+.price-rsi-svg { display:block; width:100%; height:auto; touch-action:pan-y; }
+.price-rsi-svg text { fill:var(--muted); font:12px Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+.price-rsi-grid { stroke:var(--line); stroke-width:1; }
+.price-rsi-line { fill:none; stroke:var(--blue); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.price-rsi-marker { stroke:var(--card); stroke-width:1.4; }
+.price-rsi-svg :is(.price-rsi-marker,.price-rsi-lower-touch) { cursor:pointer; }
+.price-rsi-pinned { pointer-events:none; }
+.price-rsi-pinned line { stroke:var(--blue); stroke-width:1; stroke-dasharray:4 4; }
+.price-rsi-pinned circle { stroke:var(--blue); stroke-width:1.5; fill:none; }
+.price-rsi-marker.is-down-30 { fill:var(--rsi-down-30); }
+.price-rsi-marker.is-down-25 { fill:var(--rsi-down-25); }
+.price-rsi-marker.is-down-20 { fill:var(--rsi-down-20); }
+.dividend-price-rsi.is-qqq .price-rsi-marker.is-down-39 { fill:#b8264b; }
+.dividend-price-rsi.is-qqq .price-rsi-marker.is-macd-golden { fill:var(--rsi-down-30); }
+.dividend-price-rsi.is-qqq .price-rsi-marker.is-macd-death { fill:var(--rsi-up-80); }
+.dividend-price-rsi.is-qqq .price-macd-leader { stroke:var(--rsi-down-30); stroke-width:1; pointer-events:none; }
+.dividend-price-rsi.is-qqq .price-macd-leader.is-macd-death { stroke:var(--rsi-up-80); }
+#nasdaq-signals-panel .dividend-market-indicators { padding:24px 28px; border:0; box-shadow:none; }
+.dividend-price-rsi.is-qqq .price-rsi-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@container (max-width:650px) { .dividend-price-rsi.is-qqq .price-rsi-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container (max-width:430px) { .dividend-price-rsi.is-qqq .price-rsi-stats { grid-template-columns:1fr; } }
+@media (max-width:700px) { #nasdaq-signals-panel .dividend-market-indicators { padding:20px 16px; } }
+.price-rsi-marker.is-up-80 { fill:var(--rsi-up-80); }
+.price-rsi-marker.is-watch-80 { fill:var(--card); stroke:var(--rsi-up-80); stroke-width:1.8; }
+.price-rsi-marker.is-exit-80 { fill:var(--rsi-up-80); }
+.price-rsi-lower-touch { fill:none; stroke:#d62f2f; stroke-width:1.8; pointer-events:all; }
+.price-rsi-lower-leader { stroke:#d62f2f; stroke-width:1; pointer-events:none; }
+.price-rsi-note.is-error { color:#a12d24; }
+.price-rsi-svg:focus-visible { outline:2px solid var(--blue); outline-offset:4px; }
+.price-rsi-single { fill:var(--blue); }
+.price-rsi-controls { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; margin:16px 0 8px; }
+.price-rsi-range-buttons, .price-rsi-zoom-buttons { display:flex; flex-wrap:wrap; gap:6px; }
+.price-rsi-year { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; }
+.price-rsi-year select { min-height:44px; min-width:112px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); font:inherit; cursor:pointer; }
+.price-rsi-year select:hover { border-color:var(--blue); }
+.price-rsi-year select:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.price-rsi-controls button { min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); font:inherit; font-size:13px; cursor:pointer; }
+.price-rsi-controls button:hover:not(:disabled) { border-color:var(--blue); }
+.price-rsi-controls button:disabled { color:var(--muted); background:var(--paper); cursor:default; }
+.price-rsi-controls button[aria-pressed="true"] { color:var(--blue); border-color:var(--blue); background:color-mix(in srgb,var(--blue) 8%,var(--card)); }
+.price-rsi-controls button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.price-rsi-window { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin:0 0 12px; color:var(--muted); font-size:12px; line-height:1.8; }
+.price-rsi-window output { font-variant-numeric:tabular-nums; }
+.price-rsi-anchor { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; margin:-8px 0 4px; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.price-rsi-anchor button { min-height:44px; padding:8px; border:0; background:transparent; font:inherit; color:var(--blue); cursor:pointer; flex:none; }
+.price-rsi-svg.is-zoomed { cursor:grab; }
+.price-rsi-plot.is-dragging, .price-rsi-plot.is-dragging .price-rsi-svg { cursor:grabbing; user-select:none; }
+.price-rsi-overview { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.price-rsi-overview-header { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; margin-bottom:8px; font-size:12px; line-height:1.8; }
+.price-rsi-overview-hint { margin:0; color:var(--muted); }
+.price-rsi-overview-header output { color:var(--ink); font-variant-numeric:tabular-nums; }
+.price-rsi-navigator { --range-start:0%; --range-end:100%; position:relative; height:64px; margin:0 44px; background:var(--paper); touch-action:none; user-select:none; cursor:pointer; }
+.price-rsi-navigator > svg { display:block; width:100%; height:64px; }
+.price-rsi-navigator > svg path { stroke:var(--blue); stroke-width:1.5; fill:none; vector-effect:non-scaling-stroke; opacity:.55; }
+.price-rsi-selection { position:absolute; top:0; bottom:0; left:var(--range-start); width:calc(var(--range-end) - var(--range-start)); border:1px solid var(--blue); background:color-mix(in srgb,var(--blue) 12%,transparent); cursor:grab; }
+.price-rsi-selection:active { cursor:grabbing; }
+.price-rsi-handle { position:absolute; top:0; width:44px; height:64px; padding:0; border:0; background:transparent; cursor:ew-resize; touch-action:none; }
+.price-rsi-handle.is-start { left:var(--range-start); transform:translateX(-100%); }
+.price-rsi-handle.is-end { left:var(--range-end); }
+.price-rsi-handle::after { content:""; position:absolute; top:16px; width:12px; height:32px; border:2px solid var(--blue); border-radius:6px; background:var(--card); }
+.price-rsi-handle.is-start::after { right:0; }
+.price-rsi-handle.is-end::after { left:0; }
+.price-rsi-navigator [role="slider"]:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+.price-rsi-overview-dates { display:flex; justify-content:space-between; margin:6px 44px 0; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+.price-rsi-details { margin-top:28px; padding-top:20px; border-top:1px solid var(--line); }
+.price-rsi-statistics { margin-bottom:20px; }
+.price-rsi-statistics-heading { display:flex; justify-content:space-between; gap:12px; margin:0 0 8px; color:var(--muted); font-size:12px; }
+.price-rsi-section-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-bottom:12px; }
+.price-rsi-section-heading h4 { margin:0; font-size:15px; line-height:1.6; }
+.price-rsi-section-heading p { margin:0; color:var(--muted); font-size:12px; }
+.price-rsi-stats { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
+.price-rsi-stats button { display:grid; grid-template-columns:1fr; gap:8px; min-width:0; padding:12px 6px; border:1px solid transparent; border-radius:6px; text-align:left; background:transparent; font:inherit; color:var(--ink); cursor:pointer; }
+.price-rsi-stats button > span { display:flex; align-items:center; gap:4px; font-size:12px; }
+.price-rsi-stats svg, .price-rsi-event-category svg { flex:none; }
+.price-rsi-stats strong { font-size:24px; line-height:1.2; font-weight:600; font-variant-numeric:tabular-nums; }
+.price-rsi-stats button:hover, .price-rsi-stats button[aria-pressed="true"] { background:var(--paper); border-color:var(--line); }
+.price-rsi-stats button[aria-pressed="true"] { border-color:var(--blue); }
+.price-rsi-detail-scope, .price-rsi-pagination > div { display:flex; gap:6px; }
+.price-rsi-detail-scope button, .price-rsi-pagination button { min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); font:inherit; font-size:12px; color:var(--ink); cursor:pointer; }
+.price-rsi-detail-scope button[aria-pressed="true"] { border-color:var(--blue); color:var(--blue); background:color-mix(in srgb,var(--blue) 8%,var(--card)); }
+.price-rsi-detail-summary { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; min-height:32px; margin:0 0 8px; font-size:12px; color:var(--muted); }
+.price-rsi-detail-summary button { min-height:44px; padding:8px 0; border:0; background:transparent; font:inherit; color:var(--blue); cursor:pointer; }
+.price-rsi-detail-table table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+.price-rsi-detail-table caption { text-align:left; color:var(--muted); font-size:12px; padding:0 0 12px; }
+.price-rsi-detail-table :is(th,td) { padding:12px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+.price-rsi-detail-table thead th { color:var(--muted); font-size:12px; font-weight:500; background:var(--paper); }
+.price-rsi-detail-table tbody th { padding:0 8px 0 0; font-weight:400; }
+.price-rsi-detail-table tbody button { min-height:44px; padding:8px; border:0; background:transparent; color:var(--blue); font:inherit; white-space:nowrap; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.price-rsi-detail-table small { display:block; margin-top:4px; color:var(--muted); font-size:12px; }
+.price-rsi-event-category { display:inline-flex; gap:4px; align-items:center; }
+.price-rsi-event-stack { display:grid; gap:12px; }
+.price-rsi-event-stack > div { min-height:44px; }
+.price-rsi-detail-table [data-label="信号"] .price-rsi-event-stack > div { display:flex; align-items:center; }
+.price-rsi-event-price { white-space:nowrap; }
+.price-rsi-detail-table tr.is-selected { background:color-mix(in srgb,var(--blue) 6%,var(--card)); }
+.price-rsi-detail-table tbody tr:hover { background:var(--paper); }
+.price-rsi-detail-empty { margin:16px 0; color:var(--muted); font-size:13px; line-height:1.8; }
+.price-rsi-pagination { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:12px; font-size:12px; color:var(--muted); }
+.price-rsi-pagination button:disabled { cursor:default; background:var(--paper); color:var(--muted); }
+.dividend-price-rsi button:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.dividend-price-rsi ::selection { background:color-mix(in srgb,var(--blue) 20%,var(--card)); color:var(--ink); }
+@container (max-width:650px) {
+  .price-rsi-stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .price-rsi-stats button { padding:12px 4px; }
+}
+@container (max-width:430px) {
+  .price-rsi-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container (max-width:900px) {
+  .price-rsi-metrics.has-yields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container (max-width:480px) {
+  .price-rsi-metrics { gap:16px; }
+  .price-rsi-latest strong { flex-basis:100%; }
+  .price-rsi-section-heading { align-items:flex-start; }
+  .price-rsi-detail-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .price-rsi-detail-table tbody { display:block; }
+  .price-rsi-detail-table tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; border-bottom:1px solid var(--line); padding:12px 0; }
+  .price-rsi-detail-table :is(th,td) { padding:4px 0; border:0; }
+  .price-rsi-detail-table tbody th { padding:0; }
+  .price-rsi-detail-table tbody th button { padding-left:0; }
+  .price-rsi-detail-table tr > :nth-child(2) { grid-column:1 / -1; grid-row:2; }
+  .price-rsi-detail-table [data-label="信号"] .price-rsi-event-stack { display:flex; flex-wrap:wrap; gap:8px 16px; }
+  .price-rsi-detail-table [data-label="信号"] .price-rsi-event-stack > div { min-height:0; }
+  .price-rsi-detail-table .price-rsi-event-price { grid-column:2; grid-row:1; align-self:center; text-align:right; }
+  .price-rsi-event-price::before { content:"收盘 "; color:var(--muted); font-size:12px; }
+  .price-rsi-detail-table tr > :nth-child(4) { grid-column:1 / -1; grid-row:3; }
+  .price-rsi-detail-table small { font-size:12px; }
+}
+
+.plan-policy-controls { display:flex; gap:24px; align-items:center; flex-wrap:wrap; margin:20px 0 16px; padding-bottom:20px; border-bottom:1px solid var(--line); font-size:14px; }
+.plan-policy-controls label { display:flex; align-items:center; gap:8px; min-height:44px; }
+.plan-policy-select-label { flex:1; min-width:0; white-space:nowrap; }
+.plan-policy-controls select { min-height:44px; width:100%; min-width:0; border:1px solid var(--line); border-radius:6px; padding:8px; background:var(--card); color:var(--ink); font:inherit; }
+
+.plan-policy-marker { cursor:pointer; }
+.plan-policy-marker text { font-weight:600; }
+.plan-policy-marker:hover rect,.plan-policy-marker[aria-pressed="true"] rect { stroke-width:3; }
+.plan-policy-detail { padding:20px 0; border-top:1px solid var(--line); }
+.plan-policy-detail-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.plan-policy-detail h3 { margin:0; font-size:17px; }
+.plan-policy-detail h4 { margin:20px 0 8px; font-size:15px; }
+.plan-policy-detail p { font-size:13px; line-height:1.8; }
+.plan-policy-detail button { min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); cursor:pointer; }
+.plan-policy-detail dl { display:grid; grid-template-columns:160px 1fr; gap:10px 18px; font-size:13px; line-height:1.8; }
+.plan-policy-detail dt { color:#53616c; }
+.plan-policy-detail dd { margin:0; overflow-wrap:anywhere; }
+.plan-policy-detail a { color:#2464bf; text-underline-offset:3px; }
+@media(max-width:700px){ .plan-toolbar { align-items:stretch; gap:12px; } .plan-controls { width:100%; flex-wrap:nowrap; } .plan-controls button { flex:1; padding:8px; } .plan-filters { width:100%; gap:12px; } .plan-filters .plan-picker { flex:1; min-width:0; } .plan-picker [data-plan-selection] { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .plan-picker summary { justify-content:space-between; } .plan-picker-menu { left:0; right:auto; width:100%; max-width:100%; } .plan-policy-controls { display:flex; gap:8px; margin-top:16px; padding-bottom:16px; } .plan-policy-select-label { flex:1 0 100%; } .plan-policy-detail dl { grid-template-columns:1fr; gap:4px; } .plan-policy-detail dd { margin-bottom:12px; } }
+
+/* Keep full policy labels legible when the plot scrolls on small screens. */
+.plan-plot svg.has-policy-labels { min-width:1000px; }
+.plan-plot .plan-policy-marker text { font-size:12px; font-weight:500; }
+.plan-plot .plan-policy-marker tspan:nth-child(odd) { font-weight:600; }
+
+.plan-zoom-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+.plan-zoom-controls button { min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); font:inherit; font-size:14px; cursor:pointer; }
+.plan-zoom-controls button:hover:not(:disabled) { border-color:#2464bf; color:#2464bf; }
+.plan-zoom-controls button:disabled { opacity:.45; cursor:default; }
+.plan-zoom-controls output { min-width:48px; text-align:center; font-size:14px; font-variant-numeric:tabular-nums; }
+
+.plan-plot { max-height:65vh; overflow:auto; scrollbar-color:#92a3af var(--paper); }
+.plan-plot svg { margin-inline:auto; }
+.plan-plot [data-plan-cursor] { pointer-events:none; }
+
+.funding-margin-balance { margin-top: 24px; }
+.funding-margin-balance h4, .funding-margin-net-title { font-size: 15px; margin: 0 0 12px; }
+.funding-margin-net-title { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 28px; }
+.funding-balance-history > summary { cursor: pointer; padding: 12px 0; font-size: 13px; }
+
+.liquidity-page .turnover-card { display: flex; flex-direction: column; min-height: 0; padding: 24px; margin-bottom: 20px; gap: 14px; }
+.liquidity-page .turnover-chart svg { height: clamp(140px, 22vw, 260px); }
+.liquidity-page .turnover-chart svg path { vector-effect: non-scaling-stroke; }
+.liquidity-page .turnover-card small, .liquidity-page .turnover-chart figcaption, .liquidity-page .turnover-chart output { font-size: 12px; }
+.liquidity-page .turnover-chart input { min-height: 32px; }
+@media (max-width: 700px) { .liquidity-page .turnover-card { padding: 18px 16px; } }
+
+/* Daily digest: article list and original-text reader. */
+#featured-digest .featured-workbench { max-width:none; }
+.featured-split { display:grid; grid-template-columns:minmax(280px, .42fr) minmax(0, 1fr); gap:24px; align-items:start; }
+.featured-list { min-width:0; max-height:calc(100vh - 240px); overflow:auto; padding:2px 10px 12px 2px; scrollbar-color:#92a3af var(--paper); }
+.featured-list .featured-timeline { padding-left:0; }
+.featured-list .featured-timeline::before,.featured-list .featured-dot { display:none; }
+.featured-list .featured-time { position:static; display:block; width:auto; text-align:left; padding:4px 0; }
+.featured-list .featured-card-inner { padding:14px; box-shadow:none; }
+.featured-list .featured-card h3 { font-size:14px; }
+.featured-list .featured-card p { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.featured-list .featured-card.is-reading .featured-card-inner { border-color:#246170; background:#f3f8f9; }
+.featured-list .featured-hot { margin-bottom:20px; box-shadow:none; }
+.featured-list .featured-hot-item { padding:9px 10px; grid-template-columns:22px minmax(0,1fr); }
+.featured-list .featured-hot-item a { white-space:normal; font-size:13px; }
+.featured-list .featured-hot-item.is-reading { background:#f3f8f9; }
+.featured-list .featured-source-note { margin:0 0 16px; overflow-wrap:anywhere; }
+.featured-list .featured-actions { gap:8px 12px; }
+.featured-list .featured-actions > * { min-height:32px; display:inline-flex; align-items:center; }
+.featured-list .featured-empty-results { margin:16px 0; }
+.featured-reader { min-width:0; height:calc(100vh - 240px); min-height:360px; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:12px; background:var(--card); overflow:hidden; }
+.featured-reader header { padding:20px 24px 16px; border-bottom:1px solid var(--line); }
+.featured-reader-meta { margin:0 0 8px; color:#53616c; font-size:12px; line-height:1.7; }
+.featured-reader h3 { margin:0; font-size:20px; line-height:1.6; overflow-wrap:anywhere; }
+.featured-reader-links { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:8px; }
+.featured-reader-links a { display:inline-flex; align-items:center; min-height:32px; text-underline-offset:3px; }
+.featured-reader-body { flex:1; min-height:0; margin:0; padding:24px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-family:inherit; font-size:15px; line-height:1.95; color:#334452; scrollbar-color:#92a3af var(--paper); }
+#featured-digest :focus-visible { outline:2px solid #246170; outline-offset:3px; }
+@media(max-width:900px){ .featured-split { grid-template-columns:minmax(0,1fr); gap:18px; } .featured-list { max-height:380px; } .featured-reader { height:70vh; min-height:360px; scroll-margin-top:16px; } .featured-reader header { padding:16px; } .featured-reader-body { padding:16px; font-size:14px; } }
+.featured-list .featured-feed { grid-template-columns:minmax(0,1fr); }
+.featured-list .featured-card,.featured-list .featured-card-inner { min-width:0; }
+.featured-list .featured-card h3 { overflow-wrap:anywhere; }
+
+.funding-balance-changes { margin-top: 24px; }
+.funding-balance-change-summary { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; }
+.funding-balance-change-summary strong { font-size: 17px; color: var(--ink); }
+.funding-balance-change-summary span, .funding-change-legend { font-size: 12px; color: var(--liquidity-muted); }
+.funding-change-bar.is-increase { fill: #bf4039; }
+.funding-change-bar.is-decrease { fill: #168570; }
+.funding-change-bar.is-gap, .funding-change-bar.is-flat { fill: #82919b; }
+.funding-change-bar:hover, .funding-change-bar:focus { stroke: var(--ink); stroke-width: 2px; outline: none; }
+.funding-balance-change-details > summary { cursor: pointer; padding: 12px 0; font-size: 13px; }
+
+.featured-author-tabs { display:flex; gap:8px; margin:0 0 20px; border-bottom:1px solid var(--line); }
+.featured-author-tabs button { min-height:44px; padding:10px 20px; border:0; border-bottom:2px solid transparent; background:transparent; color:#53616c; font:inherit; font-size:15px; cursor:pointer; }
+.featured-author-tabs button[aria-selected="true"] { border-bottom-color:#246170; color:#246170; font-weight:700; }
+.featured-author-tabs button:hover { background:var(--paper); color:var(--ink); }
+.featured-author-tabs button:focus-visible { outline:2px solid #246170; outline-offset:2px; }
+.featured-meta b { flex-shrink:0; align-self:flex-start; }
+
+.liquidity-funding-section > summary { cursor: pointer; list-style: none; min-height: 44px; }
+.liquidity-funding-section > summary::-webkit-details-marker { display: none; }
+.liquidity-funding-section > summary::before { content: ''; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); flex-shrink: 0; align-self: center; }
+.liquidity-funding-section[open] > summary::before { transform: rotate(45deg); }
+.liquidity-funding-section > summary h3 { flex: 1; }
+.liquidity-funding-section > summary:focus-visible { outline: 2px solid var(--liquidity-focus); outline-offset: 4px; }
+
+.dividend-rsi-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+:is(#dividend-signal-view, #dividend-history-view) .dividend-rsi-toolbar .dividend-strategy-title { margin: 0; }
+.dividend-rsi-switch { display: inline-flex; gap: 4px; }
+.dividend-rsi-switch button { min-height: 36px; padding: 6px 12px; border: 1px solid transparent; border-radius: 5px; color: #53616c; background: transparent; font: inherit; font-size: 13px; cursor: pointer; }
+.dividend-rsi-switch button[aria-pressed="true"] { background: #e8f0f7; color: #184b96; border-color: #cbdbe9; }
+.dividend-rsi-switch button:hover { background: #eef2f5; }
+.dividend-rsi-switch button:focus-visible { outline: 2px solid #2464bf; outline-offset: 2px; }
+.dividend-rsi-panels > [hidden] { display: none; }
+@media (pointer: coarse) { .dividend-rsi-switch button { min-height: 44px; } }
+
+.chart-readout-tooltip { width: max-content; box-sizing: border-box; position: fixed; z-index: 10000; pointer-events: none; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px; background: #fff; color: #18232c; border: 1px solid #bccbd8; border-radius: 6px; font-size: 13px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.chart-readout-tooltip[hidden] { display: none; }
+.chart-readout-overlay { pointer-events: none; }
+.chart-readout-overlay line { stroke: #53616c; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.chart-readout-overlay circle { fill: #2464bf; stroke: #fff; stroke-width: 1; vector-effect: non-scaling-stroke; }
+svg[data-chart-readout]:focus-visible { outline: 2px solid #2464bf; outline-offset: 3px; }
+
+.dividend-page-nav { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; }
+.dividend-page-nav > button { flex-shrink: 0; white-space: nowrap; min-height: 44px; }
+#dividend-history-view .dividend-instrument-picker { margin-bottom: 24px; }
+#dividend-history-view .dividend-history-disclosure { margin-top: 20px; }
+
+/* Monthly RSI comparison: shared indicator visuals with a quiet page header. */
+.etf-rsi-page-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:24px; }
+.etf-rsi-page-heading h1 { margin:0; font-size:24px; }
+.etf-rsi-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+.etf-rsi-card { min-width:0; padding:24px; }
+.etf-rsi-card > header { display:flex; align-items:baseline; gap:12px; margin-bottom:24px; }
+.etf-rsi-card > header h2 { margin:0; font-size:20px; }
+.etf-rsi-card > header span { color:var(--muted); font-size:14px; }
+.etf-rsi-card .dividend-detail-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.etf-rsi-card .dividend-rsi-strategy { border:0; padding:0; }
+@media(max-width:900px) { .etf-rsi-grid { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:700px) { .etf-rsi-card { padding:20px 16px; } .etf-rsi-page-heading h1 { font-size:22px; } }
+
+@media (max-width: 700px) {
+  .main-content:has(:is(#dividend-management-view, #dividend-task-monitor-view).is-active) .topbar { flex-direction: row; align-items: center; margin-bottom: 10px; }
+}
+
+.dividend-rsi-ranges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.dividend-rsi-ranges button { min-height: 44px; padding: 7px 12px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--muted); font-size: 12px; }
+.dividend-rsi-ranges button:hover { color: var(--blue); background: #f3f6fa; }
+.dividend-rsi-ranges button[aria-pressed="true"] { color: #1455a5; background: #eaf1fb; border-color: #c8dbf3; font-weight: 600; }
+
+#dividend-management-view .dt-timeframe-field { display: grid; grid-template-columns: auto minmax(160px, 240px); align-items: center; gap: 8px 16px; margin: 0 0 18px; }
+#dividend-management-view .dt-timeframe-field label { font-size: 14px; color: #53616c; }
+#dividend-management-view .dt-timeframe-field select { min-height: 44px; width: 100%; padding: 8px 12px; border: 1px solid #cbd5df; border-radius: 8px; background: #fff; color: var(--ink); }
+#dividend-management-view .dt-timeframe-field p { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 480px) {
+  #dividend-management-view .dt-timeframe-field { grid-template-columns: 1fr; }
+}
+
+/* Turnover ranking shares the chart's date range and current-day emphasis. */
+.turnover-card-heading,.turnover-ranking-toolbar,.turnover-rank-summary,.turnover-ranking-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.turnover-card-heading label { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:14px; }
+.turnover-card-heading select { min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); font:inherit; }
+.turnover-ranking { border-top:1px solid var(--line); padding-top:24px; margin-top:8px; }
+.turnover-ranking h3 { margin:0; font-size:20px; }
+.turnover-sort { display:flex; gap:4px; padding:4px; background:var(--paper); border-radius:8px; }
+.turnover-sort button { min-height:44px; border:0; background:transparent; color:var(--muted); border-radius:5px; padding:8px 14px; font:inherit; cursor:pointer; }
+.turnover-sort button[aria-pressed="true"] { background:#2464bf; color:white; }
+.turnover-rank-summary { margin:16px 0; color:var(--muted); font-size:14px; }
+.turnover-rank-summary p { margin:0; }
+.turnover-rank-summary strong { color:var(--ink); }
+.turnover-rank-summary button { min-height:44px; color:#2464bf; background:none; border:0; white-space:nowrap; font:inherit; cursor:pointer; }
+.turnover-ranking-scroll { overflow:auto; }
+.turnover-ranking-scroll.is-expanded { max-height:510px; }
+.turnover-ranking table { width:100%; border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums; }
+.turnover-ranking th,.turnover-ranking td { padding:12px 18px; border-bottom:1px solid var(--line); text-align:left; }
+.turnover-ranking th { position:sticky; top:0; z-index:1; background:#f3f5f6; color:var(--muted); font-size:14px; font-weight:500; }
+.turnover-ranking th:first-child,.turnover-ranking td:first-child { width:95px; }
+.turnover-ranking th:last-child,.turnover-ranking td:last-child { text-align:right; }
+.turnover-ranking td:last-child { font-weight:600; }
+.turnover-ranking td button { min-height:28px; border:0; padding:0; font:inherit; background:transparent; color:inherit; cursor:pointer; }
+.turnover-ranking tr.is-latest,.turnover-ranking tr.is-selected { background:#edf4ff; color:#1d55a6; }
+.turnover-ranking tbody tr:hover { background:#f3f5f6; }
+.turnover-latest-badge { display:inline-block; margin-left:10px; padding:2px 7px; border-radius:4px; background:#dceafe; color:#1d55a6; font-size:12px; }
+.turnover-ranking-footer { margin-top:16px; color:var(--muted); font-size:14px; }
+.turnover-method { margin-top:8px; color:var(--muted); font-size:14px; }
+.turnover-method summary { min-height:44px; padding:10px 0; cursor:pointer; }
+.turnover-method p { max-width:75ch; line-height:1.8; }
+.turnover-refresh-error { color:#a12d24; font-size:14px; }
+.turnover-card :focus-visible { outline:2px solid #2464bf; outline-offset:3px; }
+.liquidity-page .turnover-chart output { color:#2464bf; font-size:14px; }
+@media(max-width:700px) {
+ .turnover-card-heading label { font-size:0; gap:0; }
+ .turnover-card-heading select { font-size:14px; }
+ .turnover-ranking-toolbar { flex-wrap:wrap; }
+ .turnover-rank-summary { align-items:flex-start; gap:8px; }
+ .turnover-ranking th,.turnover-ranking td { padding:12px 8px; }
+ .turnover-ranking th:first-child,.turnover-ranking td:first-child { width:48px; }
+ .turnover-latest-badge { margin-left:4px; }
+ .turnover-ranking-footer { flex-wrap:wrap; }
+ .turnover-sort button { padding:8px 12px; }
+}
+.turnover-ranking tbody tr.is-latest:hover,.turnover-ranking tbody tr.is-selected:hover { background:#edf4ff; }
+
+.turnover-layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:28px; align-items:start; }
+.turnover-trend { min-width:0; display:flex; flex-direction:column; gap:20px; }
+.turnover-layout .turnover-ranking { min-width:0; margin:0; padding:0 0 0 28px; border-top:0; border-left:1px solid var(--line); }
+.turnover-layout .turnover-ranking-toolbar { flex-wrap:wrap; gap:12px; }
+.turnover-layout .turnover-ranking th,.turnover-layout .turnover-ranking td { padding:12px 10px; }
+.turnover-layout .turnover-ranking th:first-child,.turnover-layout .turnover-ranking td:first-child { width:52px; }
+.liquidity-page .turnover-trend .turnover-chart svg { height:clamp(280px,30vw,420px); }
+@media(max-width:1100px) {
+ .turnover-layout { grid-template-columns:minmax(0,1fr); gap:24px; }
+ .turnover-layout .turnover-ranking { border-left:0; border-top:1px solid var(--line); padding:24px 0 0; }
+ .liquidity-page .turnover-trend .turnover-chart svg { height:clamp(160px,25vw,280px); }
+}

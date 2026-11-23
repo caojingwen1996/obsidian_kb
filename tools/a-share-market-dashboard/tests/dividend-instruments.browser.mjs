@@ -1,3 +1,4 @@
+import { openDividendSignals } from './dividend-navigation-helper.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -22,15 +23,16 @@ try {
   await page.goto('http://127.0.0.1:49888/');
   await page.waitForFunction(() => !document.getElementById('startup-enter').disabled, {}, { timeout: 70000 });
   await page.locator('#startup-enter').click();
-  await page.locator('.nav-item[data-view="dividend-signal-view"]').click();
-  const view = page.locator('#dividend-signal-view');
+  await openDividendSignals(page);
+  await page.locator('#dividend-signal-view [data-dividend-view="dividend-history-view"]').click();
+  const view = page.locator('#dividend-history-view');
   assert.equal(await view.locator('[data-dividend-instrument-select]').inputValue(), '000922');
   await view.locator('[data-dividend-instrument-select]').selectOption('515450');
   const sp = view.locator('[data-dividend-alternate-content="view"]');
   await sp.locator('[data-sp-index-view]').waitFor();
   assert.equal(await view.locator('[data-dividend-csi-content]').isVisible(), false);
   const copy = await sp.innerText();
-  for (const value of ['515450', 'ETF现金分红率', 'ETF收盘价', actual.lastPoint.date]) assert.ok(copy.includes(value), value);
+  for (const value of ['515450', 'ETF股息率', 'ETF收盘价', actual.lastPoint.date]) assert.ok(copy.includes(value), value);
   assert.doesNotMatch(copy, /000922|H30269|中证红利/);
   assert.equal(await sp.locator('.spdividend-point strong').innerText(), actual.lastPoint.close.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + '元');
   await view.screenshot({ path: new URL('desktop.png', output).pathname });
@@ -78,7 +80,7 @@ try {
       input: { dividendYield: 5.2, bondYield: 1.65 }, sourceKey: 'Synthetic 515450 test', kind: 'daily' })) };
   await monitor.locator('[data-sp-source-refresh]').click();
   await page.waitForFunction(() => document.querySelector('[data-dividend-alternate-content="monitor"]')?.textContent.includes('5.2%'));
-  await monitor.locator('[data-dividend-view="dividend-signal-view"]').click();
+  await monitor.locator('[data-dividend-view="dividend-history-view"]').click();
   await sp.locator('[data-spdividend-calendar-mode="year"]').click();
   assert.equal(await sp.locator('.dividend-year-card').count(), 2);
   await sp.locator('[data-spdividend-calendar-metric="drawdown"]').click();
@@ -89,7 +91,7 @@ try {
   await settings.locator('[data-sp-backtest]').click();
   assert.match(await settings.innerText(), /本标的回测结果/);
   sourceOverride = null;
-  await manager.locator('[data-dividend-view="dividend-signal-view"]').click();
+  await manager.locator('[data-dividend-view="dividend-history-view"]').click();
   await sp.locator('[data-sp-source-refresh]').click();
   await page.waitForFunction(() => document.querySelector('[data-sp-index-view]')?.textContent.includes('HTTP 403'));
   await page.setViewportSize({ width: 1440, height: 1000 });

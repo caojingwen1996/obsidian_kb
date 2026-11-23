@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "runDate": "2026-11-20",
+  "startedAt": "2026-11-20T10:08:34+08:00",
+  "status": "partial",
+  "source": "execution",
+  "stage": "结果核验",
+  "schedule": "09:00 Asia/Shanghai",
+  "steps": {
+    "metrics": {
+      "status": "success",
+      "metrics": {
+        "instrumentId": "000922",
+        "dividendYield": 4.26,
+        "bondYield": 1.5755,
+        "indexDate": "2026-11-19",
+        "bondDate": "2026-11-19"
+      },
+      "checkedAt": "2026-11-20T10:08:36.795528+08:00"
+    },
+    "prices": {
+      "status": "success",
+      "priceThrough": "2026-11-19",
+      "warning": ""
+    },
+    "index": {
+      "status": "failed",
+      "error": "[2026-11-20 10:08:37] DIVIDEND_HISTORY_UPDATE start=20251120 end=20261119\n[2026-11-20 10:08:38] DIVIDEND_HISTORY_UPDATE_FAILED error=指数日线包含无效交易日期\n指数日线自动更新失败，仍缺日期 20261119；请检查网络或稍后重试（原日线已保留）"
+    },
+    "signals": {
+      "status": "success",
+      "priceThrough": "2026-11-19",
+      "count": 59,
+      "incomplete": false
+    }
+  },
+  "error": "index：[2026-11-20 10:08:37] DIVIDEND_HISTORY_UPDATE start=20251120 end=20261119\n[2026-11-20 10:08:38] DIVIDEND_HISTORY_UPDATE_FAILED error=指数日线包含无效交易日期\n指数日线自动更新失败，仍缺日期 20261119；请检查网络或稍后重试（原日线已保留）",
+  "endedAt": "2026-11-20T10:08:38+08:00"
+}

@@ -28,7 +28,7 @@ const catalogBaseRows = [
   ['etf-dividend-yield', 'dividend', '515450 ETF现金分红率', 'Yahoo Finance chart分红事件＋Tushare-data Python未复权收盘价', '分红记录＋本地计算', '近365天已除息现金分红合计÷ETF未复权收盘价；不是跟踪指数股息率。'],
   ['dividend-task', 'dividend', '每日评分任务状态', '本地执行记录、评分记录与产物校验', '本地执行记录', '区分真实执行凭证、历史产物与查询缓存；查询过行情不等于当天评分任务已完成。'],
   ['daily-digest', 'content', '每日跟踪文章与汇总', '本地sources/automations/BBXM每日汇总', '本地归档', '随归档与面板构建更新；文章日期不代表行情更新时间。'],
-  ['calendar', 'content', '事件日历', '本地data/市场总览/event-calendar.json', '本地维护', '计划事件按日期展示；已列入日历不代表已经发生。'],
+  ['calendar', 'content', '事件日历', 'Tushare-data Python eco_cal＋本地data/市场总览/event-calendar.json', '按月逐日读取 · 缓存5分钟', '月历与所选日期明细联动；原始今值／预期／前值保留，时区待核验。单日100条提示可能不完整，按国家可缩小查询范围；名称分类为推断，个人关注不代表风险评级。'],
   ['topics', 'content', '主题清单', '本地wiki/topics主题页', '构建时读取', '知识库导航内容，不是行情指标或实时资讯接口。'],
   ['positions', 'legacy', '上证综指、沪深300、中证全指MA250位置分位', 'Tushare-data Python index_daily；本地代理模式', '历史计算模块', '相对MA250偏离的历史分位；相关旧页面已不在侧栏，仍保留计算代码。不是有知有行温度的构成说明。'],
   ['valuation', 'legacy', '沪深300 TTM-PE及历史分位', '中证指数官网index-perf', '历史计算模块', '旧估值模块用有效历史样本计算；不作为官方温度计的本地复刻。'],

@@ -62,7 +62,7 @@ test('missing conclusions and non-A grades never buy, and end-of-range signals s
   assert.equal(markers(html).length, 0);
   assert.match(html, /0条A级信号 · 0个假设买入日/);
   assert.match(renderDividendYieldChart([]), /暂无可绘制/);
-  const single = renderDividendYieldChart([point('2026-10-01', 4.2, 'A')], prices);
+  const single = renderDividendYieldChart([point('2026-10-01', 4.2, 'A')], prices.slice(0, 1));
   assert.equal(markers(single).length, 0);
   assert.match(single, /1条A级信号 · 0个假设买入日/);
   assert.match(single, /1条尚无区间内下一交易日/);
@@ -177,11 +177,11 @@ test('mobile labels remain sparse and expanded source-date tooltips stay within 
 test('purchase dates without a yield record still have markers and source-date tooltips', () => {
   const html = renderDividendYieldChart([
     point('2026-10-01', 6, 'A'), point('2026-10-03', 4, 'B'),
-  ], [{ date: '2026-09-30', close: 9999 }, ...prices, { date: '2026-10-04', close: 9999 }]);
+  ], [{ date: '2026-09-30', close: 9999 }, ...prices, { date: '2026-10-04', close: 400 }]);
   assert.match(markers(html)[0], /data-buy-date="2026-10-02"/);
-  assert.match(html, /class="dividend-index-line" d="M78.00,237.00 L460.00,172.00 L842.00,107.00"/);
+  assert.match(html, /指数截至 2026-10-04 · 股息率截至 2026-10-03/);
   assert.match(html, /2026-10-02 · 指数 200 点 · 股息率 — · （假设）买入日 2026-10-02/);
-  assert.match(html, /最新指数点位<\/small><strong>300<\/strong>/);
+  assert.match(html, /最新指数点位<\/small><strong>400<\/strong>/);
   assert.doesNotMatch(html, /9999|NaN|Infinity/);
 });
 
@@ -196,7 +196,7 @@ test('built workbook history retains collection dates and agrees with backtest p
   const earliest = new Map();
   for (const item of ordered) if (!earliest.has(item.date)) earliest.set(item.date, item);
   const bounds = source.map(item => item.date).sort();
-  const calendar = [...new Set(indexPoints.map(item => item.date).filter(date => date >= bounds[0] && date <= bounds.at(-1)))].sort();
+  const calendar = [...new Set(indexPoints.map(item => item.date).filter(date => date >= bounds[0]))].sort();
   const closes = new Map(indexPoints.map(item => [item.date, item.close]));
   const expectedDates = new Set([...earliest.values()].filter(item => dividendBuyPointGrade(item.headline) && item.recordDate >= item.date && calendar.includes(item.date))
     .map(item => calendar.find(date => date > item.recordDate)).filter(date => closes.get(date) > 0));
@@ -210,4 +210,16 @@ test('built workbook history retains collection dates and agrees with backtest p
   }
   assert.match(html, /data-buy-date="2026-06-30" data-buy-grade="A" data-buy-close="5022.46" data-signal-date="2026-06-29"/);
   assert.doesNotMatch(html, /data-buy-date="2026-06-18"/);
+});
+
+
+test('index continues beyond the latest valuation without extending the yield curve', () => {
+  const html = renderDividendYieldChart([point('2026-11-11', 4.28, 'B')], [
+    {date:'2026-11-11',close:5500}, {date:'2026-11-13',close:5510.9164},
+  ]);
+  assert.match(html, /指数截至 2026-11-13 · 股息率截至 2026-11-11/);
+  assert.match(html, /估值待更新/);
+  assert.match(html, /最近可用股息率/);
+  assert.match(html, /2026-11-13 · 指数 5,510.92 点 · 股息率 —/);
+  assert.match(chartPlot(html), /class="dividend-yield-line" d="M[^"L]+"/);
 });

@@ -1,5 +1,6 @@
 """Refresh fixed CSI 000922 prices before backtests, preserving valid local history."""
 from datetime import datetime, timezone
+import fcntl
 import json
 import math
 import os
@@ -89,8 +90,10 @@ def refresh_index_history(path, required_dates, fetcher, logger):
     required = {day.replace("-", "") for day in required_dates}
     if not required:
         raise ValueError("Excel没有有效估值日期，无法更新日线")
-    with HISTORY_LOCK:
-        path = Path(path)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with HISTORY_LOCK, path.with_suffix('.lock').open('a', encoding='utf-8') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
         original = json.loads(path.read_text(encoding="utf-8-sig")) if path.exists() else {"data": []}
         previous = validated_rows(original)
         start, end = min(required), max(required)

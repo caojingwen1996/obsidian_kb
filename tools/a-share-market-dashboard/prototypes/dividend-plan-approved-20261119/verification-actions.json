@@ -1,0 +1,14 @@
+{
+  "desktopMobileAnd320Width": true,
+  "noExcessDefaultsToOne": true,
+  "noExcessRequiresManualConfirmation": true,
+  "noExcessSoldCountRecorded": true,
+  "noExcessRemainsZero": true,
+  "buyRequiresConfirmation": true,
+  "maxSameDayQuantity": true,
+  "partialAndFullSell": true,
+  "invalidAmountRejected": true,
+  "skipDoesNotCount": true,
+  "doubleSubmitPrevented": true,
+  "pageErrors": []
+}

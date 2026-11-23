@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>事件日历 · 月历预览</title><link rel="stylesheet" href="calendar.css"></head>
+<body><main>
+<div class="preview-bar"><span>市场总览 / 事件日历</span><label>预览状态 <select id="preview"><option value="normal">正常</option><option value="partial">数据可能不全</option><option value="empty">暂无事件</option><option value="error">加载失败</option><option value="loading">加载中</option></select></label></div>
+<section class="calendar" aria-labelledby="title">
+<header class="heading"><h1 id="title">事件日历</h1><span>交互原型 · 全部为示例数据</span></header>
+<div class="toolbar"><div class="tabs" aria-label="日历视图"><button id="monthly" aria-pressed="true">月历</button><button id="weekly" aria-pressed="false">周历</button></div><div class="filters"><input id="search" type="search" aria-label="搜索事件" placeholder="搜索事件"><select id="country" aria-label="国家或地区"><option value="all">全部国家 / 地区</option><option>中国</option><option>美国</option><option>英国</option><option>日本</option><option>欧元区</option><option>加拿大</option><option>澳大利亚</option><option>德国</option></select><select id="kind" aria-label="事件类型"><option value="all">查看全部</option><option value="data">经济数据</option><option value="speech">讲话 / 会议</option><option value="holiday">假期 / 休市</option><option value="local">本地事项</option><option value="watched">我的关注</option></select></div></div>
+<div class="period"><button id="prev" class="period-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span id="prev-label">10月</span></button><label class="month-picker"><input type="month" id="month" aria-label="选择月份" value="2026-11"></label><button id="next" class="period-link"><span id="next-label">12月</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
+<div class="legend"><div><span class="legend-item data">经济数据</span><span class="legend-item speech">讲话 / 会议</span><span class="legend-item holiday">假期 / 休市</span><span class="legend-item watched">已关注</span></div><button id="today">回到今天</button></div>
+<div id="notice" role="status"></div>
+<div class="summary-line"><span id="count" aria-live="polite"></span><span class="scroll-hint">左右滑动查看完整一周</span></div>
+<div class="calendar-workspace"><div class="calendar-map"><div class="grid-scroll" tabindex="0" role="region" aria-label="财经月历，可横向滚动"><div class="weekday-head" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="grid" class="month-grid"></div></div>
+<div id="state" role="status" hidden></div></div>
+<aside id="day-detail" class="day-detail" aria-labelledby="day-title">
+<div class="day-detail-head"><div><h2 id="day-title" tabindex="-1"></h2><span id="day-count" aria-live="polite"></span></div><span class="source-time">来源时间 · 时区待核验</span></div>
+<div class="day-columns" aria-hidden="true"><span>时间 / 事件</span><span>今值</span><span>预期</span><span>前值</span><span></span></div>
+<div id="day-events" class="day-events"></div>
+<div class="day-foot"><span>— 表示暂无数据</span><span>关注由你标记，不代表风险评级</span></div>
+</aside></div>
+<footer><span>财经数据拟接入 Tushare · 本地事项由个人维护</span><details><summary>数据与颜色说明</summary><p>所有事件、日期安排、分类与数值均为设计示例。颜色表示事件类型，深蓝表示个人关注，不是重要性或风险评级。Tushare未提供标准分类、重要性或发布状态，正式接入需另建分类规则；未明确分类的事件保持中性样式。单日达到100条提示可能不全。没有今值不等于尚未公布，也不自动判断利好利空。</p></details></footer>
+</section><p class="preview-note">点击日期查看当天明细；点击事件展开来源；点击“更多”展开日期格。关注仅在本次预览中保留。</p>
+</main><script src="calendar.js"></script></body></html>

@@ -1,7 +1,7 @@
 # 知识库索引
 
 > 活动 Wiki：冰冰小美的概念、推导、主题、历史资料与2026年9—10月判断演化。
-> 最后更新：2026-10-21 | 文档：316份（315篇Markdown、1份HTML）；时间线目录保留现有5篇。
+> 最后更新：2026-11-11 | 文档：317份（316篇Markdown、1份HTML）；时间线目录保留现有5篇。
 > 现有五篇时间线沿用导读与九节结构；其余文档从上次归档恢复，历史属性和页面类型按兼容规则保留。
 
 ## 从问题进入阅读
@@ -44,6 +44,8 @@
 
 2026-10-21恢复下列311份文档（310篇Markdown、1份HTML）。旧时间线目录未恢复，现有五篇时间线保持原样。
 
+2026-11-11新增“定价锚”概念页，列入下方概念与框架导航；上述恢复数量保留历史口径。
+
 ### 主题地图（11）
 
 - [[wiki/topics/冰冰小美-亏钱认知系列|冰冰小美-亏钱认知系列]]
@@ -58,7 +60,7 @@
 - [[wiki/topics/未命名|未命名]]
 - [[wiki/topics/策略合集|策略合集]]
 
-### 概念与框架（84）
+### 概念与框架（85）
 
 - [[wiki/concepts/人类观察媒介限制与AI机器同构|人类观察媒介限制与AI机器同构]]
 - [[wiki/concepts/冰冰小美-ETF行情|冰冰小美-ETF行情]]
@@ -76,6 +78,7 @@
 - [[wiki/concepts/冰冰小美-framework-产业思维|产业思维]]
 - [[wiki/concepts/冰冰小美-framework-产业链财报旁证法|冰冰小美-framework-产业链财报旁证法]]
 - [[wiki/concepts/冰冰小美-framework-估值判断|冰冰小美-framework-估值判断]]
+- [[wiki_bbxm/concepts/冰冰小美-concept-定价锚|冰冰小美-concept-定价锚]]：依据油矿、股息与政策规模等原文用法，归纳判断高估低估的价值参照，区分作者表述与整理者定义。
 - [[wiki/concepts/冰冰小美-framework-信息的金融处理(todo)|冰冰小美-framework-信息归纳框架]]
 - [[wiki/concepts/冰冰小美-framework-复盘|冰冰小美-framework-复盘]]
 - [[wiki/concepts/冰冰小美-framework-投机三层核心逻辑|冰冰小美-framework-投机三层核心逻辑]]
@@ -425,16 +428,18 @@
 - [[tools/a-share-market-dashboard/docs/data-source-policy|看板来源规则与Tushare账户接口]]：[76项Excel来源清单](tools/a-share-market-dashboard/看板数据来源清单-2026-11-06.xlsx)，不统计独立本地计算和本地资料；保留Tushare、Yahoo及理杏仁接线，Wind已停用；风险大屏3项启用、29项待接入。
 - [[tools/a-share-market-dashboard/docs/yahoo-migration|看板Yahoo行情接口与迁移记录]]：12条记录全部或部分接入，包含纳指、VIX、DXY、汇率、沪深报价和ETF现金分红；记录接口参数、日期口径、Tushare排除范围和实际验证。
 - [[tools/a-share-market-dashboard/docs/akshare-market-flow|看板AKShare大盘资金流接口]]：主力／超大单／小单使用stock_market_fund_flow，上游东方财富；120日实测通过，Excel同步为已切换。
-- [[tools/tushare-data/README|Tushare跨项目共享数据接口]]：0.9.0提供南向净买入、ETF申赎估算、融资占流通市值、ETF日线与复权因子、国内指数日线与估值、SPX等国际指数、Shibor，以及统一成交额／融资／美债／外汇历史读取；Python本地安装与MCP复用同一实现，28个数据集、27个工具。看板已接入共享Python，初次审计JSON保留为历史快照。
+- [[tools/tushare-data/README|Tushare跨项目共享数据接口]]：0.10.0提供全球财经日历、南向净买入、ETF申赎估算、融资占流通市值、ETF日线与复权因子、国内指数日线与估值、SPX等国际指数、Shibor，以及统一成交额／融资／美债／外汇历史读取；Python本地安装与MCP复用同一实现，29个数据集、28个工具。看板已接入共享Python，初次审计JSON保留为历史快照。
   - [[tools/a-share-market-dashboard/docs/tushare-migration|看板Python接口替换与验证]]：实施范围、兼容入口、失败缓存与实测覆盖。
   - [[tools/tushare-data/docs/api-reference|API接口文档]]：逐项参数、字段单位、返回示例、错误类型、缓存与缺失处理；区分Python行情、底层数据集与MCP调用，明确尚无HTTP接口。
-- [[tools/a-share-market-dashboard/a-share-market-dashboard.html|红利信号概览]]：顶部“当前信号”平铺展示“信号1：股息率”和“信号2：布林线”，分别标注数据日期，手机纵向排列；布林策略已复用中证指数官方000922日线，按20周均线及2倍总体标准差展示上／中／下轨、最新收盘、轨道位置和%B，当周标注动态值。[[tools/a-share-market-dashboard/data/红利信号/中证红利布林日线.json|补充历史快照]]支持离线展示；进入红利页及停留期间每5分钟刷新，失败保留快照并显示实际日期。 红利评分现统一使用股息率92%与股债倍数8%、C40/B48/A65；历史分位已从页面和计算移除，每日配置及历史评分已备份后同步。看板与每日任务统一使用Excel同目录的 [[sources/automations/中证红利信号/策略参数.json|策略参数.json]]，包含当前参数及完整版本历史。已完成的核查、试算和参数应用资料统一放在信号目录的“历史归档”中，当前运行文件与备份目录保留原位。
+- [[tools/a-share-market-dashboard/a-share-market-dashboard.html|QQQ策略]]：从侧栏“策略 → QQQ策略”进入；指标与信号页展示159941前复权周线RSI(6)、可切换近1年／近3年／近5年／全部的周线折线与20／80参考线，当前周标注动态值；采用与红利相同的四页签结构；历史数据页保留历史统计，QQQ策略页展示网格计划，任务监控页暂无记录。
+- [[tools/a-share-market-dashboard/a-share-market-dashboard.html|红利策略试算]]：核心指标评分可选月线／周线／日线，共同用于MA偏离率与评分RSI；支持本浏览器保存与重置，执行确认仍按日线。
+- [[tools/a-share-market-dashboard/a-share-market-dashboard.html|红利信号概览]]：当前信号固定为中证红利（000922）股息率评分；当前市场指标随所选标的切换，仅展示月线RSI(6)与折线，分别标注数据日期，未完成月份标注动态值；桌面并排、手机纵向排列。历史图表与统计移入“历史数据”页。所有日／周／月RSI折线可切换近1年／近3年／近5年／全部，参考虚线为20／80，区间标签判定保持原规则；RSI卡片已移除收盘、前值、变化及参考线数值明细行。红利评分现统一使用股息率92%与股债倍数8%、C40/B48/A65；历史分位已从页面和计算移除，每日配置及历史评分已备份后同步。看板与每日任务统一使用Excel同目录的 [[sources/automations/中证红利信号/策略参数.json|策略参数.json]]，包含当前参数及完整版本历史。已完成的核查、试算和参数应用资料统一放在信号目录的“历史归档”中，当前运行文件与备份目录保留原位。
   - 买入规则：仅综合A级可买入，B观察、C等待、D不买入；走势图只标记A级买点，各等级假设收益仍保留作回测对照。
   - [[tools/a-share-market-dashboard/data/红利信号/月末稳健性比较-2026-10-17.json|月末股息率跳变与评分稳健性比较]]：8种规则在共同74条完成收益信号中试算，并检查真实分红减少与价格下跌情景；5期分红参考基数均值可作为独立观察评分候选，未改每日参数，原始评级保留。
 
 - [[tools/a-share-market-dashboard/a-share-market-dashboard.html|红利信号历史重算与分位补齐（2026-10-15）]]：已为 [[sources/automations/中证红利信号/中证红利每日信号.xlsx|每日信号工作簿]] 补齐83条历史分位及7条休市期国债缺项；首次按当时V1参数重算为43条C、58条D，后续按r3重算为6条B、95条C，走势图已同步。新增分位使用官方价格／全收益指数推算，原有18条分位保留；休市行采用实际2026-09-30数据并保留真实日期。[[sources/automations/中证红利信号/历史归档/历史分位来源-2026-10-15/来源信息.json|原始数据、来源与计算口径]]、[[sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx|分位补齐前备份]]；历史重算单独标记，不视为当时连续确认信号，原评分记录仍保留。
 
-- [[tools/a-share-market-dashboard/a-share-market-dashboard.html|红利信号查看与股息率回测]]：查看页先展示当前信号与浅色双轴走势，评分拆解按需展开，年度历史默认展开并显示最新年份月度收益；[[tools/a-share-market-dashboard/.impeccable/dividend-signal-surface|查看页设计约定]]。管理页从“策略 → 股息率回测”进入，维护参数、每日应用和信号源工具，顶部可相互切换。已移除独立的“历史分位点”卡片。
+- [[tools/a-share-market-dashboard/a-share-market-dashboard.html|红利指标与信号、历史数据及策略]]：“指标与信号”固定展示515450全宽价格与RSI信号图，顶部提供周／月RSI(6)、中证红利指数股息率2和10年国债收益率，移除本页标的选择与左侧当前信号；右侧“历史数据”承接原查看页的任务摘要、评分拆解、走势、收益日历与回撤统计。顶部主标题采用纯中文样式，统一为“红利信号策略”，历史、策略及监控页共享标的选择并保留切换状态，全市场刷新提示移至历史数据页签内部；[[tools/a-share-market-dashboard/.impeccable/dividend-signal-surface|指标与历史页设计约定]]。策略及任务监控入口保留。
   - 年度收益／年度回撤现与月度使用相同的指标切换与网格样式：桌面四列、手机两列，保留年份详情、统计区间和样本状态；[[tools/a-share-market-dashboard/.impeccable/review/annual-calendar/verification|年度日历样式验证]]。
   - 年度及月度日历进入红利页实时读取最新日线与指数报价，页面可见时每分钟更新；盘中标注动态估算、报价时点，失败保留旧结果并可重试；[[tools/a-share-market-dashboard/.impeccable/review/live-annual/verification|实时年度数据验证]]。
   - 新增“标普红利低波50 · 515450”切换入口，计算对象为SPCLLHCP价格指数；参数、回测及任务状态独立。实际日线和指数股息率因来源访问限制待接通，保留明确缺项；[[tools/a-share-market-dashboard/.impeccable/review/dividend-instruments/verification|多标的验证与数据边界]]。
@@ -572,8 +577,89 @@
 
 - [[tools/a-share-market-dashboard/data/市场总览/nasdaq100-history|纳指1996年起日线历史补充]]：FRED／Nasdaq历史与既有NDX日线核对合并，覆盖1996—2026年日历、折线及回撤频次，持续保存本地历史。
 
-- [[tools/a-share-market-dashboard/README#年度日历与历史折线联动|年度日历与历史折线联动]]：年份选择高亮完整历史中的对应年度，摘要进入月度详情；真实日线覆盖核验、窄屏布局与下方回撤频次均保留。
+- [[tools/a-share-market-dashboard/README#年度日历与历史折线联动|年度日历与历史折线联动]]：年份选择高亮完整历史中的对应年度，摘要进入月度详情；图表按卡片日期高亮并同步聚焦横纵轴，右侧仅保留图表与控件；年度最大回撤卡片显示对应高点／低点日期，新增年初至最低点视图及日期；月日历同步提供收益／最大回撤／月初至最低点三视图与对应日期，保留日线核验与窄屏布局。
 
 - [[tools/a-share-market-dashboard/docs/liquidity-dashboard|资金面日报]]：市场总览卡片进入A股／美股详情，含规则评分、风险提醒、融资／大小单动向、60日分位与市场涨跌分布；Wind已停用，ETF申赎已改为Tushare份额变化×净值的样本估算；底部逐项对照默认／备用源与实际来源、日期及缓存状态。
 
 - [[tools/a-share-market-dashboard/docs/wind-migration|看板历史Wind接入记录]]：保留历史证据；当前已停用，见 [[tools/a-share-market-dashboard/docs/wind-disabled|Wind停用与当前来源规则]]。
+
+- [[tools/a-share-market-dashboard/prototypes/event-calendar/design|事件日历月历设计]]：参考图七列网格，点击日期右侧显示当天明细，手机明细置于下方；支持月历／周历、更多展开、筛选、搜索、关注及行内详情；[[tools/a-share-market-dashboard/prototypes/event-calendar/index.html|交互预览]]保留标注示例；正式首页已接入Tushare全球财经日历与本地事项，使用说明见[[tools/a-share-market-dashboard/README|大盘面板]]。
+
+- [[tools/a-share-market-dashboard/README#启动检查|看板每日刷新与直接进入]]：北京时间每天首次自动刷新，当天已有可用数据则恢复并直接进入；事件日历同月同范围复用缓存，再点刷新提示“本月已刷新”。
+
+- [[tools/a-share-market-dashboard/README|ETF股息率口径与缓存]]：近365天实际分红除以每日未复权价格；历史计算与缓存保留，ETF价格与股息率走势卡片已从查看页移除。
+
+- [[tools/a-share-market-dashboard/docs/liquidity-dashboard#资金趋势展示（2026-11-16）|资金面日报趋势展示]]：左侧市场总览下直接进入，资金净额折线默认可见，附最新／前次及区间高低均值。
+
+- [[tools/a-share-market-dashboard/README#年度涨幅双口径|年度涨幅双口径]]：保留全年收益，新增年度最大涨幅及年初至最高点，显示实际日期并联动走势图。
+
+- [[tools/a-share-market-dashboard/README#年度日历与历史折线联动|图表聚焦与缩放]]：放大／缩小保留聚焦跟随，窗口变化保留缩放范围，恢复全貌退出聚焦。
+
+- [[tools/a-share-market-dashboard/README#年度涨幅双口径|年度涨幅历史覆盖]]：接入2008年起已有本地归档，实时刷新保留完整历史，恢复早期年度数值与曲线。
+
+- [[tools/a-share-market-dashboard/README#红利年内累计涨幅对比|红利年内累计涨幅对比]]：年度历史图下展示最近四年同期周线，支持图例开关及日期／涨幅读数。
+
+- [[tools/a-share-market-dashboard/README#红利年内累计涨幅对比|红利对比图线上读数]]：悬停或键盘查看直接在曲线旁显示年份、涨幅和日期，支持标签避让及边缘翻转。
+
+- [[tools/a-share-market-dashboard/README#红利年内累计涨幅对比|红利对比图休市连线]]：两个标的按交易日历区分正常休市与交易日缺失；同期对比图缺失日期可展开核验，月视图主线及月份高亮同步按2008—2026年交易日历连线。
+
+- [[tools/a-share-market-dashboard/README#年度历史图中证500对比|年度历史图中证500对比]]：两个红利标的的年／月视图均与中证500、创业板采用共同起点累计涨幅，支持价格切换和三序列读数。
+
+- [[tools/a-share-market-dashboard/README#当前市场指标：日线 RSI(14)|红利当前市场指标]]：股息率信号独立固定为中证红利，市场指标随标的切换，展示日线RSI(14)与月线RSI(6)、各自最近60期折线和30／70参考线，本月未收盘值明确标注。
+
+- [[tools/a-share-market-dashboard/docs/liquidity-dashboard#融资余额总额走势（2026-11-17）|融资余额总额折线]]：沪深融资余额与每日融资净额分别展示，附独立日期、来源与区间统计。
+
+- [[tools/a-share-market-dashboard/docs/liquidity-dashboard#每日成交额入口（2026-11-17）|资金面日报每日成交额]]：从市场总览迁入日报，保留近一年折线、日期滑块和高低值，随日报刷新。
+
+- [[tools/a-share-market-dashboard/docs/liquidity-dashboard#融资余额日增减（2026-11-17）|融资余额日增减]]：余额折线搭配增减柱状图、最新增减比例与连续减少天数，缺失交易日单列区间变化。
+
+- [[tools/a-share-market-dashboard/docs/liquidity-dashboard#资金分组折叠（2026-11-17）|资金面日报分组折叠]]：融资及同级资金分组可整块折叠，默认展开，刷新保留状态。
+
+- [[tools/a-share-market-dashboard/README#纳指总览与数据来源|纳指总览与数据来源]]：总览保留核心数据，口径和取数说明移入详情页末尾。
+
+- [[tools/a-share-market-dashboard/README#当前市场指标：日线 RSI(14)|RSI日线／月线切换]]：并排按钮切换日线RSI(14)和月线RSI(6)，默认日线，保存周期选择。
+
+- [[tools/a-share-market-dashboard/README#折线图滑动读数（2026-11-18）|折线图滑动读数]]：成交额、RSI与资金图统一展示日期、数值和单位，保留既有多序列交互，支持键盘和触摸。
+
+- [[tools/a-share-market-dashboard/README#五年规划图表操作区|五年规划图表排版]]：操作区集中展示控件，规划期与事件显示开关同排，说明移入页末来源折叠区，适配桌面与窄屏。
+
+- [[tools/a-share-market-dashboard/README#指标与信号：ETF月线RSI(6)|指标与信号]]：双指数轮动策略页面内“查看”左侧标签，159915、510500前复权月线RSI(6)、历史曲线及独立刷新状态。
+
+- [[tools/a-share-market-dashboard/docs/liquidity-dashboard#成交额排名（2026-11-19）|资金面日报成交额排名]]：桌面走势与排名左右排列，区间升降序、并列名次、最近交易日定位与表图联动。
+
+- [[tools/a-share-market-dashboard/README#红利价格与RSI信号图（2026-11-19）|红利价格与RSI信号图]]：固定显示515450全宽价格走势，顶部并列周线RSI(6)、月线RSI(6)参考报价估算、000922股息率2与中国10年国债收益率，列明各自数据时间及动态／已收盘状态，标记周线下穿30／25／20及月线上穿80，并以空心红圈标记日收盘触及周线布林下轨，RSI穿越按已收盘周期确认、图例不计次数；按指标看板布局，支持围绕标记滚轮缩放、点击固定轴心、合并展示的五类统计与触发明细，共用当前区间／全部历史切换并支持筛选分页，点击日期查看前后约45天；增加按自然年选择，保留快捷范围、预览选区和触摸／键盘操作。
+
+- [[tools/a-share-market-dashboard/prototypes/dividend-plan-approved-20261119/design|红利加仓计划确认版设计]]：已按确认稿接入正式策略页；待买入半透明、确认后实心，买卖手动记账，超额跨年结转、未用额度不结转。[[tools/a-share-market-dashboard/README#红利加仓计划（2026-11-19）|使用与备份说明]]。
+- [[sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/获取说明|000922股息率2部分数据获取]]：保存官方已核验20日、120个归档日期及日期异常；完整历史尚未取得，待Wind终端字段验证。
+
+- [[tools/a-share-market-dashboard/README#面板直连股息率与国债（2026-11-19）|面板直连红利双指标]]：AKShare获取000922股息率2和中国10年国债收益率，保留各自最新日期并保存既有Excel；原每日自动任务已停用。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/README|红利面板当前信号与每日更新]]：只读加减仓提示、手动确认买入进度，每天北京时间09:00独立更新指标与价格，原Codex任务保持停用。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|红利信号看板需求文档V1.0]]：整合四页功能、图表标记、手动加减仓、年度额度与结转、数据保存、每日09:00更新及30项验收场景。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|红利信号需求V1.1]]：策略页新增独立详情卡片，展示买卖规则与年度加仓计划，计算细则保留折叠查看。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|红利信号需求V1.4]]：今日指示以最近收盘正式信号为主，盘中RSI仅观察，历史信号折叠；年度进度与实际确认同步，同日明细按日期合并。[[tools/a-share-market-dashboard/PRODUCT|产品用途与边界]]同步记录已确认范围。
+
+- [[tools/a-share-market-dashboard/README#QQQ价格走势与RSI信号（2026-11-20）|QQQ价格与月线RSI、MACD信号]]：QQQ策略首个“指标与信号”页展示159941前复权价格、深红月线动态下穿39、黄色周线MACD零轴下金叉和绿色零轴上死叉；红色按日收盘确认，历史22次，包含2025-04-07，周线RSI只保留顶部读数。复用红利卡片的时间范围、缩放、日期定位及触发明细。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|红利信号需求V1.5]]：年度买入进度下方依次显示已触发、已买入、剩余额度，区分信号份数与手动确认成交份数。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|红利信号需求V1.7]]：取消周线上穿84，图表、分类统计与明细恢复五类；月线上穿80及买卖规则保留。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|红利信号需求V1.8]]：Excel保存状态与核对时间移入页末来源折叠区，主区域保留指标数据日期和异常提示。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|红利信号需求V1.8]]：卖出规则补充用户回测观察及减仓理由，原触发条件与份数不变。
+
+- [[tools/a-share-market-dashboard/README#QQQ周线MACD零轴下金叉（2026-11-20）|QQQ周线MACD零轴下金叉]]：159941黄色实心倒三角采用MACD(6,13,5)，前周DIF小于DEA、本周DIF上穿DEA且两线均低于0；已保存历史11次，最近2026-04-10、前复权收盘1.347元，统计、明细和定位同步。
+
+- 2026-11-20：[[workbench/targets/南方红利低波50ETF-月线RSI80卖出依据核验|515450卖出依据核验（Workbench）]]：基于本地前复权历史，复核4次月线上穿80后的回撤与修复时长，不改交易规则。
+- 2026-11-20：[[workbench/targets/南方红利低波50ETF-动态月线卖出触发比较|515450动态月线卖出触发比较（Workbench）]]：按日收盘重算动态月线，比较10次上穿后的三种延后提示；报告讨论两日转弱候选，尚未应用正式策略或证明收益优势，当前图表选择见下条记录。
+- 2026-11-20：[[tools/a-share-market-dashboard/a-share-market-dashboard.html|红利图表候选标记]]已改为高位观察后首次日收盘低于80确认，严格低于70后再上穿重置；空心与实心绿色正三角各4次，正式策略及账册保持原规则。需求见[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|V1.11候选图表边界]]。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|红利信号需求V1.9]]：绿色月线动态上穿80改为日收盘确认，图表、减仓提示与每日09:00监控同步；515450已保存历史10次，实际卖出仍手动确认。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|红利信号需求V1.9]]：侧栏只保留策略下的红利入口，页签切换和旧位置恢复统一归属策略。
+
+- 2026-11-20：[[tools/a-share-market-dashboard/README#QQQ周线MACD零轴上死叉（2026-11-20）|QQQ周线MACD零轴上死叉卖出标记]]：159941周线MACD(6,13,5)，前周正柱、本周DIF下穿DEA且两线均大于0，周收盘确认绿色实心正三角；已保存历史32次，2026-06-26收盘1.609元。

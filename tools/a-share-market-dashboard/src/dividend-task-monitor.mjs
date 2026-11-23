@@ -1,4 +1,6 @@
 const dividendTaskStates = {
+  paused: ['已停用', 'muted'],
+  skipped: ['非交易日跳过', 'muted'],
   success: ['执行成功', 'success'], verified: ['产物已核验', 'success'],
   'verified-warning': ['产物已核验·有提醒', 'warning'],
   warning: ['完成·有提醒', 'warning'], partial: ['部分完成', 'warning'],
@@ -9,6 +11,19 @@ const dividendTaskStates = {
 
 function taskEscape(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+}
+
+export function dividendValuationFreshness(valuationDate, indexHistory = [], asOf = new Date()) {
+  const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  if (!validDate(valuationDate)) return null;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(asOf).map(part => [part.type,part.value]));
+  const today = `${parts.year}-${parts.month}-${parts.day}`;
+  const closed = Number(parts.hour) * 60 + Number(parts.minute) >= 15 * 60 + 30;
+  const referenceDate = indexHistory.filter(point => validDate(point?.date) && Number.isFinite(point.close) && point.close > 0
+    && (point.date < today || closed && point.date === today)).map(point => point.date).sort().at(-1);
+  if (!referenceDate || valuationDate >= referenceDate) return null;
+  return {valuationDate, referenceDate, message: `估值待更新：估值截至 ${valuationDate}，已取得指数收盘数据截至 ${referenceDate}。当前评分沿用旧估值。`};
 }
 
 export function dividendTaskStatus(status) {
@@ -55,7 +70,13 @@ const taskStepLabels = { done: '已完成', active: '进行中', failed: '失败
 
 export function dividendTaskSteps(run, validation) {
   const states = ['pending', 'pending', 'pending', 'pending'];
-  if (run.source === 'artifact') {
+  if (run.steps) {
+    const collection = ['metrics', 'prices', 'index'].map(key => run.steps[key]?.status);
+    states[0] = collection.includes('failed') ? 'failed' : collection.every(value => value === 'success') ? 'done' : run.status === 'running' ? 'active' : 'pending';
+    states[1] = run.steps.signals?.status === 'success' ? 'done' : run.steps.signals?.status === 'failed' ? 'failed' : 'pending';
+    states[2] = states[0] === 'done' && states[1] === 'done' ? 'done' : run.status === 'partial' || run.status === 'failed' ? 'failed' : 'pending';
+    states[3] = run.status === 'success' ? 'done' : ['partial', 'failed'].includes(run.status) ? 'failed' : 'pending';
+  } else if (run.source === 'artifact') {
     states.fill('unknown');
     if (typeof validation.ok === 'boolean') states[3] = validation.ok ? 'done' : 'failed';
   } else if (run.source === 'execution') {
@@ -96,7 +117,7 @@ function taskOverview(payload) {
   return `<header class="task-overview-heading"><h2 id="task-monitor-name">${taskEscape(payload.name || '中证红利每日信号')}</h2><span class="task-state-badge is-${tone}" role="status">${taskIcon(statusIcon, run.status === 'running' ? 'is-spinning' : '')}${taskEscape(label)}</span></header>
     <div class="task-overview-meta">
       <span class="task-meta-item" title="任务日期">${taskIcon('calendar')}<time datetime="${taskEscape(run.runDate)}">${taskEscape(run.runDate)}</time></span>
-      <span class="task-meta-item" title="每天执行，Asia/Shanghai，包含周末与节假日">${taskIcon('clock')}<span>${taskEscape(payload.schedule.time || payload.schedule.label)}</span><span class="task-meta-muted">${payload.schedule.time ? '每日' : ''}</span></span>
+      <span class="task-meta-item" title="${payload.schedule.mode === 'panel' ? '原每日自动任务已停用，改为面板按需采集' : '每天执行，Asia/Shanghai，包含周末与节假日'}">${taskIcon('clock')}<span>${taskEscape(payload.schedule.time || payload.schedule.label)}</span><span class="task-meta-muted">${payload.schedule.time ? '每日' : ''}</span></span>
       ${stamp ? `<span class="task-meta-item" title="${stampLabel}：${taskEscape(taskTimestamp(stamp))}">${taskIcon('clock')}<time datetime="${taskEscape(stamp)}">${taskClock(stamp)}</time><span class="task-meta-muted">${run.source === 'artifact' ? '记录' : run.endedAt ? '结束' : '开始'}</span></span>` : ''}
       ${Number.isFinite(run.durationSeconds) ? `<span class="task-meta-item" title="执行耗时">${taskIcon('clock')}<span>${run.durationSeconds}s</span></span>` : ''}
       ${run.source === 'artifact' ? `<span class="task-evidence-hint" tabindex="0" role="note" aria-label="执行凭证未记录，仅核验现存产物" title="执行凭证未记录；采集、计算和写入步骤显示未记录，仅最后的产物校验可确认。">${taskIcon('info')}<span>无执行凭证</span></span>` : ''}
@@ -137,20 +158,22 @@ function taskRunDetails(run) {
   </div>`;
 }
 
-export function renderDividendTaskSummary(payload, error = '') {
+export function renderDividendTaskSummary(payload, error = '', freshness = null) {
   const run = payload?.current;
   const content = error ? `<span class="task-summary-warning">${taskEscape(error)}</span>`
     : run ? `${taskStatusHtml(run.status)}<span>${taskEscape(run.source === 'artifact' ? `信号记录 ${taskTimestamp(run.recordedAt)}` : run.endedAt ? `完成 ${taskTimestamp(run.endedAt)}` : run.runDate)}</span>`
       : '<span>任务状态尚未读取</span>';
-  return `<div class="task-summary-line"><span class="task-summary-label">每日任务</span>${content}<button type="button" class="task-text-button" data-dividend-view="dividend-task-monitor-view">查看任务监控</button></div>`;
+  return `<div class="task-summary-line"><span class="task-summary-label">每日任务</span>${content}${freshness ? `<span class="task-summary-warning" role="status">${taskEscape(freshness.message)}</span>` : ''}<button type="button" class="task-text-button" data-dividend-view="dividend-task-monitor-view">查看任务监控</button></div>`;
 }
 
-export function renderDividendTaskMonitor(payload, error = '') {
+export function renderDividendTaskMonitor(payload, error = '', freshness = null) {
   if (!payload) return `<article class="panel task-monitor-panel"><header class="task-overview-heading"><h2>中证红利每日信号</h2></header>${error ? `<p class="task-error">${taskEscape(error)}</p>` : '<div class="task-loading" aria-label="正在读取任务状态"><span class="sr-only">正在读取任务状态…</span><div class="task-skeleton-meta"></div><div class="task-skeleton-flow" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div>'}</article>`;
   const validation = payload.validation;
   const history = payload.history ?? [];
   return `<article class="panel task-monitor-panel" aria-labelledby="task-monitor-name">
     ${taskOverview(payload)}
+    ${payload.schedule.mode === 'panel' ? '<p class="task-help">原每日自动任务已停用。股息率2与10年国债收益率改由红利页面通过AKShare采集并保存Excel；下方保留历史执行记录，年度表现不会由新采集入口更新。</p>' : payload.schedule.mode === 'program' ? '<p class="task-help">独立程序每天北京时间09:00更新指标、价格与策略信号，非交易日跳过。上午通常取得上一交易日数据；页面每分钟同步保存结果。买卖须在策略页手动确认。</p>' : ''}
+    ${freshness ? `<p class="task-summary-warning" role="status">${taskEscape(freshness.message)}</p>` : ''}
     ${error ? `<p class="task-error" role="alert">${taskEscape(error)} 当前保留上次读取结果。</p>` : ''}
     <div class="task-output-section"><h3>本次输出核验</h3><p class="task-help">策略 ${taskEscape(validation.strategyVersion || '待核验')} · 检查当前保存的文件</p>
       <ul class="task-artifacts">${validation.artifacts.map(item => `<li><span class="task-check-result ${item.ok ? 'is-pass' : 'is-fail'}">${item.ok ? '通过' : '待处理'}</span><div><a class="task-file-link" href="${taskEscape(encodeURI(item.href))}" target="_blank" rel="noopener">${taskEscape(item.name)}</a><p>${taskEscape(item.message)}</p></div></li>`).join('')}</ul>

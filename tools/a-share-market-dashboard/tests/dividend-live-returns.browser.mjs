@@ -1,3 +1,4 @@
+import { openDividendSignals } from './dividend-navigation-helper.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { buildDividendLiveReturnHistory } from '../src/app.mjs';
@@ -42,7 +43,8 @@ try {
   await page.goto('http://127.0.0.1:49888/');
   await page.waitForFunction(() => !document.getElementById('startup-enter').disabled, {}, { timeout: 70000 });
   await page.locator('#startup-enter').click();
-  await page.locator('.nav-item[data-view="dividend-signal-view"]').click();
+  await openDividendSignals(page);
+  await page.locator('#dividend-signal-view [data-dividend-view="dividend-history-view"]').click();
   const calendar = page.locator('#dividend-annual-detail');
   await page.waitForFunction(() => document.querySelector('.dividend-calendar-live')?.textContent.includes('数据截至'));
   const disclosure = calendar.locator('xpath=ancestor::details[1]');

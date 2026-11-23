@@ -1,3 +1,31 @@
+export const HOME_DAILY_CACHE_KEY = 'a-share-dashboard:home-daily:v1';
+export const HOME_DAILY_FIELDS = ['snapshot', 'youzhiyouxingTemperature', 'nasdaq100', 'marketTurnover', 'nasdaqEtf', 'dividendSignal', 'dividendPayload'];
+export function homeRefreshDay(now = Date.now()) {
+  return new Date(Number(now) + 8 * 3600000).toISOString().slice(0, 10);
+}
+function validHomeDailyCache(record, now) {
+  if (record?.version !== 1 || record.day !== homeRefreshDay(now) || !Number.isFinite(record.savedAt) || record.savedAt > now) return false;
+  const state = record.state;
+  if (!state || HOME_DAILY_FIELDS.some(key => !Object.hasOwn(state, key)) || state.snapshot?.mode !== 'live') return false;
+  const domains = Object.values(state.snapshot.domains ?? {});
+  if (!domains.length || domains.some(entry => !entry || entry.status === 'loading') || !domains.some(entry => entry.data && ['latest','snapshot'].includes(entry.status))) return false;
+  if (['youzhiyouxingTemperature','nasdaq100','marketTurnover','nasdaqEtf'].some(key => !state[key] || state[key].status === 'loading')) return false;
+  return Array.isArray(record.checks) && record.checks.length > 0 && record.checks.every(item => ['passed','warning','failed'].includes(item.status));
+}
+export function readHomeDailyCache(storage, now = Date.now()) {
+  try {
+    const record = JSON.parse(storage.getItem(HOME_DAILY_CACHE_KEY));
+    return validHomeDailyCache(record, now) ? record : null;
+  } catch { return null; }
+}
+export function saveHomeDailyCache(storage, state, checks, settings, startedAt, now = Date.now()) {
+  // A refresh spanning midnight belongs to its start day; it cannot skip the next day's refresh.
+  const record = {version:1, day:homeRefreshDay(startedAt), savedAt:now,
+    state:Object.fromEntries(HOME_DAILY_FIELDS.map(key => [key, state[key] ?? null])), checks, settings};
+  if (!validHomeDailyCache(record, now)) return false;
+  try { storage.setItem(HOME_DAILY_CACHE_KEY, JSON.stringify(record)); return true; } catch { return false; }
+}
+
 const STARTUP_STATUS_LABELS = Object.freeze({ loading: '检查中', passed: '通过', warning: '待验证', failed: '失败' });
 const STARTUP_STATUS_MARKERS = Object.freeze({ loading: '[··]', passed: '[OK]', warning: '[待验证]', failed: '[失败]' });
 
@@ -147,7 +175,10 @@ export function createStartupScreen() {
     title.focus({ preventScroll: true });
   };
   enterButton.addEventListener('click', enter);
-  retryButton.addEventListener('click', () => globalThis.location.reload());
+  retryButton.addEventListener('click', () => {
+    try { globalThis.localStorage.removeItem(HOME_DAILY_CACHE_KEY); } catch { /* Storage may be unavailable. */ }
+    globalThis.location.reload();
+  });
   actions.addEventListener('pointerenter', cancelAutoEnter);
   actions.addEventListener('focusin', cancelAutoEnter);
   actions.addEventListener('pointerdown', cancelAutoEnter);
@@ -196,6 +227,7 @@ export function createStartupScreen() {
   };
   return {
     enter,
+    restore(checks) { update(checks); enter(); },
     fail(error) {
       update([{ label: '面板初始化', status: 'failed', detail: error instanceof Error ? error.message : String(error) }]);
     },

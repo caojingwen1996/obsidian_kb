@@ -2,9 +2,9 @@
 
 这是当前知识库工具目录中的 Tushare 统一访问层，同时也是一个基于 stdio 的 MCP Server。
 
-当前版本 **0.9.0**；Python安装、统一行情API、复权和覆盖规则见[[tools/tushare-data/README|共享接口使用说明]]。变更后须追加[[tools/tushare-data/log|本工具日志]]并运行相关测试。
+当前版本 **0.10.0**；Python安装、统一行情API、复权和覆盖规则见[[tools/tushare-data/README|共享接口使用说明]]。变更后须追加[[tools/tushare-data/log|本工具日志]]并运行相关测试。
 
-开发调用以[[tools/tushare-data/docs/api-reference|API接口文档]]为准：包含13个Python行情接口的参数与返回字段、28个底层数据集入口，以及27个MCP工具的调用区别。当前没有HTTP API。
+开发调用以[[tools/tushare-data/docs/api-reference|API接口文档]]为准：包含13个Python行情接口的参数与返回字段、29个底层数据集入口，以及28个MCP工具的调用区别。当前没有HTTP API。
 
 ## 启动方式
 
@@ -15,6 +15,8 @@ python3 /Users/cjw/dev/Obsidian/wiki/tools/tushare-data/scripts/mcp_server.py
 ```
 
 ## 已暴露工具
+
+- `get_economic_calendar`：全球财经日历；Python同名函数位于tushare_calendar，MCP复用；日期或最多31天区间逐日读取，单日100条标记可能截断，时区待核验。
 
 - `get_stock_basic`：获取 A 股上市公司基础资料。
 - `get_stock_daily`：获取 A 股个股历史日线行情，价格口径为不复权 `adjustment=none`。
@@ -47,7 +49,7 @@ python3 /Users/cjw/dev/Obsidian/wiki/tools/tushare-data/scripts/mcp_server.py
 - `get_us_treasury_curve`：美债全期限及同日10Y−2Y利差。
 - `get_fx_daily`：保留bid/ask的外汇日线，默认USDJPY.FXCM。
 
-工具总数27，底层注册数据集28。DXY、基金现金分红、市场资金流与中债曲线的原缺口不因本轮封装而解决。
+工具总数28，底层注册数据集29。DXY、基金现金分红、市场资金流与中债曲线的原缺口不因本轮封装而解决。
 
 ## Python 调用
 

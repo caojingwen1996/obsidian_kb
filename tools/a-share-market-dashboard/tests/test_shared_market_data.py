@@ -55,6 +55,34 @@ class SharedMarketTests(TestCase):
         self.assertEqual(result["data"], [{"indexCode": "000922", "tradeDate": "20261105", "close": 5000}])
         self.assertEqual(api.query.call_args.kwargs["ts_code"], "000922.CSI")
 
+    def test_csi_iso_dates_are_normalized_for_existing_history_reader(self):
+        from scripts.dividend_index_history import validated_rows
+        api = self.api([{"trade_date": "2026-11-05", "close": 5000}], "index_daily", "none")
+        result = csi_dividend_payload("20260101", "20261106", api, NOW)
+        self.assertEqual(list(validated_rows(result, strict=True)), ['20261105'])
+
+    def test_csi500_exact_identity_and_proxy_route(self):
+        from scripts.local_proxy import build_upstream_url, fetch_dividend_daily
+        api = self.api([{"trade_date": "20261105", "close": 6000}], "index_daily", "none")
+        result = csi_dividend_payload("20260101", "20261106", api, NOW, index_code="000905")
+        self.assertEqual(api.query.call_args.kwargs["ts_code"], "000905.SH")
+        self.assertEqual(result["data"][0]["indexCode"], "000905")
+        url = build_upstream_url("/api/csindex-performance", {"indexCode":["000905"], "startDate":["20260101"], "endDate":["20261106"]})
+        with patch("scripts.local_proxy.csi_dividend_payload", return_value=result) as load:
+            self.assertEqual(fetch_dividend_daily(url), result)
+            load.assert_called_once_with("20260101", "20261106", index_code="000905")
+
+    def test_chinext_exact_identity_and_proxy_route(self):
+        from scripts.local_proxy import build_upstream_url, fetch_dividend_daily
+        api = self.api([{"trade_date": "20261105", "close": 6000}], "index_daily", "none")
+        result = csi_dividend_payload("20260101", "20261106", api, NOW, index_code="399006")
+        self.assertEqual(api.query.call_args.kwargs["ts_code"], "399006.SZ")
+        self.assertEqual(result["data"][0]["indexCode"], "399006")
+        url = build_upstream_url("/api/csindex-performance", {"indexCode":["399006"], "startDate":["20260101"], "endDate":["20261106"]})
+        with patch("scripts.local_proxy.csi_dividend_payload", return_value=result) as load:
+            self.assertEqual(fetch_dividend_daily(url), result)
+            load.assert_called_once_with("20260101", "20261106", index_code="399006")
+
     def test_missing_data_and_permission_do_not_fallback(self):
         with self.assertRaises(TushareClientError):
             kline_payload("1.000001", 250, self.api([]), NOW)

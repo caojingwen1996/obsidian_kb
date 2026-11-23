@@ -1,0 +1,23 @@
+{
+  "uid": "7143769715",
+  "attempts": [
+    {
+      "message": "Failed to execute 'fetch' on 'Window': Failed to parse URL from /v4/statuses/user_timeline.json?user_id=7143769715&page=1&count=100"
+    },
+    {
+      "error": "Error: invalid timeline"
+    },
+    {
+      "http": 400,
+      "error": "用户未登录",
+      "fetched_at": "2026-11-11T22:22:20.675Z"
+    },
+    {
+      "error": "Error: 用户未登录"
+    }
+  ],
+  "statuses": [],
+  "details": [],
+  "complete": false,
+  "error": "Error: 用户未登录"
+}

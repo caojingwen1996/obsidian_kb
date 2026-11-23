@@ -1,0 +1,45 @@
+{
+  "provider": "Tushare",
+  "dataset": "eco_cal",
+  "status": "ok",
+  "requested_start": "2026-11-10",
+  "requested_end": "2026-11-10",
+  "filters": {},
+  "served_at": "2026-11-11T04:02:15.928558+00:00",
+  "timezone": null,
+  "row_count": 73,
+  "total_row_count": 73,
+  "truncated": false,
+  "possible_upstream_truncation": false,
+  "capped_dates": [],
+  "queries": [
+    {
+      "date": "2026-11-10",
+      "row_count": 75
+    }
+  ],
+  "duplicate_count": 2,
+  "coverage_note": "Daily queries; 100 or more rows may be capped. No completeness guarantee. Exact duplicates removed; differing revisions retained. Timezone unverified. Values retain upstream strings, units and nulls; served_at is response time.",
+  "sample": [
+    {
+      "date": "2026-11-10",
+      "time": "00:00",
+      "currency": "USD",
+      "country": "美国",
+      "event": "OPEC伊拉克原油产量(桶)",
+      "value": "4.40M",
+      "pre_value": "4.10M",
+      "fore_value": null
+    },
+    {
+      "date": "2026-11-10",
+      "time": "00:00",
+      "currency": "USD",
+      "country": "美国",
+      "event": "OPEC伊朗原油产量(桶)",
+      "value": "1.75M",
+      "pre_value": "1.75M",
+      "fore_value": null
+    }
+  ]
+}

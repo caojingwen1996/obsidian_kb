@@ -1,3 +1,5 @@
+import { chartReadoutAttributes } from './chart-readout.mjs';
+import { cnTradingDay, cnMissingSessions } from './cn-trading-calendar.mjs';
 const liquidityEscape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const liquiditySourceName = value => String(value ?? '').replaceAll('赚钱效应', '市场涨跌分布');
 const liquidityNumber = value => typeof value === 'number' && Number.isFinite(value)
@@ -62,7 +64,97 @@ export function renderLiquiditySources(report = null) {
     <table class="liquidity-source-table"><caption>A股与美股全部指标，包括暂不可用及不计分的参考项</caption><thead><tr><th scope="col">指标</th><th scope="col">数据源与取数顺序</th><th scope="col">本次实际读取</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-export function renderFundingMonitor(monitor) {
+export function financingBalanceChanges(metric = {}) {
+  const byDate = new Map();
+  for (const point of metric?.points ?? []) {
+    const date = point?.date;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || !Number.isFinite(Date.parse(date))
+      || new Date(date).toISOString().slice(0,10) !== date || cnTradingDay(date) === false
+      || !Number.isFinite(point.value) || point.value < 0) continue;
+    byDate.set(date, {date, value: point.value});
+  }
+  const points = [...byDate.values()].sort((a,b) => a.date.localeCompare(b.date));
+  const changes = points.slice(1).map((point,i) => {
+    const previous = points[i], gap = cnMissingSessions(previous.date, point.date, new Set());
+    return {...point, previous, change:point.value-previous.value,
+      percent:previous.value > 0 ? (point.value/previous.value-1)*100 : null,
+      daily:cnTradingDay(point.date) === true && cnTradingDay(previous.date) === true && !gap.missing.length && !gap.unknown.length};
+  });
+  let declineDays = 0;
+  for (let i=changes.length-1;i>=0 && changes[i].daily && changes[i].change<0;i--) declineDays++;
+  return {changes, declineDays};
+}
+
+export function renderFinancingBalanceChanges(metric) {
+  const {changes, declineDays} = financingBalanceChanges(metric);
+  const latest = changes.at(-1);
+  if (!latest) return '<div class="funding-balance-changes"><h4>融资余额日增减</h4><p class="liquidity-empty">至少需要两个有效余额观测才能计算增减。</p></div>';
+  const comparison = point => `${point.daily ? '较上一交易日' : '较前次观测'}${point.change < 0 ? '减少' : point.change > 0 ? '增加' : '持平'} ${liquidityNumber(Math.abs(point.change))}亿元（${point.percent === null ? '比例不可计算' : liquiditySigned(point.percent)+'%'}）`;
+  const describe = point => `${point.date}：余额 ${liquidityNumber(point.value)}亿元；对比 ${point.previous.date}：${liquidityNumber(point.previous.value)}亿元；${comparison(point)}${point.daily ? '' : '；非单日变化，交易日数据缺失或日历待核验'}`;
+  const limit = Math.max(...changes.map(point=>Math.abs(point.change)),1)*1.1;
+  const x = i => changes.length===1 ? 525 : 90+i/(changes.length-1)*870;
+  const y = value => 155-value/limit*110;
+  const width = Math.min(16,870/changes.length*.7);
+  const bars = changes.map((point,i)=>`<rect class="funding-change-bar ${!point.daily ? 'is-gap' : point.change < 0 ? 'is-decrease' : point.change > 0 ? 'is-increase' : 'is-flat'}" x="${x(i)-width/2}" y="${point.change>=0 ? y(point.change) : y(0)}" width="${width}" height="${Math.max(Math.abs(y(point.change)-y(0)),1)}" tabindex="0" role="img" aria-label="${liquidityEscape(describe(point))}"><title>${liquidityEscape(describe(point))}</title></rect>`).join('');
+  const ticks = [...new Set(Array.from({length:Math.min(7,changes.length)},(_,i)=>Math.round(i*(changes.length-1)/Math.max(1,Math.min(7,changes.length)-1))))];
+  return `<div class="funding-balance-changes">
+    <h4>融资余额日增减</h4>
+    <p class="funding-balance-change-summary"><strong>${comparison(latest)}</strong><span>${latest.previous.date} → ${latest.date} · ${latest.daily ? `连续减少 ${declineDays} 个交易日` : '区间变化，不计连续减少天数'}${metric?.date && metric.date !== latest.date ? ' · 当前余额日期与历史未对齐' : ''}</span></p>
+    <p class="funding-change-legend">上方：增加 · 下方：减少 · 灰色：非单日区间变化</p>
+    <div class="funding-trend-chart funding-change-chart" tabindex="0" role="region" aria-label="融资余额日增减柱状图，可横向滚动"><svg ${chartReadoutAttributes(changes.map((point,i)=>({x:x(i),y:y(point.change),label:describe(point)})),45,265)} viewBox="0 0 1000 310" role="img" aria-label="融资余额日增减，单位亿元">
+      <text x="90" y="22">余额变化（亿元）</text>
+      ${[-limit,0,limit].map(value=>`<line x1="80" x2="975" y1="${y(value)}" y2="${y(value)}" class="${value===0 ? 'funding-zero' : 'funding-gridline'}"/><text x="76" y="${y(value)+4}" text-anchor="end">${liquidityNumber(value)}</text>`).join('')}
+      ${bars}${ticks.map(i=>`<text x="${x(i)}" y="295" text-anchor="${i===0?'start':i===changes.length-1?'end':'middle'}">${changes[i].date.slice(5)}</text>`).join('')}
+    </svg></div>
+    <p class="funding-scroll-hint">左右滑动查看完整走势；逐日明细可在下方展开。</p>
+    <p class="liquidity-funding-boundary">余额变化＝当日余额−前次余额，与融资净买入分别统计。仅确认相邻交易日时标为单日变化，缺失交易日不补零。</p>
+    <details class="funding-balance-change-details"><summary>查看增减明细</summary><div class="liquidity-history-scroll"><table><thead><tr><th>日期</th><th>对比日期</th><th>余额（亿元）</th><th>前次余额（亿元）</th><th>增减（亿元）</th><th>比例</th><th>口径</th></tr></thead><tbody>${[...changes].reverse().map(point=>`<tr><td>${point.date}</td><td>${point.previous.date}</td><td>${liquidityNumber(point.value)}</td><td>${liquidityNumber(point.previous.value)}</td><td>${liquiditySigned(point.change)}</td><td>${point.percent===null?'—':liquiditySigned(point.percent)+'%'}</td><td>${point.daily?'单日':'区间变化'}</td></tr>`).join('')}</tbody></table></div></details>
+  </div>`;
+}
+
+export function renderFundingTrend(metric, { balance = false } = {}) {
+  const measure = balance ? '余额' : '净额';
+  const formatValue = balance ? liquidityNumber : liquiditySigned;
+  const points = (metric.points ?? []).filter(p => Number.isFinite(p.value) && /^\d{4}-\d{2}-\d{2}$/.test(p.date ?? ''))
+    .slice().sort((a, b) => a.date.localeCompare(b.date));
+  const unit = metric.unit || '亿元';
+  const low = points.reduce((a, b) => !a || b.value < a.value ? b : a, null);
+  const high = points.reduce((a, b) => !a || b.value > a.value ? b : a, null);
+  const mean = points.length ? points.reduce((sum, p) => sum + p.value / points.length, 0) : null;
+  const previous = metric.previous ?? (balance ? points.filter(point => point.date < (metric.date ?? points.at(-1)?.date)).at(-1) : null);
+  const stats = [
+    [`最新${measure}`,  metric.value, metric.date || '暂无观测日期'],
+    [`前次${measure}`,  previous?.value, previous?.date || '暂无已记录观测'],
+    ['区间最高', high?.value, high?.date || '暂无历史'],
+    ['区间最低', low?.value, low?.date || '暂无历史'],
+    ['区间均值', mean, `${points.length} 条有效观测`],
+  ];
+  let chart = '<p class="liquidity-empty">历史观测不足，暂不能绘制走势；至少需要两个有效观测。</p>';
+  if (points.length >= 2) {
+    const spread = high.value - low.value || Math.max(Math.abs(high.value) * .1, 1);
+    const min = low.value - spread * .08, max = high.value + spread * .08;
+    const x = i => 90 + i / (points.length - 1) * 870;
+    const y = value => 300 - (value - min) / (max - min) * 250;
+    const grid = Array.from({length: 5}, (_, i) => {
+      const value = min + (max - min) * i / 4;
+      return `<line x1="90" x2="960" y1="${y(value)}" y2="${y(value)}" class="funding-gridline"/><text x="76" y="${y(value) + 4}" text-anchor="end">${liquidityNumber(value)}</text>`;
+    }).join('');
+    const ticks = [...new Set(Array.from({length: Math.min(7, points.length)}, (_, i) => Math.round(i * (points.length - 1) / (Math.min(7, points.length) - 1))))]
+      .map(i => `<text x="${x(i)}" y="330" text-anchor="${i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'}">${liquidityEscape(points[i].date.slice(5))}</text>`).join('');
+    const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(p.value).toFixed(2)}`).join(' ');
+    const dots = points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.value)}" r="3" class="funding-observation"><title>${liquidityEscape(p.date)}：${formatValue(p.value)} ${liquidityEscape(unit)}</title></circle>`).join('');
+    chart = `<svg ${chartReadoutAttributes(points.map((point,i)=>({x:x(i),y:y(point.value),label:`${point.date}\n${metric.name} ${formatValue(point.value)} ${unit}`})),50,300)} viewBox="0 0 1000 360" role="img" aria-label="${liquidityEscape(metric.name)}历史${measure}走势"><text x="90" y="22">${measure}（${liquidityEscape(unit)}）</text>${grid}
+      ${min <= 0 && max >= 0 ? `<line x1="90" x2="960" y1="${y(0)}" y2="${y(0)}" class="funding-zero"/>` : ''}
+      <path d="${path}" class="liquidity-trend-line"/>${dots}${ticks}</svg>`;
+  }
+  return `<p class="funding-period">${points.length ? `${liquidityEscape(points[0].date)} 至 ${liquidityEscape(points.at(-1).date)}` : '暂无历史区间'} · 按有效观测顺序绘制</p>
+    <p class="funding-legend"><span aria-hidden="true"></span>${balance ? '融资余额总额' : '每日净额'} · ${liquidityEscape(unit)}</p>
+    <div class="funding-trend-chart" tabindex="0" role="region" aria-label="${liquidityEscape(metric.name)}趋势图，可横向滚动">${chart}</div><p class="funding-scroll-hint">左右滑动查看完整走势；历史数值可在下方展开。</p>
+    ${balance ? renderFinancingBalanceChanges(metric) : ''}
+    <dl class="funding-trend-stats">${stats.map(([label, value, note]) => `<div><dt>${label}</dt><dd>${formatValue(value)}<small> ${liquidityEscape(unit)}</small></dd><span>${liquidityEscape(note)}</span></div>`).join('')}</dl>`;
+}
+
+export function renderFundingMonitor(monitor, { marginBalance = null } = {}) {
   if (!monitor) return '<section class="liquidity-funding panel"><h2>各路资金最新动向</h2><p>监测数据尚未返回，请刷新；若持续缺失，请重新启动面板服务。</p></section>';
   const cards = monitor.cards.map(metric => {
     const usable = metric.status === 'ok';
@@ -75,7 +167,18 @@ export function renderFundingMonitor(monitor) {
     const ratio = monitor.marginRatio;
     const ratioText = metric.id === 'cn_margin_net' && ratio ? `<p class="liquidity-funding-context">融资占流通市值 <strong>${liquidityNumber(ratio.value)}%</strong>${ratio.date ? ` · ${liquidityEscape(ratio.date)}` : ''}${ratio.status !== 'ok' ? ' · 暂不可用或已过期' : ''}<br>仅观察占比，不预设正常区间</p>` : '';
     return `<article class="liquidity-funding-card ${tone}" data-funding-id="${liquidityEscape(metric.id)}">
-      <div class="liquidity-funding-heading"><h3>${liquidityEscape(metric.name)}</h3><span>${usable ? liquidityEscape(metric.direction) : metric.status === 'stale' ? '旧数据' : '暂无数据'}</span></div>
+      <details class="liquidity-funding-section" open><summary class="liquidity-funding-heading"><h3>${liquidityEscape(metric.name)}</h3><span>${usable ? liquidityEscape(metric.direction) : metric.status === 'stale' ? '旧数据' : '暂无数据'}</span></summary><div class="liquidity-funding-body">
+      <p class="liquidity-funding-date">${liquidityEscape(metric.source || '暂无实际来源')}</p>
+      ${metric.id === 'cn_margin_net' ? '' : `<p class="liquidity-funding-boundary">${liquidityEscape(metric.reason || metric.rule || '')}${metric.estimate ? ' 每日样本可能变化，区间统计仅描述已记录样本。' : ''}</p>`}
+      ${metric.id === 'cn_margin_net' ? `<section class="funding-margin-balance" aria-label="融资余额总额">
+        <h4>融资余额总额</h4>
+        <p class="liquidity-funding-boundary">沪深融资余额合计，不含融券及北交所；单位：亿元。来源：${liquidityEscape(marginBalance?.source || '暂无实际来源')}。</p>
+        ${marginBalance?.status && marginBalance.status !== 'ok' ? `<p class="liquidity-data-note" role="status">${marginBalance.status === 'stale' ? '余额为旧数据，请以所示日期为准。' : '余额数据暂不可用或样本不足。'}${liquidityEscape(marginBalance.reason || '')}</p>` : ''}
+        ${renderFundingTrend(marginBalance ?? {name:'融资余额总额',points:[],value:null}, {balance:true})}
+        <details class="funding-balance-history"><summary>查看融资余额历史数值</summary>${renderLiquidityChart(marginBalance, {historyOnly:true})}</details>
+      </section><h4 class="funding-margin-net-title">每日融资净买入</h4><p class="liquidity-funding-boundary">${liquidityEscape(metric.reason || metric.rule || '')}</p>` : ''}
+      ${renderFundingTrend(metric)}
+      <details class="liquidity-funding-history"><summary>查看口径、来源与历史数值</summary>
       <p class="liquidity-funding-value">${liquiditySigned(metric.value)}<span> 亿元</span></p>
       <p class="liquidity-funding-date">${metric.id === 'cn_etf_flow' ? '数据日期：' : ''}${liquidityEscape(metric.date ?? '暂无观测日期')}${usable && metric.cached ? ' · 有效缓存' : ''}</p>
       ${metric.transport === 'wind-mcp' ? `<p class="liquidity-funding-date">更新时间：${liquidityUpdateTime(metric.updatedAt)}（北京时间）</p><p class="liquidity-funding-date">每日09:00自动更新 · 支持手动刷新<br>更新时间为本机最近成功取数时间</p>` : ''}
@@ -87,7 +190,8 @@ export function renderFundingMonitor(monitor) {
       ${metric.coverage?.excludedNotListed?.length ? `<p class="liquidity-funding-date">另有 ${liquidityNumber(metric.coverage.excludedNotListed.length)} 只当日尚未上市，已按上市日期排除</p>` : ''}
       ${metric.refresh?.running ? `<p class="liquidity-data-note">${liquidityEscape(metric.refresh.message)}${metric.refresh.totalBatches ? ` · ${liquidityNumber(metric.refresh.completedBatches)} / ${liquidityNumber(metric.refresh.totalBatches)} 批` : ''}，完成后自动更新</p>` : ''}
       ${ratioText}<p class="liquidity-funding-boundary">${liquidityEscape(metric.estimate ? [metric.reason, metric.rule].filter(Boolean).join(' ') : metric.reason || metric.rule)}</p>
-      <details class="liquidity-funding-history"><summary>查看口径与历史</summary>${renderLiquidityChart(metric)}</details>
+      ${renderLiquidityChart(metric, { historyOnly: true })}</details>
+      </div></details>
     </article>`;
   }).join('');
   const breadth = monitor.breadth ?? [];
@@ -128,7 +232,7 @@ export function renderLiquidityRows(metrics, selected) {
   }).join('');
 }
 
-export function renderLiquidityChart(metric) {
+export function renderLiquidityChart(metric, { historyOnly = false } = {}) {
   if (!metric) return '';
   const points = metric.points ?? [];
   const values = points.map(p => p.value).filter(Number.isFinite);
@@ -139,7 +243,7 @@ export function renderLiquidityChart(metric) {
   const path = chartPoints.map((point, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)},${y(point.value).toFixed(2)}`).join(' ');
   const guide = metric.baseline !== null && ['spx', 'csi300'].includes(metric.id) && metric.baseline >= min && metric.baseline <= max
     ? `<line x1="64" x2="860" y1="${y(metric.baseline)}" y2="${y(metric.baseline)}" class="liquidity-ma-line"/><text x="856" y="${y(metric.baseline) - 6}" text-anchor="end">最新均线 ${liquidityNumber(metric.baseline)}</text>` : '';
-  const svg = points.length >= 2 ? `<svg viewBox="0 0 900 250" role="img" aria-label="${liquidityEscape(metric.name)}历史走势，${liquidityEscape(points[0].date)}至${liquidityEscape(points.at(-1).date)}">
+  const svg = points.length >= 2 ? `<svg ${chartReadoutAttributes(chartPoints.map((point,i)=>({x:x(i),y:y(point.value),label:`${point.date}\n${metric.name} ${liquidityNumber(point.value)} ${metric.unit}`})),42,210)} viewBox="0 0 900 250" role="img" aria-label="${liquidityEscape(metric.name)}历史走势，${liquidityEscape(points[0].date)}至${liquidityEscape(points.at(-1).date)}">
     <line x1="64" y1="210" x2="860" y2="210" class="liquidity-axis"/>
     <text x="56" y="46" text-anchor="end">${liquidityNumber(max)}</text><text x="56" y="214" text-anchor="end">${liquidityNumber(min)}</text>
     ${guide}<path d="${path}" class="liquidity-trend-line"/>
@@ -154,7 +258,7 @@ export function renderLiquidityChart(metric) {
   const sourceLinks = (metric.sourceUrls ?? []).filter(url => /^https:\/\//.test(url)).map((url, i) => `<a href="${liquidityEscape(url)}" target="_blank" rel="noopener noreferrer">原始来源${i ? ` ${i + 1}` : ''}</a>`).join(' · ');
   return `<div class="liquidity-chart-heading"><div><h3>${liquidityEscape(metric.name)}</h3><p>${liquidityEscape(metric.rule)}</p></div>${comparison}</div>
     ${metric.reason ? `<p class="liquidity-data-note">${liquidityEscape(metric.reason)}</p>` : ''}
-    <div class="liquidity-chart">${svg}</div>
+    ${historyOnly ? '' : `<div class="liquidity-chart">${svg}</div>`}
     <div class="liquidity-chart-footer"><span>${points.length} 个观测值 · ${liquidityEscape(metric.unit)} · 按有效观测顺序绘制</span><span>${sourceLinks}</span></div>
     <details class="liquidity-history"><summary>查看历史数值${points.length ? `（${points.length} 条）` : ''}</summary><div class="liquidity-history-scroll"><table><thead><tr><th scope="col">日期</th><th scope="col">${liquidityEscape(metric.unit)}</th></tr></thead><tbody>${[...points].reverse().map(point => `<tr><td>${liquidityEscape(point.date)}</td><td>${liquidityNumber(point.value)}</td></tr>`).join('')}</tbody></table></div></details>`;
 }
@@ -181,7 +285,7 @@ export function initLiquidityDashboard({ document, openView, fetcher = globalThi
     const alert = report.alerts.length ? report.alerts.join('；') : report.alertsComplete ? '当前未触发三项宏观风险阈值' : '风险警报数据不完整，暂不能排除风险';
     content.innerHTML = `<div class="liquidity-alert${report.alerts.length ? ' is-warning' : ''}" role="status"><strong>宏观风险提醒</strong><span>${liquidityEscape(alert)}${report.alerts.length && !report.alertsComplete ? '；另有警报指标缺失' : ''}</span></div>
       <div class="liquidity-market-tabs" role="group" aria-label="选择市场">${[['cn', 'A股资金面'], ['us', '美股资金面']].map(([key, name]) => `<button type="button" data-liquidity-market="${key}" aria-pressed="${key === market}">${name}<span>${liquidityEscape(liquidityVerdict(report.markets[key]))}</span></button>`).join('')}</div>
-      ${market === 'cn' ? renderFundingMonitor(report.fundingMonitor) : ''}
+      ${market === 'cn' ? renderFundingMonitor(report.fundingMonitor, { marginBalance: report.metrics.find(metric => metric.id === 'margin') }) : ''}
       <section class="liquidity-market panel" aria-label="资金面指标"><div class="liquidity-market-heading"><div><h2>${market === 'cn' ? 'A股' : '美股'}资金面</h2><p>${liquidityEscape(liquidityVerdict(summary))}</p></div><div class="liquidity-coverage"><strong>${summary.valid} / ${summary.total}</strong><span>有效评分指标</span></div></div>
       ${!summary.complete ? '<p class="liquidity-data-note">结论仅汇总可用指标，未归一化。缺失、过期或样本不足的指标不计分，不代表完整市场状态。</p>' : ''}
       <table class="liquidity-table"><caption>点击指标名称查看历史走势与评分依据</caption><thead><tr><th scope="col">指标 / 观测日</th><th scope="col">最新值</th><th scope="col">信号</th><th scope="col">来源与状态</th></tr></thead><tbody>${renderLiquidityRows(metrics, selected)}</tbody></table>

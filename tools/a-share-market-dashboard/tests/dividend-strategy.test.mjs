@@ -37,25 +37,15 @@ test('view page keeps recorded results and charts without editing or management 
   assert.doesNotMatch(html, /<h3>历史分位点<\/h3>|<small>市值加权股息率<\/small>/);
 });
 
-test('buy decision groups dividend scoring before the weekly Bollinger strategy with explicit missing data', () => {
+test('current signal contains dividend scoring only', () => {
   for (const currentSignal of [signal, null]) {
     const html = renderDividendSignalDetail(currentSignal);
     assert.match(html, /aria-labelledby="dividend-buy-decision-heading"/);
     assert.match(html, />当前信号<\/h3>/);
     assert.match(html, /<div class="dividend-buy-strategies">\s*<section class="dividend-detail-summary"/);
     assert.match(html, /<\/section>\s*<\/div>\s*<\/section>/);
-    assert.ok(html.indexOf('信号1：股息率') < html.indexOf('信号2：布林线'));
-    const bollinger = html.match(/<section class="dividend-bollinger-strategy"[\s\S]*?<\/section>/)?.[0];
-    assert.ok(bollinger);
-    assert.match(bollinger, /data-status="missing"/);
-    assert.match(bollinger, /数据不足/);
-    for (const label of ['周线上轨', '周线中轨', '周线下轨']) {
-      assert.ok(bollinger.includes(`<small>${label}</small><strong>—</strong>`));
-    }
-    assert.match(bollinger, /<small>轨道位置 %B<\/small><strong>—<\/strong>/);
-    assert.doesNotMatch(bollinger, /class="dividend-band-position"/);
-    assert.match(bollinger, /暂不生成轨道判断/);
-    assert.doesNotMatch(bollinger, /<button|<svg|\d+\.\d+|买入信号已触发/);
+    assert.match(html, /信号1：股息率/);
+    assert.doesNotMatch(html, /dividend-rsi-strategy|信号2/);
   }
   assert.match(renderDividendSignalDetail({ ...signal, bond10yYield: null }), /综合分 <strong>\d+\.\d+～\d+\.\d+<\/strong>/);
   const completeSignal = { ...signal, lixingerPercentile10y: '80%' };
@@ -171,12 +161,16 @@ test('management remains available before the first signal is generated', () => 
 test('view and management have separate navigation destinations and rendering containers', () => {
   const source = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
   const view = source.match(/<section class="view" id="dividend-signal-view"[\s\S]*?<\/section>/)?.[0];
+  const history = source.match(/<section class="view" id="dividend-history-view"[\s\S]*?<\/section>/)?.[0];
   const management = source.match(/<section class="view" id="dividend-management-view"[\s\S]*?<\/section>/)?.[0];
   assert.ok(view);
+  assert.ok(history);
   assert.ok(management);
-  assert.match(view, /id="dividend-signal-detail"/);
-  assert.match(view, /DIVIDEND_DAY_CHART/);
-  assert.match(view, /id="dividend-annual-detail"/);
+  assert.match(view, /id="dividend-price-dashboard"/);
+  assert.doesNotMatch(view, /dividend-current-signal|data-dividend-instrument-picker/);
+  assert.match(history, /id="dividend-signal-detail"/);
+  assert.match(history, /DIVIDEND_DAY_CHART/);
+  assert.match(history, /id="dividend-annual-detail"/);
   assert.doesNotMatch(management, /dividend-signal-detail|dividend-annual-detail|DIVIDEND_DAY_CHART/);
   assert.match(management, /data-shell-content="strategy"/);
   assert.match(management, /id="dividend-management-detail"/);
@@ -185,8 +179,9 @@ test('view and management have separate navigation destinations and rendering co
   assert.match(management, /<article id="dividend-backtest-panel"/);
   assert.match(management, /id="dividend-backtest-result"/);
   assert.doesNotMatch(source, /dividend-backtest-dialog/);
-  for (const html of [view, management]) {
+  for (const html of [view, history, management]) {
     assert.match(html, /data-dividend-view="dividend-signal-view"/);
+    assert.match(html, /data-dividend-view="dividend-history-view"/);
     assert.match(html, /data-dividend-view="dividend-management-view"/);
     assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
   }
@@ -290,4 +285,45 @@ test('all dividend surfaces omit percentile fields, provenance and score control
   for (const html of [renderDividendSignalDetail(archived), renderDividendManagement(archived), renderDividendManagementSource(archived)]) {
     assert.doesNotMatch(html, /历史分位|近10年分位|理杏仁|H00922|weights\.percentile|anchors\.percentile/);
   }
+});
+
+
+test('current CSI signal can render independently of instrument-specific details', () => {
+  const current = renderDividendSignalDetail(signal, { currentSignalOnly: true });
+  assert.match(current, /中证红利 · 000922/);
+  assert.match(current, /信号1：股息率/);
+  assert.doesNotMatch(current, /RSI|信号2/);
+  assert.doesNotMatch(current, /score-breakdown/);
+  assert.doesNotMatch(renderDividendSignalDetail(signal, { omitCurrentSignal: true }), /dividend-buy-decision/);
+  assert.match(renderDividendSignalDetail(null, { currentSignalOnly: true }), /未找到本地最新信号记录/);
+  assert.equal(renderDividendSignalDetail(null, { omitCurrentSignal: true }), '');
+});
+
+test('signal and history tabs have separate unique mounts with consistent navigation', () => {
+ const html=readFileSync(new URL('../src/index.html',import.meta.url),'utf8');
+ const signalView=html.slice(html.indexOf('<section class="view" id="dividend-signal-view"'),html.indexOf('<section class="view" id="dividend-history-view"'));
+ const historyView=html.slice(html.indexOf('<section class="view" id="dividend-history-view"'),html.indexOf('<section class="view" id="dividend-task-monitor-view"'));
+ assert.match(signalView,/指标与信号/);
+ assert.match(signalView,/id="dividend-price-dashboard"/);
+ assert.doesNotMatch(signalView,/dividend-current-signal|data-dividend-instrument-picker|data-dividend-csi-content/);
+ assert.doesNotMatch(signalView,/id="dividend-task-summary"|id="dividend-signal-detail"|dividend-history-disclosure/);
+ for(const id of ['dividend-task-summary','dividend-signal-detail','dividend-annual-detail','dividend-drawdown-detail']){
+  assert.ok(historyView.includes(`id="${id}"`));
+  assert.equal(html.split(`id="${id}"`).length,2);
+ }
+ assert.match(historyView,/data-dividend-alternate-content="view"/);
+ assert.doesNotMatch(historyView,/id="dividend-current-signal"/);
+ assert.equal((html.match(/data-dividend-view="dividend-history-view"/g)||[]).length,4);
+});
+
+test('all dividend tabs and legacy thermometer routes belong to the strategy menu', () => {
+  const views = ['dividend-signal-view','dividend-history-view','dividend-management-view','dividend-task-monitor-view'];
+  for (const viewId of views) {
+    assert.deepEqual(resolveTreeNavigation({},'thermometer',viewId),{domain:'strategy',viewId});
+    assert.deepEqual(resolveTreeNavigation({strategy:viewId},'strategy'),{domain:'strategy',viewId});
+  }
+  const source = readFileSync(new URL('../src/index.html',import.meta.url),'utf8');
+  const thermometer = source.match(/id="tree-thermometer"[\s\S]*?<\/div>/)[0];
+  assert.doesNotMatch(thermometer,/dividend-/);
+  assert.equal((source.match(/class="nav-item" type="button" data-view="dividend-management-view"/g)||[]).length,1);
 });

@@ -47,3 +47,14 @@
 - 原因：用户要求南向净买入使用已验证有权限的Tushare ggt_daily，并供其他项目复用。
 - 变更：新增底层ggt_daily及历史读取；共享get_southbound_flow按同日买入减卖出计算，保留原字段和完整性标记；金额沿用亿元、币种待核验，零值有效、缺项不补。同步MCP、配置、README、SKILL、API文档、声明与版本，现28数据集、13共享接口、27MCP工具。
 - 验证：共享55项测试通过；真实查询510条，实际覆盖2024-09-02至2026-11-06，最新净买入39.08；不声明所有交易日完整。看板实际接口来源及值已核对，见[[tools/a-share-market-dashboard/docs/tushare-southbound-2026-11-09.json|验证记录]]。
+
+
+## 2026-11-11 · 0.10.0
+
+- 版本变化：0.9.0 → 0.10.0。
+- 原因：用户要求在共享Tushare目录补齐已验证有权限的全球财经日历接口。
+- 新增文件：scripts/tushare_calendar.py、tests/test_calendar.py、verification/2026-11-11-calendar.json。
+- 修改文件：scripts/tushare_client.py、scripts/mcp_server.py、tests/test_tushare_mcp.py、config/datasets.yaml、pyproject.toml、README.md、SKILL.md、docs/api-reference.md、docs/api-schema.json、本日志；同步根index.md与log.md。
+- 变更：注册eco_cal；提供Python函数与MCP工具get_economic_calendar，共29个数据集、28个MCP工具，13个原行情服务不变。支持单日或最多31天逐日查询及国家／货币／事件筛选；复用凭证、缓存、限流及错误处理。保留字符串单位、空值与不同版本记录，只移除完全重复；原始单日返回达到100条则标记partial及capped_dates，不假定上游分页；时区标记未核验。
+- 验证：63项单元测试通过（新增8项），覆盖日切分、筛选、去重、修订、上限、空值、参数拒绝、失败传播、共享缓存、MCP分发及声明快照。真实账户经新封装查询2026-11-10返回75条，移除2条完全重复后73条；status=ok、无触顶，不据此承诺全量覆盖。验证记录不含凭证。
+- 边界：本轮仅共享接口，不修改业务看板；旧MCP进程需重启才能加载新增工具。底层call为单次原始查询，不提供分日及截断元数据；推荐使用上述共享函数。

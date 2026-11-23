@@ -1,0 +1,114 @@
+[
+  {
+    "file": "sources/automations/中证红利信号/中证红利每日信号.xlsx",
+    "run": "2026-10-01",
+    "indexDate": "2026-10-01",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-09-30"
+  },
+  {
+    "file": "sources/automations/中证红利信号/中证红利每日信号.xlsx",
+    "run": "2026-10-02",
+    "indexDate": "2026-10-02",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-09-30"
+  },
+  {
+    "file": "sources/automations/中证红利信号/中证红利每日信号.xlsx",
+    "run": "2026-10-03",
+    "indexDate": "2026-10-02",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-09-30"
+  },
+  {
+    "file": "sources/automations/中证红利信号/中证红利每日信号.xlsx",
+    "run": "2026-10-04",
+    "indexDate": "2026-10-02",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-09-30"
+  },
+  {
+    "file": "sources/automations/中证红利信号/中证红利每日信号.xlsx",
+    "run": "2026-10-05",
+    "indexDate": "2026-10-05",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-09-30"
+  },
+  {
+    "file": "sources/automations/中证红利信号/中证红利每日信号.xlsx",
+    "run": "2026-10-06",
+    "indexDate": "2026-10-06",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-09-30"
+  },
+  {
+    "file": "sources/automations/中证红利信号/中证红利每日信号.xlsx",
+    "run": "2026-10-07",
+    "indexDate": "2026-10-07",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-09-30"
+  },
+  {
+    "file": "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+    "run": "2026-10-01",
+    "indexDate": "2026-10-01",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-10-01"
+  },
+  {
+    "file": "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+    "run": "2026-10-02",
+    "indexDate": "2026-10-02",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-10-02"
+  },
+  {
+    "file": "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+    "run": "2026-10-03",
+    "indexDate": "2026-10-02",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-10-02"
+  },
+  {
+    "file": "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+    "run": "2026-10-04",
+    "indexDate": "2026-10-02",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-10-02"
+  },
+  {
+    "file": "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+    "run": "2026-10-05",
+    "indexDate": "2026-10-05",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-10-05"
+  },
+  {
+    "file": "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+    "run": "2026-10-06",
+    "indexDate": "2026-10-06",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-10-06"
+  },
+  {
+    "file": "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+    "run": "2026-10-07",
+    "indexDate": "2026-10-07",
+    "yield2": "4.23",
+    "note": "None",
+    "bondDate": "2026-10-07"
+  }
+]

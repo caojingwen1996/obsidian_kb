@@ -178,3 +178,10 @@ datasets:
     required_params: ["end_date", "exchange", "start_date"]
     allowed_params: ["end_date", "exchange", "fields", "start_date"]
     fields: ["exchange", "cal_date", "is_open", "pretrade_date"]
+
+  eco_cal:
+    api: eco_cal
+    purpose: 全球财经日历；单次最多100条，分日及截断提示由tushare_calendar提供
+    required_params: []
+    allowed_params: [date, start_date, end_date, currency, country, event, fields]
+    fields: [date, time, currency, country, event, value, pre_value, fore_value]

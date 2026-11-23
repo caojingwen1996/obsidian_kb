@@ -1,0 +1,10 @@
+{
+  "run_id": "automation-2-20261114-000646",
+  "target_date": "2026-11-14",
+  "executed_at": "2026-11-15T00:41:55.842888+08:00",
+  "stage": "navigation",
+  "reason": "net::ERR_NETWORK_CHANGED",
+  "recovered": true,
+  "recovery": "same dedicated Chrome for Testing CDP via Playwright; verified chronological list and exact timestamps",
+  "no_failed_original_published": true
+}

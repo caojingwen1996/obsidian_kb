@@ -5,10 +5,11 @@ import sys
 
 from tushare_client import DATASETS, TushareClient, TushareClientError, tushare_date
 from tushare_market_data import MarketData, market_tools
+from tushare_calendar import calendar_tool, get_economic_calendar
 
 
 SERVER_NAME = "tushare-data"
-SERVER_VERSION = "0.9.0"
+SERVER_VERSION = "0.10.0"
 CENTRAL_HUIJIN_DEFAULT_KEYWORDS = ("中央汇金",)
 DEFAULT_USD_JPY_CODE = "USDJPY.FXCM"
 DEFAULT_USD_JPY_RISK_THRESHOLD = 160
@@ -293,7 +294,7 @@ def tools():
                 "additionalProperties": False,
             },
         },
-    ] + market_tools()
+    ] + market_tools() + [calendar_tool()]
 
 
 def pop_common(arguments):
@@ -603,6 +604,10 @@ def get_usd_jpy_exchange_rate(client, arguments):
 def call_tool(name, arguments):
     arguments = arguments or {}
     client = TushareClient(logger=stderr_logger)
+    if name == "get_economic_calendar":
+        if not isinstance(arguments, dict) or set(arguments) - set(calendar_tool()["inputSchema"]["properties"]):
+            raise TushareClientError("tushare-params", "unknown calendar arguments")
+        return get_economic_calendar(client, **arguments)
     shared = {tool["name"]: tool for tool in market_tools()}
     if name in shared:
         schema = shared[name]["inputSchema"]

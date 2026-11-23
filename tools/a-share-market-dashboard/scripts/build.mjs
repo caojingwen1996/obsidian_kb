@@ -1,3 +1,4 @@
+import { readLaomujiangDigest } from './laomujiang-digest-files.mjs';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,7 @@ const sourceDir = join(root, 'src');
 const dataDir = join(root, 'data');
 const marketOverviewDataDir = join(dataDir, '市场总览');
 const outputPath = join(root, 'a-share-market-dashboard.html');
-const moduleOrder = ['core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'monthly-index-chart.mjs', 'liquidity-dashboard.mjs', 'source-catalog.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'app.mjs'];
+const moduleOrder = ['chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-reader.mjs', 'app.mjs'];
 const automationsDir = join(repoRoot, 'sources', 'automations');
 const topicsDir = join(repoRoot, 'wiki', 'topics');
 const dividendStrategy = JSON.parse(await readFile(join(repoRoot, '.agents', 'skills', 'zzhl-dividend-signal', 'strategy-v2.json'), 'utf8'));
@@ -22,6 +23,7 @@ const dividendScorePath = join(automationsDir, '中证红利信号', '评分记�
 const dividendSignalPath = join(automationsDir, '中证红利信号', '最新信号.md');
 const dividendHistoryWorkbookPath = join(automationsDir, '中证红利信号', '中证红利每日信号.xlsx');
 const dividendIndexHistoryPath = join(automationsDir, '中证红利信号', '中证红利指数日线.json');
+const dividendArchivedHistoryPath = join(automationsDir, '中证红利信号', '历史归档', '历史分位来源-2026-10-15', '000922.json');
 const dividendBollingerHistoryPath = join(dataDir, '红利信号', '中证红利布林日线.json');
 const dividendAnnualPerformancePath = join(automationsDir, '中证红利信号', '中证红利年度表现.json');
 const bbxmDailyDigestDir = join(automationsDir, 'BBXM每日汇总');
@@ -251,6 +253,7 @@ const digestFilterLabels = {
   market: '市场',
   industry: '产业',
   trade: '交易',
+  unclassified: '未分类',
 };
 
 const digestFilterAliases = new Map([
@@ -316,6 +319,20 @@ async function scanBbxmDailyDigest() {
     .slice(0, 10);
 }
 
+async function scanLaomujiangDailyDigest(){
+  const posts=await readLaomujiangDigest(join(automationsDir,'老木匠每日汇总'));
+  const groups=new Map();
+  for(const post of posts){
+    if(!groups.has(post.date))groups.set(post.date,{date:post.date,weekday:weekdayFromDate(post.date),entries:[],summary:''});
+    const filters=[...new Set(post.tags.split(/[,\s，、]+/u).map(t=>digestFilterAliases.get(t)).filter(Boolean))];
+    groups.get(post.date).entries.push({date:post.date,time:post.time,title:truncateText(post.title,78),
+      excerpt:truncateText(normalizeDigestText(post.body),132),originalTextEncoded:Buffer.from(post.body,'utf8').toString('base64'),
+      sourceUrl:post.sourceUrl,href:`../../${relative(repoRoot,post.path).split(sep).join('/')}`,filters:filters.length?filters:['unclassified'],
+      meta:post.publisher?`老木匠相关整理 · 发布者：${post.publisher}`:'老木匠 · 本地归档',provenance:post.provenance});
+  }
+  return [...groups.values()].slice(0,10);
+}
+
 async function scanTopicPages() {
   const files = await readdir(topicsDir, { withFileTypes: true }).catch(() => []);
   const topics = [];
@@ -341,9 +358,9 @@ async function scanTopicPages() {
   );
 }
 
-function renderFeaturedDigest(groups) {
+function renderFeaturedDigest(groups, author = {id:'bbxm',name:'冰冰小美',directory:'BBXM每日汇总'}) {
   if (!groups.length) {
-    return `            <p class="personal-empty">未找到 BBXM 每日汇总。来源目录：sources/automations/BBXM每日汇总</p>`;
+    return `            <p class="personal-empty">未找到${escapeHtml(author.name)}每日汇总。来源目录：sources/automations/${escapeHtml(author.directory)}</p>`;
   }
   const allEntries = groups.flatMap(group => group.entries.map(entry => ({ ...entry, groupDate: group.date })));
   const hotItems = allEntries.slice(0, 5).map((entry, index) =>
@@ -374,17 +391,17 @@ function renderFeaturedDigest(groups) {
                 </article>`
       : '';
     const cards = group.entries.map(entry =>
-      `                <article class="featured-card" data-featured-id="${escapeHtml(entry.href)}" data-featured-filters="${escapeHtml(entry.filters.join(','))}">
+      `                <article class="featured-card" data-featured-provenance="${escapeHtml(entry.provenance || "")}" data-featured-id="${escapeHtml(entry.href)}" data-featured-filters="${escapeHtml(entry.filters.join(','))}">
                   <span class="featured-time">${escapeHtml(entry.time)}</span><span class="featured-dot"></span>
                   <div class="featured-card-inner">
-                    <div class="featured-meta"><span>冰冰小美 · 雪球</span><b>精选</b></div>
+                    <div class="featured-meta"><span>${escapeHtml(entry.meta || "冰冰小美 · 雪球")}</span><b>精选</b></div>
                     <h3><a href="${escapeHtml(entry.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.title)}</a></h3>
                     <p>${escapeHtml(entry.excerpt)}</p>
                     <div class="featured-tags">${entry.filters.map(filter => `#${escapeHtml(digestFilterLabels[filter] ?? filter)}`).join(' ')}</div>
                     <div class="featured-actions">
-                      ${entry.sourceUrl ? `<a class="featured-source" href="${escapeHtml(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">打开雪球原帖</a>` : ''}
-                      <button class="featured-original-toggle" type="button" aria-expanded="false">显示原文</button>
-                      <button class="featured-delete" type="button">删除</button>
+                      ${entry.sourceUrl ? `<a class="featured-source" href="${escapeHtml(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">${author.id==='bbxm'?'打开雪球原帖':'打开来源链接'}</a>` : ''}
+                      <button class="featured-original-toggle" type="button" aria-pressed="false" aria-controls="featured-reader-${author.id}">阅读原文</button>
+                      ${author.id==='bbxm'?'<button class="featured-delete" type="button">删除</button>':`<a class="featured-source" href="${escapeHtml(entry.href)}" target="_blank" rel="noopener noreferrer">打开归档</a>`}
                     </div>
                     <div class="featured-original" data-featured-original="${escapeHtml(entry.originalTextEncoded)}" hidden>
                       <pre></pre>
@@ -413,10 +430,11 @@ ${cards || summary}
               </div>
             </details>`;
   }).join('\n');
-  return `${hotBlock}
-            <div class="featured-source-note">来源目录：sources/automations/BBXM每日汇总</div>
+  return `<div class="featured-split"><div class="featured-list" aria-label="文章列表">${hotBlock}
+            <div class="featured-source-note">来源目录：sources/automations/${escapeHtml(author.directory)}</div>
 ${dayBlocks}
-            <p class="featured-empty-results" hidden>没有匹配的精选条目。</p>`;
+            <p class="featured-empty-results" hidden>没有匹配的精选条目。</p></div>
+            <section class="featured-reader" id="featured-reader-${author.id}" aria-label="原文阅读区"><header><p class="featured-reader-meta"></p><h3 tabindex="-1">原文阅读</h3><div class="featured-reader-links"></div></header><pre class="featured-reader-body" tabindex="0" aria-label="原文正文">选择左侧文章阅读原文。</pre></section></div>`;
 }
 
 function renderTopicFilterTabs(topics) {
@@ -1121,7 +1139,7 @@ async function readOptionalSnapshot(filename) {
 
 const [template, styles, changelogSource, eventCalendarSource, ...modules] = await Promise.all([
   readFile(join(sourceDir, 'index.html'), 'utf8'),
-  readFile(join(sourceDir, 'styles.css'), 'utf8'),
+  Promise.all(['styles.css', 'event-calendar.css', 'dividend-plan.css', 'dividend-current-summary.css'].map(file => readFile(join(sourceDir, file), 'utf8'))).then(parts => parts.join('\n')),
   readFile(join(sourceDir, 'changelog.json'), 'utf8'),
   readFile(join(marketOverviewDataDir, 'event-calendar.json'), 'utf8'),
   ...moduleOrder.map(filename => readFile(join(sourceDir, filename), 'utf8')),
@@ -1132,6 +1150,7 @@ const industries = await Promise.all(industryDefinitions.map(scanIndustryReports
 const indexDayStatistics = await readFile(join(repoRoot, 'sources', 'assets', '2026-09-11-index-day-distribution', 'yearly.csv'), 'utf8');
 const nasdaqDayStatistics = await readOptionalSnapshot('nasdaq-day-statistics.csv');
 const bbxmDailyDigest = await scanBbxmDailyDigest();
+const laomujiangDailyDigest = await scanLaomujiangDailyDigest();
 const topicPages = await scanTopicPages();
 const changelog = validateChangelog(JSON.parse(changelogSource));
 const eventCalendar = validateEventCalendar(JSON.parse(eventCalendarSource));
@@ -1159,8 +1178,18 @@ const dividendBollingerSnapshot = parseCsindexPerformance(JSON.parse(await readF
   if (error.code !== 'ENOENT') throw error;
   return '{}';
 })));
-const dividendIndexHistory = [...new Map([...dividendBollingerSnapshot, ...dividendIndexSnapshot]
+// Annual extremes require the full daily history, not only the recent Bollinger window.
+const dividendArchivedHistory = parseCsindexPerformance(JSON.parse(await readFile(dividendArchivedHistoryPath, 'utf8')));
+const dividendIndexHistory = [...new Map([...dividendArchivedHistory, ...dividendBollingerSnapshot, ...dividendIndexSnapshot]
   .map(({ date, close }) => [date, { date, close }])).values()].sort((a, b) => a.date.localeCompare(b.date));
+const csi500History = JSON.parse(await readFile(join(marketOverviewDataDir, 'csi500-history.json'), 'utf8')).daily;
+const policyEvents = JSON.parse(await readFile(join(marketOverviewDataDir, 'five-year-policy-events.json'), 'utf8'));
+const etfRsiSnapshots = {};
+for (const code of ['159915', '510500']) {
+  try { etfRsiSnapshots[code] = JSON.parse(await readFile(join(dataDir, '指标与信号', `${code}.json`), 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+}
+const chinextHistory = JSON.parse(await readFile(join(marketOverviewDataDir, 'chinext-history.json'), 'utf8')).daily;
 const dividendAnnualPerformance = parseDividendAnnualPerformance(await readFile(dividendAnnualPerformancePath, 'utf8').catch(() => ''));
 const spDividendBootstrap = JSON.parse(await readFile(join(dataDir, '红利信号/南方红利低波50ETF.json'), 'utf8').catch(error => {
   if (error.code !== 'ENOENT') throw error;
@@ -1179,10 +1208,13 @@ const bundle = modules
   .map((source, index) => {
     const withGeneratedData = moduleOrder[index] === 'dividend-instruments.mjs'
       ? source.replace('  // SP_DIVIDEND_BOOTSTRAP', JSON.stringify(spDividendBootstrap, null, 2))
+      : moduleOrder[index] === 'five-year-plan.mjs'
+      ? source.replace('  // PLAN_POLICY_EVENTS\n  []', JSON.stringify(policyEvents.events))
       : moduleOrder[index] === 'dividend-scoring.mjs'
       ? source.replace(/^import.*dividendDefaults.*$/m, `const dividendDefaults = ${JSON.stringify(dividendStrategy)};`)
       : moduleOrder[index] === 'app.mjs'
       ? source
+        .replace('  // ETF_RSI_SNAPSHOT', JSON.stringify(etfRsiSnapshots).slice(1, -1))
         .replace('  // NASDAQ_ETF_SNAPSHOT', JSON.stringify(nasdaqEtfSnapshot).slice(1, -1))
         .replace('  // STOCK_REPORT_LINKS', stockReportLinks)
         .replace('  // STOCK_THREE_FACTOR_REPORT_LINKS', stockThreeFactorReportLinks)
@@ -1192,6 +1224,8 @@ const bundle = modules
         .replace('  // CSI_DIVIDEND_SCORE_PAYLOAD', JSON.stringify(dividendScorePayload, null, 2))
         .replace('  // CSI_DIVIDEND_SIGNAL', JSON.stringify(dividendSignal, null, 2))
         .replace('  // CSI_DIVIDEND_YIELD_HISTORY', JSON.stringify(dividendYieldHistory, null, 2))
+        .replace('  // CSI500_HISTORY\n  []', JSON.stringify(csi500History))
+        .replace('  // CHINEXT_HISTORY\n  []', JSON.stringify(chinextHistory))
         .replace('  // CSI_DIVIDEND_INDEX_HISTORY', JSON.stringify(dividendIndexHistory, null, 2))
         .replace('  // CSI_DIVIDEND_INDEX_SOURCE_META', JSON.stringify(dividendIndexSourceMeta, null, 2))
         .replace('  // CSI_DIVIDEND_ANNUAL_PERFORMANCE', JSON.stringify(dividendAnnualPerformance, null, 2))
@@ -1215,7 +1249,7 @@ for (const industry of industries) {
 
 const output = renderedTemplate
   .replace('            <!-- DAILY_MONITOR_BUTTON -->', renderDailyMonitorButton(dailyMonitorData.latestSummary))
-  .replace('            <!-- BBXM_FEATURED_DIGEST -->', renderFeaturedDigest(bbxmDailyDigest))
+  .replace('            <!-- BBXM_FEATURED_DIGEST -->', `<section data-featured-author-panel="bbxm" id="featured-author-bbxm" role="tabpanel" aria-labelledby="featured-tab-bbxm">${renderFeaturedDigest(bbxmDailyDigest)}</section><section data-featured-author-panel="laomujiang" id="featured-author-laomujiang" role="tabpanel" aria-labelledby="featured-tab-laomujiang" hidden>${renderFeaturedDigest(laomujiangDailyDigest,{id:'laomujiang',name:'老木匠',directory:'老木匠每日汇总'})}</section>`)
   .replace('            <!-- TODO_SUMMARY_CARDS -->', renderTodoSummaryCards(todoList))
   .replace('<!-- TODO_SOURCE_NOTE -->', escapeHtml(todoList.sourceNote))
   .replace('<!-- TODO_COUNT -->', String(todoList.items.length))

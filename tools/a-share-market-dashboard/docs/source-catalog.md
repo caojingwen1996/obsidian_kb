@@ -35,3 +35,6 @@
 2026-11-06迁移：ETF/国内指数日线、美债、SPX、Shibor、融资余额和净买入调用Tushare-data Python；实际范围见 [[tools/a-share-market-dashboard/docs/tushare-migration|接口替换记录]]。
 
 原Wind已停用；当前行为见 [[tools/a-share-market-dashboard/docs/wind-disabled|Wind停用与当前来源规则]]。估值、宏观与ETF申赎缺少替代源时保持缺失。
+
+
+2026-11-11局部更新：事件日历改为共享Tushare `eco_cal` 加本地个人事项，按月逐日查询；支持所选日期明细、原始数值和缺口提示。对应清单条目已同步，其他历史条目统计未在本次重新审计。

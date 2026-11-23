@@ -1,0 +1,46 @@
+{
+  "asOf": "2026-11-20T12:00:00+08:00",
+  "source": "tools/a-share-market-dashboard/data/红利信号/南方红利低波50ETF.json",
+  "sha256": "be7fe51a225cbe5fa4338ae59d5726b1808fad8e80952ee8d87ec3307319991f",
+  "chartSignals": [
+    {
+      "date": "2023-04-28",
+      "close": 1.0316737382140877,
+      "rsi": 81.64048707639435,
+      "previousRsi": 74.48740748345199,
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2023-07-31",
+      "close": 1.0826112035496396,
+      "rsi": 83.1153793204241,
+      "previousRsi": 77.72324872468859,
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2024-05-31",
+      "close": 1.1729814198557957,
+      "rsi": 82.1144005125505,
+      "previousRsi": 79.49603040624515,
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2024-09-30",
+      "close": 1.2824792013311148,
+      "rsi": 81.35257819340707,
+      "previousRsi": 56.7164046218026,
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    }
+  ],
+  "incompleteHistory": false,
+  "weeklyThrough": "2026-11-13",
+  "monthlyThrough": "2026-10-30"
+}

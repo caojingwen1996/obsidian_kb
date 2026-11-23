@@ -1,17 +1,17 @@
 # Tushare API接口文档
 
-版本：0.9.0。代码目录：/Users/cjw/dev/Obsidian/wiki/tools/tushare-data。文档核对日期：2026-11-09。本文描述当前实现，不以开发批次命名接口。
+版本：0.10.0。代码目录：/Users/cjw/dev/Obsidian/wiki/tools/tushare-data。文档核对日期：2026-11-11。本文描述当前实现，不以开发批次命名接口。
 
-安装与凭证见[[tools/tushare-data/README|安装与调用说明]]。精确声明见[api-schema.json](api-schema.json)，包含27个MCP工具的JSON Schema、28个底层数据集的允许参数、必填参数和默认字段。注册接口数量不代表账户对全部标的均有权限。
+安装与凭证见[[tools/tushare-data/README|安装与调用说明]]。精确声明见[api-schema.json](api-schema.json)，包含28个MCP工具的JSON Schema、29个底层数据集的允许参数、必填参数和默认字段。注册接口数量不代表账户对全部标的均有权限。
 
 ## 1. 接口类型
 
 | 类型 | 入口 | 返回类型 | 用途 |
 | --- | --- | --- | --- |
 | Python行情接口 | MarketData(client=None).query(name, **params) | dict | 13个行情服务，统一元数据和结果结构 |
-| Python数据集接口 | TushareClient(...).call(dataset, **params) | list[dict] | 按原始字段读取28个注册数据集 |
+| Python数据集接口 | TushareClient(...).call(dataset, **params) | list[dict] | 按原始字段读取29个注册数据集 |
 | Python历史接口 | TushareClient(...).history(dataset, start_date, end_date, **params) | list[dict] | 指定11个日频数据集的分段历史读取 |
-| MCP | 标准输入/输出JSON-RPC，tools/list、tools/call | JSON-RPC响应 | Agent调用27个工具 |
+| MCP | 标准输入/输出JSON-RPC，tools/list、tools/call | JSON-RPC响应 | Agent调用28个工具 |
 | HTTP接口 | 无 | 无 | 当前没有URL、端口、REST路由或HTTP鉴权方式 |
 
 Python调用不需要启动MCP进程。MCP复用同一Python读取层，并非独立数据源。没有data.get_fund_daily()方法，正确调用为data.query("get_fund_daily", ...)。
@@ -384,7 +384,7 @@ client = TushareClient(extra_env_paths=(), cache_ttl_seconds=300,
 
 history仅支持：fund_daily、fund_adj、index_daily、index_dailybasic、index_global、shibor、daily_info、margin、us_tycr、fx_daily。不能同时传trade_date/date单日过滤；fields接受逗号字符串或字符串列表，自动补日期和身份字段。最大366自然日一个分段；未进行交易日历完整性核验。
 
-call支持全部28个注册数据集：上述10项，以及stock_basic、daily、daily_basic、moneyflow、margin_detail、income、balancesheet、cashflow、dividend、stk_holdernumber、top10_holders、top10_floatholders、index_weight、fund_basic、fund_share、fund_nav、trade_cal。每个数据集允许参数、必填项、默认字段见[api-schema.json的datasets](api-schema.json)。不是任意Tushare平台接口均可透传。
+call支持全部29个注册数据集：上述10项，以及eco_cal、stock_basic、daily、daily_basic、moneyflow、margin_detail、income、balancesheet、cashflow、dividend、stk_holdernumber、top10_holders、top10_floatholders、index_weight、fund_basic、fund_share、fund_nav、trade_cal。每个数据集允许参数、必填项、默认字段见[api-schema.json的datasets](api-schema.json)。不是任意Tushare平台接口均可透传。
 
 ~~~python
 rows = client.call("daily_basic", ts_code="600150.SH", trade_date="2026-11-05",
@@ -397,7 +397,7 @@ fund_data.fund_daily(...)与index_data.index_daily(...)是行情接口的便捷�
 
 ## 7. MCP协议
 
-启动方式见[[tools/tushare-data/README|安装与调用说明]]。一行一个JSON-RPC消息，响应写标准输出，日志写标准错误；无HTTP端口，不在工具参数里传Token。协议版本2024-11-05，服务版本0.9.0。
+启动方式见[[tools/tushare-data/README|安装与调用说明]]。一行一个JSON-RPC消息，响应写标准输出，日志写标准错误；无HTTP端口，不在工具参数里传Token。协议版本2024-11-05，服务版本0.10.0。
 
 ~~~json
 {"jsonrpc":"2.0","id":1,"method":"tools/list"}
@@ -423,9 +423,9 @@ fund_data.fund_daily(...)与index_data.index_daily(...)是行情接口的便捷�
 }
 ~~~
 
-## 8. 其他MCP工具（14个）
+## 8. 其他MCP工具（15个）
 
-这14项保留各自格式，**不适用第2/3节的统一参数和结果，也不能传给MarketData.query**。精确输入声明见tools/list和[api-schema.json](api-schema.json)。表中“日期”指列明的对应日期字段；fields为字符串或字符串列表，use_cache默认True，limit默认不限制。
+这15项保留各自格式，**不适用第2/3节的统一参数和结果，也不能传给MarketData.query**。精确输入声明见tools/list和[api-schema.json](api-schema.json)。表中“日期”指列明的对应日期字段；fields为字符串或字符串列表，use_cache默认True，limit默认不限制。
 
 | 工具 | 必填参数 | 可选参数／默认值 | structuredContent主要字段 |
 | --- | --- | --- | --- |
@@ -442,14 +442,38 @@ fund_data.fund_daily(...)与index_data.index_daily(...)是行情接口的便捷�
 | get_dividend_history | ts_code | ann_date/record_date/ex_date；implemented_only=False；fields、use_cache、limit | dataset、rows、row_count；True才过滤已实施分红 |
 | get_shareholder_count | ts_code | ann_date/enddate/start_date/end_date；use_cache、limit≤3000 | dataset、ts_code、rows、row_count、total_period_count、latest、disclosure_scope；按不同截止期计算户数变化 |
 | check_central_huijin_holding | ts_code | period/ann_date/start_date/end_date；holder_keywords默认中央汇金；include_top_holders/include_float_holders/latest_only均True；use_cache、limit | dataset、is_central_huijin_holding、selected_report_period、matches、match_count、queried及披露范围等 |
+| get_economic_calendar | date或完整起止区间 | country/currency/event/use_cache/limit；详见第8A节 | rows、status、capped_dates及覆盖信息 |
 | get_index_constituents | index_code | trade_date/start_date/end_date；fields、use_cache、limit | dataset、requested_weight_date、actual_weight_date、rows、row_count |
 
 这些工具的limit通常取已有结果前N条，不等于行情接口“最后N条”；不要跨接口假设排序/分页语义相同。读取沪深融资、完整美债曲线、原始bid/ask外汇时，优先使用第4节对应接口。风险等级来自本项目既定阈值，不是供应商结论。
 
 个股股息率dv_ttm与指数股息率2、ETF现金分红率不是同一指标。个股moneyflow存在也不意味着市场级moneyflow_mkt_dc权限已具备。
 
+## 8A. 全球财经日历（Python与MCP共用）
+
+Python入口：`tushare_calendar.get_economic_calendar(client=None, *, date=None, start_date=None, end_date=None, country=None, currency=None, event=None, use_cache=True, limit=None)`。MCP名称为`get_economic_calendar`，参数相同但不接收client。此函数不属于13个MarketData行情接口。
+
+| 参数 | 规则 |
+| --- | --- |
+| date | 单日；YYYYMMDD或YYYY-MM-DD；与起止日期互斥 |
+| start_date、end_date | 同时提供，含首尾，1至31自然日；逐日调用eco_cal |
+| country、currency、event | 可选非空字符串；如美国、USD、*非农*；透传上游筛选 |
+| use_cache | 布尔值，默认True；复用共享Client的300秒缓存、限流、重试及凭证解析 |
+| limit | 可选整数1至10000，只截取排序后的前N条，不减少查询天数 |
+
+返回`provider=Tushare`、`dataset=eco_cal`、`requested_start/end`、`filters`、`served_at`、`timezone=null`、`rows`、`row_count`、`total_row_count`、`truncated`、`status`、`queries`、`capped_dates`、`possible_upstream_truncation`、`duplicate_count`、`coverage_note`。
+
+- 每行包含date、time、currency、country、event、value、pre_value、fore_value。日期标准化为YYYY-MM-DD；时间不转换时区；今值、前值、预测值保留上游字符串（如百分比、K/B后缀）和null，不补零。
+- 按日期、时间文本、国家和事件名升序；只去除完全相同的记录。同一事件的不同版本保留，不声称已找到最终修订值。
+- `queries`记录每个查询日的原始返回行数。单日原始返回达到100条，列入`capped_dates`，`possible_upstream_truncation=true`、`status=partial`。低于100条也不保证全量覆盖；不假定未文档化的offset分页可用。
+- 无触顶时有记录为ok、无记录为empty。`total_row_count`是去重后、limit之前的本次已取得记录数；`truncated`只描述本地limit，与上游可能截断分开。
+- 日期／范围／筛选／limit错误在联网前拒绝。返回日期与查询不符时报错；任一天失败则整次抛出TushareClientError，不把前面已取得的记录当成成功结果。MCP包装为isError=true。
+- 底层`TushareClient.call("eco_cal", ...)`允许官方date/start_date/end_date/country/currency/event/fields参数，返回记录列表；它是单次原始请求，不自动分日，也没有上述完整性元数据。不纳入日线history接口。
+
+依据：[Tushare全球财经日历官方文档](https://tushare.pro/document/2?doc_id=233)，2000积分、单次最多100条。2026-11-11用户账户此前直连查询2026-11-10成功返回75条；新封装实测原始75条、去除2条完全重复后73条，见[封装验证记录](../verification/2026-11-11-calendar.json)。该证据不代表未来日期和所有国家均完整。
+
 ## 9. 维护与核验
 
-实现依据：scripts/tushare_market_data.py、scripts/tushare_client.py、scripts/mcp_server.py。更改接口时同时更新本文、JSON声明快照和[[tools/tushare-data/log|变更日志]]；0.9.0新增ETF份额变化×净值估算接口。
+实现依据：scripts/tushare_market_data.py、scripts/tushare_client.py、scripts/mcp_server.py。更改接口时同时更新本文、JSON声明快照和[[tools/tushare-data/log|变更日志]]；0.10.0新增全球财经日历封装。
 
 真实账号证据见[短区间检查](../verification/2026-11-06-smoke.json)和[跨年历史检查](../verification/2026-11-06-history.json)。本文模拟返回与真实行情证据分开；一次成功不代表所有标的、所有时期均有数据。

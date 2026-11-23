@@ -140,6 +140,7 @@ class McpServerTests(unittest.TestCase):
             "get_shibor",
             "get_us_treasury_curve",
             "get_fx_daily",
+            "get_economic_calendar",
         ])
 
     def test_shareholder_count_calculates_changes_by_distinct_period(self):

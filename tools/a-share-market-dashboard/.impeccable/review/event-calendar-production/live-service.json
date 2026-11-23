@@ -1,0 +1,9 @@
+{
+  "url": "http://127.0.0.1:49888",
+  "status": 200,
+  "dataset": "eco_cal",
+  "rows": 1120,
+  "served_at": "2026-11-11T05:09:47.708876+00:00",
+  "possible_upstream_truncation": false,
+  "production_markup": true
+}

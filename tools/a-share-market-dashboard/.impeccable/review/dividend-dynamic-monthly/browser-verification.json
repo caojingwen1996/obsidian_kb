@@ -1,0 +1,15 @@
+{
+  "allPagesContainUniqueDatesAndEverySignal": true,
+  "categoryStatisticsUnchanged": true,
+  "filtersAndDateLocationWork": true,
+  "desktopAndMobileDoNotOverflow": true,
+  "emptyStateWorks": true,
+  "dynamicMonthlyGreenUp80": {
+    "count": 10,
+    "first": "2023-04-17",
+    "rsi": "79.26 → 80.80",
+    "confirmation": "daily-close"
+  },
+  "strategyShowsDynamicDatesWithoutExecutions": true,
+  "errors": []
+}

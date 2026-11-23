@@ -1,14 +1,15 @@
 # Tushare 数据接口：安装与调用
 
-版本：0.9.0。用户账户的统一访问层位于 `/Users/cjw/dev/Obsidian/wiki/tools/tushare-data`。Python 项目与 MCP 调用相同的共享实现，不需要在每个业务项目重新编写请求、缓存、历史分段或 ETF 复权代码。
+版本：0.10.0。用户账户的统一访问层位于 `/Users/cjw/dev/Obsidian/wiki/tools/tushare-data`。Python 项目与 MCP 调用相同的共享实现，不需要在每个业务项目重新编写请求、缓存、历史分段或 ETF 复权代码。
 
-完整参数、返回字段、单位、错误类型和示例见[[tools/tushare-data/docs/api-reference|API接口文档（0.9.0）]]。本文负责安装、凭证与快速调用。
+完整参数、返回字段、单位、错误类型和示例见[[tools/tushare-data/docs/api-reference|API接口文档（0.10.0）]]。本文负责安装、凭证与快速调用。
 
 | 接入方式 | 调用入口 | 当前支持 |
 | --- | --- | --- |
 | Python行情接口 | `MarketData.query(name, **params)` | 13个接口，统一结果结构 |
-| Python底层接口 | `TushareClient.call(dataset, **params)` | 28个数据集，返回记录列表 |
-| MCP工具 | stdio JSON-RPC `tools/call` | 27个工具，其中13个与Python行情接口同名、同实现 |
+| Python财经日历 | `tushare_calendar.get_economic_calendar(...)` | 与同名MCP工具共用，日期或最多31天区间 |
+| Python底层接口 | `TushareClient.call(dataset, **params)` | 29个数据集，返回记录列表 |
+| MCP工具 | stdio JSON-RPC `tools/call` | 28个工具，其中13个与Python行情接口同名、同实现 |
 | HTTP / REST API | 无 | 未提供URL、端口或HTTP路由，不能用curl直接请求本项目 |
 
 “共享”只表示多个项目使用同一份读取代码，不是一种接口协议。看板来源状态见[[tools/a-share-market-dashboard/docs/data-source-policy|来源规则]]；原Excel和审计JSON保留为迁移前快照。
@@ -86,7 +87,20 @@ data = MarketData(client)
 | `get_us_treasury_curve` | `us_tycr`，全期限及同日10Y−2Y；无需代码 | 美国10年收益率、期限利差 |
 | `get_fx_daily` | `fx_daily`，保留bid/ask；默认USDJPY.FXCM | 美元兑日元日线 |
 
-底层数据集总数28，MCP工具总数27。其余14个MCP工具不能传给 `MarketData.query()`，参数和返回结构见[[tools/tushare-data/docs/api-reference|API接口文档]]；精确声明见[接口定义JSON](docs/api-schema.json)。旧 `get_market_margin` 保留原返回结构，新项目使用 `get_market_margin_history` 获取带完整性标记的沪深汇总。
+底层数据集总数29，MCP工具总数28。其余15个MCP工具不能传给 `MarketData.query()`，参数和返回结构见[[tools/tushare-data/docs/api-reference|API接口文档]]；精确声明见[接口定义JSON](docs/api-schema.json)。旧 `get_market_margin` 保留原返回结构，新项目使用 `get_market_margin_history` 获取带完整性标记的沪深汇总。
+
+## 全球财经日历
+
+```python
+from tushare_calendar import get_economic_calendar
+
+# client沿用上文的凭证配置；不传client则使用默认TushareClient。
+result = get_economic_calendar(client, date="2026-11-10", country="美国")
+# 区间查询：start_date="2026-11-09", end_date="2026-11-11"，不同时传date。
+print(result["status"], result["row_count"], result["capped_dates"])
+```
+
+提供国家、货币、事件关键词筛选，支持上游`*非农*`通配符。最多31自然日，逐日读取；单日达到100条时`status=partial`，请缩小国家／货币／事件范围后重查，不宣称数据完整。仅删除完全相同的记录，不合并不同今值或预测值。今值／前值／预测值保留原始字符串和空值，时间字段时区待核验。MCP工具名为`get_economic_calendar`，不通过`MarketData.query()`调用。详细契约见API文档第8A节。
 
 ## 返回口径与边界
 

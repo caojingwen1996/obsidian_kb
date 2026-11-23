@@ -1,6 +1,6 @@
 {
-  "version": "0.9.0",
-  "generated_on": "2026-11-09",
+  "version": "0.10.0",
+  "generated_on": "2026-11-11",
   "transport": "stdio JSON-RPC; no HTTP API",
   "market_query_names": [
     "get_southbound_flow",
@@ -1355,9 +1355,118 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "get_economic_calendar",
+      "description": "全球财经日历，日期或最多31天区间逐日查询；单日100条标记可能截断。保留今值、前值、预测值原文及修订，时区未核验。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "minLength": 1,
+            "description": "YYYYMMDD或YYYY-MM-DD"
+          },
+          "start_date": {
+            "type": "string",
+            "minLength": 1,
+            "description": "YYYYMMDD或YYYY-MM-DD"
+          },
+          "end_date": {
+            "type": "string",
+            "minLength": 1,
+            "description": "YYYYMMDD或YYYY-MM-DD"
+          },
+          "country": {
+            "type": "string",
+            "minLength": 1,
+            "description": "国家，如中国、美国"
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 1,
+            "description": "货币代码，如USD"
+          },
+          "event": {
+            "type": "string",
+            "minLength": 1,
+            "description": "事件名，支持上游通配符，如*非农*"
+          },
+          "use_cache": {
+            "type": "boolean",
+            "default": true
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "date"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "start_date"
+                  ]
+                },
+                {
+                  "required": [
+                    "end_date"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "start_date",
+              "end_date"
+            ],
+            "not": {
+              "required": [
+                "date"
+              ]
+            }
+          }
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "datasets": {
+    "eco_cal": {
+      "fields": [
+        "date",
+        "time",
+        "currency",
+        "country",
+        "event",
+        "value",
+        "pre_value",
+        "fore_value"
+      ],
+      "allowed_params": [
+        "country",
+        "currency",
+        "date",
+        "end_date",
+        "event",
+        "fields",
+        "start_date"
+      ],
+      "required_params": [],
+      "defaults": {
+        "fields": "date,time,currency,country,event,value,pre_value,fore_value"
+      },
+      "date_fields": [
+        "date"
+      ]
+    },
     "fund_basic": {
       "fields": [
         "ts_code",

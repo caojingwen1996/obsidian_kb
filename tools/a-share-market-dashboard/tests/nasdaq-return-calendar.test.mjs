@@ -12,7 +12,7 @@ test('Nasdaq calendar isolates controls and supports annual and monthly views', 
   assert.doesNotMatch(html,/data-dividend-/);
   const annual = renderNasdaqAnnualPerformance({data:{returnHistory:history}}, {mode:'year'});
   assert.match(annual, /data-index-year="2026"/);
-  assert.match(annual, /年度回撤/);
+  assert.match(annual, /年度最大回撤/);
   assert.match(annual, /dividend-calendar-years dividend-calendar-grid/);
   const drawdown = renderNasdaqAnnualPerformance({data:{returnHistory:history}}, {mode:'year',metric:'drawdown'});
   assert.match(drawdown, /data-nasdaq-calendar-metric="drawdown" aria-pressed="true"/);

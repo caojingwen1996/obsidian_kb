@@ -1,0 +1,422 @@
+{
+  "data_from": "2020-02-26",
+  "data_through": "2026-11-19",
+  "last_complete_month": "2026-10-30",
+  "daily_n": 1634,
+  "months_n": 81,
+  "rsi_months_n": 75,
+  "source_sha256": "be7fe51a225cbe5fa4338ae59d5726b1808fad8e80952ee8d87ec3307319991f",
+  "independent_rsi_matches_chart": true,
+  "trading_dates_complete": true,
+  "events": [
+    {
+      "date": "2023-04-28",
+      "close": 1.0316737382140877,
+      "rsi": 81.64048707639435,
+      "previousRsi": 74.48740748345199,
+      "windows": {
+        "1": {
+          "end": "2023-05-31",
+          "return": -0.014738393515106862,
+          "min_from_signal": -0.044952100221075875,
+          "min_date": "2023-05-24",
+          "max_drawdown": -0.0847457627118644,
+          "peak_date": "2023-05-08",
+          "trough_date": "2023-05-24",
+          "peak_to_trough_days": 16,
+          "recovered_date": null,
+          "peak_to_recovery_days": null,
+          "longest_below_signal_sessions": 9,
+          "below_start": "2023-05-19",
+          "below_end": "2023-05-31",
+          "max_gain_from_signal": 0.04347826086956519,
+          "highest_date": "2023-05-08"
+        },
+        "3": {
+          "end": "2023-07-31",
+          "return": 0.04937361827560793,
+          "min_from_signal": -0.044952100221075875,
+          "min_date": "2023-05-24",
+          "max_drawdown": -0.0847457627118644,
+          "peak_date": "2023-05-08",
+          "trough_date": "2023-05-24",
+          "peak_to_trough_days": 16,
+          "recovered_date": "2023-07-28",
+          "peak_to_recovery_days": 81,
+          "longest_below_signal_sessions": 14,
+          "below_start": "2023-05-19",
+          "below_end": "2023-06-07",
+          "max_gain_from_signal": 0.04937361827560793,
+          "highest_date": "2023-07-31"
+        },
+        "6": {
+          "end": "2023-10-31",
+          "return": -0.007369196757553431,
+          "min_from_signal": -0.044952100221075875,
+          "min_date": "2023-05-24",
+          "max_drawdown": -0.0847457627118644,
+          "peak_date": "2023-05-08",
+          "trough_date": "2023-05-24",
+          "peak_to_trough_days": 16,
+          "recovered_date": "2023-07-28",
+          "peak_to_recovery_days": 81,
+          "longest_below_signal_sessions": 14,
+          "below_start": "2023-05-19",
+          "below_end": "2023-06-07",
+          "max_gain_from_signal": 0.04937361827560793,
+          "highest_date": "2023-07-31"
+        },
+        "12": {
+          "end": "2024-04-30",
+          "return": 0.11551709840464874,
+          "min_from_signal": -0.044952100221075875,
+          "min_date": "2023-05-24",
+          "max_drawdown": -0.08714537989741533,
+          "peak_date": "2023-07-31",
+          "trough_date": "2023-12-20",
+          "peak_to_trough_days": 142,
+          "recovered_date": "2024-02-06",
+          "peak_to_recovery_days": 190,
+          "longest_below_signal_sessions": 55,
+          "below_start": "2023-10-30",
+          "below_end": "2024-01-15",
+          "max_gain_from_signal": 0.14357004318701416,
+          "highest_date": "2024-04-19"
+        }
+      },
+      "six_month_drawdown_recovery_within_12m": {
+        "recovery_date": "2023-07-28",
+        "days_from_peak": 81
+      }
+    },
+    {
+      "date": "2023-07-31",
+      "close": 1.0826112035496396,
+      "rsi": 83.1153793204241,
+      "previousRsi": 77.72324872468859,
+      "windows": {
+        "1": {
+          "end": "2023-08-31",
+          "return": -0.03651685393258419,
+          "min_from_signal": -0.037921348314606695,
+          "min_date": "2023-08-24",
+          "max_drawdown": -0.037921348314606695,
+          "peak_date": "2023-07-31",
+          "trough_date": "2023-08-24",
+          "peak_to_trough_days": 24,
+          "recovered_date": null,
+          "peak_to_recovery_days": null,
+          "longest_below_signal_sessions": 23,
+          "below_start": "2023-08-01",
+          "below_end": "2023-08-31",
+          "max_gain_from_signal": 0.0,
+          "highest_date": "2023-07-31"
+        },
+        "3": {
+          "end": "2023-10-31",
+          "return": -0.0540730337078652,
+          "min_from_signal": -0.06039325842696619,
+          "min_date": "2023-10-23",
+          "max_drawdown": -0.06039325842696619,
+          "peak_date": "2023-07-31",
+          "trough_date": "2023-10-23",
+          "peak_to_trough_days": 84,
+          "recovered_date": null,
+          "peak_to_recovery_days": null,
+          "longest_below_signal_sessions": 60,
+          "below_start": "2023-08-01",
+          "below_end": "2023-10-31",
+          "max_gain_from_signal": 0.0,
+          "highest_date": "2023-07-31"
+        },
+        "6": {
+          "end": "2024-01-31",
+          "return": -0.020312784971730835,
+          "min_from_signal": -0.08714537989741533,
+          "min_date": "2023-12-20",
+          "max_drawdown": -0.08714537989741533,
+          "peak_date": "2023-07-31",
+          "trough_date": "2023-12-20",
+          "peak_to_trough_days": 142,
+          "recovered_date": null,
+          "peak_to_recovery_days": null,
+          "longest_below_signal_sessions": 125,
+          "below_start": "2023-08-01",
+          "below_end": "2024-01-31",
+          "max_gain_from_signal": 0.0,
+          "highest_date": "2023-07-31"
+        },
+        "12": {
+          "end": "2024-07-31",
+          "return": 0.0630547022769048,
+          "min_from_signal": -0.08714537989741533,
+          "min_date": "2023-12-20",
+          "max_drawdown": -0.08714537989741533,
+          "peak_date": "2023-07-31",
+          "trough_date": "2023-12-20",
+          "peak_to_trough_days": 142,
+          "recovered_date": "2024-02-06",
+          "peak_to_recovery_days": 190,
+          "longest_below_signal_sessions": 128,
+          "below_start": "2023-08-01",
+          "below_end": "2024-02-05",
+          "max_gain_from_signal": 0.09133696184529483,
+          "highest_date": "2024-05-27"
+        }
+      },
+      "six_month_drawdown_recovery_within_12m": {
+        "recovery_date": "2024-02-06",
+        "days_from_peak": 190
+      }
+    },
+    {
+      "date": "2024-05-31",
+      "close": 1.1729814198557957,
+      "rsi": 82.1144005125505,
+      "previousRsi": 79.49603040624515,
+      "windows": {
+        "1": {
+          "end": "2024-06-28",
+          "return": -0.010885341074020172,
+          "min_from_signal": -0.029753265602322054,
+          "min_date": "2024-06-24",
+          "max_drawdown": -0.029753265602322054,
+          "peak_date": "2024-05-31",
+          "trough_date": "2024-06-24",
+          "peak_to_trough_days": 24,
+          "recovered_date": null,
+          "peak_to_recovery_days": null,
+          "longest_below_signal_sessions": 19,
+          "below_start": "2024-06-03",
+          "below_end": "2024-06-28",
+          "max_gain_from_signal": 0.0,
+          "highest_date": "2024-05-31"
+        },
+        "3": {
+          "end": "2024-08-30",
+          "return": -0.04294227748972679,
+          "min_from_signal": -0.04294227748972679,
+          "min_date": "2024-08-30",
+          "max_drawdown": -0.04846642018819891,
+          "peak_date": "2024-07-18",
+          "trough_date": "2024-08-30",
+          "peak_to_trough_days": 43,
+          "recovered_date": null,
+          "peak_to_recovery_days": null,
+          "longest_below_signal_sessions": 30,
+          "below_start": "2024-07-22",
+          "below_end": "2024-08-30",
+          "max_gain_from_signal": 0.005805515239477588,
+          "highest_date": "2024-07-18"
+        },
+        "6": {
+          "end": "2024-11-29",
+          "return": 0.07226608721843375,
+          "min_from_signal": -0.08209806157354593,
+          "min_date": "2024-09-13",
+          "max_drawdown": -0.08739619686027889,
+          "peak_date": "2024-07-18",
+          "trough_date": "2024-09-13",
+          "peak_to_trough_days": 57,
+          "recovered_date": "2024-09-26",
+          "peak_to_recovery_days": 70,
+          "longest_below_signal_sessions": 46,
+          "below_start": "2024-07-22",
+          "below_end": "2024-09-25",
+          "max_gain_from_signal": 0.12271680901873916,
+          "highest_date": "2024-10-08"
+        },
+        "12": {
+          "end": "2025-05-30",
+          "return": 0.13218848018013296,
+          "min_from_signal": -0.08209806157354593,
+          "min_date": "2024-09-13",
+          "max_drawdown": -0.08739619686027889,
+          "peak_date": "2024-07-18",
+          "trough_date": "2024-09-13",
+          "peak_to_trough_days": 57,
+          "recovered_date": "2024-09-26",
+          "peak_to_recovery_days": 70,
+          "longest_below_signal_sessions": 46,
+          "below_start": "2024-07-22",
+          "below_end": "2024-09-25",
+          "max_gain_from_signal": 0.13844366515350393,
+          "highest_date": "2024-12-18"
+        }
+      },
+      "six_month_drawdown_recovery_within_12m": {
+        "recovery_date": "2024-09-26",
+        "days_from_peak": 70
+      }
+    },
+    {
+      "date": "2024-09-30",
+      "close": 1.2824792013311148,
+      "rsi": 81.35257819340707,
+      "previousRsi": 56.7164046218026,
+      "windows": {
+        "1": {
+          "end": "2024-10-31",
+          "return": -0.05096418732782371,
+          "min_from_signal": -0.05371900826446252,
+          "min_date": "2024-10-09",
+          "max_drawdown": -0.07847082494969815,
+          "peak_date": "2024-10-08",
+          "trough_date": "2024-10-09",
+          "peak_to_trough_days": 1,
+          "recovered_date": null,
+          "peak_to_recovery_days": null,
+          "longest_below_signal_sessions": 17,
+          "below_start": "2024-10-09",
+          "below_end": "2024-10-31",
+          "max_gain_from_signal": 0.026859504132231704,
+          "highest_date": "2024-10-08"
+        },
+        "3": {
+          "end": "2024-12-31",
+          "return": 0.0283710877866723,
+          "min_from_signal": -0.05371900826446252,
+          "min_date": "2024-10-09",
+          "max_drawdown": -0.07847082494969815,
+          "peak_date": "2024-10-08",
+          "trough_date": "2024-10-09",
+          "peak_to_trough_days": 1,
+          "recovered_date": "2024-12-12",
+          "peak_to_recovery_days": 65,
+          "longest_below_signal_sessions": 42,
+          "below_start": "2024-10-09",
+          "below_end": "2024-12-05",
+          "max_gain_from_signal": 0.0412436048799687,
+          "highest_date": "2024-12-18"
+        },
+        "6": {
+          "end": "2025-03-31",
+          "return": 0.011207731662277176,
+          "min_from_signal": -0.05371900826446252,
+          "min_date": "2024-10-09",
+          "max_drawdown": -0.07847082494969815,
+          "peak_date": "2024-10-08",
+          "trough_date": "2024-10-09",
+          "peak_to_trough_days": 1,
+          "recovered_date": "2024-12-12",
+          "peak_to_recovery_days": 65,
+          "longest_below_signal_sessions": 42,
+          "below_start": "2024-10-09",
+          "below_end": "2024-12-05",
+          "max_gain_from_signal": 0.0412436048799687,
+          "highest_date": "2024-12-18"
+        },
+        "12": {
+          "end": "2025-09-30",
+          "return": 0.022415463324554352,
+          "min_from_signal": -0.05371900826446252,
+          "min_date": "2024-10-09",
+          "max_drawdown": -0.07847082494969815,
+          "peak_date": "2024-10-08",
+          "trough_date": "2024-10-09",
+          "peak_to_trough_days": 1,
+          "recovered_date": "2024-12-12",
+          "peak_to_recovery_days": 65,
+          "longest_below_signal_sessions": 42,
+          "below_start": "2024-10-09",
+          "below_end": "2024-12-05",
+          "max_gain_from_signal": 0.08728392819301933,
+          "highest_date": "2025-07-22"
+        }
+      },
+      "six_month_drawdown_recovery_within_12m": {
+        "recovery_date": "2024-12-12",
+        "days_from_peak": 65
+      }
+    }
+  ],
+  "comparison": {
+    "cross80": {
+      "1": {
+        "n": 4,
+        "negative_return_n": 4,
+        "mean_return": -0.028276193962383733,
+        "median_return": -0.025627623723845527,
+        "mean_max_drawdown": -0.057722800394622825,
+        "drawdown_5pct_n": 2,
+        "below_signal_20sessions_n": 1
+      },
+      "3": {
+        "n": 4,
+        "negative_return_n": 2,
+        "mean_return": -0.0048176512838279395,
+        "median_return": -0.007285594851527244,
+        "mean_max_drawdown": -0.06801906656918191,
+        "drawdown_5pct_n": 3,
+        "below_signal_20sessions_n": 3
+      },
+      "6": {
+        "n": 4,
+        "negative_return_n": 2,
+        "mean_return": 0.013947959287856665,
+        "median_return": 0.0019192674523618725,
+        "mean_max_drawdown": -0.08443954110481419,
+        "drawdown_5pct_n": 4,
+        "below_signal_20sessions_n": 3
+      }
+    },
+    "above80": {
+      "1": {
+        "n": 4,
+        "negative_return_n": 4,
+        "mean_return": -0.028276193962383733,
+        "median_return": -0.025627623723845527,
+        "mean_max_drawdown": -0.057722800394622825,
+        "drawdown_5pct_n": 2,
+        "below_signal_20sessions_n": 1
+      },
+      "3": {
+        "n": 4,
+        "negative_return_n": 2,
+        "mean_return": -0.0048176512838279395,
+        "median_return": -0.007285594851527244,
+        "mean_max_drawdown": -0.06801906656918191,
+        "drawdown_5pct_n": 3,
+        "below_signal_20sessions_n": 3
+      },
+      "6": {
+        "n": 4,
+        "negative_return_n": 2,
+        "mean_return": 0.013947959287856665,
+        "median_return": 0.0019192674523618725,
+        "mean_max_drawdown": -0.08443954110481419,
+        "drawdown_5pct_n": 4,
+        "below_signal_20sessions_n": 3
+      }
+    },
+    "at_or_below80": {
+      "1": {
+        "n": 70,
+        "negative_return_n": 28,
+        "mean_return": 0.012080329759655482,
+        "median_return": 0.006914665686519994,
+        "mean_max_drawdown": -0.03213499514626376,
+        "drawdown_5pct_n": 9,
+        "below_signal_20sessions_n": 6
+      },
+      "3": {
+        "n": 68,
+        "negative_return_n": 19,
+        "mean_return": 0.030682663775958786,
+        "median_return": 0.02633403834818493,
+        "mean_max_drawdown": -0.05881928689260393,
+        "drawdown_5pct_n": 34,
+        "below_signal_20sessions_n": 28
+      },
+      "6": {
+        "n": 65,
+        "negative_return_n": 10,
+        "mean_return": 0.059261613126294854,
+        "median_return": 0.051420585099463345,
+        "mean_max_drawdown": -0.07843371742889008,
+        "drawdown_5pct_n": 52,
+        "below_signal_20sessions_n": 33
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { readFile, mkdir } from 'node:fs/promises';
+import { renderMonthlyIndexChart } from '../src/monthly-index-chart.mjs';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+assert.ok(executablePath && !executablePath.includes('/Google Chrome.app/'));
+const source = (await Promise.all(['cn-trading-calendar','monthly-index-chart'].map(name=>readFile(new URL(`../src/${name}.mjs`,import.meta.url),'utf8')))).join('\n').replace(/^import .*;\n/gm,'').replaceAll('export const ','const ');
+const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+// Deterministic test data, never used by the shipped dashboard.
+const points = Array.from({length:730}, (_, i) => ({date:new Date(Date.UTC(2025,0,i+1)).toISOString().slice(0,10),close:100 + i / 5 + Math.sin(i) * 10}));
+const annual = {year:2026,startDate:points[0].date,endDate:points.at(-1).date};
+const output = new URL('../.impeccable/review/index-chart-zoom/', import.meta.url);
+await mkdir(output, {recursive:true});
+const browser = await chromium.launch({headless:true, executablePath});
+try {
+  const page = await browser.newPage({viewport:{width:1400,height:950}}), errors=[];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setContent(`<style>${css}</style><main style="padding:24px"><div class="monthly-index-row"><div><button data-index-year="2026">2026年</button><button data-index-year="2025">2025年</button></div>${renderMonthlyIndexChart(annual,{namespace:'dividend',points,period:'year',rows:[{year:2026,annualReturn:4,maxDrawdown:-5}]})}</div></main>`);
+  await page.addScriptTag({content:source.replaceAll('export function ', 'function ') + '\ninitMonthlyIndexCharts();'});
+  const chart = page.locator('[data-index-chart]'), svg=chart.locator('svg.monthly-index-svg');
+  const windowText=()=>svg.evaluate(el=>`${el.dataset.start} — ${el.dataset.end} · ${Number(el.dataset.zoom).toFixed(1)}倍`);
+  const full=await windowText(), path=await chart.locator('.monthly-index-line').getAttribute('d');
+  await page.locator('[data-index-year="2026"]').click();
+  assert.equal(await chart.locator('.monthly-index-line').getAttribute('d'),path);
+  await chart.locator('[data-index-zoom="selection"]').click();
+  assert.match(await windowText(),/2026-01-01 — 2026-12-31/);
+  await chart.locator('[data-index-zoom="in"]').click();
+  const focusedZoom = await windowText();
+  assert.match(focusedZoom, /4.0倍/);
+  await page.setViewportSize({width:1200,height:950});
+  await page.waitForTimeout(80);
+  assert.equal(await windowText(), focusedZoom, 'resize must not reset focused zoom');
+  await chart.locator('[data-index-zoom="out"]').click();
+  assert.match(await windowText(), /2026-01-01 — 2026-12-31/);
+  await page.locator('[data-index-year="2025"]').click();
+  assert.match(await windowText(), /2025-01-01 — 2025-12-31/, 'zoom must preserve follow-selection mode');
+  await page.locator('[data-index-year="2026"]').click();
+  assert.match(await windowText(), /2026-01-01 — 2026-12-31/);
+  await chart.locator('[data-index-zoom="in"]').click();
+  const beforeDrag=await windowText(), box=await svg.boundingBox();
+  await page.mouse.move(box.x+box.width*.6,box.y+120);await page.mouse.down();await page.mouse.move(box.x+box.width*.8,box.y+120,{steps:4});await page.mouse.up();
+  assert.notEqual(await windowText(),beforeDrag);
+  await svg.focus();await page.keyboard.press('Escape');assert.equal(await windowText(),full);
+  await page.keyboard.press('+');assert.notEqual(await windowText(),full);
+  await page.keyboard.press('ArrowRight');assert.match(await chart.locator('.monthly-index-readout').innerText(),/收盘/);
+  await page.mouse.move(box.x+box.width*.6,box.y+120);await page.keyboard.down('Control');await page.mouse.wheel(0,-100);await page.keyboard.up('Control');
+  assert.match(await windowText(),/4.0倍/);
+  for(let i=0;i<10;i++) {if(await chart.locator('[data-index-zoom="in"]').isDisabled())break;await chart.locator('[data-index-zoom="in"]').click();}
+  assert.equal(await chart.locator('[data-index-zoom="in"]').isDisabled(),true);
+  await chart.locator('[data-index-zoom="reset"]').click();assert.equal(await windowText(),full);
+  assert.equal(await chart.locator('.monthly-index-highlight').count(),1);
+  for(const width of [1400,768,390,320]) {
+    await page.setViewportSize({width,height:950});await page.waitForTimeout(80);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await chart.screenshot({path:new URL(`${width}.png`,output).pathname});
+  }
+  const monthlyPoints = points.filter(p => p.date.startsWith('2026-'));
+  const monthHTML = `<div class="monthly-index-row"><div><button data-index-month="6">6月</button></div>${renderMonthlyIndexChart({...annual,startDate:'2026-01-01'}, {namespace:'dividend',points:monthlyPoints,months:[{month:6,value:1,maxDrawdown:-2}]})}</div>`;
+  await page.locator('main').evaluate((el, html) => {el.innerHTML=html;}, monthHTML);
+  await chart.locator('.monthly-index-line').waitFor();
+  assert.match(await windowText(), /1.0倍/);
+  await page.locator('[data-index-month]').click();
+  await chart.locator('[data-index-zoom="selection"]').click();
+  assert.match(await windowText(), /2026-06-01 — 2026-06-30/);
+  await chart.locator('[data-index-zoom="in"]').click();
+  const saved = await windowText();
+  await page.locator('main').evaluate((el, html) => {el.innerHTML=html;}, monthHTML);
+  await chart.locator('.monthly-index-line').waitFor();
+  assert.equal(await windowText(), saved);
+  // Changing the metric replaces the card's interval while keeping its selection.
+  await page.locator('main').evaluate((el, html) => {el.innerHTML=html;}, monthHTML.replace('data-index-month="6"', 'data-index-month="6" data-index-start="2026-06-10" data-index-end="2026-06-20"'));
+  await chart.locator('.monthly-index-line').waitFor();
+  assert.match(await windowText(), /2026-06-10 — 2026-06-20/, 'focused zoom must follow a changed metric interval');
+  await chart.locator('[data-index-zoom="reset"]').click();
+  assert.match(await windowText(), /1.0倍/);
+  await page.locator('main').evaluate((el, html) => {el.innerHTML=html;}, monthHTML);
+  await chart.locator('.monthly-index-line').waitFor();
+  assert.match(await windowText(), /1.0倍/, 'reset must explicitly exit focus mode');
+  assert.deepEqual(errors,[]);
+  console.log('PASS: selection, zoom bounds, drag, wheel, keyboard, reset, preserved highlight, 1400/768/390/320px, no errors');
+} finally { await browser.close(); }

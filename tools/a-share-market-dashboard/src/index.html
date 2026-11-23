@@ -31,11 +31,11 @@
             <button class="tree-root" type="button" data-tree-domain="thermometer" aria-expanded="true" aria-controls="tree-thermometer"><span>温度计</span><span class="tree-chevron" aria-hidden="true"></span></button>
             <div class="tree-children" id="tree-thermometer">
             <button class="nav-item is-active" type="button" data-view="market-summary" aria-current="page"><span>01</span>市场总览</button>
-            <button class="nav-item" type="button" data-view="dividend-signal-view"><span>02</span>红利信号</button>
-            <button class="nav-item" type="button" data-view="featured-digest"><span>03</span>每日跟踪</button>
-            <button class="nav-item" type="button" data-view="risk-monitor"><span>04</span>风险大屏</button>
-            <button class="nav-item" type="button" data-view="topic-map"><span>05</span>主题</button>
-            <button class="nav-item" type="button" data-view="source-catalog-view"><span>06</span>指标与数据源</button>
+            <button class="nav-item nav-subitem" type="button" data-view="liquidity-view">资金面日报</button>
+            <button class="nav-item" type="button" data-view="featured-digest"><span>02</span>每日跟踪</button>
+            <button class="nav-item" type="button" data-view="risk-monitor"><span>03</span>风险大屏</button>
+            <button class="nav-item" type="button" data-view="topic-map"><span>04</span>主题</button>
+            <button class="nav-item" type="button" data-view="source-catalog-view"><span>05</span>指标与数据源</button>
             </div>
           </section>
           <section class="tree-group" data-tree-group="strategy">
@@ -43,7 +43,9 @@
             <div class="tree-children" id="tree-strategy" hidden>
             <button class="nav-item" type="button" data-view="fugui-strategy"><span>01</span>富贵策略</button>
             <button class="nav-item" type="button" data-view="xiaomei-strategy"><span>02</span>小美策略</button>
-            <button class="nav-item" type="button" data-view="dividend-management-view"><span>03</span>股息率回测</button>
+            <button class="nav-item" type="button" data-view="dividend-management-view"><span>03</span>红利信号策略</button>
+            <button class="nav-item" type="button" data-view="dual-index-rotation-strategy"><span>04</span>双指数轮动策略</button>
+            <button class="nav-item" type="button" data-view="nasdaq-grid-view"><span>05</span>QQQ策略</button>
             </div>
           </section>
           <section class="tree-group" data-tree-group="industry">
@@ -87,7 +89,9 @@
         </div>
       </header>
 
+      <div id="market-refresh-default-slot">
       <details id="market-refresh-details" class="market-refresh-details" open><summary>全市场数据刷新情况 <span>与本页红利数据分别核对</span></summary><div class="notice" id="global-notice" role="status">正在初始化。稳定联网请双击“启动面板.cmd”。</div></details>
+      </div>
 
       <section class="view source-catalog" id="source-catalog-view" data-shell-content="thermometer" aria-labelledby="source-catalog-heading">
         <div class="source-catalog-intro">
@@ -150,7 +154,6 @@
             </div>
             <button class="button-secondary" type="button" data-open-risk-monitor>进入风险大屏</button>
           </article>
-          <article class="summary-shortcut-card turnover-card panel" id="market-turnover-card" aria-labelledby="market-turnover-heading"></article>
           <button class="summary-shortcut-card liquidity-shortcut panel" id="liquidity-card" type="button" aria-label="打开资金面日报详情">
             <span class="liquidity-card-title">资金面日报</span>
             <span class="liquidity-card-description">A股与美股 · 流动性与风险偏好</span>
@@ -160,13 +163,23 @@
           </button>
         </div>
 
-        <section class="event-calendar panel" aria-labelledby="event-calendar-heading">
-          <div class="event-calendar-head">
-            <div><p class="eyebrow">EVENT CALENDAR</p><h2 id="event-calendar-heading">事件日历</h2></div>
-            <span id="event-calendar-count">0 项</span>
-          </div>
-          <div class="event-calendar-list" id="event-calendar-list"></div>
-        </section>
+<section id="event-calendar-widget" class="event-calendar-production" aria-labelledby="ec-title">
+<header class="heading"><h2 id="ec-title">事件日历</h2><button id="ec-refresh">刷新日历</button></header>
+<div class="toolbar"><div class="tabs" aria-label="日历视图"><button id="ec-monthly" aria-pressed="true">月历</button><button id="ec-weekly" aria-pressed="false">周历</button></div><div class="filters"><input id="ec-search" type="search" aria-label="搜索事件" placeholder="搜索事件"><select id="ec-country" aria-label="国家或地区"><option value="all">全部国家 / 地区</option><option>中国</option><option>美国</option><option>英国</option><option>日本</option><option>欧元区</option><option>加拿大</option><option>澳大利亚</option><option>德国</option></select><select id="ec-kind" aria-label="事件类型"><option value="all">查看全部</option><option value="data">经济数据（名称分类）</option><option value="unknown">未分类</option><option value="speech">讲话 / 会议</option><option value="holiday">假期 / 休市</option><option value="local">本地事项</option><option value="watched">我的关注</option></select></div></div>
+<div class="period"><button id="ec-prev" class="period-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span id="ec-prev-label">10月</span></button><label class="month-picker"><input type="month" id="ec-month" aria-label="选择月份"></label><button id="ec-next" class="period-link"><span id="ec-next-label">12月</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
+<div class="legend"><div><span class="legend-item data">经济数据</span><span class="legend-item speech">讲话 / 会议</span><span class="legend-item holiday">假期 / 休市</span><span class="legend-item watched">已关注</span></div><button id="ec-today">回到今天</button></div>
+<div id="ec-notice" role="status"></div>
+<div class="summary-line"><span id="ec-count" aria-live="polite"></span><span class="scroll-hint">左右滑动查看完整一周</span></div>
+<div class="calendar-workspace"><div class="calendar-map"><div class="grid-scroll" tabindex="0" role="region" aria-label="财经月历，可横向滚动"><div class="weekday-head" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="ec-grid" class="month-grid"></div></div>
+<div id="ec-state" role="status" hidden></div></div>
+<aside id="ec-day-detail" class="day-detail" aria-labelledby="ec-day-title">
+<div class="day-detail-head"><div><h2 id="ec-day-title" tabindex="-1"></h2><span id="ec-day-count" aria-live="polite"></span></div><span class="source-time">来源时间 · 时区待核验</span><button id="ec-back-to-grid">返回月历</button></div>
+<div class="day-columns" aria-hidden="true"><span>时间 / 事件</span><span>今值</span><span>预期</span><span>前值</span><span></span></div>
+<div id="ec-day-events" class="day-events"></div>
+<div class="day-foot"><span>— 表示暂无数据</span><span>关注由你标记，不代表风险评级</span></div>
+</aside></div>
+<footer><span>财经数据：Tushare · 本地事项：个人维护</span><details><summary>数据与颜色说明</summary><p>时间保留来源口径，时区待核验。分类根据事件名称推断，不是上游提供的评级；无法判定的事件显示中性样式。深蓝表示个人关注，保存于本浏览器。今值缺失显示—，不补零、不推断尚未公布；不同版本保留。单日达到100条会提示可能不完整，可按国家缩小查询范围。</p></details></footer>
+</section>
 
         <details class="dividend-source-disclosure market-source-disclosure" id="market-source-disclosure">
           <summary>数据来源与验证边界</summary>
@@ -197,6 +210,7 @@
           <button class="button-primary" id="liquidity-refresh" type="button">刷新</button>
         </header>
         <p class="liquidity-status" id="liquidity-status" role="status">正在读取资金面数据…</p>
+        <article class="turnover-card panel" id="market-turnover-card" aria-labelledby="market-turnover-heading"></article>
         <div id="liquidity-content"><p class="liquidity-empty panel">正在准备双市场指标与评分…</p></div>
         <details class="liquidity-rules panel">
           <summary>评分规则、数据口径与缺失处理</summary>
@@ -220,8 +234,17 @@
         </section>
       </section>
 
-      <section class="view" id="nasdaq-grid-view" data-shell-content="thermometer" aria-label="广发纳指ETF网格策略">
-        <div class="nasdaq-grid-page">
+      <section class="view" id="nasdaq-grid-view" data-shell-content="strategy" aria-label="QQQ策略">
+        <nav class="dividend-page-nav" aria-label="QQQ策略页面">
+          <button type="button" data-nasdaq-tab="signals" aria-controls="nasdaq-signals-panel" aria-current="page">指标与信号</button>
+          <button type="button" data-nasdaq-tab="history" aria-controls="nasdaq-history-panel">历史数据</button>
+          <button type="button" data-nasdaq-tab="strategy" aria-controls="nasdaq-strategy-panel">QQQ策略</button>
+          <button type="button" data-nasdaq-tab="monitor" aria-controls="nasdaq-monitor-panel">任务监控</button>
+        </nav>
+        <div id="nasdaq-signals-panel" data-nasdaq-panel="signals">
+          <div id="qqq-weekly-rsi" aria-live="polite"></div>
+        </div>
+        <div class="nasdaq-grid-page" id="nasdaq-history-panel" data-nasdaq-panel="history" hidden>
           <header class="nasdaq-grid-header">
             <button class="nasdaq-grid-back" id="nasdaq-grid-back" type="button" aria-label="返回市场总览">← 返回市场总览</button>
             <a class="button-secondary" id="nasdaq-grid-source-link" href="https://finance.yahoo.com/quote/%5ENDX/" target="_blank" rel="noopener noreferrer">查看指数行情</a>
@@ -235,7 +258,13 @@
             </div>
           </details>
           <div id="nasdaq-drawdown-detail"></div>
-          <details class="dividend-history-disclosure nasdaq-grid-settings">
+          <details class="dividend-source-disclosure">
+            <summary>数据来源</summary>
+            <div class="dividend-source-body" id="nasdaq-source-content"></div>
+          </details>
+        </div>
+        <div class="nasdaq-grid-page" id="nasdaq-strategy-panel" data-nasdaq-panel="strategy" hidden>
+          <details class="dividend-history-disclosure nasdaq-grid-settings" open>
             <summary id="nasdaq-grid-settings-heading">加仓计划</summary>
             <div class="nasdaq-grid-controls" aria-labelledby="nasdaq-grid-settings-heading">
               <div>
@@ -263,6 +292,9 @@
             </section>
           </details>
         </div>
+        <div id="nasdaq-monitor-panel" data-nasdaq-panel="monitor" hidden>
+          <article class="panel"><h2>任务监控</h2><p>暂无任务监控记录。</p><p>行情更新情况可在“指标与信号”中查看，数据日期与更新失败提示会保留。</p></article>
+        </div>
       </section>
 
       <section class="view" id="position-view" data-shell-content="thermometer" aria-labelledby="position-heading">
@@ -270,12 +302,39 @@
         <div class="detail-grid" id="position-details"></div>
       </section>
 
-      <section class="view" id="dividend-signal-view" data-shell-content="thermometer" aria-label="红利信号">
+      <section class="view" id="indicator-signals-view" data-shell-content="strategy" aria-labelledby="indicator-signals-heading">
+        <nav class="dividend-page-nav" aria-label="双指数轮动策略页面">
+          <button type="button" data-rotation-view="indicator-signals-view" aria-current="page">指标与信号</button>
+          <button type="button" data-rotation-view="dual-index-rotation-strategy">查看</button>
+        </nav>
+        <header class="etf-rsi-page-heading"><h1 id="indicator-signals-heading">指标与信号</h1><button class="button-secondary" type="button" data-etf-rsi-refresh>刷新数据</button></header>
+        <div class="etf-rsi-grid" data-etf-rsi-content aria-live="polite"></div>
+        <details class="dividend-source-disclosure"><summary>数据来源与计算口径</summary><div class="dividend-source-body">
+          <p>159915、510500使用各自ETF前复权日收盘价，来源为Tushare fund_daily与fund_adj。每月取最后一个有效收盘价，以Wilder平滑计算RSI(6)，图中可切换近1年、近3年、近5年或全部有效读数。</p>
+          <p>本月采用最新已收盘日线，标记为“本月未收盘（动态值）”。页面进入时及手动刷新时检查数据；收盘后数据发布有延迟，具体以卡片日期为准。更新失败保留已有快照；缺失数据不补零。</p>
+          <p>图表虚线为20／80，区间标签按30／70判定，均不代表自动买卖信号。</p>
+        </div></details>
+      </section>
+
+      <section class="view" id="dividend-signal-view" data-shell-content="strategy" aria-label="红利信号">
         <nav class="dividend-page-nav" aria-label="红利信号页面">
-          <button type="button" data-dividend-view="dividend-signal-view" aria-current="page">查看</button>
-          <button type="button" data-dividend-view="dividend-management-view">股息率回测</button>
+          <button type="button" data-dividend-view="dividend-signal-view" aria-current="page">指标与信号</button>
+          <button type="button" data-dividend-view="dividend-history-view">历史数据</button>
+          <button type="button" data-dividend-view="dividend-management-view">红利信号策略</button>
           <button type="button" data-dividend-view="dividend-task-monitor-view">任务监控</button>
         </nav>
+        <div id="dividend-current-summary"></div>
+        <div id="dividend-price-dashboard"></div>
+      </section>
+
+      <section class="view" id="dividend-history-view" data-shell-content="strategy" aria-label="红利历史数据">
+        <nav class="dividend-page-nav" aria-label="红利信号页面">
+          <button type="button" data-dividend-view="dividend-signal-view">指标与信号</button>
+          <button type="button" data-dividend-view="dividend-history-view" aria-current="page">历史数据</button>
+          <button type="button" data-dividend-view="dividend-management-view">红利信号策略</button>
+          <button type="button" data-dividend-view="dividend-task-monitor-view">任务监控</button>
+        </nav>
+        <div id="dividend-history-refresh-slot"></div>
         <div class="dividend-instrument-picker" data-dividend-instrument-picker></div>
         <div data-dividend-csi-content>
         <div id="dividend-task-summary" aria-live="polite"></div>
@@ -289,10 +348,11 @@
         <div data-dividend-alternate-content="view" hidden></div>
       </section>
 
-      <section class="view" id="dividend-task-monitor-view" data-shell-content="thermometer" aria-label="中证红利任务监控">
+      <section class="view" id="dividend-task-monitor-view" data-shell-content="strategy" aria-label="中证红利任务监控">
         <nav class="dividend-page-nav" aria-label="红利信号页面">
-          <button type="button" data-dividend-view="dividend-signal-view">查看</button>
-          <button type="button" data-dividend-view="dividend-management-view">股息率回测</button>
+          <button type="button" data-dividend-view="dividend-signal-view">指标与信号</button>
+          <button type="button" data-dividend-view="dividend-history-view">历史数据</button>
+          <button type="button" data-dividend-view="dividend-management-view">红利信号策略</button>
           <button type="button" data-dividend-view="dividend-task-monitor-view" aria-current="page">任务监控</button>
         </nav>
         <div class="dividend-instrument-picker" data-dividend-instrument-picker></div>
@@ -304,12 +364,17 @@
         <div data-dividend-alternate-content="monitor" hidden></div>
       </section>
 
-      <section class="view" id="dividend-management-view" data-shell-content="strategy" aria-label="红利信号管理">
+      <section class="view" id="dividend-management-view" data-shell-content="strategy" aria-label="红利信号策略">
         <nav class="dividend-page-nav" aria-label="红利信号页面">
-          <button type="button" data-dividend-view="dividend-signal-view">查看</button>
-          <button type="button" data-dividend-view="dividend-management-view" aria-current="page">股息率回测</button>
+          <button type="button" data-dividend-view="dividend-signal-view">指标与信号</button>
+          <button type="button" data-dividend-view="dividend-history-view">历史数据</button>
+          <button type="button" data-dividend-view="dividend-management-view" aria-current="page">红利信号策略</button>
           <button type="button" data-dividend-view="dividend-task-monitor-view">任务监控</button>
         </nav>
+        <div id="dividend-plan"></div>
+        <details class="dividend-plan-legacy"><summary>温度模型与模拟器</summary><div id="dividend-temperature-page" class="dt-page"></div></details>
+        <!-- Retain legacy mount points for shared initialization; no visible strategy tools. -->
+        <div data-dividend-legacy-runtime hidden inert>
         <div class="dividend-instrument-picker" data-dividend-instrument-picker></div>
         <div data-dividend-csi-content>
         <div class="dividend-detail-layout">
@@ -326,6 +391,7 @@
         </div>
         </div>
         <div data-dividend-alternate-content="management" hidden></div>
+        </div>
       </section>
 
       <section class="view" id="valuation-view" data-shell-content="thermometer" aria-labelledby="valuation-heading">
@@ -676,12 +742,17 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
         <div class="personal-page">
           <h2 class="visually-hidden" id="featured-digest-heading">每日跟踪</h2>
           <div class="featured-workbench">
+            <nav class="featured-author-tabs" role="tablist" aria-label="跟踪作者">
+              <button id="featured-tab-bbxm" type="button" role="tab" data-featured-author="bbxm" aria-selected="true" aria-controls="featured-author-bbxm">冰冰小美</button>
+              <button id="featured-tab-laomujiang" type="button" role="tab" data-featured-author="laomujiang" aria-selected="false" aria-controls="featured-author-laomujiang" tabindex="-1">老木匠</button>
+            </nav>
             <nav class="featured-filter-tabs" aria-label="每日跟踪筛选">
               <button class="is-active" type="button" data-featured-filter="all" aria-pressed="true">全部</button>
               <button type="button" data-featured-filter="macro" aria-pressed="false">宏观</button>
               <button type="button" data-featured-filter="market" aria-pressed="false">市场</button>
               <button type="button" data-featured-filter="industry" aria-pressed="false">产业</button>
               <button type="button" data-featured-filter="trade" aria-pressed="false">交易</button>
+              <button type="button" data-featured-filter="unclassified" aria-pressed="false">未分类</button>
             </nav>
             <!-- BBXM_FEATURED_DIGEST -->
           </div>
@@ -735,6 +806,8 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
           </div>
         </div>
       </section>
+
+      <section class="view" id="dual-index-rotation-strategy" data-shell-content="strategy" aria-label="双指数轮动策略"></section>
 
       <section class="view" id="topic-map" data-shell-content="thermometer" aria-labelledby="topic-map-heading">
         <div class="personal-page">

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>电解铝｜看空与看多逻辑全景图 · 2026-11-15</title>
+<style>
+:root{--bg:#f3f6fa;--white:#fff;--ink:#16283b;--muted:#62758a;--line:#dfe6ee;--bull:#127a69;--bull-soft:#e9f7f3;--bear:#c65b4b;--bear-soft:#fff0ed;--navy:#10243a;--gold:#b17c35;--shadow:0 10px 26px rgba(25,48,75,.055)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei", "Noto Sans CJK SC",sans-serif;line-height:1.58;color:var(--ink);background:var(--bg)}button,select{font:inherit}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #6ca5e1;outline-offset:2px}a{color:inherit}strong{font-weight:750}h1,h2,h3,h4,p{margin-top:0}p{margin-bottom:0}.wrap{max-width:1360px;margin:0 auto;padding:0 30px}.top{background:radial-gradient(1000px 350px at 100% -15%,#365575 0,transparent 70%),linear-gradient(115deg,#12253a,#192b40);color:white;padding:42px 0 40px;border-bottom:6px solid #2a536b}.top-grid{display:grid;grid-template-columns:1.4fr .85fr;gap:32px;align-items:end}.overline{font-size:12px;font-weight:750;letter-spacing:.17em;text-transform:uppercase;color:#b5d5df;display:flex;align-items:center;gap:10px;margin-bottom:17px}.overline:before{content:"";width:24px;height:2px;background:#59c2ba}h1{font-size:clamp(28px,3.4vw,46px);line-height:1.25;font-weight:800;letter-spacing:-.035em;margin:0 0 15px}.intro{max-width:800px;color:#d0dee7;font-size:15px}.hero-quote{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:22px 24px;box-shadow:inset 0 1px rgba(255,255,255,.04)}.hero-quote .small{color:#a9bdcb;font-size:12px;font-weight:700;letter-spacing:.08em;margin-bottom:8px}.hero-quote .q{font-size:21px;font-weight:750;line-height:1.4}.hero-quote .sub{color:#c4d3de;font-size:12px;margin-top:10px}.meta{display:flex;gap:11px;flex-wrap:wrap;margin-top:18px}.meta span{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);border-radius:99px;padding:5px 11px;color:#d9e5ee;font-size:12px}
+.section{padding-top:34px}.section-title{display:flex;align-items:baseline;gap:13px;margin:0 0 16px}.section-title .num{color:#8b99aa;font-weight:800;font-size:12px;letter-spacing:.11em}.section-title h2{font-size:22px;line-height:1.35;margin:0;font-weight:800}.section-title .subtitle{font-size:13px;color:var(--muted);font-weight:500;margin-left:auto}.overview{display:grid;grid-template-columns:1fr 1fr;gap:17px}.stance{border-radius:18px;padding:23px 25px;background:#fff;box-shadow:var(--shadow);border:1px solid var(--line);position:relative;overflow:hidden}.stance:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent)}.stance.bear{--accent:var(--bear)}.stance.bull{--accent:var(--bull)}.stance .rowhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.stance .label{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--accent)}.stance .icon{font-size:25px;font-weight:800;color:var(--accent)}.stance .main{font-size:19px;font-weight:800;line-height:1.45;margin-bottom:15px}.pill-row{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#f2f6f9;border:1px solid #e5eaf0;border-radius:8px;font-size:12px;font-weight:650;color:#495d6e;padding:6px 9px}.bear .pill{background:var(--bear-soft);color:#954437;border-color:#fae2dc}.bull .pill{background:var(--bull-soft);color:#116f5f;border-color:#d1ede5}.note{font-size:12px;color:var(--muted);margin-top:14px}.notice{margin-top:15px;background:#fff9e9;border:1px solid #eeddb6;border-radius:12px;padding:13px 17px;color:#755b31;font-size:13px}.notice strong{color:#624a20}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.bar{position:sticky;top:0;z-index:15;background:rgba(243,246,250,.96);backdrop-filter:blur(12px);border-bottom:1px solid #dee7ee;margin-top:25px}.bar-content{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 30px}.bar-title{font-size:13px;font-weight:800;color:#3a4b5b}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.seg{display:inline-flex;gap:3px;border:1px solid var(--line);background:#eaf0f5;border-radius:10px;padding:3px}.seg button{cursor:pointer;border:0;background:transparent;color:#4c6072;border-radius:7px;font-size:12px;padding:7px 13px;transition:background .15s,color .15s}.seg button.active{background:#fff;color:#0c263c;box-shadow:0 2px 9px #1937521c;font-weight:800}.seg button[data-side="bear"].active{color:var(--bear)}.seg button[data-side="bull"].active{color:var(--bull)}.quietbtn{cursor:pointer;border:1px solid #d7e1ea;border-radius:9px;background:#fff;font-weight:700;color:#456073;padding:9px 12px;font-size:12px}.quietbtn:hover{background:#e9f2f7}.lanes{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.lane{--accent:var(--bear);--accent-soft:var(--bear-soft);min-width:0}.lane.bull-lane{--accent:var(--bull);--accent-soft:var(--bull-soft)}.lane-header{background:#fff;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:15px;padding:19px 22px;margin-bottom:14px;box-shadow:var(--shadow)}.lane-header h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;gap:10px}.lane-header p{font-size:13px;color:var(--muted)}.lane-header .mini{font-size:11px;color:var(--accent);font-weight:800;white-space:nowrap;padding-top:4px}.logic-card{border:1px solid var(--line);border-radius:15px;background:#fff;margin-bottom:13px;padding:20px;box-shadow:var(--shadow)}.logic-card[hidden],.lane[hidden],.term-note[hidden]{display:none!important}.card-top{display:flex;align-items:start;gap:11px}.disc{border-radius:10px;display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;font-weight:850;font-size:13px;color:var(--accent);background:var(--accent-soft);flex:none}.head-info{min-width:0;flex:1}.head-info h4{font-size:16px;line-height:1.45;margin:1px 0 6px}.subline{font-size:12px;color:var(--muted);line-height:1.6}.flag{display:inline-block;font-size:11px;font-weight:700;color:#87633b;background:#fff6e8;border-radius:5px;padding:3px 6px;border:1px solid #efdfc7;white-space:nowrap}.flag.signal{color:#41617c;background:#eff6fb;border-color:#dce9f4}.flag.interpret{color:#7452a4;background:#f4effa;border-color:#e6dafa}.chain{list-style:none;padding:0;margin:17px 0 13px;counter-reset:step}.chain li{position:relative;background:#f7f9fb;border:1px solid #e7edf1;border-radius:9px;padding:10px 12px 10px 37px;font-size:13px;font-weight:620;min-height:42px}.chain li:before{counter-increment:step;content:counter(step);position:absolute;left:12px;top:10px;width:16px;height:20px;font-size:11px;font-weight:800;color:var(--accent)}.chain li+li{margin-top:23px}.chain li+li:before{}.chain li:not(:last-child):after{content:"↓";position:absolute;left:calc(50% - 7px);bottom:-25px;color:var(--accent);font-size:18px;font-weight:800}.chain li:last-child{border-color:color-mix(in srgb,var(--accent) 29%,white);background:var(--accent-soft);font-weight:800;color:var(--accent)}.takeaway{border-left:3px solid var(--accent);padding:9px 12px;background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:12px;line-height:1.7;color:var(--ink);margin:10px 0}.takeaway b{color:var(--accent)}details{border-top:1px dashed #dee5ed;margin-top:14px;padding-top:10px}summary{cursor:pointer;font-weight:800;font-size:12px;color:#536778;list-style:none;display:flex;align-items:center;gap:5px}summary::before{content:"＋";font-size:15px;color:var(--accent)}details[open] summary::before{content:"－"}.details-body{font-size:12px;color:#435568;padding:12px 0 2px;line-height:1.75}.details-body p{margin-bottom:8px}.details-body p:last-child{margin-bottom:0}.details-body b{color:#293c4c}.tag-row{margin-top:13px;display:flex;gap:6px;flex-wrap:wrap}.time-chip{font-size:10px;color:#627a8b;background:#edf3f7;padding:4px 8px;border-radius:99px;font-weight:700}.term-note{background:#eef3f7;border:1px solid #dde8ee;border-radius:12px;margin:5px 0 17px;padding:15px 17px;display:grid;grid-template-columns:auto 1fr;gap:13px;align-items:start;font-size:13px;color:#495d6d}.term-note .shape{height:27px;width:27px;border-radius:9px;display:grid;place-items:center;background:#fff;color:#5c7892;font-size:16px;font-weight:800}.term-note b{color:var(--ink)}
+.time-grid{display:grid;grid-template-columns:130px 1fr 1fr;gap:8px}.th,.td{padding:17px;border:1px solid #e0e7ee;background:#fff;border-radius:11px;font-size:13px;min-width:0}.th{font-weight:850;background:#e8eff5;text-align:center;color:#455c70}.th.bear-head{background:var(--bear-soft);color:#a74b3e}.th.bull-head{background:var(--bull-soft);color:#087a67}.td strong{display:block;margin-bottom:8px;color:#172e40}.td ul{margin:0;padding-left:17px;color:#506579}.td li+li{margin-top:5px}.td.bear-cell{border-left:3px solid var(--bear)}.td.bull-cell{border-left:3px solid var(--bull)}
+.data-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.datum{padding:17px 18px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.datum strong{display:block;color:#16364c;font-size:20px;letter-spacing:-.035em;margin-bottom:6px}.datum .name{display:block;font-weight:750;font-size:12px}.datum .source{display:block;color:#8694a3;font-size:11px;margin-top:5px}.datum small{color:#627789;display:block;font-size:11px;margin-top:8px}.scenario-layout{display:grid;grid-template-columns:.78fr 1.22fr;gap:18px}.scenario-form{padding:24px}.scenario-form h3{font-size:19px;margin:0 0 8px}.scenario-form p{color:var(--muted);font-size:13px;margin-bottom:18px}.field{margin:0 0 17px}.field label{font-size:12px;font-weight:800;color:#536a7e;display:block;margin-bottom:6px}.field select{padding:11px 12px;width:100%;border:1px solid #cbd9e5;border-radius:9px;background:#fff;color:#193247;cursor:pointer}.result{background:#e9f4ef;border:1px solid #c4e4d7;padding:18px 17px;border-radius:12px}.result .kicker{font-size:11px;font-weight:800;color:#557768;letter-spacing:.05em}.result h4{font-size:20px;margin:5px 0 8px;color:#136653}.result p{font-size:12px;color:#3d6259;line-height:1.7;margin:0}.result.bear-result{background:#fff0eb;border-color:#f6d3c9}.result.bear-result .kicker{color:#a56d5e}.result.bear-result h4{color:#ab4a3b}.result.bear-result p{color:#8e5c52}.result.mixed-result{background:#f5f4ec;border-color:#e6dfc2}.result.mixed-result .kicker{color:#83754d}.result.mixed-result h4{color:#807034}.result.mixed-result p{color:#786c4b}.matrix{padding:23px}.matrix h3{font-size:17px;margin:0 0 15px}.matrix-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.quadrant{padding:16px;border:1px solid #e2eaf0;border-radius:11px;background:#f8fafb}.quadrant .q-title{font-size:11px;font-weight:800;color:#74869a;margin-bottom:7px}.quadrant strong{font-size:15px;display:block;margin-bottom:6px}.quadrant p{font-size:12px;color:#647487}.quadrant.up{border-left:4px solid var(--bull)}.quadrant.down{border-left:4px solid var(--bear)}.quadrant.mix{border-left:4px solid #a4a8aa}
+.watch{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.watch-item{border:1px solid var(--line);background:#fff;padding:18px;border-radius:13px}.watch-item .watch-no{font-size:11px;font-weight:850;color:#8c9baa;margin-bottom:9px}.watch-item h4{font-size:15px;margin:0 0 8px}.watch-item p{font-size:12px;line-height:1.75;color:#566a7e}.watch-item .direction{margin-top:9px;border-radius:7px;background:#f2f5f8;padding:8px 9px;font-size:11px;color:#4a6678}.watch-item .direction span{font-weight:800;color:#184459}.foot{margin:40px auto 22px;padding:20px 0 28px;border-top:1px solid #dbe5ec;color:#66798b;font-size:12px}.foot p+p{margin-top:8px}.status{font-size:11px;color:#697c8b;margin:0 0 12px}.stick-links{display:flex;gap:12px;flex-wrap:wrap}.stick-links a{font-size:12px;color:#c5d9e6;text-decoration:none;border-bottom:1px dotted #b4d6e6}.stick-links a:hover{color:#fff}
+@media(min-width:900px){.lanes.single{grid-template-columns:1fr}.lanes.single .lane{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.lanes.single .lane-header,.lanes.single .term-note{grid-column:1/-1}.lanes.single .logic-card{margin-bottom:0}}
+@media(max-width:970px){.top-grid{grid-template-columns:1fr}.hero-quote{max-width:670px}.overview{grid-template-columns:1fr}.lanes{grid-template-columns:1fr}.section-title .subtitle{display:none}.scenario-layout{grid-template-columns:1fr}.watch{grid-template-columns:1fr 1fr}.time-grid{grid-template-columns:95px 1fr 1fr}}
+@media(max-width:600px){.wrap{padding:0 15px}.top{padding-top:30px}.top h1{font-size:30px}.top-grid{gap:20px}.bar-content{padding:9px 14px}.bar-title{display:none}.controls{gap:5px}.seg button{padding:6px 9px}.section{padding-top:26px}.section-title h2{font-size:19px}.stance,.logic-card{padding:16px}.lane-header{padding:16px}.data-list{grid-template-columns:1fr 1fr}.time-grid{grid-template-columns:75px 1fr 1fr;gap:4px}.th,.td{padding:9px 7px;font-size:11px}.td ul{padding-left:12px}.matrix-grid{grid-template-columns:1fr}.watch{grid-template-columns:1fr}.scenario-form,.matrix{padding:18px}.quietbtn{padding:7px 9px}}
+@media print{.bar{display:none}.top{background:#10243a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lane{break-inside:avoid}.logic-card,.panel,.datum,.watch-item{break-inside:avoid;box-shadow:none}.section{break-before:auto}body{background:white}.wrap{max-width:100%}details:not([open]) .details-body{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-grid">
+    <div>
+      <div class="overline">COMMODITY THESIS MAP / 2026.11.15</div>
+      <h1>电解铝：看空与看多<br>逻辑全景图</h1>
+      <p class="intro">将《老木匠 2026年11月15日评书》中的观点拆成两套可追踪的因果链：<b>需求端的 AI / 电网叙事</b>、<b>海外供给兑现</b>、<b>中国制造成本优势</b>以及<b>现货—期货预期差</b>。</p>
+      <div class="meta"><span>文本来源：用户提供的直播整理稿</span><span>覆盖章节：第 4、8—20 节</span><span>观点结构化 · 未做行情核验</span></div>
+    </div>
+    <div class="hero-quote">
+      <div class="small">文章的核心分歧</div>
+      <div class="q">“AI 数据中心暂缓”<br>是否等于“电网建设永久放缓”？</div>
+      <div class="sub">再叠加：印尼新产能究竟能多快落地，决定全球铝供给预期会不会兑现。</div>
+      <div class="stick-links" style="margin-top:14px"><a href="#logic">查看双边因果链</a><a href="#horizons">短期 / 长期</a><a href="#scenario">情景推演</a><a href="#watch">验证指标</a></div>
+    </div>
+  </div>
+</header>
+<main>
+<section class="section wrap" aria-labelledby="overview-title">
+  <div class="section-title"><span class="num">01 / OVERVIEW</span><h2 id="overview-title">两套相反的市场定价叙事</h2></div>
+  <div class="overview">
+    <div class="stance bear">
+      <div class="rowhead"><span class="label">▼ 看空铝价 · 市场担忧</span><span class="icon">↘</span></div>
+      <div class="main">短期需求转弱 + 海外新增供给释放 → 铝价面临下行压力</div>
+      <div class="pill-row"><span class="pill">美国 AI 数据中心缓建</span><span class="pill">电网建设需求可能延后</span><span class="pill">中东复产</span><span class="pill">印尼扩产</span></div>
+      <p class="note">对应文中对“市场普遍看空理由”的转述，作者本人没有给出明确空头结论。</p>
+    </div>
+    <div class="stance bull">
+      <div class="rowhead"><span class="label">▲ 反向看多 · 作者提出的支撑因素</span><span class="icon">↗</span></div>
+      <div class="main">电网重建的中长期需求 + 新产能兑现受阻 → 供需可能比预期更紧</div>
+      <div class="pill-row"><span class="pill">“孤网”配套建设</span><span class="pill">印尼电力与成本约束</span><span class="pill">中东 / 欧洲供应风险</span><span class="pill">中国供给刚性与低库存</span></div>
+      <p class="note">这是对空头叙事的反论证，文中作者明确表示不作确定性的多空判断。</p>
+    </div>
+  </div>
+  <div class="notice"><strong>阅读边界：</strong>以下的“已发生”“库存低”“价格升水”“产能上限”等均属于<strong>文章中的陈述或估计</strong>。尤其“美国四十州数据中心全部停工”连原作者也表示无法核实，图中只把它作为不确定的市场传闻，不能据此推导确定结论。</div>
+</section>
+<div class="bar" role="region" aria-label="图表筛选工具栏">
+  <div class="wrap bar-content">
+    <div class="bar-title">因果链筛选 <span id="count" style="font-size:11px;color:#8e9ead;font-weight:500;margin-left:5px">共 9 条核心逻辑</span></div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="多空视角">
+        <button type="button" data-side="all" class="active" aria-pressed="true">多空对照</button>
+        <button type="button" data-side="bear" aria-pressed="false">只看空头</button>
+        <button type="button" data-side="bull" aria-pressed="false">只看多头</button>
+      </div>
+      <div class="seg" role="group" aria-label="时间跨度">
+        <button type="button" data-term="all" class="active" aria-pressed="true">全部周期</button>
+        <button type="button" data-term="near" aria-pressed="false">短期</button>
+        <button type="button" data-term="long" aria-pressed="false">中长期</button>
+      </div>
+      <button type="button" class="quietbtn" id="details-toggle">展开全部细节</button>
+    </div>
+  </div>
+</div>
+<section class="section wrap" id="logic" aria-labelledby="logic-title">
+  <div class="section-title"><span class="num">02 / CAUSAL MAP</span><h2 id="logic-title">因果流程图：从驱动因素到价格方向</h2><span class="subtitle">点击每张卡片底部可查看反证和薄弱环节</span></div>
+  <div class="lanes" id="lanes">
+    <div class="lane bear-lane" data-side-lane="bear">
+      <div class="lane-header"><h3>看空路径 <span class="mini">需求降温 / 供给增加</span></h3><p>需求叙事减弱、增产预期兑现、远期价格向下定价。</p></div>
+      <article class="logic-card" data-term="near" aria-label="看空逻辑一：AI缓建">
+        <div class="card-top"><span class="disc">空 1</span><div class="head-info"><h4>AI 数据中心缓建 → 电网材料需求减少</h4><p class="subline">需求端｜文中第 4、8—9、13 节　<span class="flag">关键假设</span></p></div></div>
+        <ol class="chain"><li>美国 AI 数据中心建设节奏放缓</li><li>市场进一步推断：电源、电网项目同步延后</li><li>电网新增投资对应的铜、铝需求预期降低</li><li>铝价承压，相关产业估值下修</li></ol>
+        <div class="takeaway"><b>看空要成立：</b>数据中心缓建必须实质转化成电网项目撤销或显著延迟，且铝用量损失达到可观规模。</div>
+        <details><summary>展开：文章质疑的薄弱环节</summary><div class="details-body"><p><b>薄弱点：</b>“数据中心暂缓”并不自动推出“电网永久不建”。文章认为可能转向独立电源、专用电网建设。</p><p><b>待核验：</b>项目是取消、暂停审批，还是等待电力接入？“四十州全部停工”的说法未获原作者核实。</p></div></details>
+        <div class="tag-row"><span class="time-chip">短期冲击</span><span class="time-chip">AI / 电网需求</span></div>
+      </article>
+      <article class="logic-card" data-term="near" aria-label="看空逻辑二：中东复产">
+        <div class="card-top"><span class="disc">空 2</span><div class="head-info"><h4>中东电解铝复产 → 海外供应回升</h4><p class="subline">供给端｜文中第 15—16 节　<span class="flag">情景推演</span></p></div></div>
+        <ol class="chain"><li>中东受扰动的产能逐步恢复运行</li><li>全球原铝供应增加</li><li>现货紧张得到缓解，库存可能回升</li><li>铝价承受供应扩张压力</li></ol>
+        <div class="takeaway"><b>看空要成立：</b>复产规模、速度和连续性足以改变全球供需。</div>
+        <details><summary>展开：主要不确定性</summary><div class="details-body"><p><b>文章反问：</b>中东地缘冲突、能源设施安全是否允许稳定复产？作者认为中东局势可能反复。</p><p><b>注意：</b>战争走向具有高度不确定性，不能将文章中的冲突推演直接当成已发生事件。</p></div></details>
+        <div class="tag-row"><span class="time-chip">短期至中期</span><span class="time-chip">供给释放</span></div>
+      </article>
+      <article class="logic-card" data-term="long" aria-label="看空逻辑三：印尼扩产">
+        <div class="card-top"><span class="disc">空 3</span><div class="head-info"><h4>印尼扩产计划兑现 → 全球供给增长</h4><p class="subline">供给端｜文中第 17—18、20 节　<span class="flag">执行假设</span></p></div></div>
+        <ol class="chain"><li>资本投入印尼新建电解铝产线</li><li>配套电厂、氧化铝、港口物流按期投运</li><li>新增原铝供应进入国际市场</li><li>供应宽松与利润竞争压低价格</li></ol>
+        <div class="takeaway"><b>看空要成立：</b>规划产能能够如期投产、达产，且全成本允许其持续销售。</div>
+        <details><summary>展开：文章强调的执行障碍</summary><div class="details-body"><p><b>关键瓶颈：</b>印尼区域电网分散；新建自备电厂周期、能源审批、折旧、氧化铝配套和跨国运输均可能抬高实际成本。</p><p><b>反证条件：</b>如果新增电厂、氧化铝及下游加工设施形成完整产业链，扩产的利空作用会增强。</p></div></details>
+        <div class="tag-row"><span class="time-chip">中长期供给</span><span class="time-chip">规划 ≠ 产量</span></div>
+      </article>
+      <article class="logic-card" data-term="near" aria-label="看空逻辑四：期货贴水反映预期">
+        <div class="card-top"><span class="disc">空 4</span><div class="head-info"><h4>期货低于现货 → 市场押注未来宽松</h4><p class="subline">金融定价端｜文中第 20 节　<span class="flag interpret">价格解读</span></p></div></div>
+        <ol class="chain"><li>文章称当时现货价格高于 2027 年 1 月合约</li><li>远月价格体现部分市场参与者对新增供给的预期</li><li>市场交易“未来可能更便宜”的情景</li><li>远期价格偏弱，抑制看涨预期</li></ol>
+        <div class="takeaway"><b>重要区别：</b>期现价差反映预期与持有成本等因素，不能单凭贴水证明未来铝价必跌。</div>
+        <details><summary>展开：文中引用的价格</summary><div class="details-body"><p>作者称：现货约 <b>23,000 元/吨</b>、沪铝 2701 合约约 <b>22,200 元/吨</b>。这些为直播时点的转述数值，未独立核实；价格口径和时点需要统一。</p></div></details>
+        <div class="tag-row"><span class="time-chip">短期预期</span><span class="time-chip">远月合约</span></div>
+      </article>
+      <div class="term-note"><span class="shape">!</span><div><b>空头逻辑的核心依赖</b><br>「需求真实放缓」和「计划中的供应按期兑现」必须至少有一项成为现实；否则看空叙事可能先于基本面反转。</div></div>
+    </div>
+    <div class="lane bull-lane" data-side-lane="bull">
+      <div class="lane-header"><h3>看多路径 <span class="mini">需求迁移 / 供给受限</span></h3><p>数据中心对电力的需求仍在；海外扩产存在电力、成本与地缘瓶颈。</p></div>
+      <article class="logic-card" data-term="long" aria-label="看多逻辑一：电网重构">
+        <div class="card-top"><span class="disc">多 1</span><div class="head-info"><h4>AI 电力瓶颈 → 独立电源与专用电网建设</h4><p class="subline">需求端｜文中第 8—13 节　<span class="flag">长期假设</span></p></div></div>
+        <ol class="chain"><li>AI 算力需求仍在，但公共电网接入受限</li><li>数据中心建设节奏暂缓，供电模式需要改变</li><li>新建专用发电设施、输电与配电系统（“孤网”）</li><li>中长期电网建设相关铝需求可能回升</li></ol>
+        <div class="takeaway"><b>作者的逆向判断：</b>短期数据中心缓建，可能促使长期电力基础设施投资增加。</div>
+        <details><summary>展开：为何仍需谨慎</summary><div class="details-body"><p><b>假设一：</b>新增电源与电网建设最终能够获得审批、融资和商业回报。</p><p><b>假设二：</b>专用电网建设中的铝需求增量能够覆盖暂缓项目的材料需求损失。</p><p><b>限制：</b>独立供电并非所有数据中心的唯一方案，电网升级、储能、柔性负荷等也可能参与解决瓶颈。</p></div></details>
+        <div class="tag-row"><span class="time-chip">中长期需求</span><span class="time-chip">AI 2.0 = 电力建设</span></div>
+      </article>
+      <article class="logic-card" data-term="long" aria-label="看多逻辑二：印尼扩产受阻">
+        <div class="card-top"><span class="disc">多 2</span><div class="head-info"><h4>印尼“产线易建、电力难配” → 供给低于规划</h4><p class="subline">供给端｜文中第 17—18 节　<span class="flag">兑现风险</span></p></div></div>
+        <ol class="chain"><li>印尼电解铝规划产能快速增加</li><li>自备电厂、煤电审批、氧化铝配套及运输制约落地</li><li>新厂折旧与物流成本高，投产和爬产较慢</li><li>实际新增供给可能低于市场预期，铝价获支撑</li></ol>
+        <div class="takeaway"><b>作者关键反论证：</b>应看实际达产量与现金成本，不能仅看公告中的规划吨数。</div>
+        <details><summary>展开：文章中的成本构成</summary><div class="details-body"><p>新建电解槽与自备电厂的资本成本和折旧；铝土矿到氧化铝的配套投入；外运、港口、运费、关税以及金属重熔的成本。</p><p><b>需验证：</b>具体项目的自备电比例、氧化铝自给率、资本开支、单位电耗和投产进度。</p></div></details>
+        <div class="tag-row"><span class="time-chip">中长期供给</span><span class="time-chip">实际产出 vs 规划</span></div>
+      </article>
+      <article class="logic-card" data-term="near" aria-label="看多逻辑三：海外供应风险">
+        <div class="card-top"><span class="disc">多 3</span><div class="head-info"><h4>中东地缘风险 + 欧洲能源成本 → 海外供给受约束</h4><p class="subline">供给端｜文中第 16、20 节　<span class="flag">风险情景</span></p></div></div>
+        <ol class="chain"><li>中东冲突可能扰动当地复产或运输</li><li>欧洲天然气、电力成本可能压制冶炼产能</li><li>全球实际供应恢复速度低于乐观预测</li><li>铝价获得供给侧支撑</li></ol>
+        <div class="takeaway"><b>重要条件：</b>地缘和能源冲击必须影响实际产量或交付，而不能只停留在新闻情绪。</div>
+        <details><summary>展开：关注哪些可验证的变化</summary><div class="details-body"><p>中东实际电解铝停复产公告、装置运行情况和港口物流；欧洲电价、天然气价格、冶炼厂开工率与盈利水平。</p><p>作者对地区冲突的政治推演属于假设，不能预设一定发生。</p></div></details>
+        <div class="tag-row"><span class="time-chip">短期 / 中期</span><span class="time-chip">供给扰动</span></div>
+      </article>
+      <article class="logic-card" data-term="near" aria-label="看多逻辑四：库存与现货">
+        <div class="card-top"><span class="disc">多 4</span><div class="head-info"><h4>低库存 + 现货升水 → 当前供需偏紧</h4><p class="subline">现货验证｜文中第 20 节　<span class="flag signal">作者声称的现象</span></p></div></div>
+        <ol class="chain"><li>作者称国内社会库存与 LME 库存处于同期低位</li><li>中国电解铝产能利用率处于高水平</li><li>现货报价高于部分远月合约</li><li>当下现货紧张，短期价格存在支撑</li></ol>
+        <div class="takeaway"><b>多头最直接的验证点：</b>库存持续去化、现货升水维持，说明即期实物市场仍紧。</div>
+        <details><summary>展开：价格差的限制</summary><div class="details-body"><p>需区分：沪铝期现基差、月间价差，以及 LME 不同地区的实物升水；它们不是同一个指标。</p><p>单看一日升水不足以确认供需长期短缺，需观察库存趋势、仓单变化与区域价差。</p></div></details>
+        <div class="tag-row"><span class="time-chip">短期验证</span><span class="time-chip">现货与库存</span></div>
+      </article>
+      <article class="logic-card" data-term="long" aria-label="看多逻辑五：中国供给与成本优势">
+        <div class="card-top"><span class="disc">多 5</span><div class="head-info"><h4>中国供给约束 + 铝水直供 → 本土成本竞争力</h4><p class="subline">中国产业链｜文中第 18—20 节　<span class="flag interpret">利润端 ≠ 价格端</span></p></div></div>
+        <ol class="chain"><li>文章称中国电解铝产能受约 4,500 万吨上限约束</li><li>国内产能利用率较高，新增原铝供应弹性有限</li><li>铝水直供降低部分重熔能耗和金属损耗</li><li>中国一体化企业成本优势与盈利韧性可能更强</li></ol>
+        <div class="takeaway"><b>务必区分：</b>中国厂商的相对成本优势利好其竞争力 / 利润率，但<strong>不必然意味着全球铝价上涨</strong>。</div>
+        <details><summary>展开：铝水直供节约了什么</summary><div class="details-body"><p>热态铝液直接送至邻近加工企业，可减少铸锭、转运和再次熔化的环节。作者称国内直供比重约 74%—75%，重熔电耗约 400—800 度/吨，金属损耗约 2%—3%；以上参数均需按产品、工艺和统计口径逐项验证。</p><p><b>链条终点：</b>这更直接影响企业成本、加工利润与全球成本曲线的位置，属于相对竞争优势。</p></div></details>
+        <div class="tag-row"><span class="time-chip">中长期竞争格局</span><span class="time-chip">原铝供给弹性</span></div>
+      </article>
+      <div class="term-note"><span class="shape">✓</span><div><b>多头逻辑的核心依赖</b><br>海外增量未如期释放、全球现货仍偏紧，或者 AI 电网基础设施投资重新加速。中国成本优势需要与“全球铝价方向”分开判断。</div></div>
+    </div>
+  </div>
+</section>
+<section class="section wrap" id="horizons">
+  <div class="section-title"><span class="num">03 / TIME HORIZON</span><h2>同一件事，短期与长期可能方向相反</h2></div>
+  <div class="time-grid">
+    <div class="th">时间维度</div><div class="th bear-head">看空因素</div><div class="th bull-head">看多 / 支撑因素</div>
+    <div class="th">短期<br><small>未来数月</small></div>
+    <div class="td bear-cell"><strong>建设延期与悲观预期</strong><ul><li>AI 数据中心项目缓建</li><li>电网材料订单可能延后</li><li>期货预先交易海外增产</li></ul></div>
+    <div class="td bull-cell"><strong>即期实物供应仍紧</strong><ul><li>低库存、现货相对坚挺（文章声称）</li><li>中东复产不确定</li><li>欧洲电力成本可能偏高</li></ul></div>
+    <div class="th">中长期<br><small>1—3 年及以后</small></div>
+    <div class="td bear-cell"><strong>新增供应兑现</strong><ul><li>印尼电力与炼厂配套落地</li><li>新产能持续达产</li><li>全球原铝供应宽松</li></ul></div>
+    <div class="td bull-cell"><strong>电力基础设施补课</strong><ul><li>美国专用电源 / 电网建设增加</li><li>印尼新产能兑现慢于预期</li><li>中国原铝产能扩张空间受限</li></ul></div>
+  </div>
+</section>
+<section class="section wrap" id="numbers">
+  <div class="section-title"><span class="num">04 / SOURCE CLAIMS</span><h2>文章引用的关键数字</h2><span class="subtitle">均为原文转述，未独立校验</span></div>
+  <div class="data-list">
+    <div class="datum"><strong>约 4,500 万吨</strong><span class="name">中国电解铝产能上限</span><span class="source">原文第 17、20 节</span><small>需核对政策口径与年度实际合规产能</small></div>
+    <div class="datum"><strong>74%—75%</strong><span class="name">国内铝水直供占比（原文称）</span><span class="source">原文第 19 节</span><small>需核对统计范围：铝水直供 / 就地转化</small></div>
+    <div class="datum"><strong>400—800 度/吨</strong><span class="name">作者估算的重熔耗电</span><span class="source">原文第 19 节</span><small>具体值受炉型、工艺、产品影响</small></div>
+    <div class="datum"><strong>2%—3%</strong><span class="name">作者估算的重熔金属损耗</span><span class="source">原文第 19 节</span><small>不同工艺损耗差别明显</small></div>
+    <div class="datum"><strong>约 800 元/吨</strong><span class="name">原文现货与 2701 合约价差</span><span class="source">23,000 − 22,200 元/吨</span><small>不同交割品级、地区、时点需对齐</small></div>
+    <div class="datum"><strong>147 美元/吨</strong><span class="name">作者提及的“伦铝升水”</span><span class="source">原文第 20 节</span><small>需明确 LME 实物升水的地区与口径</small></div>
+  </div>
+</section>
+<section class="section wrap" id="scenario">
+  <div class="section-title"><span class="num">05 / SCENARIO TEST</span><h2>交互情景推演：需求与供给如何组合？</h2><span class="subtitle">定性推演，不输出价格目标</span></div>
+  <div class="scenario-layout">
+    <div class="panel scenario-form">
+      <h3>选择两个关键变量</h3>
+      <p>将作者最关注的两项不确定性放在一起，观察可能形成的供需格局。</p>
+      <div class="field"><label for="demand">美国 AI 电力基建需求</label><select id="demand"><option value="strong">中长期重新加速（专用电源 / 电网）</option><option value="weak">持续缓建（新增用铝需求偏弱）</option></select></div>
+      <div class="field"><label for="supply">印尼及其他海外新增铝供应</label><select id="supply"><option value="slow">兑现偏慢（电力 / 成本 / 运输受限）</option><option value="fast">兑现较快（配套设施和产能顺利投产）</option></select></div>
+      <div id="scenario-result" class="result" aria-live="polite"><div class="kicker">情景结果 / 非价格预测</div><h4 id="result-title">供需偏紧的可能性增加</h4><p id="result-desc">需求增加而供给兑现偏慢，对铝价形成相对有利的组合；仍需看实际消费增量和其他地区供应。</p></div>
+      <p style="font-size:11px;color:#8292a0;margin:11px 0 0">该模型不纳入房地产、汽车、出口、回收铝、能源成本、美元和利率等因素，不能作为交易信号。</p>
+    </div>
+    <div class="panel matrix">
+      <h3>四种组合，对应不同的核心矛盾</h3>
+      <div class="matrix-grid">
+        <div class="quadrant up"><div class="q-title">需求强 × 供给慢</div><strong>偏多情景</strong><p>电网建设继续增加，用铝增量持续，海外新增供应难以同步兑现。</p></div>
+        <div class="quadrant mix"><div class="q-title">需求强 × 供给快</div><strong>供需扩张并存</strong><p>需求回升与新产能释放互相抵消，取决于两者相对幅度。</p></div>
+        <div class="quadrant mix"><div class="q-title">需求弱 × 供给慢</div><strong>需求供给双弱</strong><p>需求不足，但供应扩张受限，走势取决于库存与净缺口。</p></div>
+        <div class="quadrant down"><div class="q-title">需求弱 × 供给快</div><strong>偏空情景</strong><p>电网新增用铝需求偏弱，同时海外供应快速释放，宽松压力加大。</p></div>
+      </div>
+      <div class="notice" style="margin:16px 0 0"><strong>容易混淆的一点：</strong>“印尼铝生产成本比中国高”可能有利于中国企业相对利润；是否抬高全球铝价，还要看海外边际供应是否退出及需求端能否吸收产量。</div>
+    </div>
+  </div>
+</section>
+<section class="section wrap" id="watch">
+  <div class="section-title"><span class="num">06 / MONITORING</span><h2>后续该用哪些数据验证两套逻辑？</h2></div>
+  <div class="watch">
+    <div class="watch-item"><div class="watch-no">01 · 美国 AI 与电网需求</div><h4>数据中心项目及电力接入</h4><p>跟踪在建 / 取消 / 延期项目，电网接入排队、专用发电厂投资计划和实际开工。</p><div class="direction"><span>看多确认：</span>电源、电网开工提速。 <span>看空确认：</span>项目实际取消。</div></div>
+    <div class="watch-item"><div class="watch-no">02 · 印度尼西亚供给</div><h4>电解铝实际投产 / 达产</h4><p>项目投产吨数、月产量、配套电厂投运、电力成本、氧化铝供应、外运量。</p><div class="direction"><span>看多确认：</span>产量持续低于计划。 <span>看空确认：</span>达产提速。</div></div>
+    <div class="watch-item"><div class="watch-no">03 · 中东 / 欧洲</div><h4>海外冶炼厂运行情况</h4><p>关注停复产公告、港口物流、天然气与工业电价及欧洲电解铝运行率。</p><div class="direction"><span>看多确认：</span>供给再受阻。 <span>看空确认：</span>复产稳定。</div></div>
+    <div class="watch-item"><div class="watch-no">04 · 中国现货</div><h4>社会库存、现货升贴水</h4><p>观察国内社会库存与仓单、铝锭出入库、现货升水、下游开工与消费。</p><div class="direction"><span>看多确认：</span>去库 + 升水持续。 <span>看空确认：</span>累库 + 升水回落。</div></div>
+    <div class="watch-item"><div class="watch-no">05 · 期货与国际库存</div><h4>SHFE / LME 库存和期限结构</h4><p>对比不同交割月份价差、LME 库存、注销仓单、地区实物升水与进口盈亏。</p><div class="direction"><span>重点：</span>期货贴水与现货紧缺能否持续并存？</div></div>
+    <div class="watch-item"><div class="watch-no">06 · 中国铝产业利润</div><h4>铝水直供、冶炼成本与利润</h4><p>关注铝水转化率、用电成本、氧化铝成本、现金利润及下游加工费。</p><div class="direction"><span>重点：</span>区分全球铝价方向和中国铝企相对盈利。</div></div>
+  </div>
+</section>
+<footer class="wrap foot">
+  <p><strong>资料来源：</strong>用户提供的《老木匠 2026年11月15日评书（共识、券商、孤网建电、电解铝、铝水直供）》全文；第 4、8—20 节。该页为观点归纳与因果关系可视化，未对稿件所述行情、政策、国际局势、生产统计数字做独立核验。</p>
+  <p><strong>使用说明：</strong>顶部切换“多空视角 / 时间周期”，展开每条链的假设和反证，最后利用情景推演识别真正需要验证的变量。价格判断为条件性假设，不构成投资建议。页面可离线打开、打印为 PDF。</p>
+</footer>
+</main>
+<script>
+(function(){
+ const sideButtons=[...document.querySelectorAll('button[data-side]')];
+ const termButtons=[...document.querySelectorAll('button[data-term]')];
+ const lanes=[...document.querySelectorAll('.lane')];
+ let side='all',term='all';
+ function setActive(buttons,attribute,value){buttons.forEach(b=>{let on=b.dataset[attribute]===value;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});}
+ function refresh(){let count=0;let single=side!=='all';document.getElementById('lanes').classList.toggle('single',single);
+   lanes.forEach(lane=>{let shown=side==='all'||lane.dataset.sideLane===side;lane.hidden=!shown;
+     lane.querySelectorAll('.logic-card').forEach(card=>{const visible=shown&&(term==='all'||card.dataset.term===term);card.hidden=!visible;if(visible)count++;});
+     const shownCards=[...lane.querySelectorAll('.logic-card')].some(c=>!c.hidden);
+     const extra=lane.querySelector('.term-note');if(extra)extra.hidden=!shownCards;
+     if(shown && !shownCards){lane.hidden=true;}
+   });
+   document.getElementById('count').textContent='当前显示 '+count+' 条逻辑';
+ }
+ sideButtons.forEach(b=>b.addEventListener('click',()=>{side=b.dataset.side;setActive(sideButtons,'side',side);refresh();}));
+ termButtons.forEach(b=>b.addEventListener('click',()=>{term=b.dataset.term;setActive(termButtons,'term',term);refresh();}));
+ const toggle=document.getElementById('details-toggle');let expanded=false;
+ toggle.addEventListener('click',()=>{expanded=!expanded;document.querySelectorAll('.logic-card details').forEach(d=>d.open=expanded);toggle.textContent=expanded?'收起全部细节':'展开全部细节';});
+ const demand=document.getElementById('demand'), supply=document.getElementById('supply');
+ const cases={
+   'strong-slow':{kind:'',title:'供需偏紧的可能性增加',desc:'需求增加而海外新增供给兑现偏慢，可能支持铝价；仍须核对用铝增量及其他地区供应。'},
+   'strong-fast':{kind:'mixed-result',title:'需求与供应同时扩张',desc:'电网需求向好，但新产能也进入市场。最后由新增消费与新增产量的相对幅度决定。'},
+   'weak-slow':{kind:'mixed-result',title:'需求与供应双弱，方向待定',desc:'电网新需求偏弱，但海外供给释放也慢。需结合库存变化和现货价差判断净效果。'},
+   'weak-fast':{kind:'bear-result',title:'供应宽松的压力增加',desc:'电网新增需求偏弱，同时海外产能快速兑现，供需可能转向宽松；仍需关注其他用铝行业。'}
+ };
+ function updateScenario(){let x=cases[demand.value+'-'+supply.value];let r=document.getElementById('scenario-result');r.className='result '+x.kind;document.getElementById('result-title').textContent=x.title;document.getElementById('result-desc').textContent=x.desc;}
+ demand.addEventListener('change',updateScenario);supply.addEventListener('change',updateScenario);refresh();updateScenario();
+})();
+</script>
+</body>
+</html>

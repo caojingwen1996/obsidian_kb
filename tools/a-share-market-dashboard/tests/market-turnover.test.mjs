@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { marketTurnoverRequestError, parseMarketTurnover, renderMarketTurnoverCard } from '../src/app.mjs';
+import { marketTurnoverRanking, marketTurnoverRequestError, parseMarketTurnover, renderMarketTurnoverCard } from '../src/app.mjs';
 
 const payload = {
   scope: '沪深股票', unit: '亿元', startDate: '2025-09-04', today: '2026-09-04',
@@ -66,4 +66,33 @@ test('turnover loading, missing and failed-refresh states disclose gaps', () => 
   const html = renderMarketTurnoverCard({ status: 'missing', error: 'HTTP 502', data: { ...parseMarketTurnover(payload), incompleteDays: 2 } });
   assert.match(html, /2 日缺少单边数据，已排除/);
   assert.match(html, /刷新失败，保留上次结果：HTTP 502/);
+});
+
+test('turnover card lives only in the liquidity daily report', async () => {
+  const {readFile}=await import('node:fs/promises');
+  const html=await readFile(new URL('../src/index.html',import.meta.url),'utf8');
+  assert.equal((html.match(/id="market-turnover-card"/g)||[]).length,1);
+  const section=html.slice(html.indexOf('<section class="view liquidity-page"'),html.indexOf('</section>',html.indexOf('<section class="view liquidity-page"')));
+  assert.match(section,/id="market-turnover-card"/);
+  assert.ok(section.indexOf('market-turnover-card')<section.indexOf('liquidity-content'));
+});
+
+
+test('ranking uses a shared date window, competition ranks and newest-first tie order', () => {
+ const data={points:[{date:'2025-11-30',amount:5},{date:'2026-08-30',amount:10},{date:'2026-08-31',amount:20},{date:'2026-10-01',amount:20},{date:'2026-11-30',amount:40}]};
+ const asc=marketTurnoverRanking(data,{months:3});
+ assert.deepEqual(asc.points.map(p=>p.date),['2026-08-31','2026-10-01','2026-11-30']);
+ assert.deepEqual(asc.ranked.map(p=>[p.date,p.rank]),[['2026-10-01',1],['2026-08-31',1],['2026-11-30',3]]);
+ assert.deepEqual(marketTurnoverRanking(data,{months:3,order:'desc'}).ranked.map(p=>p.rank),[1,2,2]);
+ assert.equal(data.points[0].date,'2025-11-30');
+ assert.equal(marketTurnoverRanking({points:[{date:'2026-02-28',amount:1},{date:'2026-05-31',amount:2}]},{months:3}).points.length,1);
+});
+
+test('ranking limits initial rows, expands all and renders selected range consistently',()=>{
+ const data=parseMarketTurnover({...payload,points:Array.from({length:20},(_,i)=>({date:`2026-08-${String(i+1).padStart(2,'0')}`,amount:10000+i}))});
+ const first=renderMarketTurnoverCard({status:'latest',data},{order:'desc',months:3});
+ assert.equal((first.match(/data-turnover-row=/g)||[]).length,10);
+ assert.match(first,/aria-sort="descending"/);assert.match(first,/近三个月最高/);
+ assert.equal((renderMarketTurnoverCard({status:'latest',data},{expanded:true}).match(/data-turnover-row=/g)||[]).length,20);
+ assert.match(renderMarketTurnoverCard({status:'missing',data,error:'offline'}),/role="status">刷新失败/);
 });

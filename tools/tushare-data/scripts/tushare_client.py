@@ -34,6 +34,13 @@ for vendor_path in VENDOR_PATHS:
 
 
 DATASETS = {
+    "eco_cal": {
+        "fields": ("date", "time", "currency", "country", "event", "value", "pre_value", "fore_value"),
+        "allowed_params": {"date", "start_date", "end_date", "currency", "country", "event", "fields"},
+        "required_params": set(),
+        "defaults": {"fields": "date,time,currency,country,event,value,pre_value,fore_value"},
+        "date_fields": {"date"},
+    },
     "fund_basic": {
         "fields": ("ts_code", "name", "fund_type", "list_date", "delist_date", "market"),
         "allowed_params": {"market", "fields"}, "required_params": set(),
@@ -500,6 +507,14 @@ def validate_params(method, params):
         raise TushareClientError("tushare-params", "missing required parameter", {"missing": missing})
     if "fields" in merged:
         merged["fields"] = _fields_to_text(merged["fields"])
+    if method == "eco_cal":
+        if merged.get("date") and (merged.get("start_date") or merged.get("end_date")):
+            raise TushareClientError("tushare-params", "date cannot be combined with a date range")
+        for key in ("country", "currency", "event"):
+            if key in merged and (not isinstance(merged[key], str) or not merged[key].strip()):
+                raise TushareClientError("tushare-params", "calendar filters must be nonempty strings")
+        if not merged.get("fields") or set(merged["fields"].split(",")) - set(config["fields"]):
+            raise TushareClientError("tushare-fields", "unsupported calendar field")
     if method == "daily_info":
         if merged["ts_code"] not in {"SH_MARKET", "SZ_MARKET"}:
             raise TushareClientError("tushare-params", "unsupported stock market code")

@@ -1,0 +1,117 @@
+{
+  "source": "tools/a-share-market-dashboard/data/红利信号/南方红利低波50ETF.json",
+  "sha256": "be7fe51a225cbe5fa4338ae59d5726b1808fad8e80952ee8d87ec3307319991f",
+  "asOf": "2026-11-20T12:00:00+08:00",
+  "chartSignals": [
+    {
+      "date": "2023-04-17",
+      "close": 1.0217903494176375,
+      "rsi": 80.79721454370343,
+      "previousRsi": 79.25825182573953,
+      "previousDate": "2023-04-14",
+      "confirmation": "daily-close",
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2023-05-18",
+      "close": 1.0331942595673878,
+      "rsi": 81.7881345591502,
+      "previousRsi": 77.8534402688357,
+      "previousDate": "2023-05-17",
+      "confirmation": "daily-close",
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2023-07-13",
+      "close": 1.0552418191902386,
+      "rsi": 80.50140713834263,
+      "previousRsi": 76.96695579159179,
+      "previousDate": "2023-07-12",
+      "confirmation": "daily-close",
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2023-07-24",
+      "close": 1.0529610371602887,
+      "rsi": 80.24656512239157,
+      "previousRsi": 79.98497343964064,
+      "previousDate": "2023-07-21",
+      "confirmation": "daily-close",
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2024-04-16",
+      "close": 1.1585106766500277,
+      "rsi": 80.3268181014069,
+      "previousRsi": 79.87377243534468,
+      "previousDate": "2024-04-15",
+      "confirmation": "daily-close",
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2024-05-06",
+      "close": 1.1576594564614533,
+      "rsi": 80.37981664179941,
+      "previousRsi": 79.49603040624515,
+      "previousDate": "2024-04-30",
+      "confirmation": "daily-close",
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2024-05-09",
+      "close": 1.1636179977814753,
+      "rsi": 81.09290309711113,
+      "previousRsi": 79.94765679005647,
+      "previousDate": "2024-05-08",
+      "confirmation": "daily-close",
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2024-06-04",
+      "close": 1.1712789794786467,
+      "rsi": 81.15773330506264,
+      "previousRsi": 77.54405045559375,
+      "previousDate": "2024-06-03",
+      "confirmation": "daily-close",
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2024-06-07",
+      "close": 1.1695765391014976,
+      "rsi": 80.22310053558071,
+      "previousRsi": 76.27052356071044,
+      "previousDate": "2024-06-06",
+      "confirmation": "daily-close",
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    },
+    {
+      "date": "2024-09-30",
+      "close": 1.2824792013311148,
+      "rsi": 81.35257819340707,
+      "previousRsi": 73.99178992178662,
+      "previousDate": "2024-09-27",
+      "confirmation": "daily-close",
+      "timeframe": "month",
+      "direction": "up",
+      "threshold": 80
+    }
+  ]
+}

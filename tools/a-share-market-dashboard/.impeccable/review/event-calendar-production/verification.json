@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "realRows": 1120,
+  "widths": [
+    1600,
+    1440,
+    1000,
+    390,
+    320
+  ],
+  "checks": [
+    "built-page integration",
+    "date selection",
+    "source details",
+    "keyboard Escape",
+    "watch persistence",
+    "country search",
+    "month week",
+    "desktop sidebar",
+    "mobile stacking",
+    "no widget overflow",
+    "empty partial error retry",
+    "loading",
+    "stale request rejection",
+    "local dates on API error",
+    "HTML injection escaping",
+    "mobile return to calendar"
+  ],
+  "errors": []
+}

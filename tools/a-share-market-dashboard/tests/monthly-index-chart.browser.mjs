@@ -1,3 +1,4 @@
+import { openDividendSignals } from './dividend-navigation-helper.mjs';
 import assert from 'node:assert/strict';
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
 import { parseCsindexPerformance } from '../src/adapters.mjs';
@@ -27,7 +28,7 @@ try{
  await calendar.locator('[data-index-month="4"]').click();
  assert.equal(await calendar.locator('.monthly-index-highlight').count(),1);
  assert.equal(await calendar.locator('.monthly-index-line').getAttribute('d'),before);
- assert.match(await calendar.locator('.monthly-index-summary').innerText(),/4月已高亮/);
+ assert.equal(await calendar.locator('[data-index-month="4"]').getAttribute('aria-pressed'),'true');
  await calendar.screenshot({path:new URL('desktop.png',output).pathname});
  await calendar.locator('[data-nasdaq-calendar-metric="drawdown"]').click();
  assert.equal(await calendar.locator('[data-index-month="4"]').getAttribute('aria-pressed'),'true');
@@ -46,7 +47,8 @@ try{
  assert.equal(await calendar.locator('[data-index-chart]').evaluate(e=>JSON.parse(e.dataset.indexChart).period),'year');
  if(dividendPayload){
   await page.setViewportSize({width:1600,height:1100});
-  await page.locator('.nav-item[data-view="dividend-signal-view"]').first().click();
+  await openDividendSignals(page);
+  await page.locator('#dividend-signal-view [data-dividend-view="dividend-history-view"]').click();
   const dividend=page.locator('#dividend-annual-detail');
   const details=dividend.locator('xpath=ancestor::details[1]');if(await details.count()&&!await details.evaluate(e=>e.open))await details.locator('summary').click();
   await dividend.locator('.monthly-index-line').waitFor();

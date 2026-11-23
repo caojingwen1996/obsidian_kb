@@ -1,0 +1,7 @@
+{
+  "stage": "expand_dynamic",
+  "error": "First text locator matched hidden 展开 span; click timed out after 3000ms",
+  "recovered": true,
+  "recovery": "Clicked visible expand controls through dedicated browser CDP; inspected each same-day card and link metadata",
+  "unresolved_failures": 0
+}

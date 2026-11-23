@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "label": "local.cjw.dividend-dashboard.daily",
+  "time": "09:00",
+  "timezone": "Asia/Shanghai",
+  "plist": "/Users/cjw/Library/LaunchAgents/local.cjw.dividend-dashboard.daily.plist"
+}

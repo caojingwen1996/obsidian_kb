@@ -1,0 +1,1768 @@
+{
+  "indexCode": "000922",
+  "metric": "股息率2（计算用股本）D/P2",
+  "unit": "percent",
+  "complete": false,
+  "fullHistoryVerified": false,
+  "collectedAt": "2026-11-19T15:10:02.308307+08:00",
+  "start": "2026-06-02",
+  "end": "2026-11-18",
+  "uniqueDateRecords": 120,
+  "officialCurrentRows": 20,
+  "priceAlignedRecords": 113,
+  "unmatchedDates": [
+    "2026-06-19",
+    "2026-09-25",
+    "2026-10-01",
+    "2026-10-02",
+    "2026-10-05",
+    "2026-10-06",
+    "2026-10-07"
+  ],
+  "missingDatesWithinLocalRange": [
+    "2026-07-21",
+    "2026-09-11"
+  ],
+  "earlierHistory": "2026-06-02以前的D/P2逐日历史未取得",
+  "sourceUrl": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/file/autofile/indicator/000922indicator.xls",
+  "sourceField": "股息率2（计算用股本）D/P2",
+  "sourceSha256": "423128af6cfc287689bd2d6592b52daf21dd6a894632d6262fabdcf1e174f44a",
+  "rows": [
+    {
+      "date": "2026-06-02",
+      "dividend_yield_2_percent": 4.83,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-03",
+      "dividend_yield_2_percent": 4.83,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-04",
+      "dividend_yield_2_percent": 4.85,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-05",
+      "dividend_yield_2_percent": 4.85,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv"
+      ]
+    },
+    {
+      "date": "2026-06-08",
+      "dividend_yield_2_percent": 4.9,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-09",
+      "dividend_yield_2_percent": 4.9,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-10",
+      "dividend_yield_2_percent": 4.93,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-11",
+      "dividend_yield_2_percent": 4.95,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-12",
+      "dividend_yield_2_percent": 4.88,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-15",
+      "dividend_yield_2_percent": 4.94,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv"
+      ]
+    },
+    {
+      "date": "2026-06-16",
+      "dividend_yield_2_percent": 5.03,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-17",
+      "dividend_yield_2_percent": 5.08,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-18",
+      "dividend_yield_2_percent": 5.19,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-19",
+      "dividend_yield_2_percent": 5.19,
+      "status": "日期与行情未对齐，待核验",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv"
+      ]
+    },
+    {
+      "date": "2026-06-22",
+      "dividend_yield_2_percent": 5.14,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-23",
+      "dividend_yield_2_percent": 5.17,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-24",
+      "dividend_yield_2_percent": 5.25,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-25",
+      "dividend_yield_2_percent": 5.31,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-26",
+      "dividend_yield_2_percent": 5.43,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-29",
+      "dividend_yield_2_percent": 5.39,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-06-30",
+      "dividend_yield_2_percent": 4.84,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-01",
+      "dividend_yield_2_percent": 4.76,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-02",
+      "dividend_yield_2_percent": 4.72,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-03",
+      "dividend_yield_2_percent": 4.67,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.csv",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-06",
+      "dividend_yield_2_percent": 4.57,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-07",
+      "dividend_yield_2_percent": 4.64,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-08",
+      "dividend_yield_2_percent": 4.62,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-09",
+      "dividend_yield_2_percent": 4.67,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-10",
+      "dividend_yield_2_percent": 4.69,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-13",
+      "dividend_yield_2_percent": 4.68,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-14",
+      "dividend_yield_2_percent": 4.58,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-15",
+      "dividend_yield_2_percent": 4.52,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-16",
+      "dividend_yield_2_percent": 4.57,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-17",
+      "dividend_yield_2_percent": 4.6,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-20",
+      "dividend_yield_2_percent": 4.46,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-22",
+      "dividend_yield_2_percent": 4.46,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-23",
+      "dividend_yield_2_percent": 4.41,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-24",
+      "dividend_yield_2_percent": 4.5,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-27",
+      "dividend_yield_2_percent": 4.47,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-28",
+      "dividend_yield_2_percent": 4.47,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-29",
+      "dividend_yield_2_percent": 4.4,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-30",
+      "dividend_yield_2_percent": 4.36,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-07-31",
+      "dividend_yield_2_percent": 4.15,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-03",
+      "dividend_yield_2_percent": 4.16,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-04",
+      "dividend_yield_2_percent": 4.23,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-05",
+      "dividend_yield_2_percent": 4.24,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-06",
+      "dividend_yield_2_percent": 4.19,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-07",
+      "dividend_yield_2_percent": 4.2,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-10",
+      "dividend_yield_2_percent": 4.16,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-11",
+      "dividend_yield_2_percent": 4.18,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-12",
+      "dividend_yield_2_percent": 4.19,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-13",
+      "dividend_yield_2_percent": 4.23,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-14",
+      "dividend_yield_2_percent": 4.22,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-17",
+      "dividend_yield_2_percent": 4.2,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-18",
+      "dividend_yield_2_percent": 4.17,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-19",
+      "dividend_yield_2_percent": 4.16,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-20",
+      "dividend_yield_2_percent": 4.14,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-21",
+      "dividend_yield_2_percent": 4.14,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-24",
+      "dividend_yield_2_percent": 4.09,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-25",
+      "dividend_yield_2_percent": 4.11,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-26",
+      "dividend_yield_2_percent": 4.08,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-27",
+      "dividend_yield_2_percent": 4.07,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-28",
+      "dividend_yield_2_percent": 4.06,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-08-31",
+      "dividend_yield_2_percent": 4.07,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-01",
+      "dividend_yield_2_percent": 4.07,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-02",
+      "dividend_yield_2_percent": 4.13,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-03",
+      "dividend_yield_2_percent": 4.13,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-04",
+      "dividend_yield_2_percent": 4.12,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-07",
+      "dividend_yield_2_percent": 4.17,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-08",
+      "dividend_yield_2_percent": 4.11,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-09",
+      "dividend_yield_2_percent": 4.07,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-10",
+      "dividend_yield_2_percent": 4.1,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-14",
+      "dividend_yield_2_percent": 4.18,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-15",
+      "dividend_yield_2_percent": 4.2,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-16",
+      "dividend_yield_2_percent": 4.22,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-17",
+      "dividend_yield_2_percent": 4.25,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-18",
+      "dividend_yield_2_percent": 4.26,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-21",
+      "dividend_yield_2_percent": 4.21,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-22",
+      "dividend_yield_2_percent": 4.21,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-23",
+      "dividend_yield_2_percent": 4.24,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-24",
+      "dividend_yield_2_percent": 4.25,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-25",
+      "dividend_yield_2_percent": 4.25,
+      "status": "日期与行情未对齐，待核验",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls"
+      ]
+    },
+    {
+      "date": "2026-09-28",
+      "dividend_yield_2_percent": 4.27,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-29",
+      "dividend_yield_2_percent": 4.28,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-09-30",
+      "dividend_yield_2_percent": 4.23,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls"
+      ]
+    },
+    {
+      "date": "2026-10-01",
+      "dividend_yield_2_percent": 4.23,
+      "status": "日期与行情未对齐，待核验",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-02",
+      "dividend_yield_2_percent": 4.23,
+      "status": "日期与行情未对齐，待核验",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-05",
+      "dividend_yield_2_percent": 4.23,
+      "status": "日期与行情未对齐，待核验",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-06",
+      "dividend_yield_2_percent": 4.23,
+      "status": "日期与行情未对齐，待核验",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-07",
+      "dividend_yield_2_percent": 4.23,
+      "status": "日期与行情未对齐，待核验",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-08",
+      "dividend_yield_2_percent": 4.19,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-09",
+      "dividend_yield_2_percent": 4.15,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-12",
+      "dividend_yield_2_percent": 4.14,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-13",
+      "dividend_yield_2_percent": 4.13,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-14",
+      "dividend_yield_2_percent": 4.1,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165745-0f1b7800/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-165014-51689d5a/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-分位补齐前-2026-10-15-1792048533249455000.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261015-181128-ee680dba/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/中证红利每日信号-重算前-2026-10-15-1792047784939421000.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-15",
+      "dividend_yield_2_percent": 4.2,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-182457-61c10957/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-152216-ddc8131f/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/备份/保存并重算-20261017-191051-78cc9522/中证红利每日信号.xlsx",
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-16",
+      "dividend_yield_2_percent": 4.17,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率核查-2026-10-17/中证官方当前估值文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-19",
+      "dividend_yield_2_percent": 4.13,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-20",
+      "dividend_yield_2_percent": 4.18,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "dividend_yield_2_percent": 4.23,
+      "status": "历史归档记录，未获全历史源复核",
+      "sources": [
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "dividend_yield_2_percent": 4.3,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-23",
+      "dividend_yield_2_percent": 4.31,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-26",
+      "dividend_yield_2_percent": 4.25,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-27",
+      "dividend_yield_2_percent": 4.23,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-28",
+      "dividend_yield_2_percent": 4.23,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-29",
+      "dividend_yield_2_percent": 4.19,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-10-30",
+      "dividend_yield_2_percent": 4.23,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-11-02",
+      "dividend_yield_2_percent": 4.23,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-11-03",
+      "dividend_yield_2_percent": 4.23,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "dividend_yield_2_percent": 4.23,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-11-05",
+      "dividend_yield_2_percent": 4.29,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls"
+      ]
+    },
+    {
+      "date": "2026-11-06",
+      "dividend_yield_2_percent": 4.28,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-11-09",
+      "dividend_yield_2_percent": 4.25,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-11-10",
+      "dividend_yield_2_percent": 4.28,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "dividend_yield_2_percent": 4.28,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "dividend_yield_2_percent": 4.31,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls"
+      ]
+    },
+    {
+      "date": "2026-11-13",
+      "dividend_yield_2_percent": 4.29,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls"
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "dividend_yield_2_percent": 4.23,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-11-17",
+      "dividend_yield_2_percent": 4.25,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    },
+    {
+      "date": "2026-11-18",
+      "dividend_yield_2_percent": 4.24,
+      "status": "官方当前文件复核一致",
+      "sources": [
+        "sources/automations/中证红利信号/历史归档/股息率2历史获取-2026-11-19/中证官方股息率原始文件.xls",
+        "sources/automations/中证红利信号/中证红利每日信号.xlsx"
+      ]
+    }
+  ]
+}

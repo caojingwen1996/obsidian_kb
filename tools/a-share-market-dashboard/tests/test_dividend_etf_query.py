@@ -71,7 +71,18 @@ class EtfQueryTests(unittest.TestCase):
         self.assertEqual(data["lastPoint"]["close"], 1.491)
         self.assertEqual(data["priceBasis"], "qfq")
         self.assertEqual(len(data["daily"]), 3)
+        self.assertEqual(data["unadjustedPriceBasis"], "unadjusted-close")
+        self.assertEqual(data["unadjustedDaily"], [{"date": "2026-11-03", "close": 1.491}])
         index_fetch.assert_not_called()
+
+    def test_source_date_rollback_preserves_last_valid_prices(self):
+        original = self.query.query()
+        self.query.expires = 0
+        self.query.price_loader = lambda *_: {'2026-11-02': {'date': '2026-11-02', 'close': 1.4}}
+        result = self.query.query()
+        self.assertEqual(result['daily'], original['daily'])
+        self.assertEqual(result['sourceStatus']['status'], 'cached')
+        self.assertIn('日期倒退', result['sourceStatus']['error'])
 
     def test_intraday_future_wrong_identity_and_unadjusted_fallback_rejected(self):
         data = parse_prices(prices([("2026-11-03", 1.491), ("2026-11-04", 1.48)]), "qfq", NOW)
@@ -111,6 +122,7 @@ class EtfQueryTests(unittest.TestCase):
         self.query.expires = 0
         failed = self.query.query()
         self.assertEqual(failed["daily"], original["daily"])
+        self.assertEqual(failed["unadjustedDaily"], original["unadjustedDaily"])
         self.assertEqual(failed["fetchedAt"], original["fetchedAt"])
         self.assertEqual(failed["sourceStatus"]["status"], "cached")
 

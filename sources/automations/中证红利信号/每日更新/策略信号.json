@@ -1,0 +1,1254 @@
+{
+  "schemaVersion": 1,
+  "instrumentId": "515450",
+  "generatedAt": "2026-11-23T09:00:03+08:00",
+  "signals": [
+    {
+      "id": "515450:buy:2026-07-03",
+      "date": "2026-07-03",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.3008673044925125,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.3025693699563332
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-07-02",
+      "date": "2026-07-02",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.2989358014420411,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.3020719639109881
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-07-01",
+      "date": "2026-07-01",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.281552273987798,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.2972341591303567
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-06-30",
+      "date": "2026-06-30",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.265134498058791,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.2921373952481725
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-06-29",
+      "date": "2026-06-29",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.2892782861896839,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.2994614364326709
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-06-26",
+      "date": "2026-06-26",
+      "side": "buy",
+      "quantity": 5,
+      "reasons": [
+        "rsi25",
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi25",
+          "close": 1.274792013311148,
+          "rsi": 18.989183922047843,
+          "previousRsi": 26.0015746415458,
+          "lower": null
+        },
+        {
+          "reason": "lower",
+          "close": 1.274792013311148,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.3135542583429591
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-06-25",
+      "date": "2026-06-25",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.2883125346644482,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.3186535886977249
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-06-24",
+      "date": "2026-06-24",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.2979700499168054,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.3221067234972848
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-06-23",
+      "date": "2026-06-23",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.3153535773710483,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.327813560511418
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-06-22",
+      "date": "2026-06-22",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.31728508042152,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.3283997326115358
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-06-18",
+      "date": "2026-06-18",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "rsi30",
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi30",
+          "close": 1.3143878258458126,
+          "rsi": 26.0015746415458,
+          "previousRsi": 53.933703466525834,
+          "lower": null
+        },
+        {
+          "reason": "lower",
+          "close": 1.3143878258458126,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.3383463193027219
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2026-06-17",
+      "date": "2026-06-17",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.3414288685524127,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.3476368840548258
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2025-09-19",
+      "date": "2025-09-19",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "rsi30"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi30",
+          "close": 1.3131173044925126,
+          "rsi": 28.770605728872255,
+          "previousRsi": 42.0860812136254,
+          "lower": null
+        }
+      ]
+    },
+    {
+      "id": "515450:sell:2024-09-30",
+      "date": "2024-09-30",
+      "side": "sell",
+      "quantity": 1,
+      "reasons": [
+        "sell80"
+      ],
+      "evidence": [
+        {
+          "reason": "sell80",
+          "close": 1.2824792013311148,
+          "rsi": 81.35257819340707,
+          "previousRsi": 73.99178992178662,
+          "lower": null,
+          "confirmation": "daily-close",
+          "previousDate": "2024-09-27"
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-19",
+      "date": "2024-09-19",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.0916971713810317,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.093006559083497
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-18",
+      "date": "2024-09-18",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.087280920687743,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.0918554959967095
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-13",
+      "date": "2024-09-13",
+      "side": "buy",
+      "quantity": 5,
+      "reasons": [
+        "rsi25",
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi25",
+          "close": 1.0766819190238492,
+          "rsi": 18.2955490971152,
+          "previousRsi": 25.632081304024,
+          "lower": null
+        },
+        {
+          "reason": "lower",
+          "close": 1.0766819190238492,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1023904913571956
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-12",
+      "date": "2024-09-12",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.0793316694398227,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1033273506124017
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-11",
+      "date": "2024-09-11",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.0793316694398227,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1033273506124017
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-10",
+      "date": "2024-09-10",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.0934636716583472,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.108056800203617
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-09",
+      "date": "2024-09-09",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.090813921242374,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1072074444135263
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-06",
+      "date": "2024-09-06",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "rsi30",
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi30",
+          "close": 1.1058291735995565,
+          "rsi": 25.632081304024,
+          "previousRsi": 31.73856291532651,
+          "lower": null
+        },
+        {
+          "reason": "lower",
+          "close": 1.1058291735995565,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1199523600770471
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-05",
+      "date": "2024-09-05",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.1128951747088187,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1222126057142834
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-04",
+      "date": "2024-09-04",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.1128951747088187,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1222126057142834
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-03",
+      "date": "2024-09-03",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.115544925124792,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1230129206001853
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-09-02",
+      "date": "2024-09-02",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.1190779256794232,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1240355274142626
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-08-30",
+      "date": "2024-08-30",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.1226109262340545,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1300235207195664
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2024-08-29",
+      "date": "2024-08-29",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 1.12437742651137,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 1.1305511475192385
+        }
+      ]
+    },
+    {
+      "id": "515450:sell:2024-06-07",
+      "date": "2024-06-07",
+      "side": "sell",
+      "quantity": 1,
+      "reasons": [
+        "sell80"
+      ],
+      "evidence": [
+        {
+          "reason": "sell80",
+          "close": 1.1695765391014976,
+          "rsi": 80.22310053558071,
+          "previousRsi": 76.27052356071044,
+          "lower": null,
+          "confirmation": "daily-close",
+          "previousDate": "2024-06-06"
+        }
+      ]
+    },
+    {
+      "id": "515450:sell:2024-06-04",
+      "date": "2024-06-04",
+      "side": "sell",
+      "quantity": 1,
+      "reasons": [
+        "sell80"
+      ],
+      "evidence": [
+        {
+          "reason": "sell80",
+          "close": 1.1712789794786467,
+          "rsi": 81.15773330506264,
+          "previousRsi": 77.54405045559375,
+          "lower": null,
+          "confirmation": "daily-close",
+          "previousDate": "2024-06-03"
+        }
+      ]
+    },
+    {
+      "id": "515450:sell:2024-05-09",
+      "date": "2024-05-09",
+      "side": "sell",
+      "quantity": 1,
+      "reasons": [
+        "sell80"
+      ],
+      "evidence": [
+        {
+          "reason": "sell80",
+          "close": 1.1636179977814753,
+          "rsi": 81.09290309711113,
+          "previousRsi": 79.94765679005647,
+          "lower": null,
+          "confirmation": "daily-close",
+          "previousDate": "2024-05-08"
+        }
+      ]
+    },
+    {
+      "id": "515450:sell:2024-05-06",
+      "date": "2024-05-06",
+      "side": "sell",
+      "quantity": 1,
+      "reasons": [
+        "sell80"
+      ],
+      "evidence": [
+        {
+          "reason": "sell80",
+          "close": 1.1576594564614533,
+          "rsi": 80.37981664179941,
+          "previousRsi": 79.49603040624515,
+          "lower": null,
+          "confirmation": "daily-close",
+          "previousDate": "2024-04-30"
+        }
+      ]
+    },
+    {
+      "id": "515450:sell:2024-04-16",
+      "date": "2024-04-16",
+      "side": "sell",
+      "quantity": 1,
+      "reasons": [
+        "sell80"
+      ],
+      "evidence": [
+        {
+          "reason": "sell80",
+          "close": 1.1585106766500277,
+          "rsi": 80.3268181014069,
+          "previousRsi": 79.87377243534468,
+          "lower": null,
+          "confirmation": "daily-close",
+          "previousDate": "2024-04-15"
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2023-12-15",
+      "date": "2023-12-15",
+      "side": "buy",
+      "quantity": 5,
+      "reasons": [
+        "rsi25"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi25",
+          "close": 0.9959414864115365,
+          "rsi": 24.504011224376697,
+          "previousRsi": 28.521059061173077,
+          "lower": null
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2023-12-08",
+      "date": "2023-12-08",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "rsi30"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi30",
+          "close": 1.0043043538546867,
+          "rsi": 28.521059061173077,
+          "previousRsi": 37.32956946523877,
+          "lower": null
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2023-11-10",
+      "date": "2023-11-10",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "rsi30"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi30",
+          "close": 1.011906960621187,
+          "rsi": 28.85421752445835,
+          "previousRsi": 33.41069453266128,
+          "lower": null
+        }
+      ]
+    },
+    {
+      "id": "515450:sell:2023-07-24",
+      "date": "2023-07-24",
+      "side": "sell",
+      "quantity": 1,
+      "reasons": [
+        "sell80"
+      ],
+      "evidence": [
+        {
+          "reason": "sell80",
+          "close": 1.0529610371602887,
+          "rsi": 80.24656512239157,
+          "previousRsi": 79.98497343964064,
+          "lower": null,
+          "confirmation": "daily-close",
+          "previousDate": "2023-07-21"
+        }
+      ]
+    },
+    {
+      "id": "515450:sell:2023-07-13",
+      "date": "2023-07-13",
+      "side": "sell",
+      "quantity": 1,
+      "reasons": [
+        "sell80"
+      ],
+      "evidence": [
+        {
+          "reason": "sell80",
+          "close": 1.0552418191902386,
+          "rsi": 80.50140713834263,
+          "previousRsi": 76.96695579159179,
+          "lower": null,
+          "confirmation": "daily-close",
+          "previousDate": "2023-07-12"
+        }
+      ]
+    },
+    {
+      "id": "515450:sell:2023-05-18",
+      "date": "2023-05-18",
+      "side": "sell",
+      "quantity": 1,
+      "reasons": [
+        "sell80"
+      ],
+      "evidence": [
+        {
+          "reason": "sell80",
+          "close": 1.0331942595673878,
+          "rsi": 81.7881345591502,
+          "previousRsi": 77.8534402688357,
+          "lower": null,
+          "confirmation": "daily-close",
+          "previousDate": "2023-05-17"
+        }
+      ]
+    },
+    {
+      "id": "515450:sell:2023-04-17",
+      "date": "2023-04-17",
+      "side": "sell",
+      "quantity": 1,
+      "reasons": [
+        "sell80"
+      ],
+      "evidence": [
+        {
+          "reason": "sell80",
+          "close": 1.0217903494176375,
+          "rsi": 80.79721454370343,
+          "previousRsi": 79.25825182573953,
+          "lower": null,
+          "confirmation": "daily-close",
+          "previousDate": "2023-04-14"
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-11-03",
+      "date": "2022-11-03",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8127164448141987,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8163269174368827
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-11-02",
+      "date": "2022-11-02",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8170937326677761,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8174689066028011
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-11-01",
+      "date": "2022-11-01",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8134459927897948,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8165224958024193
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-10-31",
+      "date": "2022-10-31",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.7988550332778702,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.812253176750032
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-10-28",
+      "date": "2022-10-28",
+      "side": "buy",
+      "quantity": 5,
+      "reasons": [
+        "rsi25",
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi25",
+          "close": 0.8112573488630062,
+          "rsi": 24.724945054988922,
+          "previousRsi": 36.30504428125964,
+          "lower": null
+        },
+        {
+          "reason": "lower",
+          "close": 0.8112573488630062,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.823629552854362
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-10-27",
+      "date": "2022-10-27",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8258483083749306,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8279635616139912
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-10-26",
+      "date": "2022-10-26",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8207414725457571,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8265500474388691
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-10-25",
+      "date": "2022-10-25",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8214710205213532,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8267593558296101
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-10-24",
+      "date": "2022-10-24",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8243892124237382,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8275722753444907
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-09-30",
+      "date": "2022-09-30",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8367915280088741,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8387097299012093
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-09-29",
+      "date": "2022-09-29",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.830225596228508,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8368281159454797
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-09-26",
+      "date": "2022-09-26",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8375210759844702,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8389028438482946
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-08-03",
+      "date": "2022-08-03",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8316846921797004,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8333047688696446
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2022-04-26",
+      "date": "2022-04-26",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8484642956184139,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8491806897548215
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-11-05",
+      "date": "2021-11-05",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "rsi30"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi30",
+          "close": 0.8277870216306157,
+          "rsi": 29.383133051602584,
+          "previousRsi": 38.31617460838194,
+          "lower": null
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-08-06",
+      "date": "2021-08-06",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.7993621741541875,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.7996940497549033
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-08-05",
+      "date": "2021-08-05",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.7986688851913477,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.7995175687076437
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-08-04",
+      "date": "2021-08-04",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.7938158624514698,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.7982083831296215
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-08-03",
+      "date": "2021-08-03",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.7965890183028287,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.7989719504142515
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-08-02",
+      "date": "2021-08-02",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.7972823072656683,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.7991564741379324
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-07-30",
+      "date": "2021-07-30",
+      "side": "buy",
+      "quantity": 5,
+      "reasons": [
+        "rsi25",
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "rsi25",
+          "close": 0.7875762617859123,
+          "rsi": 24.331543386664848,
+          "previousRsi": 40.78631227923673,
+          "lower": null
+        },
+        {
+          "reason": "lower",
+          "close": 0.7875762617859123,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8041780490789063
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-07-29",
+      "date": "2021-07-29",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.7861896838602329,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8036281799209029
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-07-28",
+      "date": "2021-07-28",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.7896561286744316,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8049915391994769
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-07-27",
+      "date": "2021-07-27",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.7889628397115918,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8047219480049022
+        }
+      ]
+    },
+    {
+      "id": "515450:buy:2021-07-26",
+      "date": "2021-07-26",
+      "side": "buy",
+      "quantity": 1,
+      "reasons": [
+        "lower"
+      ],
+      "evidence": [
+        {
+          "reason": "lower",
+          "close": 0.8069883527454244,
+          "rsi": null,
+          "previousRsi": null,
+          "lower": 0.8110303524554141
+        }
+      ]
+    }
+  ],
+  "priceThrough": "2026-11-20",
+  "weeklyThrough": "2026-11-20",
+  "monthlyThrough": "2026-11-20",
+  "readiness": {
+    "weekly": true,
+    "monthly": true,
+    "lower": true
+  },
+  "incomplete": false
+}

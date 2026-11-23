@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {createExampleSnapshot,createMemoryStorage} from '../src/data-service.mjs';
+import {HOME_DAILY_CACHE_KEY,HOME_DAILY_FIELDS,saveHomeDailyCache} from '../src/startup-checks.mjs';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+assert.ok(executablePath&&!executablePath.includes('/Google Chrome.app/'));
+const storage=createMemoryStorage(),now=Date.now();
+// Synthetic fixture only: validate restoration without making external market requests.
+const state=Object.fromEntries(HOME_DAILY_FIELDS.map(k=>[k,{status:'missing',data:null}]));
+state.dividendSignal=null;state.dividendPayload=null;state.snapshot=createExampleSnapshot();state.snapshot.mode='live';
+for(const entry of Object.values(state.snapshot.domains))entry.status='latest';
+assert.equal(saveHomeDailyCache(storage,state,[{id:'market',label:'市场',status:'warning',detail:'测试缺失状态'}],null,now,now),true);
+const record=storage.getItem(HOME_DAILY_CACHE_KEY);
+const browser=await chromium.launch({headless:true,executablePath});
+try {
+ const context=await browser.newContext();const page=await context.newPage();const errors=[],calls=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.pathname.startsWith('/api/')){calls.push(u.pathname);if(u.pathname==='/api/economic-calendar')return route.fulfill({json:{dataset:'eco_cal',rows:[],source:'Test calendar'}});return route.fulfill({status:503,json:{error:'Offline test'}});}return u.hostname==='127.0.0.1'?route.continue():route.abort();});
+ await page.addInitScript(({key,record})=>{if(!sessionStorage.getItem('daily-fixture')){localStorage.setItem(key,record);sessionStorage.setItem('daily-fixture','1');}}, {key:HOME_DAILY_CACHE_KEY,record});
+ await page.goto('http://127.0.0.1:49888/');await page.locator('#dashboard-shell').waitFor({state:'visible'});
+ const homePaths=['/api/eastmoney-kline','/api/youzhiyouxing-temperature','/api/nasdaq100','/api/market-turnover','/api/market','/api/treasury','/api/margin','/api/us-treasury-yield'];
+ assert.equal(calls.filter(x=>homePaths.includes(x)).length,0);
+ assert.match(await page.locator('body').innerText(),/今日已刷新/);
+ await page.locator('#event-calendar-widget').scrollIntoViewIfNeeded();await page.locator('#ec-grid[aria-busy="false"]').waitFor();
+ const calendarCalls=calls.filter(x=>x==='/api/economic-calendar').length;assert.equal(calendarCalls,1);
+ await page.reload();await page.locator('#dashboard-shell').waitFor({state:'visible'});
+ assert.equal(calls.filter(x=>homePaths.includes(x)).length,0);
+ await page.locator('#event-calendar-widget').scrollIntoViewIfNeeded();await page.locator('#ec-grid[aria-busy="false"]').waitFor();
+ assert.equal(calls.filter(x=>x==='/api/economic-calendar').length,calendarCalls);
+ await page.locator('#ec-refresh').click();await page.locator('#ec-grid[aria-busy="false"]').waitFor();
+ assert.equal(calls.filter(x=>x==='/api/economic-calendar').length,calendarCalls);
+ assert.match(await page.locator('#ec-notice').innerText(),/本月已刷新/);
+ const manual=page.getByRole('button',{name:'刷新数据',exact:true});await manual.click();
+ await page.waitForFunction(()=>document.body.innerText.includes('联网刷新完成')||document.body.innerText.includes('刷新结束：'));
+ assert.ok(calls.some(x=>homePaths.includes(x)));
+ await page.evaluate(key=>{const r=JSON.parse(localStorage.getItem(key));r.day='2000-01-01';localStorage.setItem(key,JSON.stringify(r));},HOME_DAILY_CACHE_KEY);
+ const count=calls.length;await page.reload();await page.waitForFunction(()=>!document.getElementById('startup-enter').disabled,{}, {timeout:70000});
+ assert.ok(calls.length>count);assert.equal(await page.locator('#dashboard-shell').isVisible(),false);
+ assert.deepEqual(errors,[]);console.log('PASS: same-day direct entry, reload without home requests, manual refresh, expired-day startup, no errors');
+}finally{await browser.close();}

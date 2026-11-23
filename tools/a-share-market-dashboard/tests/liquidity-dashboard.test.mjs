@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { liquidityVerdict, renderLiquidityRows, renderLiquidityChart, renderLiquiditySources, renderFundingMonitor, liquidityUpdateTime } from '../src/liquidity-dashboard.mjs';
+import { financingBalanceChanges, renderFinancingBalanceChanges, liquidityVerdict, renderLiquidityRows, renderLiquidityChart, renderLiquiditySources, renderFundingMonitor, liquidityUpdateTime } from '../src/liquidity-dashboard.mjs';
 
 test('missing and partial coverage are explicit; zero is a valid score', () => {
   assert.equal(liquidityVerdict({score: null}), '数据不足');
@@ -116,4 +116,80 @@ test('ETF sample estimate exposes coverage and exclusions without a percentile c
   assert.match(html,/158905.SZ/);
   assert.match(html,/份额变化×净值/);
   assert.doesNotMatch(html,/近60次分位|Wind MCP|每日09:00/);
+});
+
+test('funding trends expose sorted valid observations and accurate extrema without mutating input', async () => {
+  const { renderFundingTrend } = await import('../src/liquidity-dashboard.mjs');
+  const points = [{date:'2026-11-03',value:10},{date:'2026-11-01',value:-10},{date:'2026-11-02',value:null}];
+  const html = renderFundingTrend({name:'融资', value:10, date:'2026-11-03', points});
+  assert.match(html,/2026-11-01 至 2026-11-03/);
+  assert.match(html,/区间均值<\/dt><dd>0/);
+  assert.match(html,/2 条有效观测/);
+  assert.match(html,/funding-zero/);
+  assert.match(html,/区间最高<\/dt><dd>\+10/);
+  assert.match(html,/区间最低<\/dt><dd>-10/);
+  assert.equal(points[0].date, '2026-11-03');
+  assert.doesNotMatch(html,/NaN|Infinity|undefined/);
+});
+
+test('funding trends handle no observations, one observation and flat histories', async () => {
+  const { renderFundingTrend } = await import('../src/liquidity-dashboard.mjs');
+  for (const values of [[], [0], [0,0], [-15,-15]]) {
+    const html = renderFundingTrend({name:'<ETF>',value:null,points:values.map((value,i)=>({date:`2026-11-0${i+1}`,value}))});
+    assert.doesNotMatch(html,/NaN|Infinity|undefined|<ETF>/);
+    assert.equal(html.includes('<svg'), values.length >= 2);
+    assert.match(html,/最新净额<\/dt><dd>—/);
+  }
+});
+
+test('funding groups default open and navigation has a direct submenu', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const html=renderFundingMonitor({cards:[{name:'融资',id:'cn_margin_net',points:[],value:0,status:'ok'}]});
+  assert.match(html, /<details class="liquidity-funding-section" open><summary class="liquidity-funding-heading">/);
+  assert.ok(html.indexOf('funding-trend-chart') < html.indexOf('<details class="liquidity-funding-history"'));
+  const template=await readFile(new URL('../src/index.html',import.meta.url),'utf8');
+  assert.match(template, /class="nav-item nav-subitem"[^>]*data-view="liquidity-view"/);
+});
+
+test('margin balance is a separate stock series with unsigned labels and its own dates', () => {
+  const monitor={cards:[{id:'cn_margin_net',name:'杠杆资金 · 融资',status:'ok',unit:'亿元',value:-50,date:'2026-11-16',points:[{date:'2026-11-13',value:10},{date:'2026-11-16',value:-50}]}]};
+  const marginBalance={id:'margin',name:'沪深融资余额',unit:'亿元',status:'stale',value:22000,date:'2026-11-13',points:[{date:'2026-11-12',value:21000},{date:'2026-11-13',value:22000}]};
+  const html=renderFundingMonitor(monitor,{marginBalance});
+  const balance=html.match(/<section class="funding-margin-balance"[\s\S]*?<\/section>/)[0];
+  assert.match(balance,/融资余额总额/);
+  assert.match(balance,/余额（亿元）/);
+  assert.match(balance,/最新余额<\/dt><dd>22,000/);
+  assert.match(balance,/前次余额<\/dt><dd>21,000/);
+  assert.match(balance,/余额为旧数据/);
+  assert.doesNotMatch(balance,/最新净额|每日净额|\+22,000|2026-11-16/);
+  assert.match(html,/每日融资净买入/);
+  assert.match(html,/最新净额<\/dt><dd>-50/);
+  assert.equal((html.match(/class="funding-trend-chart"/g)||[]).length,2);
+  const missing=renderFundingMonitor(monitor);
+  assert.match(missing,/最新余额<\/dt><dd>—/);
+  assert.doesNotMatch(missing,/NaN|Infinity/);
+});
+
+test('balance changes compare trading days, keep true signs and count consecutive declines', () => {
+ const metric={points:[{date:'2026-11-16',value:80},{date:'2026-11-12',value:100},{date:'2026-11-13',value:90}]};
+ const result=financingBalanceChanges(metric);
+ assert.deepEqual(result.changes.map(p=>p.change),[-10,-10]);
+ assert.ok(Math.abs(result.changes[0].percent+10)<1e-10);
+ assert.equal(result.changes[1].daily,true);
+ assert.equal(result.declineDays,2);
+ const html=renderFinancingBalanceChanges(metric);
+ assert.match(html,/较上一交易日减少 10亿元/);
+ assert.match(html,/连续减少 2 个交易日/);
+ assert.match(html,/对比 2026-11-13：90亿元/);
+ assert.equal((html.match(/class="funding-change-bar is-decrease"/g)||[]).length,2);
+ assert.equal(metric.points[0].date,'2026-11-16');
+});
+test('missing sessions are interval changes and invalid points, duplicates and zero bases are safe', () => {
+ const result=financingBalanceChanges({points:[{date:'2026-11-12',value:100},{date:'2026-11-16',value:80},{date:'2026-11-16',value:70},{date:'2026-11-17',value:70},{date:'bad',value:5},{date:'2026-11-18',value:null}]});
+ assert.equal(result.changes.length,2);
+ assert.equal(result.changes[0].daily,false);
+ assert.equal(result.changes[0].change,-30);
+ assert.equal(result.declineDays,0);
+ for(const points of [[],[{date:'2026-11-12',value:0}],[{date:'2026-11-12',value:0},{date:'2026-11-13',value:10}],[{date:'2026-11-12',value:0},{date:'2026-11-13',value:0}]]) assert.doesNotMatch(renderFinancingBalanceChanges({points}),/NaN|Infinity|undefined/);
+ assert.match(renderFinancingBalanceChanges({points:[{date:'2026-11-12',value:100},{date:'2026-11-16',value:80}]}),/区间变化，不计连续减少天数/);
 });

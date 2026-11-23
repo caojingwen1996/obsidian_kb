@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "revision": "selected-date-sidebar",
+  "widths": [
+    1600,
+    1440,
+    1000,
+    390,
+    320
+  ],
+  "checks": [
+    "date-select",
+    "selected-highlight",
+    "day-rows-match",
+    "empty-day",
+    "keyboard-date-selection",
+    "shared-country-search",
+    "event-to-row-expand",
+    "follow",
+    "escape-collapse",
+    "more",
+    "month-selection-reset",
+    "week-selection-reset",
+    "loading-empty-error-partial",
+    "retry",
+    "no-stale-details",
+    "no-page-overflow",
+    "mobile-stacked-detail",
+    "horizontal-scroll"
+  ],
+  "errors": []
+}

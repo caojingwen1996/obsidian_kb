@@ -17,13 +17,13 @@ try{
  const before=await c.locator('.monthly-index-line').getAttribute('d');
  await c.locator('[data-index-year="2000"]').click();assert.equal(await c.locator('.monthly-index-highlight').count(),1);
  assert.equal(await c.locator('.monthly-index-line').getAttribute('d'),before);
- assert.match(await c.locator('.monthly-index-summary').innerText(),/2000年已高亮/);
+ assert.equal(await c.locator('[data-index-year="2000"]').getAttribute('aria-pressed'),'true');
  assert.equal(await c.locator('[data-nasdaq-calendar-mode="year"]').getAttribute('aria-pressed'),'true');
  await c.screenshot({path:new URL('desktop.png',output).pathname});
  await c.locator('[data-nasdaq-calendar-metric="drawdown"]').click();assert.equal(await c.locator('[data-index-year="2000"]').getAttribute('aria-pressed'),'true');
  assert.equal(await c.locator('.drawdown-frequency-table tbody tr').count(),31);
  await c.locator('[data-index-year="2000"]').click();assert.equal(await c.locator('.monthly-index-highlight').count(),0);
- await c.locator('[data-index-year="2008"]').focus();await page.keyboard.press('Enter');assert.match(await c.locator('.monthly-index-summary').innerText(),/2008年已高亮/);
+ await c.locator('[data-index-year="2008"]').focus();await page.keyboard.press('Enter');assert.equal(await c.locator('[data-index-year="2008"]').getAttribute('aria-pressed'),'true');
  await c.locator('[data-nasdaq-year="2008"]').click();assert.equal(await c.locator('select').inputValue(),'2008');
  await c.locator('[data-index-month="4"]').click();assert.equal(await c.locator('.monthly-index-highlight').count(),1);
  await c.locator('[data-nasdaq-calendar-mode="year"]').click();assert.equal(await c.locator('[data-index-year="2008"]').getAttribute('aria-pressed'),'true');

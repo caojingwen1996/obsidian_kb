@@ -104,9 +104,9 @@ test('dashboard shell exposes every approved navigation and rendering target', (
     'dividend-signal-card',
     'dividend-signal-view',
     'dividend-signal-detail',
-    'event-calendar-heading',
-    'event-calendar-list',
-    'event-calendar-count',
+    'ec-title',
+    'ec-grid',
+    'ec-count',
     'featured-entry-heading',
     'open-featured-digest',
     'risk-monitor-card',
@@ -580,7 +580,7 @@ test('market summary renders three overview cards and includes signal sources in
   assert.match(source, /id="liquidity-view"/);
   assert.match(source, /id="market-turnover-card"/);
   assert.match(source, /id="open-featured-digest"[^>]*>进入每日跟踪<\/button>/);
-  assert.match(source, /id="event-calendar-list"/);
+  assert.match(source, /id="ec-grid"/);
   assert.doesNotMatch(source, /预留模块/);
   assert.doesNotMatch(source, /暂空/);
   for (const marker of [
@@ -714,22 +714,27 @@ test('Nasdaq ETF missing or invalid history never produces invented buy prices',
 });
 
 test('Nasdaq overview card opens the internal grid strategy view', () => {
+  const template = readFileSync(sourcePath, 'utf8');
+  const strategyMenu = template.match(/id="tree-strategy"[\s\S]*?<\/div>/)[0];
+  assert.match(strategyMenu, /data-view="nasdaq-grid-view"><span>05<\/span>QQQ策略/);
+  assert.match(template, /id="nasdaq-grid-view" data-shell-content="strategy"/);
+
   const source = readFileSync(sourcePath, 'utf8');
   const appSource = readFileSync(new URL('../src/app.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /假设价格/);
   assert.doesNotMatch(source, /NASDAQ GRID STRATEGY|id="nasdaq-grid-heading"|分批规划加仓金额/);
-  assert.match(source, /id="nasdaq-grid-view"[^>]*aria-label="广发纳指ETF网格策略"/);
+  assert.match(source, /id="nasdaq-grid-view"[^>]*aria-label="QQQ策略"/);
   assert.doesNotMatch(appSource, /<td>\$\{formatNumber\(level\.assumedPrice/);
   assert.match(source, /<th>档位<\/th><th>相对前高跌幅<\/th><th>买入参考价（元）<\/th><th>加仓倍数<\/th><th>本档金额<\/th><th>累计投入<\/th><th>状态<\/th>/);
   for (const id of ['nasdaq-grid-view', 'nasdaq-grid-unit-amount', 'nasdaq-grid-summary', 'nasdaq-grid-table-body']) {
     assert.match(source, new RegExp(`id="${id}"`));
   }
   assert.match(appSource, /data-open-nasdaq-grid/);
-  assert.match(appSource, /setShell\('thermometer', 'nasdaq-grid-view'\)/);
+  assert.match(appSource, /setShell\('strategy', 'nasdaq-grid-view'\)/);
   assert.doesNotMatch(appSource, /<a class="overview-card nasdaq-card/);
   const settings = source.match(/<details class="dividend-history-disclosure nasdaq-grid-settings"[^>]*>[\s\S]*?<\/details>/)?.[0];
   assert.ok(settings);
-  assert.doesNotMatch(settings.split('>')[0], /\bopen\b/);
+  assert.match(settings.split('>')[0], /\bopen\b/);
   assert.match(settings, /<summary id="nasdaq-grid-settings-heading">加仓计划<\/summary>/);
   assert.match(settings, /id="nasdaq-grid-unit-amount"/);
   assert.match(settings, /id="nasdaq-grid-reset"/);
@@ -1407,12 +1412,12 @@ test('todo actions use the independent local service origin', () => {
 });
 
 
-test('thermometer sidebar retains only the five requested entries', () => {
+test('thermometer sidebar includes the funding submenu and existing entries', () => {
   for (const path of [sourcePath, join(dirname(sourcePath), '..', 'a-share-market-dashboard.html')]) {
     const html = readFileSync(path, 'utf8');
     const tree = html.match(/id="tree-thermometer">([\s\S]*?)<\/div>/)?.[1] ?? '';
     assert.deepEqual([...tree.matchAll(/data-view="([^"]+)"/g)].map(match => match[1]), [
-      'market-summary', 'dividend-signal-view', 'featured-digest', 'risk-monitor', 'topic-map',
+      'market-summary', 'liquidity-view', 'featured-digest', 'risk-monitor', 'topic-map', 'source-catalog-view',
     ]);
   }
 });

@@ -1,0 +1,7 @@
+{
+  "stage": "fulltext_integrity_check",
+  "status": "recovered_via_detail_page",
+  "reason": "Generic extractor body includes navigation and third-party comments; discarded, never published",
+  "fulltext_source": "detail page window.SNOWMAN_STATUS.text; exact user/id/time and truncated=false checks",
+  "request_pacing": "auto"
+}

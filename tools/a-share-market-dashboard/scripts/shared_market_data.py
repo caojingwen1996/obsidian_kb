@@ -58,9 +58,10 @@ def kline_payload(secid, limit=3000, api=None, now=None):
             "anchorDate": data.get("anchor_date"), "sourceUrl": SOURCE_URL}
 
 
-def csi_dividend_payload(start, end, api=None, now=None):
-    data = price_history("000922.CSI", start, end, api=api, now=now)
-    return {"data": [{"indexCode": "000922", "tradeDate": r["trade_date"],
+def csi_dividend_payload(start, end, api=None, now=None, index_code="000922"):
+    codes = {"000922": "000922.CSI", "000905": "000905.SH", "399006": "399006.SZ"}
+    data = price_history(codes[index_code], start, end, api=api, now=now)
+    return {"data": [{"indexCode": index_code, "tradeDate": iso_day(r["trade_date"]).replace('-', ''),
                       "close": r["close"]} for r in data["rows"]],
             "source": "Tushare index_daily via tushare-data", "sourceUrl": SOURCE_URL}
 

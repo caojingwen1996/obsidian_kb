@@ -62,6 +62,16 @@ export function normalizeDividendInstrumentData(raw, id = '515450', asOf = new D
     unique.set(date, { date, close: point.close });
   }
   const daily = [...unique.values()].sort((a, b) => a.date.localeCompare(b.date));
+  const unadjusted = new Map();
+  if (raw.unadjustedDaily?.length && raw.unadjustedPriceBasis !== 'unadjusted-close') throw new Error('ETF股息率必须使用未复权收盘价');
+  for (const point of raw.unadjustedDaily ?? []) {
+    const date = instrumentDate(point?.date, today);
+    if (!date || [0, 6].includes(new Date(`${date}T00:00:00Z`).getUTCDay())
+        || (point.instrumentId && point.instrumentId !== instrument.id)
+        || !Number.isFinite(point.close) || point.close <= 0
+        || (unadjusted.has(date) && unadjusted.get(date).close !== point.close)) throw new Error('ETF未复权历史价格无效');
+    unadjusted.set(date, { date, close: point.close });
+  }
   let valuation = null;
   if (raw.valuation != null) {
     const value = raw.valuation;
@@ -78,11 +88,36 @@ export function normalizeDividendInstrumentData(raw, id = '515450', asOf = new D
   if (!Array.isArray(records) || records.some(record => record.instrumentId !== instrument.id || !instrumentDate(record.recordDate, today)
       || !instrumentDate(record.dates?.index, today) || !record.sourceKey)) throw new Error('历史评分记录标的、日期或来源无效');
   return { instrumentId: instrument.id, priceBasis: raw.priceBasis, daily, valuation, records,
+    unadjustedPriceBasis: raw.unadjustedPriceBasis,
+    unadjustedDaily: [...unadjusted.values()].sort((a, b) => a.date.localeCompare(b.date)),
     distributions: raw.distributions ?? [], distributionsFetchedAt: raw.distributionsFetchedAt ?? null, source, sourceUrl: raw.sourceUrl,
     lastPoint: lastPoint ? { ...lastPoint } : daily.at(-1) ? { ...daily.at(-1), instrumentId: instrument.id } : null,
     sourceStatus: raw.sourceStatus ?? {}, checkedAt: raw.checkedAt ?? null,
     dataQuality: raw.dataQuality ?? null, collection: raw.collection ?? null,
     historyCoverage: raw.historyCoverage ?? null, fetchedAt: raw.fetchedAt ?? null };
+}
+
+export function etfDividendYieldHistory(data) {
+  if (data?.unadjustedPriceBasis !== 'unadjusted-close') return [];
+  const through = data.distributionsFetchedAt?.slice(0, 10);
+  if (!instrumentDate(through, '9999-12-31')) return [];
+  const events = new Map();
+  for (const event of data.distributions ?? []) {
+    if (!instrumentDate(event?.exDate, through) || !Number.isFinite(event.cashPerShare) || event.cashPerShare <= 0
+        || (events.has(event.exDate) && events.get(event.exDate) !== event.cashPerShare)) return [];
+    events.set(event.exDate, event.cashPerShare);
+  }
+  const sorted = [...events].sort(([a], [b]) => a.localeCompare(b));
+  if (!sorted.length) return [];
+  // Without explicit earlier coverage, require a complete window after the first known event.
+  const dayMs = 86400000;
+  const firstWindowEnd = Date.parse(sorted[0][0]) + 365 * dayMs;
+  return (data.unadjustedDaily ?? []).filter(point => instrumentDate(point.date, through)
+    && Date.parse(point.date) >= firstWindowEnd && Number.isFinite(point.close) && point.close > 0).map(point => {
+    const start = new Date(Date.parse(point.date) - 365 * dayMs).toISOString().slice(0, 10);
+    const cash = Number(sorted.reduce((sum, [date, amount]) => sum + (date > start && date <= point.date ? amount : 0), 0).toFixed(8));
+    return { date: point.date, value: cash / point.close * 100, cashPerShare: cash, price: point.close };
+  });
 }
 
 export async function loadDividendInstrumentData(id, { fetcher = fetchJson, location = globalThis.location } = {}) {

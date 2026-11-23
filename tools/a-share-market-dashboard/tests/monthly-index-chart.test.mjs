@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { indexYearPoints, renderMonthlyIndexChart } from '../src/monthly-index-chart.mjs';
+import { clampIndexChartView, indexYearPoints, renderMonthlyIndexChart } from '../src/monthly-index-chart.mjs';
 import { buildDividendLiveReturnHistory, renderNasdaqAnnualPerformance } from '../src/app.mjs';
 const points = [{date:'2026-01-02',close:100},{date:'2026-01-05',close:110},{date:'2026-02-02',close:90},{date:'2026-02-03',close:105}];
 const annual = {year:2026,startDate:'2026-01-02',endDate:'2026-02-03',annualReturn:5};
@@ -29,8 +29,17 @@ test('annual chart combines only independently validated years and exposes year 
   const valid={...annual,daily:points};
   const missing={...annual,year:2025,startDate:'2025-01-02',endDate:'2025-12-31'};
   const html=renderNasdaqAnnualPerformance({data:{returnHistory:{rows:[valid,missing],firstDate:missing.startDate,lastDate:annual.endDate}}},{mode:'year'});
-  assert.match(html,/data-index-year="2026" aria-pressed="false"\s+aria-label/);
-  assert.match(html,/data-index-year="2025" aria-pressed="false" disabled/);
+  assert.match(html,/data-index-year="2026" aria-pressed="false"[^>]*aria-label/);
+  assert.match(html,/data-index-year="2025" aria-pressed="false"[^>]* disabled/);
   assert.match(html,/已核验日线覆盖1\/2个年度/);
   assert.match(html,/annual-index-row/);
+});
+
+test('viewport clamps panning and zoom, including histories shorter than the minimum window', () => {
+  const day = 86400000;
+  assert.deepEqual(clampIndexChartView(-20*day, 30*day, 0, 100*day), [0,50*day]);
+  assert.deepEqual(clampIndexChartView(80*day, 130*day, 0, 100*day), [50*day,100*day]);
+  assert.deepEqual(clampIndexChartView(0, 200*day, 0, 100*day), [0,100*day]);
+  assert.deepEqual(clampIndexChartView(10*day, 11*day, 0, 100*day), [10*day,11*day]);
+  assert.deepEqual(clampIndexChartView(day, day, 0, 2*day), [day,2*day]);
 });

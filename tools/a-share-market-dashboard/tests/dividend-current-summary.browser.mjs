@@ -1,0 +1,116 @@
+import { openDividendSignals } from './dividend-navigation-helper.mjs';
+import assert from 'node:assert/strict';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+assert.ok(executablePath && !executablePath.includes('/Google Chrome.app/'));
+const output = process.env.DASHBOARD_REVIEW_DIR;
+await mkdir(output, { recursive: true });
+const artifact = await readFile(new URL('../a-share-market-dashboard.html', import.meta.url), 'utf8');
+const etf = JSON.parse(await readFile(new URL('../data/红利信号/南方红利低波50ETF.json', import.meta.url), 'utf8'));
+const scored = JSON.parse(await readFile(new URL('../../../sources/automations/中证红利信号/评分记录.json', import.meta.url), 'utf8'));
+let mode = 'ready', polls = 0, collections = 0;
+const errors = [], results = {};
+const view = () => {
+  const payload = structuredClone(scored);
+  payload.latest.input.dividendYield = mode === 'updated' ? 4.5 : 4.26;
+  return { schemaVersion: 1, payload, yieldHistory: [], indexHistory: [], indexHistoryMeta: {} };
+};
+const browser = await chromium.launch({ headless: true, executablePath });
+try {
+  const context = await browser.newContext({ viewport: { width: 1500, height: 1100 }, reducedMotion: 'reduce' });
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/') return route.fulfill({ contentType: 'text/html', body: artifact });
+    if (url.pathname === '/api/dividend-dashboard') {
+      polls++;
+      if (mode === 'failed') return route.fulfill({ status: 503, json: { error: '测试读取失败' } });
+      const prices = structuredClone(etf);
+      if (mode === 'updated') prices.daily.at(-1).close += 0.012;
+      return route.fulfill({ json: { view: view(), etf: prices, metrics: { status: 'success', checkedAt: '2026-11-20T09:00:10+08:00' }, job: { status: 'success', runDate: '2026-11-20', endedAt: '2026-11-20T09:00:20+08:00' } } });
+    }
+    if (url.pathname === '/api/dividend-signal' && url.searchParams.get('code') === '000922') return route.fulfill({ json: view() });
+    if (url.pathname === '/api/dividend-signal' && url.searchParams.get('code') === '515450') { collections++; return route.fulfill({ json: etf }); }
+    if (url.pathname === '/api/dividend-metrics/refresh') { collections++; return route.fulfill({ json: { metrics: { status: 'success', checkedAt: '2026-11-20T09:00:10+08:00' }, view: view() } }); }
+    return route.fulfill({ status: 503, json: { error: 'Unrelated request blocked' } });
+  });
+  const page = await context.newPage();
+  await page.clock.install({ time: new Date('2026-11-20T09:10:00+08:00') });
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('http://127.0.0.1:49886/');
+  await page.waitForFunction(() => !document.getElementById('startup-enter').disabled, {}, { timeout: 70000 });
+  await page.locator('#startup-enter').click();
+  await openDividendSignals(page);
+  const summary = page.locator('#dividend-current-summary');
+  await page.waitForFunction(() => document.querySelector('#dividend-current-summary')?.textContent.includes('更新完成'));
+  assert.equal(await summary.locator('[data-dcs-bought]').innerText(), '0 / 10份');
+  assert.deepEqual(await summary.locator('.dcs-quota-line span').allTextContents(), ['已触发', '已买入', '剩余额度']);
+  assert.equal(await summary.locator('[data-dcs-triggered]').innerText(), '16份');
+  assert.equal(await summary.locator('[data-dcs-purchased]').innerText(), '0份');
+  assert.equal(await summary.locator('[data-dcs-remaining]').innerText(), '10份');
+  assert.equal(collections, 0);
+  assert.equal(await summary.locator('input,select,[data-dp-confirm]').count(), 0);
+  assert.equal(await summary.locator('[data-dcs-headline]').innerText(), '观望');
+  assert.doesNotMatch(await summary.innerText(), /2026-07-03|2024-09-30/);
+  await summary.locator('summary').click();
+  assert.match(await summary.innerText(), /历史最近一次/);
+  await summary.locator('summary').click();
+  results.readOnlyAndNoPageTriggeredCollection = true;
+  const chart = page.locator('#dividend-price-dashboard');
+  await chart.locator('[data-price-rsi-year]').selectOption('2026');
+  const bounds = await chart.locator('[data-dividend-price-rsi]').evaluate(node => [node.dataset.viewStart, node.dataset.viewEnd]);
+  const oldPath = await chart.locator('.price-rsi-svg').innerHTML();
+  mode = 'updated';
+  await page.clock.fastForward(61000);
+  await page.waitForFunction(() => document.querySelector('[data-price-csi-yield-value]')?.textContent === '4.50%');
+  assert.ok(polls >= 2);
+  assert.equal(collections, 0);
+  assert.notEqual(await chart.locator('.price-rsi-svg').innerHTML(), oldPath);
+  assert.deepEqual(await chart.locator('[data-dividend-price-rsi]').evaluate(node => [node.dataset.viewStart, node.dataset.viewEnd]), bounds);
+  results.timerUpdatesMetricsAndChartPreservesZoom = true;
+  await summary.locator('summary').click();
+  await page.clock.fastForward(61000);
+  await page.waitForFunction(() => document.querySelector('[data-dcs-details]')?.open);
+  assert.ok(await summary.locator('[data-dcs-details]').evaluate(node => node.open));
+  await summary.locator('summary').click();
+  for (const width of [1500, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 1100 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.equal(await summary.locator('[data-dcs-headline]').innerText(), '观望');
+    assert.equal(await summary.locator('[data-dcs-details]').evaluate(node => node.open), false);
+    if (width === 1500 || width === 390) await summary.screenshot({ path: `${output}/current-signal-${width}.png` });
+  }
+  results.responsive = true;
+  results.todayPrimaryAndHistoryDisclosurePersist = true;
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  await summary.locator('[data-dividend-view]').click();
+  const plan = page.locator('#dividend-plan');
+  await page.waitForFunction(() => document.querySelector('[data-dp-refresh]')?.textContent === '刷新信号');
+  await plan.locator('[data-dp-field="quantity"]').fill('9');
+  await plan.locator('[data-dp-confirm]').click();
+  await page.waitForFunction(() => document.querySelector('[data-dcs-bought]')?.textContent === '9 / 10份');
+  await page.locator('#dividend-management-view [data-dividend-view="dividend-signal-view"]').click();
+  assert.equal(await summary.locator('.dcs-dial-fill').getAttribute('stroke-dasharray'), '90 100');
+  assert.equal(await summary.locator('[data-dcs-triggered]').innerText(), '16份');
+  assert.equal(await summary.locator('[data-dcs-purchased]').innerText(), '9份');
+  assert.equal(await summary.locator('[data-dcs-remaining]').innerText(), '1份');
+  results.annualTriggersIndependentOfConfirmedPurchases = true;
+  results.strategyConfirmationImmediatelySyncsSummary = true;
+  mode = 'failed';
+  await page.clock.fastForward(61000);
+  await page.waitForFunction(() => document.querySelector('#dividend-current-summary')?.textContent.includes('读取失败'));
+  assert.equal(await summary.locator('[data-dcs-bought]').innerText(), '9 / 10份');
+  assert.equal(await chart.locator('[data-price-csi-yield-value]').innerText(), '4.50%');
+  results.failureRetainsConfirmedProgressAndPrices = true;
+  const other = await context.newPage();
+  await other.goto('http://127.0.0.1:49886/');
+  await other.evaluate(() => localStorage.setItem('a-share-market-dashboard:515450-plan:v1', '{bad'));
+  await page.waitForFunction(() => document.querySelector('#dividend-current-summary')?.textContent.includes('确认记录无法读取'));
+  assert.equal(await summary.locator('[data-dcs-triggered]').innerText(), '16份');
+  assert.equal(await summary.locator('[data-dcs-purchased]').innerText(), '—份');
+  assert.equal(await summary.locator('[data-dcs-remaining]').innerText(), '—份');
+  results.crossTabCorruptionNotShownAsZero = true;
+  assert.deepEqual(errors, []);
+  await writeFile(`${output}/browser-verification.json`, JSON.stringify({ ...results, errors }, null, 2) + '\n');
+  console.log(JSON.stringify(results));
+} finally { await browser.close(); }
