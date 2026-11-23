@@ -3064,9 +3064,17 @@ button.nasdaq-card { width: 100%; border-top: 0; border-right: 0; border-bottom:
 @media (max-width: 700px) { .liquidity-page .turnover-card { padding: 18px 16px; } }
 
 /* Daily digest: article list and original-text reader. */
+.main-content:has(#featured-digest.is-active) { padding-top:20px; }
+.main-content:has(#featured-digest.is-active) > .topbar { display:none; }
+#featured-digest .featured-page-header { display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin-bottom:8px; }
+#featured-digest .featured-page-header h2 { font-size:22px; line-height:1.4; letter-spacing:0; }
+#featured-digest .featured-author-tabs { margin:0; border:0; gap:4px; }
+#featured-digest .featured-author-tabs button { padding:8px 16px; }
+#featured-digest .featured-filter-tabs { margin:0 0 16px; padding-bottom:4px; gap:4px 16px; }
+#featured-digest .featured-filter-tabs button { min-height:36px; }
 #featured-digest .featured-workbench { max-width:none; }
 .featured-split { display:grid; grid-template-columns:minmax(280px, .42fr) minmax(0, 1fr); gap:24px; align-items:start; }
-.featured-list { min-width:0; max-height:calc(100vh - 240px); overflow:auto; padding:2px 10px 12px 2px; scrollbar-color:#92a3af var(--paper); }
+.featured-list { min-width:0; max-height:calc(100vh - 148px); overflow:auto; padding:2px 10px 12px 2px; scrollbar-color:#92a3af var(--paper); }
 .featured-list .featured-timeline { padding-left:0; }
 .featured-list .featured-timeline::before,.featured-list .featured-dot { display:none; }
 .featured-list .featured-time { position:static; display:block; width:auto; text-align:left; padding:4px 0; }
@@ -3082,15 +3090,37 @@ button.nasdaq-card { width: 100%; border-top: 0; border-right: 0; border-bottom:
 .featured-list .featured-actions { gap:8px 12px; }
 .featured-list .featured-actions > * { min-height:32px; display:inline-flex; align-items:center; }
 .featured-list .featured-empty-results { margin:16px 0; }
-.featured-reader { min-width:0; height:calc(100vh - 240px); min-height:360px; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:12px; background:var(--card); overflow:hidden; }
-.featured-reader header { padding:20px 24px 16px; border-bottom:1px solid var(--line); }
-.featured-reader-meta { margin:0 0 8px; color:#53616c; font-size:12px; line-height:1.7; }
-.featured-reader h3 { margin:0; font-size:20px; line-height:1.6; overflow-wrap:anywhere; }
-.featured-reader-links { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:8px; }
-.featured-reader-links a { display:inline-flex; align-items:center; min-height:32px; text-underline-offset:3px; }
-.featured-reader-body { flex:1; min-height:0; margin:0; padding:24px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-family:inherit; font-size:15px; line-height:1.95; color:#334452; scrollbar-color:#92a3af var(--paper); }
+.featured-reader { --reader-size:17px; min-width:0; height:calc(100dvh - 148px); min-height:480px; display:flex; flex-direction:column; border:1px solid var(--line); border-radius:12px; background:var(--card); overflow:hidden; }
+.featured-reader header { display:flex; align-items:center; flex-wrap:wrap; gap:8px 20px; padding:16px 24px; border-bottom:1px solid var(--line); flex-shrink:0; }
+.featured-reader h3 { flex:1 1 260px; min-width:0; margin:0; max-width:36em; font-size:24px; font-weight:650; line-height:1.45; letter-spacing:0; overflow-wrap:anywhere; text-wrap:balance; }
+.featured-reader-toolbar { display:flex; flex:0 0 auto; align-items:center; justify-content:flex-end; gap:12px; margin:0 0 0 auto; }
+.featured-reader-controls { display:flex; gap:6px; }
+.featured-reader-controls button { min-height:36px; min-width:36px; padding:6px 10px; background:var(--card); border:1px solid var(--line); border-radius:6px; color:var(--ink); font:inherit; font-size:12px; cursor:pointer; }
+.featured-reader-controls button:hover,.featured-reader-controls button[aria-pressed="true"] { background:var(--paper); border-color:var(--muted); }
+.featured-reader-controls button:disabled { opacity:.45; cursor:default; }
+.featured-reader-body { flex:1; min-height:0; margin:0; padding:32px 40px 56px; overflow:auto; overflow-wrap:anywhere; font-family:inherit; font-size:var(--reader-size); line-height:1.95; color:#283945; scrollbar-color:#92a3af var(--paper); scrollbar-gutter:stable; overscroll-behavior:contain; }
+.reader-prose { max-width:40em; margin-inline:auto; }
+.reader-prose p { margin:0 0 1.25em; }
+.reader-prose h4 { margin:2em 0 .85em; font-size:1.2em; line-height:1.6; font-weight:650; color:var(--ink); }
+.reader-prose > :first-child { margin-top:0; }
+.reader-prose ul,.reader-prose ol { padding-left:1.6em; margin:0 0 1.4em; }
+.reader-prose li { padding-left:.25em; margin-bottom:.5em; }
+.reader-prose a { color:#246170; text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+.reader-prose a:hover { color:var(--ink); }
+.reader-prose code { font-size:.9em; background:var(--paper); padding:.12em .3em; border-radius:3px; }
+.reader-prose pre { overflow:auto; padding:16px; background:var(--paper); line-height:1.6; }
+.reader-prose pre code { padding:0; }
+.reader-prose ::selection { background:#dce3eb; color:#18232c; }
+.featured-split.is-focused { grid-template-columns:minmax(0,1fr); }
+.featured-split.is-focused .featured-list { display:none; }
+.featured-split.is-focused .featured-reader { max-width:1080px; width:100%; margin-inline:auto; }
+.main-content:has(#featured-digest.is-active [data-featured-author-panel]:not([hidden]) .is-focused) { padding-block:16px; }
+.main-content:has(#featured-digest.is-active [data-featured-author-panel]:not([hidden]) .is-focused) > .topbar,
+#featured-digest:has([data-featured-author-panel]:not([hidden]) .is-focused) :is(.featured-page-header,.featured-filter-tabs) { display:none; }
+.featured-split.is-focused .featured-reader { height:calc(100dvh - 32px); scroll-margin-top:16px; }
 #featured-digest :focus-visible { outline:2px solid #246170; outline-offset:3px; }
-@media(max-width:900px){ .featured-split { grid-template-columns:minmax(0,1fr); gap:18px; } .featured-list { max-height:380px; } .featured-reader { height:70vh; min-height:360px; scroll-margin-top:16px; } .featured-reader header { padding:16px; } .featured-reader-body { padding:16px; font-size:14px; } }
+@media(max-width:600px){ #featured-digest .featured-page-header { gap:8px 16px; } #featured-digest .featured-page-header h2 { font-size:20px; } #featured-digest .featured-author-tabs button { padding-inline:12px; } #featured-digest .featured-filter-tabs { gap:4px 12px; } #featured-digest .featured-filter-tabs button { min-height:44px; } }
+@media(max-width:900px){ .featured-split { grid-template-columns:minmax(0,1fr); gap:18px; } .featured-list { max-height:320px; } .featured-reader { --reader-size:16px; height:80dvh; min-height:460px; scroll-margin-top:16px; } .featured-reader header { padding:12px 20px; } .featured-reader h3 { font-size:21px; } .featured-reader-body { padding:24px 20px 40px; } .featured-reader-controls button { min-height:40px; min-width:40px; } }
 .featured-list .featured-feed { grid-template-columns:minmax(0,1fr); }
 .featured-list .featured-card,.featured-list .featured-card-inner { min-width:0; }
 .featured-list .featured-card h3 { overflow-wrap:anywhere; }
@@ -3228,6 +3258,33 @@ svg[data-chart-readout]:focus-visible { outline: 2px solid #2464bf; outline-offs
  .turnover-layout .turnover-ranking { border-left:0; border-top:1px solid var(--line); padding:24px 0 0; }
  .liquidity-page .turnover-trend .turnover-chart svg { height:clamp(160px,25vw,280px); }
 }
+
+/* Reading workspace: original article and its saved quotations. */
+.reader-quotes { display:none; }
+.featured-split.is-focused { grid-template-columns:minmax(0,1fr) 300px; gap:20px; }
+.featured-split.is-focused .featured-reader { max-width:none; }
+.featured-split.is-focused .reader-quotes { display:flex; flex-direction:column; min-height:0; height:calc(100dvh - 32px); padding:20px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+.reader-quotes-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.reader-quotes-heading h3 { margin:0; font-size:18px; }
+.reader-quotes-heading span { margin-left:6px; color:var(--muted); font-size:13px; font-weight:400; }
+.reader-quotes button,.reader-quote-menu button { min-height:36px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); font:inherit; font-size:13px; cursor:pointer; }
+.reader-quotes button:hover:not(:disabled),.reader-quote-menu button:hover { background:var(--paper); }
+.reader-quotes button:disabled { opacity:.45; cursor:default; }
+.reader-quotes-hint,.reader-quotes-storage { color:var(--muted); font-size:12px; line-height:1.7; margin:12px 0; }
+.reader-quotes-status { font-size:12px; line-height:1.7; margin:8px 0; }
+.reader-quotes-status:empty { display:none; }
+.reader-quotes-list { flex:1; overflow:auto; min-height:0; margin-top:16px; scrollbar-color:#92a3af var(--paper); overflow-wrap:anywhere; }
+.reader-quotes-empty { color:var(--muted); font-size:14px; line-height:1.9; padding-top:20px; }
+.reader-quote { padding:0 0 20px; margin-bottom:20px; border-bottom:1px solid var(--line); }
+.reader-quote blockquote { margin:0; font-size:16px; line-height:1.9; white-space:pre-wrap; }
+.reader-quote-source { font-size:12px; line-height:1.7; color:var(--muted); margin:12px 0 8px; }
+.reader-quote-actions { display:flex; gap:8px; }
+.reader-quotes-storage { margin-bottom:0; }
+.reader-quote-menu { position:fixed; z-index:10000; padding:4px; border:1px solid var(--line); border-radius:8px; background:var(--card); box-shadow:0 4px 16px #18232c26; }
+.reader-quote-menu[hidden] { display:none; }
+.reader-quote-menu button { border:0; min-width:112px; }
+.reader-quote-menu :focus-visible { outline:2px solid #246170; outline-offset:1px; }
+@media(max-width:900px){ .featured-split.is-focused { grid-template-columns:minmax(0,1fr); } .featured-split.is-focused .reader-quotes { height:420px; } .reader-quotes button { min-height:44px; } }
 
 @scope (#event-calendar-widget) {
 :scope {
@@ -3691,7 +3748,7 @@ footer p { margin-top: 8px; line-height: 1.8; }
       </header>
 
       <div id="market-refresh-default-slot">
-      <details id="market-refresh-details" class="market-refresh-details" open><summary>全市场数据刷新情况 <span>与本页红利数据分别核对</span></summary><div class="notice" id="global-notice" role="status">正在初始化。稳定联网请双击“启动面板.cmd”。</div></details>
+      <details id="market-refresh-details" class="market-refresh-details" hidden><summary>全市场数据刷新情况 <span>与本页红利数据分别核对</span></summary><div class="notice" id="global-notice" hidden></div></details>
       </div>
 
       <section class="view source-catalog" id="source-catalog-view" data-shell-content="thermometer" aria-labelledby="source-catalog-heading">
@@ -5437,12 +5494,14 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
 
       <section class="view" id="featured-digest" data-shell-content="thermometer" aria-labelledby="featured-digest-heading">
         <div class="personal-page">
-          <h2 class="visually-hidden" id="featured-digest-heading">每日跟踪</h2>
           <div class="featured-workbench">
+            <header class="featured-page-header">
+            <h2 id="featured-digest-heading">每日跟踪</h2>
             <nav class="featured-author-tabs" role="tablist" aria-label="跟踪作者">
               <button id="featured-tab-bbxm" type="button" role="tab" data-featured-author="bbxm" aria-selected="true" aria-controls="featured-author-bbxm">冰冰小美</button>
               <button id="featured-tab-laomujiang" type="button" role="tab" data-featured-author="laomujiang" aria-selected="false" aria-controls="featured-author-laomujiang" tabindex="-1">老木匠</button>
             </nav>
+            </header>
             <nav class="featured-filter-tabs" aria-label="每日跟踪筛选">
               <button class="is-active" type="button" data-featured-filter="all" aria-pressed="true">全部</button>
               <button type="button" data-featured-filter="macro" aria-pressed="false">宏观</button>
@@ -7343,7 +7402,7 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
               </div>
             </details>
             <p class="featured-empty-results" hidden>没有匹配的精选条目。</p></div>
-            <section class="featured-reader" id="featured-reader-bbxm" aria-label="原文阅读区"><header><p class="featured-reader-meta"></p><h3 tabindex="-1">原文阅读</h3><div class="featured-reader-links"></div></header><pre class="featured-reader-body" tabindex="0" aria-label="原文正文">选择左侧文章阅读原文。</pre></section></div></section><section data-featured-author-panel="laomujiang" id="featured-author-laomujiang" role="tabpanel" aria-labelledby="featured-tab-laomujiang" hidden><div class="featured-split"><div class="featured-list" aria-label="文章列表">            <section class="featured-hot panel" aria-label="当前热点">
+            <section class="featured-reader" id="featured-reader-bbxm" aria-label="原文阅读区"><header><h3 tabindex="-1">原文阅读</h3><div class="featured-reader-toolbar"><div class="featured-reader-controls" aria-label="阅读设置"><button type="button" data-reader-size="-1" aria-label="缩小正文字号">小</button><button type="button" data-reader-size="1" aria-label="放大正文字号">大</button><button type="button" data-reader-focus aria-pressed="false">专注阅读</button></div></div></header><div class="featured-reader-body" tabindex="0" aria-label="原文正文">选择左侧文章阅读原文。</div></section></div></section><section data-featured-author-panel="laomujiang" id="featured-author-laomujiang" role="tabpanel" aria-labelledby="featured-tab-laomujiang" hidden><div class="featured-split"><div class="featured-list" aria-label="文章列表">            <section class="featured-hot panel" aria-label="当前热点">
               <h3>当前热点</h3>
               <ol>
                 <li class="featured-hot-item" data-featured-id="../../sources/automations/老木匠每日汇总/2026-11-20 老木匠直播：别看视频、看照片.md" data-featured-filters="unclassified">
@@ -7637,7 +7696,7 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
               </div>
             </details>
             <p class="featured-empty-results" hidden>没有匹配的精选条目。</p></div>
-            <section class="featured-reader" id="featured-reader-laomujiang" aria-label="原文阅读区"><header><p class="featured-reader-meta"></p><h3 tabindex="-1">原文阅读</h3><div class="featured-reader-links"></div></header><pre class="featured-reader-body" tabindex="0" aria-label="原文正文">选择左侧文章阅读原文。</pre></section></div></section>
+            <section class="featured-reader" id="featured-reader-laomujiang" aria-label="原文阅读区"><header><h3 tabindex="-1">原文阅读</h3><div class="featured-reader-toolbar"><div class="featured-reader-controls" aria-label="阅读设置"><button type="button" data-reader-size="-1" aria-label="缩小正文字号">小</button><button type="button" data-reader-size="1" aria-label="放大正文字号">大</button><button type="button" data-reader-focus aria-pressed="false">专注阅读</button></div></div></header><div class="featured-reader-body" tabindex="0" aria-label="原文正文">选择左侧文章阅读原文。</div></section></div></section>
           </div>
         </div>
       </section>
@@ -27983,15 +28042,155 @@ function initFiveYearPlan(root,input,events=PLAN_POLICY_EVENTS) {
 }
 
 // ---- featured-reader.mjs ----
+const readerEscape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+function renderReaderText(text) {
+  const inline = value => {
+    const pattern = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*\n]+)\*\*|`([^`\n]+)`/g;
+    let result = '', last = 0;
+    for (const match of value.matchAll(pattern)) {
+      result += readerEscape(value.slice(last, match.index));
+      result += match[1] ? `<a href="${readerEscape(match[2])}" target="_blank" rel="noopener noreferrer">${readerEscape(match[1])}</a>`
+        : match[3] ? `<strong>${readerEscape(match[3])}</strong>` : `<code>${readerEscape(match[4])}</code>`;
+      last = match.index + match[0].length;
+    }
+    return result + readerEscape(value.slice(last));
+  };
+  const output = [], paragraph = [];
+  let list = null, fence = false, code = [];
+  const flush = () => { if (paragraph.length) { output.push(`<p>${paragraph.map(inline).join('<br>')}</p>`); paragraph.length = 0; } };
+  const closeList = () => { if (list) { output.push(`</${list}>`); list = null; } };
+  for (const line of String(text).replace(/\r\n?/g, '\n').split('\n')) {
+    if (/^```/.test(line.trim())) {
+      flush(); closeList();
+      if (fence) { output.push(`<pre><code>${readerEscape(code.join('\n'))}</code></pre>`); code = []; }
+      fence = !fence; continue;
+    }
+    if (fence) { code.push(line); continue; }
+    if (!line.trim()) { flush(); closeList(); continue; }
+    const heading = line.match(/^#{1,6}\s+(.+)$/);
+    const chineseHeading = !heading && line.length <= 60 && /^[一二三四五六七八九十百]+、\s*\S/.test(line);
+    const item = line.match(/^\s*(?:([-*])|([0-9]+)[.)])\s+(.+)$/);
+    if (heading || chineseHeading) { flush(); closeList(); output.push(`<h4>${inline(heading ? heading[1] : line)}</h4>`); }
+    else if (item) {
+      flush(); const type = item[1] ? 'ul' : 'ol';
+      if (list !== type) { closeList(); output.push(type === 'ol' ? `<ol start="${Number(item[2])}">` : '<ul>'); list = type; }
+      output.push(`<li>${inline(item[3])}</li>`);
+    } else { closeList(); paragraph.push(line); }
+  }
+  flush(); closeList();
+  if (fence) output.push(`<pre><code>${readerEscape(code.join('\n'))}</code></pre>`);
+  return output.join('');
+}
+
 function initFeaturedReader(root) {
   const reader=root?.querySelector('.featured-reader');
   if(!reader)return {sync(){}};
-  const heading=reader.querySelector('h3'),meta=reader.querySelector('.featured-reader-meta');
-  const body=reader.querySelector('.featured-reader-body'),links=reader.querySelector('.featured-reader-links');
+  const heading=reader.querySelector('h3');
+  const body=reader.querySelector('.featured-reader-body');
   let selected=null;
+  const split=root.querySelector('.featured-split');
+  const focus=reader.querySelector('[data-reader-focus]');
+  function setFocused(active){
+    split.classList.toggle('is-focused',active);
+    focus.setAttribute('aria-pressed',String(active));focus.textContent=active?'返回列表':'专注阅读';
+    if(active)reader.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  focus.addEventListener('click',()=>setFocused(!split.classList.contains('is-focused')));
+
+  const doc=root.ownerDocument, win=doc.defaultView;
+  const board=doc.createElement('aside');
+  board.className='reader-quotes';board.setAttribute('aria-label','金句板块');
+  board.innerHTML='<div class="reader-quotes-heading"><h3>金句 <span data-quote-count>0</span></h3><button type="button" data-quote-export>导出</button></div><p class="reader-quotes-hint">选中正文后右击，加入金句。</p><button type="button" data-quote-add disabled>加入金句</button><p class="reader-quotes-status" role="status" aria-live="polite"></p><div class="reader-quotes-list"></div><p class="reader-quotes-storage">保存在当前浏览器；可导出备份。</p>';
+  split.append(board);
+  const quoteList=board.querySelector('.reader-quotes-list'), status=board.querySelector('[role="status"]');
+  const add=board.querySelector('[data-quote-add]');
+  const menu=doc.createElement('div');menu.className='reader-quote-menu';menu.hidden=true;menu.setAttribute('role','menu');
+  menu.innerHTML='<button type="button" role="menuitem">加入金句</button>';doc.body.append(menu);
+  const storageKey='daily-reader-quotes-v1:'+root.dataset.featuredAuthorPanel;
+  let quotes=[], storageOK=true, selectionText='';
+  try{
+    const saved=JSON.parse(win.localStorage.getItem(storageKey)||'[]');
+    if(!Array.isArray(saved)||saved.some(q=>!q||typeof q.text!=='string'||typeof q.articleId!=='string'||typeof q.id!=='string'))throw new Error('invalid');
+    quotes=saved;
+  }catch{storageOK=false;status.textContent='无法读取本地金句，请恢复浏览器存储后重试；原记录未覆盖。';}
+  const currentQuotes=()=>quotes.filter(q=>q.articleId===selected?.dataset.featuredId);
+  function persist(next){
+    if(!storageOK)return false;
+    try{win.localStorage.setItem(storageKey,JSON.stringify(next));quotes=next;return true;}
+    catch{status.textContent='保存失败，浏览器存储不可用或空间不足；请重试。';return false;}
+  }
+  function renderQuotes(){
+    const items=currentQuotes();quoteList.replaceChildren();
+    board.querySelector('[data-quote-count]').textContent=String(items.length);
+    board.querySelector('[data-quote-export]').disabled=!items.length;
+    if(!items.length){const empty=doc.createElement('p');empty.className='reader-quotes-empty';empty.textContent='这篇文章还没有金句。选中值得留下的一句话，加入这里。';quoteList.append(empty);}
+    items.forEach(q=>{
+      const item=doc.createElement('article');item.className='reader-quote';
+      const text=doc.createElement('blockquote');text.textContent=q.text;
+      const source=doc.createElement('p');source.className='reader-quote-source';source.textContent=q.title;
+      const actions=doc.createElement('div');actions.className='reader-quote-actions';
+      const copy=doc.createElement('button');copy.type='button';copy.textContent='复制';
+      copy.addEventListener('click',async()=>{try{await win.navigator.clipboard.writeText(q.text);status.textContent='已复制金句。';}catch{status.textContent='复制失败，请选中金句文字复制，或导出。';}});
+      const remove=doc.createElement('button');remove.type='button';remove.textContent='移除';remove.setAttribute('aria-label','移除此条金句');
+      remove.addEventListener('click',()=>{if(persist(quotes.filter(other=>other.id!==q.id))){renderQuotes();status.textContent='已移除金句。';}});
+      actions.append(copy,remove);item.append(text,source,actions);quoteList.append(item);
+    });
+  }
+  function readSelection(){
+    const selection=win.getSelection();
+    if(!selection||selection.isCollapsed||!selection.rangeCount||!body.contains(selection.anchorNode)||!body.contains(selection.focusNode))return '';
+    return selection.toString().trim();
+  }
+  function closeMenu(){menu.hidden=true;}
+  function updateSelection(){
+    if(!menu.hidden)return;
+    selectionText=readSelection();add.disabled=!storageOK||!selectionText||!selected;
+  }
+  doc.addEventListener('selectionchange',updateSelection);
+  body.addEventListener('contextmenu',event=>{
+    selectionText=readSelection();
+    if(!selectionText||!selected||!storageOK)return;
+    event.preventDefault();menu.hidden=false;
+    const rect=win.getSelection().getRangeAt(0).getBoundingClientRect();
+    menu.style.left=Math.max(8,Math.min(event.clientX||rect.left,win.innerWidth-menu.offsetWidth-8))+'px';
+    menu.style.top=Math.max(8,Math.min(event.clientY||rect.bottom,win.innerHeight-menu.offsetHeight-8))+'px';
+    menu.querySelector('button').focus({preventScroll:true});
+  });
+  function addQuote(){
+    const text=selectionText;
+    closeMenu();
+    if(!text||!selected)return;
+    if(currentQuotes().some(q=>q.text===text)){status.textContent='这句话已加入金句。';return;}
+    const q={id:win.crypto.randomUUID(),articleId:selected.dataset.featuredId,title:heading.textContent,text,
+      publisher:selected.querySelector('.featured-meta span')?.textContent||'',
+      sourceUrl:selected.querySelector('.featured-source')?.href||'',createdAt:new Date().toISOString()};
+    if(persist([...quotes,q])){renderQuotes();status.textContent='已加入金句。';setFocused(true);}
+  }
+  // Keep the selected text while mouse focus moves to the action button.
+  add.addEventListener('pointerdown',event=>event.preventDefault());
+  add.addEventListener('click',addQuote);menu.querySelector('button').addEventListener('click',addQuote);
+  doc.addEventListener('pointerdown',event=>{if(!menu.contains(event.target))closeMenu();});
+  doc.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){closeMenu();body.focus({preventScroll:true});}});
+  doc.addEventListener('scroll',closeMenu,true);win.addEventListener('resize',closeMenu);
+  board.querySelector('[data-quote-export]').addEventListener('click',()=>{
+    const items=currentQuotes();if(!items.length)return;
+    const content='# '+heading.textContent+' · 金句\n\n'+items.map(q=>q.text.split('\n').map(line=>'> '+line).join('\n')+'\n\n来源：'+q.title+'\n发布者：'+q.publisher+'\n链接：'+q.sourceUrl+'\n摘录时间：'+q.createdAt).join('\n\n---\n\n');
+    const url=win.URL.createObjectURL(new win.Blob([content],{type:'text/markdown;charset=utf-8'}));
+    const link=doc.createElement('a');link.href=url;link.download=heading.textContent.replace(/[\\/:*?"<>|]/g,'_')+' 金句.md';link.click();win.setTimeout(()=>win.URL.revokeObjectURL(url),1000);
+  });
+
+  let fontSize=17;
+  reader.querySelectorAll('[data-reader-size]').forEach(button=>button.addEventListener('click',()=>{
+    fontSize=Math.max(16,Math.min(21,parseFloat(root.ownerDocument.defaultView.getComputedStyle(body).fontSize)+Number(button.dataset.readerSize)));
+    reader.style.setProperty('--reader-size',`${fontSize}px`);
+    reader.querySelector('[data-reader-size="-1"]').disabled=fontSize===16;
+    reader.querySelector('[data-reader-size="1"]').disabled=fontSize===21;
+  }));
   const cards=()=>[...root.querySelectorAll('.featured-card')].filter(card=>!card.hidden&&card.querySelector('[data-featured-original]'));
   function select(card,interactive=false){
     selected=card||null;
+    closeMenu();selectionText='';add.disabled=true;if(storageOK)status.textContent='';renderQuotes();
     root.querySelectorAll('.featured-card,.featured-hot-item').forEach(item=>{
       const active=!!card&&item.dataset.featuredId===card.dataset.featuredId;
       item.classList.toggle('is-reading',active);
@@ -28000,18 +28199,16 @@ function initFeaturedReader(root) {
       const button=item.querySelector('.featured-original-toggle');
       if(button){button.setAttribute('aria-pressed',String(active));button.textContent=active?'正在阅读':'阅读原文';}
     });
-    body.scrollTop=0;links.replaceChildren();
-    if(!card){heading.textContent='原文阅读';meta.textContent='';body.textContent='当前分类暂无可阅读的原帖。';return;}
+    body.scrollTop=0;
+    if(!card){heading.textContent='原文阅读';body.textContent='当前分类暂无可阅读的原帖。';return;}
     heading.textContent=card.querySelector('h3')?.textContent.trim()||'原文';
     const day=card.closest('.featured-day');
     if(day)day.open=true;
-    meta.textContent=[card.querySelector('.featured-meta span')?.textContent,day?.querySelector('summary strong')?.textContent,card.querySelector('.featured-time')?.textContent,card.dataset.featuredProvenance].filter(Boolean).join(' · ');
     try{
       const encoded=card.querySelector('[data-featured-original]').dataset.featuredOriginal;
-      body.textContent=new TextDecoder().decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)));
+      body.innerHTML=`<article class="reader-prose">${renderReaderText(new TextDecoder().decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))))}</article>`;
     }catch{body.textContent='原文读取失败，请通过原帖链接查看。';}
-    card.querySelectorAll('.featured-source').forEach(link=>links.append(link.cloneNode(true)));
-    if(interactive&&root.ownerDocument.defaultView.innerWidth<=900){heading.focus({preventScroll:true});reader.scrollIntoView({block:'start',behavior:'auto'});}
+    if(interactive){setFocused(true);heading.focus({preventScroll:true});}
   }
   root.addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
@@ -59532,12 +59729,12 @@ function startApp() {
     });
     marketActions.hidden = ['dual-index-rotation-strategy', 'dividend-management-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId) || (targetShell !== 'thermometer' && targetShell !== 'strategy');
     topbar.hidden = targetShell === 'changelog' || navigation.viewId === 'source-catalog-view';
-    notice.hidden = targetShell !== 'thermometer' || ['indicator-signals-view', 'source-catalog-view', 'dividend-signal-view'].includes(navigation.viewId);
+    notice.hidden = true;
     const marketRefreshDetails = document.getElementById('market-refresh-details');
     const refreshSlot = document.getElementById(navigation.viewId === 'dividend-history-view'
       ? 'dividend-history-refresh-slot' : 'market-refresh-default-slot');
     if (marketRefreshDetails.parentElement !== refreshSlot) refreshSlot.append(marketRefreshDetails);
-    marketRefreshDetails.hidden = targetShell !== 'thermometer' && navigation.viewId !== 'dividend-history-view' || ['dividend-signal-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId);
+    marketRefreshDetails.hidden = true;
     marketRefreshDetails.open = navigation.viewId !== 'dividend-signal-view';
     sidebarFooter.hidden = targetShell !== 'thermometer' || ['dividend-signal-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId);
     pageEyebrow.hidden = ['liquidity-view', 'source-catalog-view', 'dividend-signal-view', 'dividend-history-view', 'dividend-management-view', 'dividend-task-monitor-view', 'nasdaq-grid-view'].includes(navigation.viewId);

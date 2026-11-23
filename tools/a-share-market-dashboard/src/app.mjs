@@ -5994,12 +5994,12 @@ function startApp() {
     });
     marketActions.hidden = ['dual-index-rotation-strategy', 'dividend-management-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId) || (targetShell !== 'thermometer' && targetShell !== 'strategy');
     topbar.hidden = targetShell === 'changelog' || navigation.viewId === 'source-catalog-view';
-    notice.hidden = targetShell !== 'thermometer' || ['indicator-signals-view', 'source-catalog-view', 'dividend-signal-view'].includes(navigation.viewId);
+    notice.hidden = true;
     const marketRefreshDetails = document.getElementById('market-refresh-details');
     const refreshSlot = document.getElementById(navigation.viewId === 'dividend-history-view'
       ? 'dividend-history-refresh-slot' : 'market-refresh-default-slot');
     if (marketRefreshDetails.parentElement !== refreshSlot) refreshSlot.append(marketRefreshDetails);
-    marketRefreshDetails.hidden = targetShell !== 'thermometer' && navigation.viewId !== 'dividend-history-view' || ['dividend-signal-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId);
+    marketRefreshDetails.hidden = true;
     marketRefreshDetails.open = navigation.viewId !== 'dividend-signal-view';
     sidebarFooter.hidden = targetShell !== 'thermometer' || ['dividend-signal-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId);
     pageEyebrow.hidden = ['liquidity-view', 'source-catalog-view', 'dividend-signal-view', 'dividend-history-view', 'dividend-management-view', 'dividend-task-monitor-view', 'nasdaq-grid-view'].includes(navigation.viewId);

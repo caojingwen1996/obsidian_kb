@@ -434,7 +434,7 @@ ${cards || summary}
             <div class="featured-source-note">来源目录：sources/automations/${escapeHtml(author.directory)}</div>
 ${dayBlocks}
             <p class="featured-empty-results" hidden>没有匹配的精选条目。</p></div>
-            <section class="featured-reader" id="featured-reader-${author.id}" aria-label="原文阅读区"><header><p class="featured-reader-meta"></p><h3 tabindex="-1">原文阅读</h3><div class="featured-reader-links"></div></header><pre class="featured-reader-body" tabindex="0" aria-label="原文正文">选择左侧文章阅读原文。</pre></section></div>`;
+            <section class="featured-reader" id="featured-reader-${author.id}" aria-label="原文阅读区"><header><h3 tabindex="-1">原文阅读</h3><div class="featured-reader-toolbar"><div class="featured-reader-controls" aria-label="阅读设置"><button type="button" data-reader-size="-1" aria-label="缩小正文字号">小</button><button type="button" data-reader-size="1" aria-label="放大正文字号">大</button><button type="button" data-reader-focus aria-pressed="false">专注阅读</button></div></div></header><div class="featured-reader-body" tabindex="0" aria-label="原文正文">选择左侧文章阅读原文。</div></section></div>`;
 }
 
 function renderTopicFilterTabs(topics) {

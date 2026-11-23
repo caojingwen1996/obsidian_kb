@@ -90,7 +90,7 @@
       </header>
 
       <div id="market-refresh-default-slot">
-      <details id="market-refresh-details" class="market-refresh-details" open><summary>全市场数据刷新情况 <span>与本页红利数据分别核对</span></summary><div class="notice" id="global-notice" role="status">正在初始化。稳定联网请双击“启动面板.cmd”。</div></details>
+      <details id="market-refresh-details" class="market-refresh-details" hidden><summary>全市场数据刷新情况 <span>与本页红利数据分别核对</span></summary><div class="notice" id="global-notice" hidden></div></details>
       </div>
 
       <section class="view source-catalog" id="source-catalog-view" data-shell-content="thermometer" aria-labelledby="source-catalog-heading">
@@ -740,12 +740,14 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
 
       <section class="view" id="featured-digest" data-shell-content="thermometer" aria-labelledby="featured-digest-heading">
         <div class="personal-page">
-          <h2 class="visually-hidden" id="featured-digest-heading">每日跟踪</h2>
           <div class="featured-workbench">
+            <header class="featured-page-header">
+            <h2 id="featured-digest-heading">每日跟踪</h2>
             <nav class="featured-author-tabs" role="tablist" aria-label="跟踪作者">
               <button id="featured-tab-bbxm" type="button" role="tab" data-featured-author="bbxm" aria-selected="true" aria-controls="featured-author-bbxm">冰冰小美</button>
               <button id="featured-tab-laomujiang" type="button" role="tab" data-featured-author="laomujiang" aria-selected="false" aria-controls="featured-author-laomujiang" tabindex="-1">老木匠</button>
             </nav>
+            </header>
             <nav class="featured-filter-tabs" aria-label="每日跟踪筛选">
               <button class="is-active" type="button" data-featured-filter="all" aria-pressed="true">全部</button>
               <button type="button" data-featured-filter="macro" aria-pressed="false">宏观</button>

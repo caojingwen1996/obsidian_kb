@@ -3322,3 +3322,79 @@
 - 覆盖边界：仅截至逐账号快照时点可见内容，不涵盖后发、删除或不可见资料；本轮失败0，无人工跟进项，历史缺口不回补。
 - 边界：不生成汇总、分析、HTML、Timeline或Wiki，不修改索引、Excel、技能及调度；Markdown表格、UTF-8与日志事件在收尾复核。
 - 收尾核验（2026-11-22T22:06:19.645756+08:00）：2份Markdown表格检查、UTF-8、正文版本哈希、637份既有原文未变及逐账号唯一开始／结束事件均通过；临时状态清理。
+## 2026-11-23
+
+### UI / 移除全局刷新提示条
+
+- 用户要求去掉截图中的“今日已刷新”条。
+- 修改文件：`tools/a-share-market-dashboard/src/index.html`、`tools/a-share-market-dashboard/src/app.mjs`、`tools/a-share-market-dashboard/tests/home-daily-cache.browser.mjs`、`tools/a-share-market-dashboard/README.md`、构建HTML、本日志及自动化记忆。
+- 最小变更：提示容器默认隐藏，切换页面后保持隐藏，不再占位；内部刷新状态继续更新，保留行情刷新、每日缓存及启动检查。
+- 验证：缓存单元测试3项通过，构建通过；独立Chrome for Testing回归验证同日缓存进入、重载不请求行情、手动刷新、过期缓存启动及无页面异常；每日跟踪桌面1440与手机390截图检查通过，提示条不可见、占位高度为0。
+- Impeccable：context及craft-floor已读取；机械检测只报告既有颜色、标题层级等问题，本轮没有新增颜色、字号或布局。
+- 收尾时间：2026-11-23T10:35:55.524813+08:00；Markdown表格、UTF-8收尾核验。未改抓取规则、原文、交易策略或调度。
+
+
+## 2026-11-23
+
+### UI / 每日跟踪右侧阅读排版
+
+- 用户要求使用UI技能提升右侧阅读体验，按Impeccable的Read排版原则优化。
+- 修改文件：看板src/featured-reader.mjs、src/styles.css、scripts/build.mjs、tests/reader-text.test.mjs、tests/featured-reader.browser.mjs、README.md、DESIGN.md、构建HTML、本日志及自动化记忆。
+- 变更：安全渲染章节、段落、列表、强调及HTTP(S)链接；正文17px／手机16px、1.95行距、40em最大宽度；标题层级、折叠来源说明、16–21px字号控制与专注阅读。保留账号切换、分类、原文入口及换文回顶。原文文件未修改。
+- 验证：安全与格式单元测试3项通过；构建通过；隔离Chrome for Testing核验双账号、空分类、全文渲染、键盘、滚动、字号、来源展开、专注退出、1440与390布局及无JS异常；截图人工复核通过。Impeccable阅读组件检测无命中。
+- 时间：2026-11-23T11:05:16.769520+08:00。
+
+## 2026-11-23
+
+### UI / 专注阅读顶部留白修复
+
+- 操作：专注阅读收起顶部工具栏、作者及分类导航，将文章移至顶部16px并扩展阅读高度；退出恢复原导航。
+- 修改文件：`tools/a-share-market-dashboard/src/styles.css`、`src/featured-reader.mjs`、`tests/featured-reader.browser.mjs`（后两者同属该工具目录）、构建HTML、README.md、DESIGN.md。
+- 验证：构建通过；专用Chrome for Testing桌面与手机浏览器回归通过，检查顶部位置、导航恢复、无横向溢出；截图已检查。Impeccable检测包含既有全局样式提示，本次未新增颜色或装饰样式。
+- 说明：仅界面调整，原文及抓取调度不变。
+
+
+## 2026-11-23
+
+### UI / 每日跟踪紧凑页头
+
+- 操作：标题与作者导航合并一行，分类保留第二行；本页隐藏英文眉题与全局行情工具栏，其他页面保留；正文起点约129px，增加普通阅读区高度。
+- 修改文件：`tools/a-share-market-dashboard/src/index.html`、`tools/a-share-market-dashboard/src/styles.css`、`tools/a-share-market-dashboard/tests/featured-reader.browser.mjs`、构建HTML、工具README.md与DESIGN.md。
+- 验证：构建通过；独立Chrome for Testing桌面及手机回归通过，检查页头高度、导航切换、专注恢复、市场按钮保留及截图；Impeccable layout扫描零发现。
+- 说明：界面优化，未新增知识页，无需修改索引。
+
+
+## 2026-11-23
+
+### UI / 移除阅读头部来源操作
+
+- 操作：根据用户截图移除右侧阅读区“打开来源链接”“打开归档”和“来源说明”，保留发布者、时间及左侧来源入口，收紧阅读工具栏间距。
+- 修改文件：`tools/a-share-market-dashboard/scripts/build.mjs`、`src/featured-reader.mjs`、`src/styles.css`、`tests/featured-reader.browser.mjs`（均位于该工具目录）、构建HTML、README.md与DESIGN.md。
+- 验证：构建、Chrome for Testing桌面及手机浏览器回归通过，Impeccable布局扫描无发现；未修改原始资料或索引。
+
+## 2026-11-23
+
+### UI / 移除阅读标题上方小字
+
+- 操作：删除右侧阅读区标题上方发布者、账号与时间一行及对应脚本和样式，保留标题与阅读控件。
+- 修改文件：`tools/a-share-market-dashboard/` 下的 `scripts/build.mjs`、`src/featured-reader.mjs`、`src/styles.css`、`tests/featured-reader.browser.mjs`、构建HTML、README.md、DESIGN.md。
+- 验证：构建通过；本地服务页面已更新；原始资料与左侧来源元数据未变。
+
+
+## 2026-11-23
+
+### UI / 阅读标题与控件同排
+
+- 操作：文章标题左对齐，字号及专注按钮右对齐同排；桌面上下内边距16px，窄屏12px并自动换行。
+- 修改文件：`tools/a-share-market-dashboard/src/styles.css`、`tools/a-share-market-dashboard/tests/featured-reader.browser.mjs`、构建HTML、README.md、DESIGN.md。
+- 验证：重新构建；浏览器验证标题与控件同排及紧凑高度，兼容桌面与手机布局；原文及索引不变。
+
+
+## 2026-11-23
+
+### UI / 手动摘录金句工作区
+
+- 操作：点击文章进入左文右金句布局；正文选区右击加入金句，支持按钮入口、去重、复制、移除与导出，按作者和文章保存在当前浏览器。
+- 修改文件：`tools/a-share-market-dashboard/src/featured-reader.mjs`、`tools/a-share-market-dashboard/src/styles.css`、`tools/a-share-market-dashboard/tests/featured-reader.browser.mjs`、构建HTML、README.md与DESIGN.md。
+- 验证：3项文本渲染单测及Chrome for Testing桌面/手机回归通过，覆盖右键加入、去重、刷新、文章及作者隔离、导出、移除、存储失败。已检查截图，Impeccable布局扫描零发现，本地服务已更新。
+- 说明：不调用AI、不改原文和调度，无新增Wiki页面，索引不变。
