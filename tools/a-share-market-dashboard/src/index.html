@@ -741,21 +741,30 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
       <section class="view" id="featured-digest" data-shell-content="thermometer" aria-labelledby="featured-digest-heading">
         <div class="personal-page">
           <div class="featured-workbench">
-            <header class="featured-page-header">
-            <h2 id="featured-digest-heading">每日跟踪</h2>
-            <nav class="featured-author-tabs" role="tablist" aria-label="跟踪作者">
-              <button id="featured-tab-bbxm" type="button" role="tab" data-featured-author="bbxm" aria-selected="true" aria-controls="featured-author-bbxm">冰冰小美</button>
-              <button id="featured-tab-laomujiang" type="button" role="tab" data-featured-author="laomujiang" aria-selected="false" aria-controls="featured-author-laomujiang" tabindex="-1">老木匠</button>
-            </nav>
-            </header>
-            <nav class="featured-filter-tabs" aria-label="每日跟踪筛选">
-              <button class="is-active" type="button" data-featured-filter="all" aria-pressed="true">全部</button>
-              <button type="button" data-featured-filter="macro" aria-pressed="false">宏观</button>
-              <button type="button" data-featured-filter="market" aria-pressed="false">市场</button>
-              <button type="button" data-featured-filter="industry" aria-pressed="false">产业</button>
-              <button type="button" data-featured-filter="trade" aria-pressed="false">交易</button>
-              <button type="button" data-featured-filter="unclassified" aria-pressed="false">未分类</button>
-            </nav>
+            <div class="featured-overview">
+              <header class="featured-page-header">
+                <div class="featured-heading-area">
+                  <h2 id="featured-digest-heading">每日跟踪</h2>
+                  <nav class="featured-author-tabs" role="tablist" aria-label="跟踪作者">
+                    <button id="featured-tab-bbxm" type="button" role="tab" data-featured-author="bbxm" aria-selected="true" aria-controls="featured-author-bbxm">冰冰小美</button>
+                    <button id="featured-tab-laomujiang" type="button" role="tab" data-featured-author="laomujiang" aria-selected="false" aria-controls="featured-author-laomujiang" tabindex="-1">老木匠</button>
+                  </nav>
+                </div>
+                <div class="featured-sync-tools">
+                  <button type="button" id="refresh-featured-posts">刷新文章</button>
+                  <p class="featured-update-note" id="featured-sync-status" role="status" aria-live="polite">进入页面自动同步本地归档，也可点击“刷新文章”。</p>
+                </div>
+              </header>
+              <section class="featured-month-calendar" data-featured-calendar aria-label="冰冰小美与老木匠共用文章月份日历"></section>
+              <nav class="featured-filter-tabs" aria-label="每日跟踪筛选">
+                <button class="is-active" type="button" data-featured-filter="all" aria-pressed="true">全部</button>
+                <button type="button" data-featured-filter="macro" aria-pressed="false">宏观</button>
+                <button type="button" data-featured-filter="market" aria-pressed="false">市场</button>
+                <button type="button" data-featured-filter="industry" aria-pressed="false">产业</button>
+                <button type="button" data-featured-filter="trade" aria-pressed="false">交易</button>
+                <button type="button" data-featured-filter="unclassified" aria-pressed="false">未分类</button>
+              </nav>
+            </div>
             <!-- BBXM_FEATURED_DIGEST -->
           </div>
         </div>

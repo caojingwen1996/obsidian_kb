@@ -663,3 +663,5 @@
 - 2026-11-20：[[tools/a-share-market-dashboard/docs/dividend-signal-requirements|红利信号需求V1.9]]：侧栏只保留策略下的红利入口，页签切换和旧位置恢复统一归属策略。
 
 - 2026-11-20：[[tools/a-share-market-dashboard/README#QQQ周线MACD零轴上死叉（2026-11-20）|QQQ周线MACD零轴上死叉卖出标记]]：159941周线MACD(6,13,5)，前周正柱、本周DIF下穿DEA且两线均大于0，周收盘确认绿色实心正三角；已保存历史32次，2026-06-26收盘1.609元。
+
+- [[tools/a-share-market-dashboard/README#手动摘录金句|每日跟踪金句存储]]：按文章在本机数据库保存、迁移旧摘录和导出。

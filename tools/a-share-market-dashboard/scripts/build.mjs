@@ -1,10 +1,9 @@
-import { readLaomujiangDigest } from './laomujiang-digest-files.mjs';
+import { scanBbxmDailyDigest, scanLaomujiangDailyDigest, renderFeaturedDigest, markdownTitle, markdownSummary, truncateText, stripFrontmatter, markdownSection, weekdayFromDate, displayDigestDate } from './featured-digest.mjs';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
-import { dirname, join, relative, sep } from 'node:path';
+import { basename, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 import { renderIndexDayChart } from './index-day-chart.mjs';
-import { findBbxmDigestGroups } from './bbxm-digest-files.mjs';
 import { parseCsindexPerformance } from '../src/adapters.mjs';
 import { backtestDate } from '../src/dividend-backtest.mjs';
 import { parseNasdaqEtfHistory } from '../src/app.mjs';
@@ -15,7 +14,7 @@ const sourceDir = join(root, 'src');
 const dataDir = join(root, 'data');
 const marketOverviewDataDir = join(dataDir, '市场总览');
 const outputPath = join(root, 'a-share-market-dashboard.html');
-const moduleOrder = ['chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-reader.mjs', 'app.mjs'];
+const moduleOrder = ['chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-months.mjs', 'reader-quote-store.mjs', 'featured-reader.mjs', 'featured-sync.mjs', 'app.mjs'];
 const automationsDir = join(repoRoot, 'sources', 'automations');
 const topicsDir = join(repoRoot, 'wiki', 'topics');
 const dividendStrategy = JSON.parse(await readFile(join(repoRoot, '.agents', 'skills', 'zzhl-dividend-signal', 'strategy-v2.json'), 'utf8'));
@@ -26,7 +25,6 @@ const dividendIndexHistoryPath = join(automationsDir, '中证红利信号', '中
 const dividendArchivedHistoryPath = join(automationsDir, '中证红利信号', '历史归档', '历史分位来源-2026-10-15', '000922.json');
 const dividendBollingerHistoryPath = join(dataDir, '红利信号', '中证红利布林日线.json');
 const dividendAnnualPerformancePath = join(automationsDir, '中证红利信号', '中证红利年度表现.json');
-const bbxmDailyDigestDir = join(automationsDir, 'BBXM每日汇总');
 const todoDataPath = join(dataDir, '需求清单', 'todo.json');
 const todoDataHref = 'data/需求清单/todo.json';
 const todoQuadrants = [
@@ -135,52 +133,6 @@ function timeFromFilename(filename) {
   return '—';
 }
 
-function displayDigestDate(date) {
-  const match = String(date).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return match ? `${Number(match[2])}月${Number(match[3])}日` : date;
-}
-
-function weekdayFromDate(date) {
-  const timestamp = Date.parse(`${date}T12:00:00+08:00`);
-  if (!Number.isFinite(timestamp)) return '';
-  return new Intl.DateTimeFormat('zh-CN', { weekday: 'short', timeZone: 'Asia/Shanghai' }).format(timestamp);
-}
-
-function truncateText(value, maxLength = 118) {
-  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
-  return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
-}
-
-function stripFrontmatter(markdown) {
-  return String(markdown ?? '').replace(/^---\s*[\s\S]*?\n---\s*/u, '');
-}
-
-function markdownTitle(markdown, fallback) {
-  return markdown.match(/^title:\s*"?([^"\n]+)"?\s*$/mu)?.[1]?.trim()
-    ?? markdown.match(/^#\s+(.+)$/mu)?.[1]?.trim()
-    ?? fallback;
-}
-
-function markdownSummary(markdown) {
-  const frontmatterSummary = markdown.match(/^summary:\s*"?([^"\n]+)"?\s*$/mu)?.[1]?.trim();
-  if (frontmatterSummary) return truncateText(frontmatterSummary, 118);
-  const body = stripFrontmatter(markdown)
-    .replace(/^#\s+.+$/mu, '')
-    .replace(/!\[[^\]]*\]\([^)]+\)/g, '')
-    .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
-    .replace(/\[\[([^\]]+)\]\]/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/[#>*_`|-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return truncateText(body || '主题页暂无可提取摘要。', 118);
-}
-
-function markdownSection(markdown, heading) {
-  const escapedHeading = String(heading).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return String(markdown ?? '').match(new RegExp(`^##\\s+${escapedHeading}\\s+([\\s\\S]*?)(?:\\n##\\s+|\\n$)`, 'mu'))?.[1]?.trim() ?? '';
-}
-
 function topicCategory(title) {
   if (title.startsWith('冰冰小美')) return 'bbxm';
   if (title.startsWith('碧树西风')) return 'bishi';
@@ -195,142 +147,6 @@ function topicCategoryLabel(category) {
     ai: 'AI',
     other: '其他',
   }[category] ?? category;
-}
-
-function normalizeDigestText(value) {
-  return String(value ?? '')
-    .replace(/[]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function frontmatterValue(markdown, label) {
-  return markdown.match(new RegExp(`^${label}：(.+)$`, 'mu'))?.[1].trim() ?? '';
-}
-
-function metadataValue(markdown, label) {
-  return markdown.match(new RegExp(`^(?:-\\s*)?${label}：(.+)$`, 'mu'))?.[1].trim() ?? '';
-}
-
-function digestTitleFromFilename(filename) {
-  return filename
-    .replace(/\.md$/i, '')
-    .replace(/^\d{6}_/, '')
-    .replace(/_\d{6,}$/, '')
-    .replace(/_/g, ' ');
-}
-
-function digestBody(markdown) {
-  return markdown.split(/^正文：$/mu).at(1)
-    ?? markdown.split(/^## 原文内容\s*$/mu).at(1)
-    ?? markdown;
-}
-
-function digestExcerpt(markdown, fallbackTitle) {
-  const body = digestBody(markdown);
-  const cleaned = normalizeDigestText(body)
-    .replace(/^首页 下载App 发帖.*?冰冰小美\s*/u, '')
-    .replace(/风险提示：用户发表的所有文章[\s\S]*$/u, '')
-    .replace(fallbackTitle, '')
-    .trim();
-  return truncateText(cleaned || fallbackTitle, 132);
-}
-
-function digestOriginalText(markdown, fallbackTitle) {
-  const cleanedLines = digestBody(markdown)
-    .replace(/[]/g, '')
-    .replace(/风险提示：用户发表的所有文章[\s\S]*$/u, '')
-    .replace(/\r\n/g, '\n')
-    .split('\n')
-    .map(line => line.trim())
-    .filter(Boolean);
-  const cleaned = cleanedLines.join('\n').replace(fallbackTitle, '').trim();
-  return cleaned || fallbackTitle;
-}
-
-const digestFilterLabels = {
-  macro: '宏观',
-  market: '市场',
-  industry: '产业',
-  trade: '交易',
-  unclassified: '未分类',
-};
-
-const digestFilterAliases = new Map([
-  ['宏观', 'macro'],
-  ['市场', 'market'],
-  ['行业', 'industry'],
-  ['产业', 'industry'],
-  ['交易', 'trade'],
-]);
-
-function digestFiltersFromPost(markdown) {
-  const rawTags = metadataValue(markdown, '标签');
-  const filters = new Set(
-    rawTags
-      .replace(/[。；;]/g, ' ')
-      .split(/[,\s，、]+/u)
-      .map(tag => digestFilterAliases.get(tag.trim()))
-      .filter(Boolean)
-  );
-  if (!filters.size) filters.add('market');
-  return [...filters];
-}
-
-async function scanBbxmDailyDigest() {
-  const dateEntries = await findBbxmDigestGroups(bbxmDailyDigestDir);
-  const dayGroups = [];
-  for (const dateEntry of dateEntries) {
-    const entries = [];
-    for (const file of dateEntry.files) {
-      const markdown = await readFile(file.path, 'utf8');
-      const title = frontmatterValue(markdown, '标题') || digestTitleFromFilename(file.name);
-      const filenameTime = file.name.replace(/^(\d{2})(\d{2})\d{2}_.*/, '$1:$2');
-      const publishedAt = frontmatterValue(markdown, '发布时间') || `${dateEntry.date} ${filenameTime}`;
-      const sourceUrl = frontmatterValue(markdown, '原始链接');
-      entries.push({
-        date: dateEntry.date,
-        time: publishedAt.match(/\d{2}:\d{2}/)?.[0] ?? timeFromFilename(file.name),
-        title: truncateText(title, 78),
-        excerpt: digestExcerpt(markdown, title),
-        originalTextEncoded: Buffer.from(digestOriginalText(markdown, title), 'utf8').toString('base64'),
-        sourceUrl,
-        href: `../../${relative(repoRoot, file.path).split(sep).join('/')}`,
-        filters: digestFiltersFromPost(markdown),
-      });
-    }
-    const summaryPath = dateEntry.summaryPath;
-    const summary = summaryPath ? await readFile(summaryPath, 'utf8') : '';
-    const summaryHeadline = markdownSection(summary, '总观点');
-    const summaryAnalysis = markdownSection(summary, '解析今天文章的观点');
-    dayGroups.push({
-      date: dateEntry.date,
-      weekday: weekdayFromDate(dateEntry.date),
-      entries: entries.sort((left, right) => right.time.localeCompare(left.time)),
-      summary: truncateText(summaryHeadline, 138),
-      summaryDetail: truncateText(summaryHeadline, 360),
-      summaryAnalysis: truncateText(summaryAnalysis, 360),
-      summaryHref: summary ? obsidianOpenPathHref(summaryPath) : '',
-    });
-  }
-  return dayGroups
-    .sort((left, right) => right.date.localeCompare(left.date))
-    .filter(group => group.entries.length || group.summary)
-    .slice(0, 10);
-}
-
-async function scanLaomujiangDailyDigest(){
-  const posts=await readLaomujiangDigest(join(automationsDir,'老木匠每日汇总'));
-  const groups=new Map();
-  for(const post of posts){
-    if(!groups.has(post.date))groups.set(post.date,{date:post.date,weekday:weekdayFromDate(post.date),entries:[],summary:''});
-    const filters=[...new Set(post.tags.split(/[,\s，、]+/u).map(t=>digestFilterAliases.get(t)).filter(Boolean))];
-    groups.get(post.date).entries.push({date:post.date,time:post.time,title:truncateText(post.title,78),
-      excerpt:truncateText(normalizeDigestText(post.body),132),originalTextEncoded:Buffer.from(post.body,'utf8').toString('base64'),
-      sourceUrl:post.sourceUrl,href:`../../${relative(repoRoot,post.path).split(sep).join('/')}`,filters:filters.length?filters:['unclassified'],
-      meta:post.publisher?`老木匠相关整理 · 发布者：${post.publisher}`:'老木匠 · 本地归档',provenance:post.provenance});
-  }
-  return [...groups.values()].slice(0,10);
 }
 
 async function scanTopicPages() {
@@ -356,85 +172,6 @@ async function scanTopicPages() {
     topicCategoryLabel(left.category).localeCompare(topicCategoryLabel(right.category), 'zh-CN')
     || left.title.localeCompare(right.title, 'zh-CN')
   );
-}
-
-function renderFeaturedDigest(groups, author = {id:'bbxm',name:'冰冰小美',directory:'BBXM每日汇总'}) {
-  if (!groups.length) {
-    return `            <p class="personal-empty">未找到${escapeHtml(author.name)}每日汇总。来源目录：sources/automations/${escapeHtml(author.directory)}</p>`;
-  }
-  const allEntries = groups.flatMap(group => group.entries.map(entry => ({ ...entry, groupDate: group.date })));
-  const hotItems = allEntries.slice(0, 5).map((entry, index) =>
-    `                <li class="featured-hot-item" data-featured-id="${escapeHtml(entry.href)}" data-featured-filters="${escapeHtml(entry.filters.join(','))}">
-                  <span>${index + 1}</span>
-                  <a href="${escapeHtml(entry.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.title)}</a>
-                </li>`
-  ).join('\n');
-  const latestGroup = groups[0];
-  const hotBlock = `            <section class="featured-hot panel" aria-label="当前热点">
-              <h3>当前热点</h3>
-              ${hotItems ? `<ol>\n${hotItems}\n              </ol>` : `<p>${escapeHtml(latestGroup.summary || '最新日期暂无目标日期原帖。')}</p>`}
-            </section>`;
-  const dayBlocks = groups.map(group => {
-    const summaryCard = group.summaryHref && (group.summaryDetail || group.summaryAnalysis)
-      ? `                <article class="featured-card featured-summary-card" data-featured-id="${escapeHtml(group.summaryHref)}" data-featured-filters="macro,market,industry,trade">
-                  <span class="featured-time">汇总</span><span class="featured-dot"></span>
-                  <div class="featured-card-inner">
-                    <div class="featured-meta"><span>summary.md · 自动化摘要</span><b>汇总</b></div>
-                    <h3><a href="${escapeHtml(group.summaryHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayDigestDate(group.date))} 当日汇总</a></h3>
-                    ${group.summaryDetail ? `<p><strong>总观点：</strong>${escapeHtml(group.summaryDetail)}</p>` : ''}
-                    ${group.summaryAnalysis ? `<p><strong>解析：</strong>${escapeHtml(group.summaryAnalysis)}</p>` : ''}
-                    <div class="featured-tags">#宏观 #市场 #产业 #交易</div>
-                    <div class="featured-actions">
-                      <a class="featured-source" href="${escapeHtml(group.summaryHref)}" target="_blank" rel="noopener noreferrer">打开 summary.md</a>
-                    </div>
-                  </div>
-                </article>`
-      : '';
-    const cards = group.entries.map(entry =>
-      `                <article class="featured-card" data-featured-provenance="${escapeHtml(entry.provenance || "")}" data-featured-id="${escapeHtml(entry.href)}" data-featured-filters="${escapeHtml(entry.filters.join(','))}">
-                  <span class="featured-time">${escapeHtml(entry.time)}</span><span class="featured-dot"></span>
-                  <div class="featured-card-inner">
-                    <div class="featured-meta"><span>${escapeHtml(entry.meta || "冰冰小美 · 雪球")}</span><b>精选</b></div>
-                    <h3><a href="${escapeHtml(entry.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(entry.title)}</a></h3>
-                    <p>${escapeHtml(entry.excerpt)}</p>
-                    <div class="featured-tags">${entry.filters.map(filter => `#${escapeHtml(digestFilterLabels[filter] ?? filter)}`).join(' ')}</div>
-                    <div class="featured-actions">
-                      ${entry.sourceUrl ? `<a class="featured-source" href="${escapeHtml(entry.sourceUrl)}" target="_blank" rel="noopener noreferrer">${author.id==='bbxm'?'打开雪球原帖':'打开来源链接'}</a>` : ''}
-                      <button class="featured-original-toggle" type="button" aria-pressed="false" aria-controls="featured-reader-${author.id}">阅读原文</button>
-                      ${author.id==='bbxm'?'<button class="featured-delete" type="button">删除</button>':`<a class="featured-source" href="${escapeHtml(entry.href)}" target="_blank" rel="noopener noreferrer">打开归档</a>`}
-                    </div>
-                    <div class="featured-original" data-featured-original="${escapeHtml(entry.originalTextEncoded)}" hidden>
-                      <pre></pre>
-                    </div>
-                  </div>
-                </article>`
-    ).join('\n');
-    const summary = group.summary && !group.entries.length && !summaryCard
-      ? `              <article class="featured-card is-summary" data-featured-filters="market">
-                <span class="featured-time">—</span><span class="featured-dot"></span>
-                <div class="featured-card-inner">
-                  <div class="featured-meta"><span>自动化摘要</span><b>汇总</b></div>
-                  <h3><a href="${escapeHtml(group.summaryHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(displayDigestDate(group.date))} 无目标日期原帖</a></h3>
-                  <p>${escapeHtml(group.summary)}</p>
-                  <div class="featured-tags">#市场 #自动化边界</div>
-                </div>
-              </article>`
-      : '';
-    return `            <details class="featured-day">
-              <summary class="featured-date-row"><strong>${escapeHtml(displayDigestDate(group.date))}</strong><span>${escapeHtml(group.weekday)} · ${group.entries.length} 条</span></summary>
-              <div class="featured-timeline">
-                <div class="featured-feed">
-${summaryCard}
-${cards || summary}
-                </div>
-              </div>
-            </details>`;
-  }).join('\n');
-  return `<div class="featured-split"><div class="featured-list" aria-label="文章列表">${hotBlock}
-            <div class="featured-source-note">来源目录：sources/automations/${escapeHtml(author.directory)}</div>
-${dayBlocks}
-            <p class="featured-empty-results" hidden>没有匹配的精选条目。</p></div>
-            <section class="featured-reader" id="featured-reader-${author.id}" aria-label="原文阅读区"><header><h3 tabindex="-1">原文阅读</h3><div class="featured-reader-toolbar"><div class="featured-reader-controls" aria-label="阅读设置"><button type="button" data-reader-size="-1" aria-label="缩小正文字号">小</button><button type="button" data-reader-size="1" aria-label="放大正文字号">大</button><button type="button" data-reader-focus aria-pressed="false">专注阅读</button></div></div></header><div class="featured-reader-body" tabindex="0" aria-label="原文正文">选择左侧文章阅读原文。</div></section></div>`;
 }
 
 function renderTopicFilterTabs(topics) {
@@ -1149,8 +886,8 @@ const nasdaqEtfSnapshot = nasdaqEtfHistory ? parseNasdaqEtfHistory(nasdaqEtfHist
 const industries = await Promise.all(industryDefinitions.map(scanIndustryReports));
 const indexDayStatistics = await readFile(join(repoRoot, 'sources', 'assets', '2026-09-11-index-day-distribution', 'yearly.csv'), 'utf8');
 const nasdaqDayStatistics = await readOptionalSnapshot('nasdaq-day-statistics.csv');
-const bbxmDailyDigest = await scanBbxmDailyDigest();
-const laomujiangDailyDigest = await scanLaomujiangDailyDigest();
+const bbxmDailyDigest = await scanBbxmDailyDigest(repoRoot);
+const laomujiangDailyDigest = await scanLaomujiangDailyDigest(repoRoot);
 const topicPages = await scanTopicPages();
 const changelog = validateChangelog(JSON.parse(changelogSource));
 const eventCalendar = validateEventCalendar(JSON.parse(eventCalendarSource));

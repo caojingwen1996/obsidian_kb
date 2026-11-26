@@ -3398,3 +3398,27 @@
 - 修改文件：`tools/a-share-market-dashboard/src/featured-reader.mjs`、`tools/a-share-market-dashboard/src/styles.css`、`tools/a-share-market-dashboard/tests/featured-reader.browser.mjs`、构建HTML、README.md与DESIGN.md。
 - 验证：3项文本渲染单测及Chrome for Testing桌面/手机回归通过，覆盖右键加入、去重、刷新、文章及作者隔离、导出、移除、存储失败。已检查截图，Impeccable布局扫描零发现，本地服务已更新。
 - 说明：不调用AI、不改原文和调度，无新增Wiki页面，索引不变。
+
+## 2026-11-26
+
+### 每日跟踪排版
+
+- 依据用户截图调整每日跟踪页。日期行显示当前分类内首篇单篇标题，仅有汇总时显示汇总标题；桌面三列对齐，手机标题独占第二行。刷新入口与同步状态相邻，月份日历保留全年选择。
+- 修改看板 src/index.html、src/styles.css、src/app.mjs、scripts/featured-digest.mjs、tests/featured-months.browser.mjs，重新生成 a-share-market-dashboard.html，更新原有索引条目。
+- 构建通过。独立 Chrome for Testing 通过月份及分类筛选、阅读返回、同步与重试三组浏览器测试；老木匠实际归档离线预览在 1680px 和 390px 宽度无页面横向溢出。
+
+## 2026-11-26
+
+### 每日跟踪页头排版调整
+
+- 根据页头反馈调整看板 src/index.html、src/styles.css。作者切换与标题同组，刷新和状态并列，月份日历通栏，分类栏邻接日期列表。
+- 更新 tests/featured-reader.browser.mjs 的布局断言、重新构建 a-share-market-dashboard.html 并修订索引中的日历位置。
+- 独立 Chrome for Testing 通过月份、阅读器、动态同步三组浏览器测试。1680px 与 390px 的老木匠离线页头截图分别核对十二列和六列布局；Impeccable 布局专项扫描无报告项。
+
+## 2026-11-26
+
+### 每日跟踪金句 SQLite 存储
+
+- 新增看板 scripts/reader_quotes.py、src/reader-quote-store.mjs、tests/test_reader_quotes.py。更新 scripts/local_proxy.py、src/featured-reader.mjs、scripts/build.mjs、tests/featured-sync.browser.mjs、README.md、DESIGN.md、生成的看板 HTML 及根索引。
+- 文章按作者与归档键唯一，金句通过外键关联文章。在线旧浏览器数据在打开对应作者文章时事务导入，保留原记录，旧 UUID 登记避免重复导入已移除的金句。直接打开 HTML 继续支持离线摘录与导出。
+- 四项数据库测试、在线和离线阅读器回归通过。核对并发写入、导入回滚、重复迁移、删除隔离、第二个浏览器上下文读取与 Markdown 导出。正式服务已重启并通过只读验证。通用代理回归 62 项中 61 项通过，旧白名单测试所需的东材科技 2026-08-06 监控文件缺失，返回 404。

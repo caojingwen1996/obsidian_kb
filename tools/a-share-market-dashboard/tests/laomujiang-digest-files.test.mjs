@@ -36,3 +36,25 @@ test('reads both archive formats, preserves source attribution, omits duplicates
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('reads capture-only dynamic metadata and articles without a date in the filename', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'laomujiang-capture-'));
+  try {
+    await writeFile(join(dir, '铜和铝.md'), '# 铜和铝\n\n## 来源信息\n\n- 实际发布者：买股票的老木匠（3546781568731724）\n- 动态发布时间：2026-11-22T18:53:53+08:00\n- 动态链接：https://www.bilibili.com/opus/copper\n- 来源性质：账号本人发布的文字动态\n\n## 原文内容\n\n铜和铝的完整正文。', 'utf8');
+    await writeFile(join(dir, '2026-11-22 老木匠直播.md'), '# 扮演一个赢家\n\n- 实际发布者：牛牛牛233333（22450804）\n- 动态发布时间：2026-11-22T22:29:38+08:00\n- 动态链接：https://www.bilibili.com/opus/winner\n- 文章链接：https://www.bilibili.com/read/cv54034198\n- 来源性质：第三方转录／整理\n\n## 原文内容\n\n直播整理全文。', 'utf8');
+    await writeFile(join(dir, '未注明日期.md'), '# 不应进入列表\n\n## 原文内容\n无日期正文。', 'utf8');
+    const posts = await readLaomujiangDigest(dir);
+    assert.equal(posts.length, 2);
+    assert.deepEqual(posts.map(p => [p.title, p.date, p.time]), [
+      ['扮演一个赢家', '2026-11-22', '22:29'],
+      ['铜和铝', '2026-11-22', '18:53'],
+    ]);
+    assert.equal(posts[0].publisher, '牛牛牛233333（22450804）');
+    assert.equal(posts[0].sourceUrl, 'https://www.bilibili.com/opus/winner');
+    assert.equal(posts[0].provenance, '第三方转录／整理');
+    assert.equal(posts[1].publisher, '买股票的老木匠（3546781568731724）');
+    assert.equal(posts[1].body, '铜和铝的完整正文。');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

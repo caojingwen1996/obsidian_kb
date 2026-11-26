@@ -44,3 +44,25 @@ test('BBXM missing source directory returns no groups', async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+
+test('BBXM discovers historical numbered and date-title files and excludes task copies', async () => {
+ const root = await mkdtemp(join(tmpdir(), 'bbxm-history-'));
+ try {
+  const files = {
+   '2024/03/077_2024-03-20_历史文章.md': '标题：历史文章\n发布时间：2024-03-20 11:51\n正文：\n内容',
+   '2025/03/2025-03-14《历史原文》.md': '原文内容',
+   '2025/07/2025-07-30 A股指数.md': '原文内容',
+   '2025/02/旧文章.md': '发布日期：2025-02-07\n正文：\n内容',
+   '_task/failed/2024-03-20_123456_副本.md': '不应读取',
+   '2025/03/009_2025-03-12_文章_解读.md': '不应读取',
+  };
+  for(const [name,text] of Object.entries(files)) {
+   await mkdir(dirname(join(root,name)),{recursive:true});
+   await writeFile(join(root,name),text,'utf8');
+  }
+  const groups=await findBbxmDigestGroups(root);
+  assert.deepEqual(groups.map(group=>group.date).sort(),['2024-03-20','2025-02-07','2025-03-14','2025-07-30']);
+  assert.equal(groups.reduce((n,group)=>n+group.files.length,0),4);
+ } finally { await rm(root,{recursive:true,force:true}); }
+});

@@ -1,3 +1,5 @@
+import { initFeaturedMonths } from './featured-months.mjs';
+import { initFeaturedSync } from './featured-sync.mjs';
 import { chartReadoutAttributes, initChartReadouts } from './chart-readout.mjs';
 import { calculateDividendPriceRsi, renderDividendPriceRsiChart, initDividendPriceRsiCharts } from './dividend-price-rsi.mjs';
 import { initFeaturedReader } from './featured-reader.mjs';
@@ -5418,25 +5420,52 @@ function startApp() {
     if (empty) empty.hidden = visibleCount > 0;
   };
 
+  const indexFeaturedDays = panel => [...panel.querySelectorAll('[data-featured-date]')].map(day => ({
+    node: day, month: day.dataset.featuredDate.slice(0, 7),
+    preview: day.querySelector('.featured-day-preview'),
+    cards: [...day.querySelectorAll('[data-featured-filters]')].map(node => ({
+      node, id: node.dataset.featuredId,
+      title: node.querySelector('h3')?.textContent.trim() ?? '',
+      filters: new Set((node.dataset.featuredFilters ?? '').split(',').map(value => value.trim())),
+    })),
+  }));
   const featuredReaders = [...document.querySelectorAll('[data-featured-author-panel]')]
-    .map(panel => ({ panel, reader: initFeaturedReader(panel) }));
+    .map(panel => ({panel, reader:initFeaturedReader(panel), days:indexFeaturedDays(panel)}));
   const applyFeaturedFilter = () => {
     const activeFilter = document.querySelector('.featured-filter-tabs button.is-active')?.dataset.featuredFilter ?? 'all';
-    document.querySelectorAll('[data-featured-filters]').forEach(item => {
-      const filters = (item.dataset.featuredFilters ?? '').split(',').map(value => value.trim()).filter(Boolean);
-      const deleted = featuredDeletedIds.has(item.dataset.featuredId ?? '');
-      const visible = !deleted && (activeFilter === 'all' || filters.includes(activeFilter));
-      item.hidden = !visible;
-    });
-    document.querySelectorAll('.featured-day').forEach(day => {
-      day.hidden = day.querySelectorAll('.featured-card:not([hidden])').length === 0;
-    });
-    for (const { panel, reader } of featuredReaders) {
+    for (const { panel, reader, days } of featuredReaders) {
+      let visibleCount = 0;
+      for (const day of days) {
+        const inMonth = !panel.dataset.featuredMonth || day.month === panel.dataset.featuredMonth;
+        let dayCount = 0;
+        let firstTitle = '';
+        let firstArticleTitle = '';
+        for (const { node, id, filters, title } of day.cards) {
+          const visible = node.isConnected && !featuredDeletedIds.has(id) && inMonth && (activeFilter === 'all' || filters.has(activeFilter));
+          if (node.hidden === visible) node.hidden = !visible;
+          if (visible) {
+            dayCount++;
+            firstTitle ||= title;
+            if (!node.classList.contains('featured-summary-card')) firstArticleTitle ||= title;
+          }
+        }
+        const previewTitle = firstArticleTitle || firstTitle;
+        if (day.preview && day.preview.textContent !== previewTitle) day.preview.textContent = previewTitle;
+        if (day.node.hidden === (dayCount > 0)) day.node.hidden = !dayCount;
+        visibleCount += dayCount;
+      }
       const empty = panel.querySelector('.featured-empty-results');
-      if (empty) empty.hidden = !!panel.querySelector('.featured-card:not([hidden])');
+      if (empty) {
+        if (empty.hidden !== !!visibleCount) empty.hidden = !!visibleCount;
+        if (empty.textContent !== '该月在当前分类下没有文章。') empty.textContent = '该月在当前分类下没有文章。';
+      }
       reader.sync();
     }
   };
+
+  const featuredCalendar = initFeaturedMonths(document.getElementById('featured-digest'), applyFeaturedFilter);
+  const featuredSync = initFeaturedSync({root:document.getElementById('featured-digest'), readers:featuredReaders,
+    calendar:featuredCalendar, applyFilter:applyFeaturedFilter, indexDays:indexFeaturedDays});
 
   const setTodoItemBusy = (card, busy) => {
     card?.classList.toggle('is-busy', busy);
@@ -5974,6 +6003,7 @@ function startApp() {
     if (['dividend-signal-view', 'dividend-history-view', 'dividend-task-monitor-view'].includes(viewId)) refreshDividendTaskMonitor();
     if (viewId === 'risk-monitor') { refreshRiskMarginChart(); refreshWindRiskIndicators(); }
     if (viewId === 'indicator-signals-view') void etfRsiController.load();
+    if (viewId === 'featured-digest') void featuredSync.load();
     if (viewId === 'liquidity-view') void liquidityController.load();
     if (viewId === 'nasdaq-grid-view' && !startingUp) loadNasdaqEtf();
     if (viewId === 'review-diary-view' && !reviewDiariesLoaded) refreshReviewDiaries();
@@ -6063,6 +6093,7 @@ function startApp() {
     featuredReaders.forEach(({ panel }) => {
       panel.hidden = panel.dataset.featuredAuthorPanel !== tab.dataset.featuredAuthor;
     });
+    featuredCalendar?.refresh?.();
     applyFeaturedFilter();
   }
   authorTabs.forEach((tab, index) => {
@@ -6076,8 +6107,8 @@ function startApp() {
       authorTabs[next].focus();
     });
   });
-  document.querySelectorAll('.featured-filter-tabs button').forEach(button => button.addEventListener('click', event => {
-    document.querySelectorAll('.featured-filter-tabs button').forEach(item => {
+  document.querySelectorAll('.featured-filter-tabs [data-featured-filter]').forEach(button => button.addEventListener('click', event => {
+    document.querySelectorAll('.featured-filter-tabs [data-featured-filter]').forEach(item => {
       const active = item === event.currentTarget;
       item.classList.toggle('is-active', active);
       item.setAttribute('aria-pressed', String(active));
@@ -6085,8 +6116,10 @@ function startApp() {
     applyFeaturedFilter();
   }));
   applyFeaturedFilter();
-  document.querySelectorAll('.featured-delete').forEach(button => button.addEventListener('click', event => {
-    const card = event.currentTarget.closest('.featured-card');
+  document.getElementById('featured-digest').addEventListener('click', event => {
+    const deleteButton = event.target.closest('.featured-delete');
+    if (!deleteButton) return;
+    const card = deleteButton.closest('.featured-card');
     const featuredId = card?.dataset.featuredId;
     const title = card?.querySelector('h3')?.textContent?.trim() ?? '这条记录';
     if (!featuredId) return;
@@ -6095,7 +6128,6 @@ function startApp() {
       globalThis.alert('删除原始 Markdown 需要通过“启动面板.cmd”打开面板。');
       return;
     }
-    const deleteButton = event.currentTarget;
     deleteButton.disabled = true;
     deleteButton.textContent = '删除中...';
     fetch('/api/featured-post', {
@@ -6112,7 +6144,7 @@ function startApp() {
       deleteButton.disabled = false;
       deleteButton.textContent = '删除';
     });
-  }));
+  });
   const todoMatrix = document.getElementById('todo-matrix');
   const todoCreateForm = document.getElementById('todo-create-form');
   document.getElementById('todo-create-open')?.addEventListener('click', () => setTodoCreateFormOpen(true));

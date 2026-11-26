@@ -958,33 +958,35 @@ test('featured digest replaces book list and reads BBXM daily summaries', () => 
   assert.match(readFileSync(new URL('../scripts/local_proxy.py', import.meta.url), 'utf8'), /fetch_usd_jpy/);
   assert.match(source, /BBXM_FEATURED_DIGEST/);
   assert.doesNotMatch(source, /READING LIST|书单入口|book-list/);
-  assert.match(buildSource, /BBXM每日汇总/);
-  assert.match(buildSource, /scanBbxmDailyDigest/);
-  assert.match(buildSource, /metadataValue\(markdown, '标签'\)/);
-  assert.match(buildSource, /digestFiltersFromPost\(markdown\)/);
-  assert.match(buildSource, /findBbxmDigestGroups\(bbxmDailyDigestDir\)/);
-  assert.match(buildSource, /markdownSection\(summary, '总观点'\)/);
-  assert.match(buildSource, /markdownSection\(summary, '解析今天文章的观点'\)/);
-  assert.match(buildSource, /obsidianOpenPathHref\(summaryPath\)/);
-  assert.match(buildSource, /featured-summary-card/);
+  const digestSource = readFileSync(new URL('../scripts/featured-digest.mjs', import.meta.url), 'utf8');
+  assert.match(digestSource, /BBXM每日汇总/);
+  assert.match(digestSource, /scanBbxmDailyDigest/);
+  assert.match(digestSource, /metadataValue\(markdown, '标签'\)/);
+  assert.match(digestSource, /digestFiltersFromPost\(markdown\)/);
+  assert.match(digestSource, /findBbxmDigestGroups\(bbxmDailyDigestDir\)/);
+  assert.match(digestSource, /markdownSection\(summary, '总观点'\)/);
+  assert.match(digestSource, /markdownSection\(summary, '解析今天文章的观点'\)/);
+  assert.match(digestSource, /obsidianOpenPathHref\(summaryPath\)/);
+  assert.match(digestSource, /featured-summary-card/);
   assert.match(styles, /featured-summary-card/);
-  assert.match(buildSource, /digestOriginalText\(markdown, title\)/);
-  assert.match(buildSource, /originalTextEncoded/);
-  assert.match(buildSource, /featured-original-toggle/);
-  assert.match(buildSource, /featured-delete/);
-  assert.match(buildSource, /data-featured-id/);
-  assert.doesNotMatch(buildSource, /digestFilters\(text\)/);
+  assert.match(digestSource, /digestOriginalText\(markdown, title\)/);
+  assert.match(digestSource, /originalTextEncoded/);
+  assert.match(digestSource, /featured-original-toggle/);
+  assert.match(digestSource, /featured-delete/);
+  assert.match(digestSource, /data-featured-id/);
+  assert.doesNotMatch(digestSource, /digestFilters\(text\)/);
   assert.match(appSource, /applyFeaturedFilter/);
-  assert.match(appSource, /featured-original-toggle/);
+  assert.match(appSource, /initFeaturedReader/);
   assert.match(appSource, /featured-delete/);
   assert.match(appSource, /FEATURED_DELETED_STORAGE_KEY/);
   assert.match(appSource, /confirm\(`确认删除/);
   assert.match(appSource, /\/api\/featured-post/);
   assert.match(appSource, /method: 'DELETE'/);
   assert.match(appSource, /删除原始 Markdown/);
-  assert.match(appSource, /decodeFeaturedOriginal/);
-  assert.match(appSource, /TextDecoder/);
-  assert.match(appSource, /收起原文/);
+  const readerSource = readFileSync(new URL('../src/featured-reader.mjs', import.meta.url), 'utf8');
+  assert.match(readerSource, /TextDecoder/);
+  assert.match(appSource, /initFeaturedSync/);
+  assert.match(source, /refresh-featured-posts/);
   assert.match(appSource, /setShell\('thermometer', 'featured-digest'\)/);
   assert.match(appSource, /setShell\('thermometer', 'risk-monitor'\)/);
   assert.match(appSource, /refreshRiskMarginChart/);
@@ -992,18 +994,16 @@ test('featured digest replaces book list and reads BBXM daily summaries', () => 
   assert.match(appSource, /风险等级计算暂未接入/);
   for (const marker of [
     '每日跟踪',
-    '当前热点',
-    '来源目录：sources/automations/BBXM每日汇总',
+    'data-featured-calendar',
     '打开雪球原帖',
-    '打开 summary.md',
+    '在 Obsidian 打开',
     '当日汇总',
-    '显示原文',
+    '阅读原文',
     '删除',
     'featured-original',
     'featured-summary-card',
     'featured-filter-tabs',
     'featured-card',
-    'data-featured-filters="macro,market,industry,trade"',
     'data-featured-filter="macro"',
   ]) {
     assert.match(html, new RegExp(marker));

@@ -14,6 +14,7 @@ import plistlib
 from pathlib import Path
 import re
 import shutil
+import sqlite3
 import signal
 import subprocess
 import sys
@@ -27,6 +28,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 try:
+    from . import reader_quotes
     from .etf_rsi_data import etf_rsi_history
     from .akshare_dividend_history import AKShareDividendHistory
     from .lixinger_data import get_nasdaq_valuation
@@ -37,6 +39,7 @@ try:
     from .dividend_recalculation import iso_date, number, save_and_recalculate
     from .dividend_metrics import DividendMetrics
 except ImportError:
+    import reader_quotes
     from etf_rsi_data import etf_rsi_history
     from akshare_dividend_history import AKShareDividendHistory
     from lixinger_data import get_nasdaq_valuation
@@ -2563,6 +2566,16 @@ def read_dividend_view_data(vault_root):
     return {"schemaVersion": 1, "payload": payload, "yieldHistory": history, "indexHistory": data["indexPoints"], "indexHistoryMeta": data["indexHistoryMeta"]}
 
 
+def read_featured_posts(vault_root):
+    script = Path(__file__).resolve().parent / 'read-featured-posts.mjs'
+    result = subprocess.run([resolve_node_executable(), str(script), str(Path(vault_root).resolve())],
+                            check=True, capture_output=True, timeout=20, encoding='utf-8')
+    payload = json.loads(result.stdout)
+    if payload.get('schemaVersion') != 1 or [item.get('id') for item in payload.get('authors', [])] != ['bbxm', 'laomujiang']:
+        raise ValueError('invalid_featured_snapshot')
+    return payload
+
+
 def read_dividend_task_monitor(vault_root):
     # Share validation with the daily runner; reading this endpoint never starts a task.
     dividend_strategy_store()
@@ -2713,6 +2726,35 @@ def create_server(
                 write_proxy_log("BROWSER_PAGE_REQUESTED", path=urlparse(self.path).path,
                                 launch=launch_token, result="dashboard-served")
                 self.server.browser_page_requested.set()
+
+        def handle_reader_quotes(self, parsed):
+            port = self.server.server_address[1]
+            allowed_hosts = {f'127.0.0.1:{port}', f'localhost:{port}'}
+            origin = self.headers.get('Origin')
+            if self.headers.get('Host') not in allowed_hosts or (origin and origin not in {'http://' + h for h in allowed_hosts}):
+                return self.send_json(403, {'error': '请从本地看板访问金句'})
+            try:
+                params = parse_qs(parsed.query, keep_blank_values=True)
+                if set(params) != {'author', 'article'} or any(len(items) != 1 or not items[0] for items in params.values()):
+                    raise ValueError('请指定作者和文章')
+                operation, payload = 'list', None
+                if self.command != 'GET':
+                    length = int(self.headers.get('Content-Length', '0'))
+                    if self.headers.get_content_type() != 'application/json' or not 0 < length <= 32 * 1024 * 1024:
+                        raise ValueError('金句请求格式或大小无效')
+                    payload = json.loads(self.rfile.read(length).decode('utf-8'))
+                    operation = 'remove' if self.command == 'DELETE' else ('import' if parsed.path.endswith('/import') else 'add')
+                    if operation == 'add' and (not isinstance(payload, dict) or payload.get('articleId') != params['article'][0]):
+                        raise ValueError('所属文章不匹配')
+                result = reader_quotes.query(artifact.parent / '.local' / 'reader-quotes.sqlite3',
+                                             params['author'][0], operation, payload, params['article'][0])
+                return self.send_json(200, result)
+            except (ValueError, UnicodeError):
+                return self.send_json(400, {'error': '金句或请求格式无效，请检查原始记录'})
+            except sqlite3.IntegrityError:
+                return self.send_json(409, {'error': '金句记录冲突，本次写入已撤销'})
+            except (RuntimeError, OSError, sqlite3.Error):
+                return self.send_json(503, {'error': '本地金句数据库暂时不可用，请重试'})
 
         def send_dividend_strategy(self):
             try:
@@ -2937,6 +2979,15 @@ def create_server(
 
         def do_GET(self):
             parsed = urlparse(self.path)
+            if parsed.path == '/api/reader-quotes':
+                return self.handle_reader_quotes(parsed)
+            if parsed.path == '/api/featured-posts':
+                if parsed.query:
+                    return self.send_json(400, {'error': '只支持读取固定文章目录'})
+                try:
+                    return self.send_json(200, read_featured_posts(vault_root))
+                except Exception:
+                    return self.send_json(503, {'error': '本地文章读取失败，请稍后重试'})
             if parsed.path == "/api/etf-rsi-history":
                 query = parse_qs(parsed.query, keep_blank_values=True)
                 if set(query) != {"code"} or len(query["code"]) != 1 or query["code"][0] not in {"159915", "510500"}:
@@ -3137,6 +3188,8 @@ def create_server(
 
         def do_POST(self):
             parsed = urlparse(self.path)
+            if parsed.path in ('/api/reader-quotes', '/api/reader-quotes/import'):
+                return self.handle_reader_quotes(parsed)
             if parsed.path == '/api/dividend-metrics/refresh':
                 origin = self.headers.get('Origin', '')
                 port = self.server.server_address[1]
@@ -3199,6 +3252,8 @@ def create_server(
 
         def do_DELETE(self):
             parsed = urlparse(self.path)
+            if parsed.path == '/api/reader-quotes':
+                return self.handle_reader_quotes(parsed)
             if parsed.path == "/api/featured-post":
                 return self.delete_featured_post()
             if parsed.path == "/api/todo-item":

@@ -1,12 +1,44 @@
+import { createReaderQuoteStore } from './reader-quote-store.mjs';
+
 const readerEscape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+// Convert archived HTML to reader text; never insert source HTML into the DOM.
+export function normalizeReaderSource(value, { links = true } = {}) {
+  const decode = text => text.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (entity, name) => {
+    if (name[0] !== '#') return ({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '})[name.toLowerCase()];
+    const point = name[1].toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+    return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff) ? String.fromCodePoint(point) : entity;
+  });
+  const attribute = (tag, name) => {
+    const match = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'));
+    return decode(match ? match[1] ?? match[2] ?? match[3] : '');
+  };
+  const clean = text => decode(text
+    .replace(/<(script|style|iframe)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi, (_, attributes, label) => {
+      const title = label.replace(/<[^>]*>/g, '');
+      const href = attribute(' ' + attributes, 'href');
+      if (!links || !/^https?:\/\//i.test(href) && !/^\/\//.test(href)) return title;
+      const url = (href.startsWith('//') ? 'https:' + href : href).replace(/[\s<>"()]/g, char => encodeURIComponent(char));
+      return `[${title.replace(/[\[\]]/g, '')}](${url})`;
+    })
+    .replace(/<img\b[^>]*>/gi, tag => attribute(tag, 'alt') || attribute(tag, 'title'))
+    .replace(/<br\b[^>]*>/gi, '\n')
+    .replace(/<\/?(?:p|div|blockquote|ul|ol|li|h[1-6])\b[^>]*>/gi, '\n\n')
+    .replace(/<\/?[a-z][\w:-]*\b[^>]*>/gi, ''));
+  // Code examples are literal, including an unfinished fenced block.
+  return String(value ?? '').split(/(```[\s\S]*?(?:```|$)|`[^`\n]+`)/g)
+    .map((part, index) => index % 2 ? part : clean(part)).join('');
+}
 
 export function renderReaderText(text) {
   const inline = value => {
-    const pattern = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*\n]+)\*\*|`([^`\n]+)`/g;
+    const pattern = /!?\[([^\]\n]*)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*\n]+)\*\*|`([^`\n]+)`/g;
     let result = '', last = 0;
     for (const match of value.matchAll(pattern)) {
       result += readerEscape(value.slice(last, match.index));
-      result += match[1] ? `<a href="${readerEscape(match[2])}" target="_blank" rel="noopener noreferrer">${readerEscape(match[1])}</a>`
+      const label = match[1] || (match[0].startsWith('!') ? '原图' : match[2]);
+      result += match[2] ? `<a href="${readerEscape(match[2])}" target="_blank" rel="noopener noreferrer">${readerEscape(label)}</a>`
         : match[3] ? `<strong>${readerEscape(match[3])}</strong>` : `<code>${readerEscape(match[4])}</code>`;
       last = match.index + match[0].length;
     }
@@ -16,7 +48,7 @@ export function renderReaderText(text) {
   let list = null, fence = false, code = [];
   const flush = () => { if (paragraph.length) { output.push(`<p>${paragraph.map(inline).join('<br>')}</p>`); paragraph.length = 0; } };
   const closeList = () => { if (list) { output.push(`</${list}>`); list = null; } };
-  for (const line of String(text).replace(/\r\n?/g, '\n').split('\n')) {
+  for (const line of normalizeReaderSource(text).replace(/\r\n?/g, '\n').split('\n')) {
     if (/^```/.test(line.trim())) {
       flush(); closeList();
       if (fence) { output.push(`<pre><code>${readerEscape(code.join('\n'))}</code></pre>`); code = []; }
@@ -47,34 +79,50 @@ export function initFeaturedReader(root) {
   let selected=null;
   const split=root.querySelector('.featured-split');
   const focus=reader.querySelector('[data-reader-focus]');
+  let listScroll = {x:0,y:0}, returnTarget = null;
   function setFocused(active){
+    if(active && !split.classList.contains('is-focused')) {
+      listScroll = {x:window.scrollX,y:window.scrollY};
+      returnTarget = root.ownerDocument.activeElement;
+    }
     split.classList.toggle('is-focused',active);
     focus.setAttribute('aria-pressed',String(active));focus.textContent=active?'返回列表':'专注阅读';
     if(active)reader.scrollIntoView({block:'start',behavior:'instant'});
+    else {
+      returnTarget?.focus({preventScroll:true});
+      window.scrollTo({left:listScroll.x,top:listScroll.y,behavior:'instant'});
+    }
   }
   focus.addEventListener('click',()=>setFocused(!split.classList.contains('is-focused')));
 
   const doc=root.ownerDocument, win=doc.defaultView;
   const board=doc.createElement('aside');
   board.className='reader-quotes';board.setAttribute('aria-label','金句板块');
-  board.innerHTML='<div class="reader-quotes-heading"><h3>金句 <span data-quote-count>0</span></h3><button type="button" data-quote-export>导出</button></div><p class="reader-quotes-hint">选中正文后右击，加入金句。</p><button type="button" data-quote-add disabled>加入金句</button><p class="reader-quotes-status" role="status" aria-live="polite"></p><div class="reader-quotes-list"></div><p class="reader-quotes-storage">保存在当前浏览器；可导出备份。</p>';
+  board.innerHTML='<div class="reader-quotes-heading"><h3>金句 <span data-quote-count>0</span></h3><button type="button" data-quote-export>导出</button></div><p class="reader-quotes-hint">选中正文后右击，加入金句。</p><button type="button" data-quote-add disabled>加入金句</button><p class="reader-quotes-status" role="status" aria-live="polite"></p><div class="reader-quotes-list"></div><p class="reader-quotes-storage"></p>';
   split.append(board);
   const quoteList=board.querySelector('.reader-quotes-list'), status=board.querySelector('[role="status"]');
   const add=board.querySelector('[data-quote-add]');
   const menu=doc.createElement('div');menu.className='reader-quote-menu';menu.hidden=true;menu.setAttribute('role','menu');
   menu.innerHTML='<button type="button" role="menuitem">加入金句</button>';doc.body.append(menu);
-  const storageKey='daily-reader-quotes-v1:'+root.dataset.featuredAuthorPanel;
-  let quotes=[], storageOK=true, selectionText='';
-  try{
-    const saved=JSON.parse(win.localStorage.getItem(storageKey)||'[]');
-    if(!Array.isArray(saved)||saved.some(q=>!q||typeof q.text!=='string'||typeof q.articleId!=='string'||typeof q.id!=='string'))throw new Error('invalid');
-    quotes=saved;
-  }catch{storageOK=false;status.textContent='无法读取本地金句，请恢复浏览器存储后重试；原记录未覆盖。';}
+  const store = createReaderQuoteStore(win, root.dataset.featuredAuthorPanel);
+  board.querySelector('.reader-quotes-storage').textContent = store.offline
+    ? '离线模式：金句保存在当前浏览器，可导出备份。'
+    : '金句保存在本机数据库，可导出当前文章的摘录。';
+  let quotes = [], selectionText = '';
   const currentQuotes=()=>quotes.filter(q=>q.articleId===selected?.dataset.featuredId);
-  function persist(next){
-    if(!storageOK)return false;
-    try{win.localStorage.setItem(storageKey,JSON.stringify(next));quotes=next;return true;}
-    catch{status.textContent='保存失败，浏览器存储不可用或空间不足；请重试。';return false;}
+  async function transact(method, payload, message = '') {
+    const article = selected?.dataset.featuredId;
+    try {
+      const saved = await store.transact(article, method, payload);
+      if (selected?.dataset.featuredId !== article) return true;
+      quotes = saved;
+      renderQuotes();
+      status.textContent = [message, store.warning].filter(Boolean).join(' ');
+      return true;
+    } catch (error) {
+      status.textContent = '金句' + (method === 'GET' ? '读取' : '保存') + '失败：' + error.message;
+      return false;
+    }
   }
   function renderQuotes(){
     const items=currentQuotes();quoteList.replaceChildren();
@@ -89,7 +137,7 @@ export function initFeaturedReader(root) {
       const copy=doc.createElement('button');copy.type='button';copy.textContent='复制';
       copy.addEventListener('click',async()=>{try{await win.navigator.clipboard.writeText(q.text);status.textContent='已复制金句。';}catch{status.textContent='复制失败，请选中金句文字复制，或导出。';}});
       const remove=doc.createElement('button');remove.type='button';remove.textContent='移除';remove.setAttribute('aria-label','移除此条金句');
-      remove.addEventListener('click',()=>{if(persist(quotes.filter(other=>other.id!==q.id))){renderQuotes();status.textContent='已移除金句。';}});
+      remove.addEventListener('click',()=>void transact('DELETE', q.id, '已移除金句。'));
       actions.append(copy,remove);item.append(text,source,actions);quoteList.append(item);
     });
   }
@@ -101,27 +149,27 @@ export function initFeaturedReader(root) {
   function closeMenu(){menu.hidden=true;}
   function updateSelection(){
     if(!menu.hidden)return;
-    selectionText=readSelection();add.disabled=!storageOK||!selectionText||!selected;
+    selectionText=readSelection();add.disabled=!selectionText||!selected;
   }
   doc.addEventListener('selectionchange',updateSelection);
   body.addEventListener('contextmenu',event=>{
     selectionText=readSelection();
-    if(!selectionText||!selected||!storageOK)return;
+    if(!selectionText||!selected)return;
     event.preventDefault();menu.hidden=false;
     const rect=win.getSelection().getRangeAt(0).getBoundingClientRect();
     menu.style.left=Math.max(8,Math.min(event.clientX||rect.left,win.innerWidth-menu.offsetWidth-8))+'px';
     menu.style.top=Math.max(8,Math.min(event.clientY||rect.bottom,win.innerHeight-menu.offsetHeight-8))+'px';
     menu.querySelector('button').focus({preventScroll:true});
   });
-  function addQuote(){
+  async function addQuote(){
     const text=selectionText;
     closeMenu();
     if(!text||!selected)return;
-    if(currentQuotes().some(q=>q.text===text)){status.textContent='这句话已加入金句。';return;}
+    if(store.offline && currentQuotes().some(q=>q.text===text)){status.textContent='这句话已加入金句。';return;}
     const q={id:win.crypto.randomUUID(),articleId:selected.dataset.featuredId,title:heading.textContent,text,
       publisher:selected.querySelector('.featured-meta span')?.textContent||'',
       sourceUrl:selected.querySelector('.featured-source')?.href||'',createdAt:new Date().toISOString()};
-    if(persist([...quotes,q])){renderQuotes();status.textContent='已加入金句。';setFocused(true);}
+    await transact('POST', q, '已加入金句。');
   }
   // Keep the selected text while mouse focus moves to the action button.
   add.addEventListener('pointerdown',event=>event.preventDefault());
@@ -143,28 +191,32 @@ export function initFeaturedReader(root) {
     reader.querySelector('[data-reader-size="-1"]').disabled=fontSize===16;
     reader.querySelector('[data-reader-size="1"]').disabled=fontSize===21;
   }));
-  const cards=()=>[...root.querySelectorAll('.featured-card')].filter(card=>!card.hidden&&card.querySelector('[data-featured-original]'));
+  let originalCards=[...root.querySelectorAll('.featured-card')].filter(card=>card.querySelector('[data-featured-original]'));
+  const cards=()=>originalCards.filter(card=>card.isConnected&&!card.hidden);
   function select(card,interactive=false){
+    const previous=selected;
     selected=card||null;
-    closeMenu();selectionText='';add.disabled=true;if(storageOK)status.textContent='';renderQuotes();
-    root.querySelectorAll('.featured-card,.featured-hot-item').forEach(item=>{
+    closeMenu();selectionText='';add.disabled=true;status.textContent='';renderQuotes();
+    [...new Set([previous,card].filter(Boolean))].forEach(item=>{
       const active=!!card&&item.dataset.featuredId===card.dataset.featuredId;
       item.classList.toggle('is-reading',active);
       const title=item.querySelector('h3 a')||item.querySelector('a');
       if(title){if(active)title.setAttribute('aria-current','true');else title.removeAttribute('aria-current');}
       const button=item.querySelector('.featured-original-toggle');
-      if(button){button.setAttribute('aria-pressed',String(active));button.textContent=active?'正在阅读':'阅读原文';}
+      if(button){button.removeAttribute('aria-pressed');button.textContent='阅读原文';}
     });
     body.scrollTop=0;
     if(!card){heading.textContent='原文阅读';body.textContent='当前分类暂无可阅读的原帖。';return;}
     heading.textContent=card.querySelector('h3')?.textContent.trim()||'原文';
     const day=card.closest('.featured-day');
     if(day)day.open=true;
+    // Filtering the list must not parse and lay out an article nobody is reading.
+    if(!interactive&&!split.classList.contains('is-focused')){body.replaceChildren();return;}
     try{
       const encoded=card.querySelector('[data-featured-original]').dataset.featuredOriginal;
       body.innerHTML=`<article class="reader-prose">${renderReaderText(new TextDecoder().decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))))}</article>`;
     }catch{body.textContent='原文读取失败，请通过原帖链接查看。';}
-    if(interactive){setFocused(true);heading.focus({preventScroll:true});}
+    if(interactive){setFocused(true);heading.focus({preventScroll:true});void transact('GET');}
   }
   root.addEventListener('click',event=>{
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
@@ -176,6 +228,25 @@ export function initFeaturedReader(root) {
     event.preventDefault();select(card,true);
   });
   const sync=()=>{const visible=cards();if(!selected||!visible.includes(selected))select(visible[0]);};
+  const reindex=()=>{
+    const previous=selected;
+    originalCards=[...root.querySelectorAll('.featured-card')].filter(card=>card.querySelector('[data-featured-original]'));
+    const replacement=originalCards.find(card=>card.dataset.featuredId===previous?.dataset.featuredId);
+    if(!replacement){
+      if(split.classList.contains('is-focused'))setFocused(false);
+      selected=null;
+      return;
+    }
+    const sameBody=replacement.querySelector('[data-featured-original]').dataset.featuredOriginal===previous.querySelector('[data-featured-original]').dataset.featuredOriginal;
+    const sameTitle=replacement.querySelector('h3')?.textContent===previous.querySelector('h3')?.textContent;
+    // Keep the reader and quote board mounted: a list refresh must not lose selection or scroll.
+    if(sameBody&&sameTitle){
+      selected=replacement;
+      replacement.classList.add('is-reading');
+      replacement.querySelector('h3 a')?.setAttribute('aria-current','true');
+    } else select(replacement);
+    returnTarget=replacement.querySelector(returnTarget?.matches('.featured-original-toggle')?'.featured-original-toggle':'h3 a');
+  };
   sync();
-  return {sync};
+  return {sync,reindex};
 }
