@@ -1,0 +1,28 @@
+[project]
+name = "digital-human"
+version = "0.1.0"
+description = "DigitalHuman 本地后端"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "fastapi-offline>=1.7.7",
+    "pydantic>=2,<3",
+    "python-dotenv>=1,<2",
+    "pyyaml>=6,<7",
+    "qdrant-client>=1.13,<2",
+    "uvicorn>=0.30,<1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.17.0",
+    "pytest>=8,<10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true
