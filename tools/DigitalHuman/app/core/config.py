@@ -51,6 +51,19 @@ class _Server(_Section):
 
 class _Storage(_Section):
     sqlite_path: NonEmpty
+    corpus_path: NonEmpty = "./corpus"
+
+
+class _Corpus(_Section):
+    author_name: NonEmpty | None = None
+    author_aliases: list[NonEmpty] = Field(default_factory=list)
+    inbox_dir: NonEmpty = "inbox"
+    archive_dir: NonEmpty = "documents"
+    allowed_extensions: list[Literal["md", "txt"]] = Field(default_factory=lambda: ["md", "txt"], min_length=1)
+    encoding: Literal["utf-8"] = "utf-8"
+    normalizer_version: Literal["v1"] = "v1"
+    max_file_bytes: Annotated[int, Field(gt=0)] = 2 * 1024 * 1024
+    max_batch_files: Annotated[int, Field(gt=0)] = 200
 
 
 class _VectorStore(_Section):
@@ -77,6 +90,7 @@ class _LLM(_Model):
 class _Config(_Section):
     app: _App
     server: _Server
+    corpus: _Corpus = Field(default_factory=_Corpus)
     storage: _Storage
     vector_store: _VectorStore
     embedding: _Embedding
@@ -87,6 +101,14 @@ class _Config(_Section):
 class Settings:
     sqlite_path: Path
     qdrant_path: Path
+    inbox: Path
+    archive: Path
+    persona_id: str
+    author: str
+    author_aliases: tuple[str, ...]
+    allowed_extensions: frozenset[str]
+    max_file_bytes: int
+    max_batch_files: int
     embedding_configured: bool
     llm_configured: bool
 
@@ -97,6 +119,13 @@ def load_settings(path: Path) -> Settings:
         config = _Config.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
         sqlite_path = (path.parent / config.storage.sqlite_path).resolve()
         qdrant_path = (path.parent / config.vector_store.path).resolve()
+        corpus_root = (path.parent / config.storage.corpus_path).resolve()
+        folders = (config.corpus.inbox_dir, config.corpus.archive_dir)
+        if any(Path(name).name != name or name in (".", "..") for name in folders):
+            raise ValueError("Invalid corpus directories")
+        inbox, archive = (corpus_root / name for name in folders)
+        if inbox.name.casefold() == archive.name.casefold() or inbox.is_symlink() or archive.is_symlink():
+            raise ValueError("Corpus directories must be distinct local directories")
         try:
             with path.with_name(".env").open(encoding="utf-8") as file:
                 local_env = dotenv_values(stream=file, interpolate=False)
@@ -119,6 +148,14 @@ def load_settings(path: Path) -> Settings:
     return Settings(
         sqlite_path=sqlite_path,
         qdrant_path=qdrant_path,
+        inbox=inbox,
+        archive=archive,
+        persona_id=config.app.persona_id,
+        author=config.corpus.author_name or config.app.persona_id,
+        author_aliases=tuple(config.corpus.author_aliases),
+        allowed_extensions=frozenset("." + ext for ext in config.corpus.allowed_extensions),
+        max_file_bytes=config.corpus.max_file_bytes,
+        max_batch_files=config.corpus.max_batch_files,
         embedding_configured=provided(config.embedding.api_key_env),
         llm_configured=provided(config.llm.api_key_env) and provided(config.llm.model_env),
     )

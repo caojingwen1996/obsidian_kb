@@ -12,6 +12,18 @@ server:
 
 storage:
   sqlite_path: ./data/app.db
+  corpus_path: ./corpus
+
+corpus:
+  author_name: 冰冰小美
+  author_aliases: []
+  inbox_dir: inbox
+  archive_dir: documents
+  allowed_extensions: [md, txt]
+  encoding: utf-8
+  normalizer_version: v1
+  max_file_bytes: 2097152
+  max_batch_files: 200
 
 vector_store:
   provider: qdrant

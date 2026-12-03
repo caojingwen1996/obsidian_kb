@@ -40,14 +40,14 @@ class SQLiteStore:
             self._ready = True
 
     @contextmanager
-    def transaction(self) -> Iterator[sqlite3.Connection]:
+    def transaction(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
         with self._condition:
             if not self._ready:
                 raise RuntimeError("SQLite unavailable")
             self._active += 1
         try:
             with closing(self._connect()) as connection, connection:
-                connection.execute("BEGIN")
+                connection.execute("BEGIN IMMEDIATE" if write else "BEGIN")
                 yield connection
         finally:
             with self._condition:

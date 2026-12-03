@@ -12,6 +12,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.config import ConfigurationError
 from app.core.resources import ResourceBusy
+from app.modules.corpus_text import CorpusError
 
 logger = logging.getLogger("digitalhuman")
 
@@ -53,8 +54,8 @@ class SafeLifespanErrors:
 def install_error_handlers(app: FastAPI) -> None:
     app.add_middleware(SafeLifespanErrors)
 
-    def error_response(request, status, code, message, headers=None):
-        error = ErrorDetail(code=code, message=message, retryable=status in (502, 503, 504))
+    def error_response(request, status, code, message, headers=None, retryable=None):
+        error = ErrorDetail(code=code, message=message, retryable=status in (502, 503, 504) if retryable is None else retryable)
         body = ErrorResponse(request_id=request.state.request_id, error=error)
         logger.warning("request_id=%s component=api code=%s", body.request_id, code)
         return JSONResponse(body.model_dump(), status_code=status, headers=headers)
@@ -68,6 +69,10 @@ def install_error_handlers(app: FastAPI) -> None:
             response = error_response(request, 500, "INTERNAL_ERROR", "服务内部错误")
         response.headers["X-Request-ID"] = request.state.request_id
         return response
+
+    @app.exception_handler(CorpusError)
+    async def corpus_error(request, exc):
+        return error_response(request, exc.status, exc.code, exc.message, retryable=exc.retryable)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request, exc):

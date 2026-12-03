@@ -27,7 +27,7 @@ def test_first_start_and_offline_docs(config_path, monkeypatch):
         body = response.json()
         assert response.headers["x-request-id"] == body["request_id"]
         assert body["status"] == "ok"
-        assert body["components"] == dict(sqlite="ready", qdrant="ready",
+        assert body["components"] == dict(sqlite="ready", qdrant="ready", corpus="ready",
                                           index="not_built", llm="unconfigured",
                                           embedding="unconfigured")
         page = client.get("/docs").text
@@ -35,7 +35,8 @@ def test_first_start_and_offline_docs(config_path, monkeypatch):
             assert resource.startswith("/")
             assert client.get(resource).status_code == 200
         paths = client.get("/openapi.json").json()["paths"]
-        assert set(paths) == {"/api/v1/health"}
+        assert "/api/v1/health" in paths
+        assert "/api/v1/admin/corpus/import" in paths
         assert "503" in paths["/api/v1/health"]["get"]["responses"]
         assert not models.embedding.mock_calls and not models.llm.mock_calls
 

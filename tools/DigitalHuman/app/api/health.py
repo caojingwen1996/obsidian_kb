@@ -12,6 +12,7 @@ router = APIRouter()
 
 
 class Components(BaseModel):
+    corpus: Literal["ready", "unavailable"]
     sqlite: Literal["ready", "unavailable"]
     qdrant: Literal["ready", "unavailable"]
     index: Literal["not_built", "unknown"]
@@ -37,6 +38,7 @@ def health(request: Request):
     """检查本地依赖，不向模型服务发起请求。"""
     settings = request.app.state.settings
     storage = request.app.state.resources.probe()
+    storage["corpus"] = "ready" if request.app.state.corpus is not None and storage["sqlite"] == "ready" else "unavailable"
     components = Components(
         **storage,
         index="not_built" if storage["sqlite"] == "ready" else "unknown",

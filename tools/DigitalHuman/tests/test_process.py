@@ -42,6 +42,7 @@ def make_reader_app():
 def config_for(directory, name, database, vectors):
     config = yaml.safe_load((PROJECT / "config.yaml").read_text(encoding="utf-8"))
     config["storage"]["sqlite_path"] = database
+    config["storage"]["corpus_path"] = database + "-corpus"
     config["vector_store"]["path"] = vectors
     path = directory / f"{name}.yaml"
     path.write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -157,3 +158,32 @@ def test_fresh_server_reads_persisted_data(tmp_path):
         assert get_json(instance[1], "/test/read") == {
             "value": "persisted", "payload": {"value": "stored"}, "vector": [0.25, 0.75],
         }
+
+
+def test_corpus_roundtrip_over_http_across_restart(config_path):
+    base = "/api/v1/admin/corpus"
+    with server(config_path) as instance:
+        healthy(instance)
+        port = instance[1]
+        path = config_path.parent / "corpus/inbox/原文.md"
+        header = "---\nsource: journal\nsource_id: '1'\n---\n"
+        results = []
+        for body in ("第一稿。\n", "第一稿。\n", "第二稿。\n"):
+            path.write_text(header + body, encoding="utf-8")
+            connection = HTTPConnection("127.0.0.1", port, timeout=5)
+            try:
+                connection.request("POST", base + "/import", body=b'{"mode":"scan"}',
+                                   headers={"Content-Type": "application/json"})
+                response = connection.getresponse()
+                assert response.status == 200
+                results.append(json.load(response)["items"][0])
+            finally:
+                connection.close()
+        assert [(r["result"], r["version"]) for r in results] == [
+            ("created", 1), ("duplicate", 1), ("updated", 2)
+        ]
+    with server(config_path) as restarted:
+        healthy(restarted)
+        document = base + "/documents/" + results[0]["document_id"]
+        assert get_json(restarted[1], document)["body"] == "第二稿。\n"
+        assert get_json(restarted[1], document + "?version=1")["body"] == "第一稿。\n"
