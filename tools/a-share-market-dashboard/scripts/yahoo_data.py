@@ -18,6 +18,7 @@ BASE = "https://query1.finance.yahoo.com/v8/finance/chart/"
 SOURCE = "Yahoo Finance chart"
 CACHE_DIR = Path(__file__).resolve().parents[1] / "data/Yahoo/cache"
 SYMBOLS = {
+    "QQQ": ("ETF", "USD", "America/New_York"),
     "^NDX": ("INDEX", "USD", "America/New_York"),
     "^VIX": ("INDEX", "USD", "America/Chicago"),
     "DX-Y.NYB": ("INDEX", "USD", "America/New_York"),
@@ -26,7 +27,8 @@ SYMBOLS = {
     "000922.SS": ("INDEX", "CNY", "Asia/Shanghai"),
 }
 LIQUIDITY_KEYS = {"us_VIX", "us_DXY_HISTORY", "us_DXY"}
-RISK_SYMBOLS = {"pending-capital-0": ("DX-Y.NYB", "美元指数DXY", "点"),
+RISK_SYMBOLS = {
+"pending-capital-0": ("DX-Y.NYB", "美元指数DXY", "点"),
                 "pending-capital-1": ("CNY=X", "美元兑人民币市场汇率", "元"),
                 "pending-capital-2": ("JPY=X", "美元兑日元市场汇率", "日元")}
 _MEMORY = {}
@@ -277,3 +279,36 @@ def risk_readings(client=None, now=None, cache_dir=CACHE_DIR):
                       "error": "Yahoo行情更新失败，保留原日期；稍后重试。"}
         output[key] = result
     return output
+
+
+def qqq_history(client=None, now=None, cache_path=None):
+    path = Path(cache_path) if cache_path else CACHE_DIR.parent / 'qqq-daily.json'
+    try:
+        chart = (client or YahooChartClient()).chart('QQQ', range='2y', now=now)
+        points = completed_points(chart, now)
+        if len(points) < 2:
+            raise YahooDataError('insufficient_completed_history')
+        payload = {'symbol': 'QQQ', 'currency': 'USD', 'priceBasis': 'Yahoo close（拆股调整，不含分红再投资）',
+                   'source': SOURCE, 'sourceUrl': chart['sourceUrl'], 'fetchedAt': chart['fetchedAt'],
+                   'status': 'updated', 'daily': [{'date': p['date'], 'close': p['close']} for p in points]}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = None
+        try:
+            with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as handle:
+                temporary = handle.name
+                json.dump(payload, handle, ensure_ascii=False)
+            os.replace(temporary, path)
+        finally:
+            if temporary and os.path.exists(temporary):
+                os.unlink(temporary)
+        return payload
+    except Exception:
+        try:
+            saved = json.loads(path.read_text(encoding='utf-8'))
+            if saved.get('symbol') != 'QQQ' or saved.get('currency') != 'USD' or not saved.get('daily'):
+                raise ValueError('invalid cache')
+            if any(not finite(p.get('close')) or p['close'] <= 0 or date.fromisoformat(p['date']).isoformat() != p['date'] for p in saved['daily']):
+                raise ValueError('invalid prices')
+            return {**saved, 'status': 'cached', 'error': 'QQQ刷新失败，保留上次行情，请核对收盘日期。'}
+        except Exception:
+            return {'symbol': 'QQQ', 'currency': 'USD', 'status': 'missing', 'daily': [], 'error': 'QQQ行情暂不可用。'}

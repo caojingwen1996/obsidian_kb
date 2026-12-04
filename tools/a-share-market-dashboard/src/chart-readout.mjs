@@ -33,6 +33,7 @@ export function initChartReadouts(document) {
     overlay?.remove();active=svg;index=Math.max(0,Math.min(points.length-1,next));
     const point=points[index];
     overlay=document.createElementNS(ns,'g');overlay.setAttribute('class','chart-readout-overlay');overlay.setAttribute('aria-hidden','true');
+    overlay.setAttribute('data-readout-index',String(index));
     const line=document.createElementNS(ns,'line');
     for(const [k,v] of Object.entries({x1:point.x,x2:point.x,y1:svg.dataset.readoutTop,y2:svg.dataset.readoutBottom}))line.setAttribute(k,v);
     const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',point.x);dot.setAttribute('cy',point.y);dot.setAttribute('r','3');

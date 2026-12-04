@@ -6,10 +6,13 @@ from datetime import date, datetime, timedelta, timezone
 from io import StringIO
 import json
 import re
+import subprocess
+import socket
 from pathlib import Path
 from threading import Lock
 import time
-from urllib.parse import urlencode
+from urllib.error import URLError
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, build_opener
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -18,17 +21,20 @@ try:
     from .liquidity_signals import normalize_points, build_report
     from .liquidity_monitor import build_funding_monitor, monitor_adapters, MONITOR_UNITS, observation
     from .wind_etf import etf_snapshot, disabled_etf
+    from .company_cds import company_adapters, COMPANY_SPECS
 except ImportError:
     import liquidity_config as config
     from liquidity_signals import normalize_points, build_report
     from liquidity_monitor import build_funding_monitor, monitor_adapters, MONITOR_UNITS, observation
     from wind_etf import etf_snapshot, disabled_etf
+    from company_cds import company_adapters, COMPANY_SPECS
 
 SERIES_UNITS = {'us_DGS10': '%', 'us_DGS2': '%', 'us_VIX': '点', 'us_RRP': '十亿美元',
-                'us_WALCL': '十亿美元', 'us_DXY_HISTORY': '指数', 'us_SP500': '点',
+                'us_HY_OAS': '%', 'us_WALCL': '十亿美元', 'us_DXY_HISTORY': '指数', 'us_SP500': '点',
                 'cn_margin': '亿元', 'cn_flow': '亿元', 'cn_shibor': '%',
                 'cn_south': '亿元', 'cn_CSI300': '点', 'us_DXY': '指数'}
 SERIES_UNITS.update(MONITOR_UNITS)
+SERIES_UNITS.update({key: 'bp' for key in COMPANY_SPECS})
 _REPORT_LOCK = Lock()
 _LAST_REPORT = {}
 
@@ -49,11 +55,24 @@ def closed_daily_points(points, market, now=None):
 def request_text(url):
     request = Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': '*/*',
                                   'Referer': 'https://finance.sina.com.cn/' if 'sinajs.cn/' in url else url})
-    with build_opener().open(request, timeout=config.REQUEST_TIMEOUT_SECONDS) as response:
-        content = response.read(8_000_001)
-        if len(content) > 8_000_000:
-            raise ValueError('response_too_large')
-        return content.decode('gb18030' if 'sinajs.cn/' in url else 'utf-8-sig')
+    try:
+        with build_opener().open(request, timeout=config.REQUEST_TIMEOUT_SECONDS) as response:
+            content = response.read(8_000_001)
+    except (TimeoutError, socket.timeout, URLError):
+        # FRED can time out on this host's urllib transport while curl succeeds.
+        # Retry the same official URL; never substitute a different data series.
+        if urlsplit(url).hostname != 'fred.stlouisfed.org' or urlsplit(url).scheme != 'https':
+            raise
+        result = subprocess.run(
+            ['curl', '--disable', '--fail', '--silent', '--show-error', '--location',
+             '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', '3',
+             '--max-time', str(config.REQUEST_TIMEOUT_SECONDS), '--max-filesize', '8000000', '--url', url],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True,
+            timeout=config.REQUEST_TIMEOUT_SECONDS + 1)
+        content = result.stdout
+    if len(content) > 8_000_000:
+        raise ValueError('response_too_large')
+    return content.decode('gb18030' if 'sinajs.cn/' in url else 'utf-8-sig')
 
 
 def shared_fetch(fetch):
@@ -187,10 +206,12 @@ def dxy_history_sina(fetch=request_text):
 
 def free_adapters(fetch=request_text, today=None):
     return {
+        **company_adapters(fetch, today),
         'us_DGS10': [lambda: fred_series('DGS10', fetch=fetch, today=today), lambda: bond_series(10, fetch)],
         'us_DGS2': [lambda: fred_series('DGS2', fetch=fetch, today=today), lambda: bond_series(2, fetch)],
         'us_VIX': [lambda: vix_series(fetch), lambda: fred_series('VIXCLS', fetch=fetch, today=today)],
         'us_RRP': [lambda: rrp_series(fetch, today), lambda: fred_series('RRPONTSYD', fetch=fetch, today=today)],
+        'us_HY_OAS': [lambda: fred_series('BAMLH0A0HYM2', fetch=fetch, today=today)],
         'us_WALCL': [lambda: fred_series('WALCL', .001, fetch, today)],
         'us_DXY_HISTORY': [lambda: dxy_history_sina(fetch)],
         'us_SP500': [lambda: spx_sina(fetch), lambda: fred_series('SP500', fetch=fetch, today=today), lambda: spx_stooq(fetch)],
@@ -227,10 +248,16 @@ def load_series(key, adapters, cache_dir, force=False, today=None, expected_sour
             response = adapter()
             metadata = {}
             if isinstance(response, dict):
-                if response.get('unit') != SERIES_UNITS[key] or not response.get('source', '').startswith('Wind '):
+                if key in COMPANY_SPECS:
+                    if response.get('unit') != 'bp' or response.get('source') != COMPANY_SPECS[key][0]:
+                        raise ValueError('invalid_company_cds_series')
+                    metadata = {field: response[field] for field in ('basis', 'entity', 'maturity', 'reportedChangeBp',
+                        'reportedChangeDate', 'tradeCounts', 'tapeThrough', 'upstreamCheckedAt', 'upstreamUrl', 'indexUrl') if field in response}
+                elif response.get('unit') != SERIES_UNITS[key] or not response.get('source', '').startswith('Wind '):
                     raise ValueError('invalid_wind_series')
+                else:
+                    metadata = {key: response.get(key) for key in ('status', 'error', 'fetchedAt', 'importedAt')}
                 rows, source, source_url = response['points'], response['source'], response['sourceUrl']
-                metadata = {key: response.get(key) for key in ('status', 'error', 'fetchedAt', 'importedAt')}
             else:
                 rows, source, source_url = response
             if not config.WIND_ENABLED and str(source).lower().startswith('wind'):
@@ -241,6 +268,10 @@ def load_series(key, adapters, cache_dir, force=False, today=None, expected_sour
             # observations without presenting the first capture as a full history.
             if key.startswith('cn_breadth_') and cached.get('source') == source:
                 points = normalize_points(cached.get('points', []) + points, today)
+            if key == 'cds_SOFTBANK' and cached.get('source') == source:
+                if cached.get('points') and points[-1]['date'] < cached['points'][-1]['date']:
+                    raise ValueError('regressed_jscc_date')
+                points = normalize_points(cached.get('points', []) + points, today)
             result = {'id': key, 'unit': SERIES_UNITS[key], 'points': points[-500:], 'source': source,
                       'sourceUrl': source_url, 'fetchedAt': datetime.now(timezone.utc).isoformat(),
                       'fetchedAtEpoch': time.time(), **metadata}
@@ -248,7 +279,7 @@ def load_series(key, adapters, cache_dir, force=False, today=None, expected_sour
             temporary = path.with_suffix('.tmp')
             temporary.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False), encoding='utf-8')
             temporary.replace(path)
-            return {'status': 'ok', **result, 'cached': bool(metadata)}
+            return {'status': 'ok', **result, 'cached': bool(metadata) and key not in COMPANY_SPECS}
         except Exception as error:
             # Fixed diagnostics never serialize response bodies or credential-bearing exception messages.
             failures.append('AKShare东方财富接口暂不可用' if type(error).__name__ == 'AKShareUnavailable' else

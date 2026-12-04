@@ -1,0 +1,8 @@
+{
+  "fixture": false,
+  "desktop_mobile": true,
+  "select_credit": true,
+  "bp_dates": true,
+  "history": true,
+  "page_errors": []
+}

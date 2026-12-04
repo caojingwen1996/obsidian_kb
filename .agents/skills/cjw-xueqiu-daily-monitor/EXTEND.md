@@ -26,11 +26,11 @@ Rules:
 
 - [enabled] name: 老木匠内容来源
   url: https://space.bilibili.com/3546781568731724/dynamic
-  note: 替换原有老木匠雪球抓取账号；仅处理动态或链接文章标题包含“老木匠”的文字资料，保留真实发布者与转述性质。
+  note: 替换原有老木匠雪球抓取账号；处理目标日期内的动态文字正文及其链接文章，不要求标题包含“老木匠”，保留真实发布者与转述性质。
 
 - [enabled] name: 老木匠直播文字版（牛牛牛233333）
   url: https://space.bilibili.com/22450804/dynamic
-  note: 第三方直播转录／整理账号；仅处理动态或链接文章标题包含“老木匠”的文字资料，保留实际发布者、动态与文章各自的ID和发布时间。沿用老木匠原文目录及单个任务日志，按实际发布账号独立去重和报告。
+  note: 第三方直播转录／整理账号；处理目标日期内的动态文字正文及其链接文章，不要求标题包含“老木匠”，保留实际发布者、动态与文章各自的ID和发布时间。沿用老木匠原文目录及单个任务日志，按实际发布账号独立去重和报告。
 
 “涨知识的小老鼠”（雪球账号 `2573414707`）已移出活动抓取与路由配置；历史原文和日志保留，不再按默认配置抓取。
 
@@ -124,11 +124,19 @@ The current repo-local convention is:
 
 These are operator defaults for this repository. Capture and summary commands must point to the same output root for a given task date.
 
+## 每日原文抓取任务的标题时间前缀
+
+对于 `.agents/automations/bbxm_daliy_brief.md` 指定的冰冰小美雪球与两个老木匠 B 站来源，后续自动抓取、手动抓取及补抓的展示标题统一使用 `{YYYY-MM-DD HH:mm} {原标题}`；Markdown 一级标题、“标题”字段与报告链接文字一致，元数据另存“原标题”。文件名以同一发布时间开头：有可靠秒数使用 `{YYYY-MM-DD}_HHMMSS_{原标题}.md`，仅分钟精度使用 `{YYYY-MM-DD}_HHMM_{原标题}.md`。原文目录约定沿用任务文件。
+
+链接文章取文章自身可核验的发布时间，动态文字正文取动态发布时间；文章和动态时间分别记录，候选筛选继续使用动态发布时间。相对时间先解析为可核验的绝对时间；已知时区时换算为 Asia/Shanghai，保留原始时间说明。不使用抓取时间或直播日期代替发布时间，不补造秒数；可靠发布时间缺失时标题注明“发布时间未注明”。直播稿原标题及明确的直播日期继续保留。
+
+前缀仅加一次，不改变正文、来源身份或正文版本哈希；以来源 ID 与原始正文版本去重，不因标题格式调整重复保存或产生伪修订。既有原文不自动改名。具体命名与时间优先级以任务文件第四节为准，本节不扩展抓取账号或启用后处理。
+
 ## Timeline Postprocessing
 
 抓取后默认开启预处理、已有 Timeline 更新及新主题自动建页。语义阅读由调用技能的 Agent 完成，保存脚本自动准备后处理清单；Agent 必须继续执行分析和 apply，不能把清单生成当作页面已完成。明确“只抓取”时使用 `--capture-only`。本配置不创建调度任务。
 
-配置中目录相对 `vault_root`；`vault_root` 相对本 EXTEND 文件。来源账号映射不扩展本轮抓取范围。未匹配的账号只保存原文并报告归属待确认；用户明确指定知识库时使用 `--timeline-profile`。第三方整理账号仅对标题包含“老木匠”的资料启用路由。
+配置中目录相对 `vault_root`；`vault_root` 相对本 EXTEND 文件。来源账号映射不扩展本轮抓取范围。未匹配的账号只保存原文并报告归属待确认；用户明确指定知识库时使用 `--timeline-profile`。两个已配置的 B 站账号均按账号归属路由，不要求资料标题包含“老木匠”；实际发布者与第三方转录／整理性质仍须保留。
 
 ```json timeline-postprocess
 {
@@ -158,8 +166,8 @@ These are operator defaults for this repository. Capture and summary commands mu
   },
   "routes": [
     {"accounts": ["https://xueqiu.com/u/7143769715", "冰冰小美"], "profile": "bbxm"},
-    {"accounts": ["https://space.bilibili.com/3546781568731724/dynamic", "老木匠内容来源"], "title_contains": "老木匠", "profile": "laomujiang"},
-    {"accounts": ["https://space.bilibili.com/22450804/dynamic", "老木匠直播文字版（牛牛牛233333）"], "title_contains": "老木匠", "profile": "laomujiang"},
+    {"accounts": ["https://space.bilibili.com/3546781568731724/dynamic", "老木匠内容来源"], "profile": "laomujiang"},
+    {"accounts": ["https://space.bilibili.com/22450804/dynamic", "老木匠直播文字版（牛牛牛233333）"], "profile": "laomujiang"},
     {"accounts": ["https://xueqiu.com/u/3058599833", "买股票的老木匠"], "profile": "laomujiang"}
   ]
 }
@@ -229,3 +237,8 @@ Then ask the user to choose one of these pre-start outcomes before capture begin
 3. 不需要修改，按默认日期抓取
 
 If option `3` is chosen, resolve the absolute target date with the default target-date rule before continuing.
+
+
+## 平台模板动态过滤偏好（2026-11-25）
+
+所有来源在完整正文核验后、分类保存前执行 SKILL.md 的“平台模板动态过滤”规则。只有平台固定提示而无作者独立内容的动态（如“点击预约按钮，不错过直播”）跳过并记录post_skipped／platform_template；不进入原文、短文合集及后处理。作者自写直播说明、观点、文字稿和有效链接文章仍保留，不以直播关键词或字数短作过滤依据。执行顺序与计数口径同步见项目 `.agents/automations/bbxm_daliy_brief.md`；既有归档不自动清理。

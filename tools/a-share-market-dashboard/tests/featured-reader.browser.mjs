@@ -79,11 +79,14 @@ try{
  assert.ok((await board.boundingBox()).x>(await reader.boundingBox()).x,'quotations sit to the right');
  const selectText=async()=>reader.locator('.reader-prose p').first().evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);document.dispatchEvent(new Event('selectionchange'));return selection.toString().trim();});
  const excerpt=await selectText();
+ assert.ok((await board.locator('.reader-selection-preview').innerText()).startsWith(excerpt.slice(0,24)));
  await reader.locator('.reader-prose p').first().dispatchEvent('contextmenu',{clientX:800,clientY:360});
  const menu=page.locator('.reader-quote-menu:not([hidden])');
  assert.equal(await menu.count(),1);
  await menu.getByRole('menuitem').click();
  assert.equal(await board.locator('blockquote').innerText(),excerpt);
+ assert.equal(await board.locator('[data-quote-count]').innerText(),'1 条');
+ assert.ok(await board.locator('time').getAttribute('datetime'));
  await selectText();await board.locator('[data-quote-add]').click();
  assert.equal(await board.locator('blockquote').count(),1,'duplicate excerpt ignored');
  assert.match(await board.locator('[role="status"]').innerText(),/已加入/);
@@ -91,6 +94,9 @@ try{
  const download=await downloadPromise;assert.match(download.suggestedFilename(),/金句.md$/);
  await page.screenshot({path:new URL('quotes-desktop.png',out).pathname,fullPage:true});
  await reader.locator('[data-reader-focus]').click();
+ await section.locator('#open-quote-collection').click();
+ assert.equal(await section.locator('#quote-collection blockquote').innerText(),excerpt);
+ await section.locator('#open-quote-collection').click();
  await root.locator('.featured-card:not([hidden]):has([data-featured-original]) h3 a').nth(1).click();
  assert.equal(await board.locator('blockquote').count(),0,'different article has separate quotations');
  await reader.locator('[data-reader-focus]').click();

@@ -33,10 +33,7 @@ test('overview keeps core metrics while detail sources retain calculation and av
   assert.ok(!renderNasdaqSourceDetails({ data: { dailyMetricsNote: '<script>' } }).includes('<script>'));
 });
 
-test('source disclosure is the final section of the Nasdaq detail page', () => {
+test('source disclosure follows drawdowns at the end of Nasdaq history', () => {
   const template = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
-  const detail = template.split('id="nasdaq-grid-view"')[1].split('id="position-view"')[0];
-  assert.match(detail, /<summary>数据来源<\/summary>/);
-  assert.ok(detail.indexOf('nasdaq-source-content') > detail.indexOf('nasdaq-grid-table-body'));
-  assert.match(detail.split('id="nasdaq-source-content"')[1], /^><\/div>\s*<\/details>\s*<\/div>\s*<\/section>/);
+  assert.match(template, /id="nasdaq-drawdown-detail"><\/div>\s*<details[^>]*>\s*<summary>数据来源<\/summary>\s*<div[^>]*id="nasdaq-source-content"[^>]*><\/div>\s*<\/details>\s*<\/div>\s*<div[^>]*id="nasdaq-strategy-panel"/);
 });

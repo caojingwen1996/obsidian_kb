@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DigitalHuman 模块功能设计架构审查</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f5f0;color:#192c30;font:16px/1.85 system-ui,sans-serif}main{background:white;border-top:5px solid #227168;max-width:920px;margin:36px auto;padding:32px clamp(18px,6vw,72px) 64px}h1{line-height:1.25;font-size:clamp(26px,4vw,40px);letter-spacing:-.03em}h1+p{color:#4f6463;font-size:.9rem}h2{color:#23675e;font-size:24px;margin:2em 0 .5em;border-bottom:1px solid #ccd7d1}h3{font-size:20px;line-height:1.5;margin:1.65em 0 .3em}p{margin:.7em 0;overflow-wrap:anywhere}a{color:#16665f;text-underline-offset:3px}:focus-visible{outline:2px solid #a34209}@media(max-width:640px){main{margin:0;padding-top:18px}}@media print{body{background:white}main{margin:0;padding:0}h2,h3{break-after:avoid}}</style><main><h1>DigitalHuman 模块功能设计架构审查</h1>
+<p>2026-12-02 · BMAD Architecture / Validate · 评审对象为 MVP 设计稿</p>
+<p><strong>结论：F01 的语料归档和 F02 的常规增量索引可以先行开发。F03 接入问答前，需要统一证据版本、规则撤回和框架发布契约。F02 需要补齐重启、切换及回滚的状态转换。</strong></p>
+<p>以架构总览 V1.1 为共同基线，核对 F01、F02、F03 的独立实现能否正确互通。F04–F06 只检查它们在现有文档中承接的接口。以下“高”表示会阻塞所述链路或产生错误的正式结果，“中”表示有替代路径，但会导致返工或需要人工处理。验收场景供实现时执行。</p>
+<h2>已经对齐的约定</h2>
+<p>F01 拥有不可变原文和文档版本，F02 拥有索引发布状态。F01 导入 v2 而索引仍服务 v1 时，F04 按命中版本取原文，返回实际版本和陈旧标记。这条路径可直接作为首个端到端用例。F03 独立读取完整文章，可以与索引建设并行。<a href="../system-desgin/F01_语料管理模块_功能设计_V1.0.md">F01 §7</a> 第 373–386 行；<a href="../system-desgin/F02_语料索引模块_功能设计_V1.0.md">F02 §9.2–9.3</a> 第 948–962 行。</p>
+<h2>高优先级</h2>
+<h3>1. F03 可能读取未登记语料，也可能把旧证据记在新版本上</h3>
+<p>F01 要求下游经 CorpusRepository 读取启用文档的指定版本。F03 的执行示例却扫描 corpus/，按文章 ID 和正文哈希跳过已处理文章，证据只要求文章 ID、段落和引文。照此实现，扫描器可能读到 inbox 或历史归档；仅修正发布日期时，正文哈希相同，旧缓存仍会命中。<a href="../system-desgin/F01_语料管理模块_功能设计_V1.0.md">F01 §6.1、§7.2、§9.2</a> 第 244、386、424 行；<a href="../system-desgin/F03_思维提炼模块_详细设计.md">F03 §4.4、§9.3</a> 第 238、521–534 行。</p>
+<p><strong>修订与验收。</strong> F03 从 F01 固定本次输入清单，保存 document_id、document_version 和经精确版本核验的引文位置。允许复用提炼结果，但证据必须与本次版本重新绑定。让一篇文章只改发布日期，同时在 inbox 放入一篇未导入文章；新结果应指向修订版，输入清单应排除 inbox 文件，旧结果仍能回查当时的原文。</p>
+<h3>2. 停用唯一证据后，已发布规则仍可能影响新回答</h3>
+<p>F01 已明确要求失去全部有效证据的正式规则停用或阻止使用。F03 则把审核通过的规则汇总为一份供问答加载的 thinking.md。只在检索端排除已停用文档时，原文会消失，规则仍能作为提示词进入 F05。<a href="../system-desgin/F01_语料管理模块_功能设计_V1.0.md">F01 §8</a> 第 393–397 行；<a href="../system-desgin/F03_思维提炼模块_详细设计.md">F03 §8.1</a> 第 409–413 行；<a href="../system-desgin/DigitalHuman_MVP_技术架构总览_V1.1.md">总览 §5.5–5.6</a> 第 252–258 行。</p>
+<p><strong>修订与验收。</strong> 约定由谁维护规则到证据版本的映射、F05 在何时核验和剔除失效规则。发布一条只有单一来源的规则，然后停用该来源。在下一次请求实际发送的提示词及返回的 applied_rules 中均应找不到该规则，历史回答仍能追溯。另测仍有有效来源的规则，明确是否需要复核。</p>
+<h3>3. F03 的候选规则和正式框架缺少共同的发布版本</h3>
+<p>总览要求 F05 固定框架版本，并按该版本验证规则 ID。F03 允许先保存新 rules，再人工审核、生成 thinking.md，全量合并还可能改变编号。同时，总览和 F03 示例给出了不同的规则文件路径。若新候选与旧发布共用读取入口，就可能出现“回答按旧框架生成，却用新规则解释 TR-001”。<a href="../system-desgin/DigitalHuman_MVP_技术架构总览_V1.1.md">总览 §5.6、§7.1、§11.5</a> 第 256、341–343、513–515、860 行；<a href="../system-desgin/F03_思维提炼模块_详细设计.md">F03 §9–10</a> 第 501–507、545–559、590–592 行。</p>
+<p><strong>修订与验收。</strong> 由 F03 统一候选与发布入口。一次发布绑定框架版本、获批规则 ID、证据映射及生成文本，可采用不可变版本目录加单一活动版本指针。先发布 A，再准备 B，在生成途中中断并同时发起问答；每个回答应完整使用 A 或完整使用已发布的 B，旧回答的规则 ID 仍按 A 解析。</p>
+<h3>4. F02 存在重启后无法继续提交任务的状态</h3>
+<p>若 202 返回后、执行器领取前退出，任务在 SQLite 中仍是 pending。启动规则保留 pending 等待确认，新建规则拒绝已有 pending 的请求，而公共 retry 只接受失败或中断任务。按三个接口分别实现时，管理员既无法确认原任务，也无法提交替代任务。<a href="../system-desgin/F02_语料索引模块_功能设计_V1.0.md">F02 §3.3、§8.3、§10.1</a> 第 164、854、977 行。</p>
+<p><strong>修订与验收。</strong> 最小改法是启动时将上次进程遗留的 pending 和 running 都转为可显式重试的 interrupted，并校验旧计划是否仍有效。在任务入库后、领取前终止进程，重启应产生零次模型调用；管理员应能恢复有效计划，或在计划过期时提交新计划。</p>
+<h3>5. F02 全量重建的最终校验与切换之间留有写入窗口</h3>
+<p>文档级发布明确要求事务内复查，但全局切换的步骤先核对 active 文档全集，再获取共享锁并切换代际。若 F01 在两步之间导入新文档或更新已有文档，刚才的校验结果已经过期，新代际仍可能成为 active。已有 T25 的目标正确，需要把竞争窗口写进测试。<a href="../system-desgin/F02_语料索引模块_功能设计_V1.0.md">F02 §7.4、§8.2、T25</a> 第 784–786、832–836、1455 行。</p>
+<p><strong>修订与验收。</strong> 重量级向量检查可在锁外完成；最终文档版本集合、发布资格和预期旧代际，应在与 F01 写入协调的同一事务内复查并切换。测试在锁外校验完成后插入一次 F01 更新，要求切换被拒绝，旧代际继续提供服务。</p>
+<h3>6. 回滚旧索引代际可能绕过文档重新启用后的核验</h3>
+<p>F02 规定重新启用文档时清除 active、building 代际的发布标记，retired 代际仍可保留它。若随后回滚该代际，只验证 Collection 和查询模型可用，旧记录就会再次满足 F04 的 active、ready、stored 和已发布条件。本文已要求回滚前验证旧代际，但还需明确验证覆盖哪些文档。<a href="../system-desgin/F02_语料索引模块_功能设计_V1.0.md">F02 §7.2、§8.2、§9.2</a> 第 737、837、944 行。</p>
+<p><strong>修订与验收。</strong> 把恢复启用以来的重新核验状态纳入回滚资格，或在回滚事务前重新核验并重建允许发布的清单。保留旧代际 A，切到 B，停用后重新启用一篇文档，再回滚 A；该文档只能在通过本次启用后的有效性检查后进入检索。</p>
+<h2>中优先级</h2>
+<h3>7. F01 对同一目录的重复扫描可能反复制造版本</h3>
+<p>目录扫描稳定排序、逐文件提交，而去重只与最新版本比较，以支持主动恢复旧稿。若 inbox 同时保留同一来源的 A、B 两稿，首次扫描得到 v1、v2；原目录再扫一次就可能把 A、B 依次登记为 v3、v4。末稿内容相同，版本号已前进，F02 会再次发现待更新文档。<a href="../system-desgin/F01_语料管理模块_功能设计_V1.0.md">F01 §2.1、§5、§12.1</a> 第 86、211、238、653 行。</p>
+<p><strong>修订与验收。</strong> 定义目录扫描中同一身份多稿的行为，例如在写入前将该身份归为冲突，交由显式版本更新处理。连续扫描同一目录两次应得到稳定结果；单独测试管理员有意恢复旧稿仍能创建新版本。</p>
+<h3>8. F03 的命令行构建和管理 API 尚未约定共用的任务入口</h3>
+<p>架构总览将思维提炼纳入 SQLite 任务记录、单执行器和显式重试，F03 的最小闭环却直接运行提炼、合并和生成命令，并通过文件审核。两边独立实现后，命令行可能与服务同时改写候选记录，重启后也无法从 API 判断哪些提炼结果可以复用。<a href="../system-desgin/DigitalHuman_MVP_技术架构总览_V1.1.md">总览 §9.4–9.5</a> 第 570–577、609–611 行；<a href="../system-desgin/F03_思维提炼模块_详细设计.md">F03 §9.1、§12.3</a> 第 476–477、662–669 行。</p>
+<p><strong>修订与验收。</strong> 在线 CLI 和 HTTP 共用任务及审核发布服务；离线直调需独占同一套资产。保存输入清单、已核验的单篇结果和任务进度。在完成一篇后中断，重启后 API 应能查看任务，显式重试应复用已保存且仍匹配的结果。</p>
+<h3>9. F01 的两处显式更新目标可以互相矛盾</h3>
+<p>上传请求和文件头都可以指定 document_id，现有匹配规则只说明显式 ID 与来源身份冲突时拒绝。若请求指向 DOC-A、文件头指向 DOC-B，且正文没有来源身份，接口层和解析层可能各自选择不同的文档追加版本。<a href="../system-desgin/F01_语料管理模块_功能设计_V1.0.md">F01 §3.3、§5.2、§10.1</a> 第 135、215、459 行。</p>
+<p><strong>修订与验收。</strong> 在身份匹配前统一收集两个显式目标，值不同就返回明确冲突。验收应同时核对 A、B 的 latest_version 和归档目录均无新增版本。</p>
+<h3>10. F01 接受的长文可能超出 F03 的单次模型输入预算</h3>
+<p>F01 允许单文件 2 MiB。F03 将完整文章连同提示词一次送入模型，上下文预算仍待确定。文件通过导入后，不代表全文加上输出预留能放入所选模型。若一方截断、另一方直接重试，前者可能漏掉文末的反例，后者重复提交同一个超限输入。<a href="../system-desgin/F01_语料管理模块_功能设计_V1.0.md">F01 §3.4</a> 第 143–148 行；<a href="../system-desgin/F03_思维提炼模块_详细设计.md">F03 §4.1、§13</a> 第 109、677 行。</p>
+<p><strong>修订与验收。</strong> MVP 可以选择逐篇预检并报告超限，保存其他文章的结果。构造一篇能导入但超出配置预算的文章，把改变结论的限定条件放在文末；应保留全文，明确记录该篇未完成，避免发布依赖截断文本的规则。</p>
+<h2>核验依据与范围</h2>
+<p><strong>事务实验。</strong> 采用独立的 SQLite 双连接最小实验。连接一核对只含 A 的语料快照，连接二提交新增 B，连接一随后启动写事务并切换代际。最终 active 代际只覆盖 A，语料表已有 A、B。这个结果支持第 5 项的竞争窗口推演。修订后的应用仍需执行 T25。<a href="https://www.sqlite.org/isolation.html">SQLite 事务隔离说明</a></p>
+<p><strong>技术依据。</strong> 模型卡给出 BGE-M3 稠密向量维度 1024；硅基流动文档支持批量文本输入和 float 输出；Qdrant 客户端提供基于本地路径的持久化模式。这些依据支持 F02 的选型。实际账户权限、服务响应维度、托管模型修订、目标机器的恢复及过滤性能仍需按 F02 §15.4 验证。F03 的预算应按配置的实际模型核定。<a href="https://huggingface.co/BAAI/bge-m3">BGE-M3 模型卡</a> · <a href="https://docs.siliconflow.cn/docs/api/embeddings-post">硅基流动 Embedding 接口</a> · <a href="https://github.com/qdrant/qdrant-client#local-mode">Qdrant Local Mode</a> · <a href="https://api-docs.deepseek.com/quick_start/pricing/">DeepSeek 模型规格</a></p>
+<p><strong>审查方法。</strong> 使用同工作区 RiskHot 安装的 BMAD Architecture Validate 流程，完成架构契约、技术依据、独立模块实现冲突三轮核对。DigitalHuman 使用自有设计稿格式，技能自带的 lint_spine.py 要求 ARCHITECTURE-SPINE.md，运行结果为缺少目标文件，机械检查未覆盖这四份文档。除上述最小实验外，所列时序和验收项均为设计走查；此次未调用付费模型或运行 DigitalHuman 后端。</p></main></html>

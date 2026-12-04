@@ -19,8 +19,8 @@ test('today shows watch with zero instructions while old pending signals stay in
   assert.match(primary(html), /data-dcs-state="watch"/);
   assert.match(primary(html), /data-dcs-buy>0<small>份/);
   assert.match(primary(html), /data-dcs-sell>0<small>份/);
-  assert.doesNotMatch(primary(html), /2026-07-03|2024-09-30|待确认加仓|待确认减仓/);
-  assert.match(html, /历史最近一次加仓/); assert.match(html, /触发日 2026-07-03/);
+  assert.doesNotMatch(primary(html), /待确认加仓|待确认减仓/);
+  assert.match(html, /历史最近一次加仓/); assert.match(html, /历史最近加仓触发<\/dt><dd>2026-07-03/);
   assert.doesNotMatch(html, /data-dp-confirm|data-dcs-details open/);
 });
 
@@ -74,7 +74,7 @@ test('morning uses the previous trading close, even over weekends and a long hol
 test('today buy and sell remain separate, no excess sells one and excess uses actual confirmed holdings', () => {
   const latest = { ...data, signals: [fresh(buy), fresh(sell)] };
   let html = renderDividendCurrentSummary(latest, null, { now });
-  assert.match(html, /加减仓触发/); assert.match(html, /data-dcs-buy>5<small>份/); assert.match(html, /data-dcs-sell>1<small>份/);
+  assert.match(html, /待确认加仓 5份/);assert.match(html, /待确认减仓 1份/); assert.match(html, /data-dcs-buy>5<small>份/); assert.match(html, /data-dcs-sell>1<small>份/);
   assert.match(html, /无超额，默认提示减仓1份/);
   const ledger = appendDividendPlanEntry(empty(), buy, { status: 'confirmed', quantity: 13, executionDate: '2026-11-19', now, id: 'confirmed-test' });
   const model = dividendCurrentSummary(latest, ledger, now);
@@ -88,18 +88,16 @@ test('confirmed, skipped and deferred latest signals do not request another exec
   for (const [signal, status] of [[fresh(buy),'confirmed'],[fresh(buy),'skipped'],[fresh(sell),'deferred']]) {
     const ledger = appendDividendPlanEntry(empty(), signal, { status, quantity: status === 'confirmed' ? 5 : 0, executionDate: status === 'confirmed' ? '2026-11-19' : null, now, id: status });
     const html = renderDividendCurrentSummary({ ...data, signals: [signal] }, JSON.stringify(ledger), { now });
-    assert.match(html, /本次已处理/); assert.match(html, /data-dcs-buy>0<small>/); assert.match(html, /data-dcs-sell>0<small>/);
+    assert.match(html, /已确认加仓|已跳过本次加仓|已暂缓本次减仓/); assert.match(html, /data-dcs-buy>0<small>/); assert.match(html, /data-dcs-sell>0<small>/);
     if (status === 'confirmed') assert.match(html, /已确认加仓 5份/);
   }
 });
 
-test('stale or missing prices, incomplete history and failures cannot masquerade as watch or zero', () => {
+test('missing prices, incomplete history and failures cannot masquerade as watch or zero', () => {
   const cases = [
-    [{ ...data, priceThrough: '2026-11-18' }, {}],
     [{ signals: [] }, {}],
     [{ ...data, incomplete: true }, {}],
     [data, { error: '价格读取失败' }],
-    [data, { now: new Date('2026-11-20T15:01:00+08:00') }],
   ];
   for (const [input, options] of cases) {
     const html = renderDividendCurrentSummary(input, null, { now, ...options });
@@ -108,12 +106,12 @@ test('stale or missing prices, incomplete history and failures cannot masquerade
   }
 });
 
-test('same-day final close is actionable after 15:00 while holidays show rest', () => {
+test('same-day final close is actionable after 15:00 and holidays retain the saved close result', () => {
   const signal = { ...buy, id:'515450:buy:2026-11-20',date:'2026-11-20' };
   const html = renderDividendCurrentSummary({ ...data,priceThrough:signal.date,signals:[signal] },null,{now:new Date('2026-11-20T15:10:00+08:00')});
   assert.match(primary(html), /加仓 5份/);
   const rest = renderDividendCurrentSummary({ ...data,signals:[fresh(buy)] },null,{now:new Date('2026-11-21T10:00:00+08:00')});
-  assert.match(primary(rest), /今日休市/); assert.match(primary(rest), /data-dcs-buy>0<small>/);
+  assert.doesNotMatch(primary(rest), /今日休市|等待更新/); assert.match(primary(rest), /data-dcs-buy>5<small>/);
 });
 
 test('corrupt ledger is unknown and escaped errors remain visible', () => {
@@ -122,17 +120,17 @@ test('corrupt ledger is unknown and escaped errors remain visible', () => {
   assert.match(html,/data-dcs-bought>—/); assert.match(html,/data-dcs-buy>—<small>/);
 });
 
-test('live RSI readings are labeled observations and cannot create official instructions', () => {
+test('live RSI readings do not create official instructions', () => {
   const market = { latestWeeklyRsi:{value:19,quoteAt:'2026-11-20 10:30:00',status:'quote'},latestMonthlyRsi:{value:85,quoteAt:'2026-11-20 10:30:00',status:'quote'} };
   const html = renderDividendCurrentSummary(data,null,{now,market});
   assert.match(primary(html), /data-dcs-state="watch"/);
-  assert.match(html,/19\.00/); assert.match(html,/85\.00/); assert.match(html,/报价 2026-11-20 10:30:00 · 估算/);
-  assert.match(html,/周线信号按周收盘确认，月线动态上穿80按日收盘确认/);
+  assert.match(html,/周\/月 RSI 报价<\/dt><dd>2026-11-20 10:30:00/);
+  assert.doesNotMatch(html,/行情观察|dcs-reading/);
 });
 
 test('calendar coverage and Shanghai date rollover remain explicit', () => {
   const html=renderDividendCurrentSummary(data,null,{now:new Date('2027-01-04T01:00:00Z')});
-  assert.match(html,/日历待更新/); assert.match(html,/data-dcs-buy>—<small>/);
+  assert.doesNotMatch(html,/日历待更新|等待更新/); assert.match(html,/data-dcs-buy>0<small>/);
   const rollover=dividendCurrentSummary(data,empty(),new Date('2026-11-19T17:00:00Z'));
   assert.equal(rollover.today,'2026-11-20'); assert.equal(rollover.expectedDate,'2026-11-19');
 });
@@ -147,4 +145,99 @@ test('real short-history calculations cannot claim watch even when reference RSI
   const html=primary(renderDividendCurrentSummary(input,null,{now,market}));
   assert.match(html,/历史数据不足/);assert.match(html,/data-dcs-buy>—<small>/);assert.match(html,/data-dcs-sell>—<small>/);
   assert.doesNotMatch(html,/>观望<|最近收盘未触发/);
+});
+
+
+test('all displayed dates live in the upper-right time area, retaining distinct data ages', () => {
+  const html=renderDividendCurrentSummary(data,null,{now:new Date('2026-11-23T15:10:00+08:00'),job:{status:'success',runDate:'2026-11-23'},market:{latestWeeklyRsi:{value:76,quoteAt:'2026-11-23 15:00:01'},latestMonthlyRsi:{value:71,quoteAt:'2026-11-23 15:00:02'}}});
+  const [header, rest]=html.split('</header>');
+  for(const date of ['2026-11-23','2026-11-19','2026-07-03','2024-09-30','15:00:01','15:00:02','09:00'])assert.ok(header.includes(date));
+  assert.doesNotMatch(rest, /20[0-9]{2}[-年]|[0-9]{2}:[0-9]{2}/);
+  assert.doesNotMatch(rest,/等待更新|最新收盘数据尚未入库/);assert.match(rest,/未触发加仓/);assert.match(rest,/更新完成/);
+});
+
+
+test('summary thermometer reuses configured score and custom bands, with dates in the header only', async () => {
+  const {calculateDividendTemperature,DIVIDEND_TEMPERATURE_DEFAULTS}=await import('../src/dividend-temperature.mjs');
+  const config=structuredClone(DIVIDEND_TEMPERATURE_DEFAULTS);
+  config.weights={dividend:100,spread:0,deviation:0,rsi:0};
+  config.bands=[1.5,2.5,3.5,4.5];
+  const result=calculateDividendTemperature({dividendYield:4.3,bondYield:2,maDeviation:0,rsi:50},{},config);
+  const temperature={result,parameterState:'saved',dates:{close:'2026-11-19',dividend:'2026-11-19',bond:'2026-11-19'},request:{}};
+  const html=renderDividendCurrentSummary(data,null,{now,temperature});
+  assert.match(html,/实时温度计/);assert.match(html,new RegExp(`综合温度${result.score.toFixed(2)}分`));
+  assert.match(html,/按项目已保存参数计算/);assert.match(html,/温度计ETF收盘<\/dt><dd>2026-11-19/);
+  assert.doesNotMatch(html.split('<div class="dcs-grid">')[1].split('<footer>')[0],/2026-11-19/);
+  const overview = renderDividendCurrentSummary(data,null,{now,temperature,todayOnly:true});
+  assert.doesNotMatch(overview,/按项目已保存参数计算|随收盘数据更新|最近收盘未满足/);
+  assert.match(overview,/未触发加仓/);
+  assert.match(overview,/未触发减仓/);
+  const failed = renderDividendCurrentSummary(data,null,{now,todayOnly:true,temperature:{...temperature,request:{error:'offline'}}});
+  assert.match(failed,/本轮数据更新失败/);
+  const stale=renderDividendCurrentSummary(data,null,{now,temperature:{...temperature,dates:{close:'2026-11-18'}}});
+  assert.match(stale,/参考综合温度/);assert.match(stale,/当前温度仅供参考/);
+  for(const parameterState of ['error','loading','invalid']) {
+    const blocked=renderDividendCurrentSummary(data,null,{now,temperature:{...temperature,parameterState}});
+    assert.doesNotMatch(blocked,/class="dt-temperature-pointer"/);
+  }
+});
+
+
+test('rule hints are separate beneath the thermometer and the action button belongs to annual progress', () => {
+  const html=renderDividendCurrentSummary({...data,signals:[fresh(buy)]},null,{now});
+  const progress=html.split('<section class="dcs-progress"')[1].split('</section>')[0];
+  const center=html.split('<section class="dcs-today"')[1].split('</section>')[0];
+  assert.match(progress,/data-dividend-view="dividend-management-view">前往策略页处理/);
+  assert.doesNotMatch(center,/<button|data-dcs-headline|dcs-instruction/);
+  assert.match(center,/加仓提示/);assert.match(center,/减仓提示/);
+  assert.match(center,/待确认加仓 5份/);assert.match(center,/未触发减仓/);
+  assert.ok(center.indexOf('dcs-temperature')<center.indexOf('dcs-actions'));
+});
+
+
+test('thermometer combines 515450 prices with 000922 yield and never substitutes ETF yield', async () => {
+ const {dividendTemperatureETFData,dividendTemperatureMarketModel}=await import('../src/dividend-temperature-view.mjs');
+ const {DIVIDEND_TEMPERATURE_DEFAULTS}=await import('../src/dividend-temperature.mjs');
+ const market=dividendTemperatureETFData({instrumentId:'515450',priceBasis:'qfq',daily:[{date:'2026-11-19',close:1.5}],valuation:{basis:'fund-distribution-yield-ttm',dividendYield:5.28,date:'2026-11-19'},sourceStatus:{status:'updated'}});
+ const signal={dividendYield2:4.6,indexDate:'2026-11-19',bond10yYield:1.8,bondDate:'2026-11-19'};
+ market.data.unshift({date:'2026-11-17',close:1.4},{date:'2026-11-18',close:1.45});
+ const config={...DIVIDEND_TEMPERATURE_DEFAULTS,maPeriod:2,rsiPeriod:2};
+ const result=dividendTemperatureMarketModel(signal,market,config).result;
+ assert.equal(result.components.find(row=>row.key==='D').value,4.6);
+ assert.ok(Math.abs(result.components.find(row=>row.key==='B').value-2.8)<1e-9);
+ assert.equal(dividendTemperatureMarketModel({...signal,dividendYield2:null},market,config).result.score,null);
+ assert.equal(market.data.at(-1).close,1.5);
+ assert.equal(dividendTemperatureETFData({instrumentId:'000922',priceBasis:'qfq',daily:market.data}),null);
+ assert.ok(dividendTemperatureMarketModel(signal,market,DIVIDEND_TEMPERATURE_DEFAULTS).result.errors.length>0);
+ const html=renderDividendCurrentSummary(data,null,{now});
+ assert.doesNotMatch(html.split('class="dcs-temperature"')[1].split('class="dcs-actions"')[0],/000922|515450|中证红利/);
+});
+
+
+test('hints follow saved close across intraday, after-close lag and weekend until a new close arrives', () => {
+ const latest={...data,signals:[fresh(buy),fresh(sell)]};
+ for(const time of ['2026-11-20T10:00:00+08:00','2026-11-20T15:10:00+08:00','2026-11-21T10:00:00+08:00','2026-11-23T14:30:00+08:00']) {
+  const asOf=new Date(time), model=dividendCurrentSummary(latest,empty(),asOf);
+  assert.equal(model.signalDate,'2026-11-19');assert.equal(model.buy.suggested,5);assert.equal(model.sell.suggested,1);
+  const html=renderDividendCurrentSummary(latest,null,{now:asOf});
+  assert.doesNotMatch(html,/等待更新|今日休市/);assert.match(html,/data-dcs-buy>5<small>/);
+ }
+ const updated={...latest,priceThrough:'2026-11-20'};
+ assert.equal(dividendCurrentSummary(updated,empty(),new Date('2026-11-20T15:10:00+08:00')).buy,null);
+ const ledger=appendDividendPlanEntry(empty(),fresh(buy),{status:'confirmed',quantity:5,executionDate:'2026-11-19',now,id:'close-handled'});
+ const html=renderDividendCurrentSummary(latest,JSON.stringify(ledger),{now:new Date('2026-11-23T10:00:00+08:00')});
+ assert.match(html,/已确认加仓 5份/);assert.match(html,/data-dcs-buy>0<small>/);
+});
+
+test('intraday rows cannot be treated as a completed close', () => {
+ const rows=['2026-11-18','2026-11-19','2026-11-20'].map((date,i)=>({date,close:1.4+i*.01}));
+ const intraday=calculateDividendPlanSignals(rows,{asOf:new Date('2026-11-20T14:59:00+08:00')});
+ assert.equal(intraday.priceThrough,'2026-11-19');
+ assert.equal(dividendCurrentSummary(intraday,empty(),new Date('2026-11-20T14:59:00+08:00')).signalDate,'2026-11-19');
+});
+
+test('the full summary embeds the official thermometer in its third column only', () => {
+ const html=renderDividendCurrentSummary(data,null,{now});
+ assert.match(html,/class="dcs-today"[\s\S]+class="dcs-observation"[\s\S]+<iframe[^>]+src="https:\/\/wap\.southernfund\.com/);
+ assert.doesNotMatch(renderDividendCurrentSummary(data,null,{now,todayOnly:true}),/<iframe/);
 });

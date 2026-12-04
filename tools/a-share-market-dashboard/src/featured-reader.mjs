@@ -98,10 +98,23 @@ export function initFeaturedReader(root) {
   const doc=root.ownerDocument, win=doc.defaultView;
   const board=doc.createElement('aside');
   board.className='reader-quotes';board.setAttribute('aria-label','金句板块');
-  board.innerHTML='<div class="reader-quotes-heading"><h3>金句 <span data-quote-count>0</span></h3><button type="button" data-quote-export>导出</button></div><p class="reader-quotes-hint">选中正文后右击，加入金句。</p><button type="button" data-quote-add disabled>加入金句</button><p class="reader-quotes-status" role="status" aria-live="polite"></p><div class="reader-quotes-list"></div><p class="reader-quotes-storage"></p>';
+  board.innerHTML = `
+    <header class="reader-quotes-heading">
+      <h3>本文金句 <span data-quote-count>0 条</span></h3>
+      <button type="button" data-quote-export>导出</button>
+    </header>
+    <div class="reader-quote-compose">
+      <p class="reader-selection-preview">选中原文中的一句话</p>
+      <button type="button" data-quote-add disabled>加入金句</button>
+    </div>
+    <p class="reader-quotes-status" role="status" aria-live="polite"></p>
+    <div class="reader-quotes-list"></div>
+    <footer class="reader-quotes-storage"></footer>`;
   split.append(board);
   const quoteList=board.querySelector('.reader-quotes-list'), status=board.querySelector('[role="status"]');
   const add=board.querySelector('[data-quote-add]');
+  const preview=board.querySelector('.reader-selection-preview');
+  const dateFormat=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
   const menu=doc.createElement('div');menu.className='reader-quote-menu';menu.hidden=true;menu.setAttribute('role','menu');
   menu.innerHTML='<button type="button" role="menuitem">加入金句</button>';doc.body.append(menu);
   const store = createReaderQuoteStore(win, root.dataset.featuredAuthorPanel);
@@ -120,25 +133,33 @@ export function initFeaturedReader(root) {
       status.textContent = [message, store.warning].filter(Boolean).join(' ');
       return true;
     } catch (error) {
+      if (selected?.dataset.featuredId !== article) return false;
       status.textContent = '金句' + (method === 'GET' ? '读取' : '保存') + '失败：' + error.message;
       return false;
     }
   }
   function renderQuotes(){
     const items=currentQuotes();quoteList.replaceChildren();
-    board.querySelector('[data-quote-count]').textContent=String(items.length);
+    board.querySelector('[data-quote-count]').textContent=items.length+' 条';
     board.querySelector('[data-quote-export]').disabled=!items.length;
-    if(!items.length){const empty=doc.createElement('p');empty.className='reader-quotes-empty';empty.textContent='这篇文章还没有金句。选中值得留下的一句话，加入这里。';quoteList.append(empty);}
+    if(!items.length){const empty=doc.createElement('p');empty.className='reader-quotes-empty';empty.textContent='本文暂无摘录';quoteList.append(empty);}
     items.forEach(q=>{
       const item=doc.createElement('article');item.className='reader-quote';
       const text=doc.createElement('blockquote');text.textContent=q.text;
-      const source=doc.createElement('p');source.className='reader-quote-source';source.textContent=q.title;
+      const meta=doc.createElement('div');meta.className='reader-quote-meta';
+      const time=doc.createElement('time');
+      const created=new Date(q.createdAt);
+      if(Number.isFinite(created.getTime())){
+        time.dateTime=created.toISOString();
+        time.textContent=dateFormat.format(created);
+        time.title='摘录时间（北京时间）';
+      }
       const actions=doc.createElement('div');actions.className='reader-quote-actions';
       const copy=doc.createElement('button');copy.type='button';copy.textContent='复制';
       copy.addEventListener('click',async()=>{try{await win.navigator.clipboard.writeText(q.text);status.textContent='已复制金句。';}catch{status.textContent='复制失败，请选中金句文字复制，或导出。';}});
       const remove=doc.createElement('button');remove.type='button';remove.textContent='移除';remove.setAttribute('aria-label','移除此条金句');
       remove.addEventListener('click',()=>void transact('DELETE', q.id, '已移除金句。'));
-      actions.append(copy,remove);item.append(text,source,actions);quoteList.append(item);
+      actions.append(copy,remove);meta.append(time,actions);item.append(meta,text);quoteList.append(item);
     });
   }
   function readSelection(){
@@ -147,9 +168,14 @@ export function initFeaturedReader(root) {
     return selection.toString().trim();
   }
   function closeMenu(){menu.hidden=true;}
+  function showSelection(value){
+    selectionText=value;
+    add.disabled=!value||!selected;
+    preview.textContent=value.length>180 ? value.slice(0,180)+'…' : value||'选中原文中的一句话';
+  }
   function updateSelection(){
     if(!menu.hidden)return;
-    selectionText=readSelection();add.disabled=!selectionText||!selected;
+    showSelection(readSelection());
   }
   doc.addEventListener('selectionchange',updateSelection);
   body.addEventListener('contextmenu',event=>{
@@ -196,7 +222,7 @@ export function initFeaturedReader(root) {
   function select(card,interactive=false){
     const previous=selected;
     selected=card||null;
-    closeMenu();selectionText='';add.disabled=true;status.textContent='';renderQuotes();
+    closeMenu();showSelection('');status.textContent='';renderQuotes();
     [...new Set([previous,card].filter(Boolean))].forEach(item=>{
       const active=!!card&&item.dataset.featuredId===card.dataset.featuredId;
       item.classList.toggle('is-reading',active);
@@ -248,5 +274,84 @@ export function initFeaturedReader(root) {
     returnTarget=replacement.querySelector(returnTarget?.matches('.featured-original-toggle')?'.featured-original-toggle':'h3 a');
   };
   sync();
-  return {sync,reindex};
+  async function allQuotes(){
+    return {rows:await store.transact(null, 'GET'), warning:store.warning};
+  }
+  return {sync,reindex,allQuotes};
+}
+
+export function initQuoteCollection(container, readers) {
+  const button = container.querySelector('#open-quote-collection');
+  const collection = container.querySelector('#quote-collection');
+  const search = collection.querySelector('input');
+  const status = collection.querySelector('[data-collection-status]');
+  const count = collection.querySelector('[data-collection-count]');
+  const list = collection.querySelector('[data-collection-items]');
+  let rows = [], version = 0, ready = false, warning = '';
+
+  function render() {
+    if (!ready) return;
+    const term = search.value.trim().toLocaleLowerCase();
+    const matches = rows.filter(q => (q.text+' '+q.title).toLocaleLowerCase().includes(term));
+    count.textContent = term ? matches.length+' / '+rows.length+' 条' : rows.length+' 条';
+    status.textContent = [warning, matches.length ? '' : term ? '没有匹配的金句。' : '这位作者还没有金句。阅读文章时，选中文字即可加入。'].filter(Boolean).join(' ');
+    const fragment = document.createDocumentFragment();
+    for (const q of matches) {
+      const article = document.createElement('article');
+      article.className = 'reader-quote';
+      const text = document.createElement('blockquote');
+      text.textContent = q.text;
+      const source = document.createElement('p');
+      source.className = 'quote-collection-source';
+      source.textContent = q.title;
+      article.append(text);
+      if (q.text.length > 220 || q.text.split('\n').length > 4) {
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'quote-expand';
+        toggle.setAttribute('aria-expanded','false');
+        toggle.textContent = '展开全文';
+        toggle.addEventListener('click', () => {
+          const open = toggle.getAttribute('aria-expanded') === 'false';
+          toggle.setAttribute('aria-expanded',String(open));
+          toggle.textContent = open ? '收起全文' : '展开全文';
+        });
+        article.append(toggle);
+      }
+      article.append(source);
+      fragment.append(article);
+    }
+    list.replaceChildren(fragment);
+  }
+
+  async function refresh() {
+    const request = ++version;
+    if (collection.hidden) return;
+    const active = readers.find(({panel}) => !panel.hidden);
+    ready = false;
+    list.replaceChildren();
+    count.textContent = '';
+    status.textContent = '正在读取金句…';
+    try {
+      const result = await active.reader.allQuotes();
+      if (request !== version) return;
+      rows = result.rows.slice().sort((a,b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      warning = result.warning;
+      ready = true;
+      render();
+    } catch {
+      if (request === version) status.textContent = '金句读取失败，请重新打开金句摘录重试。';
+    }
+  }
+  button.addEventListener('click', () => {
+    collection.hidden = !collection.hidden;
+    container.classList.toggle('show-quote-collection', !collection.hidden);
+    button.setAttribute('aria-expanded', String(!collection.hidden));
+    button.textContent = collection.hidden ? '金句摘录' : '返回文章';
+    search.value = '';
+    void refresh();
+    if (!collection.hidden) search.focus({preventScroll:true});
+  });
+  search.addEventListener('input', render);
+  return refresh;
 }

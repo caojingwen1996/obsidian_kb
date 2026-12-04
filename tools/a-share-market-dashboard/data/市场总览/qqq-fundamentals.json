@@ -1,0 +1,56 @@
+{
+  "peRank": {
+    "value": 5.833333333333333,
+    "date": "2026-12-03",
+    "source": "Dollar Liquidity · 历史图表估算",
+    "url": "https://stock.dollarliquidity.com/en/ndx-forward-pe",
+    "detail": "最新远期 PE 18.47 倍。以之前120个完整月份各自最后一条可见观测作参考。"
+  },
+  "spread": {
+    "value": 0.33418516513264773,
+    "date": "2026-12-03",
+    "source": "Dollar Liquidity / Tushare us_tycr via tushare-data",
+    "url": "https://stock.dollarliquidity.com/en/ndx-forward-pe",
+    "detail": "远期 PE 18.47 倍，同日美国10年期国债收益率 5.08%。"
+  },
+  "actualGrowth": {
+    "value": 44.5,
+    "date": "2026-09-30",
+    "source": "Nasdaq Global Indexes · 2026年10月月报",
+    "url": "https://www.nasdaq.com/articles/global-indexes/monthly-scorecard-october-2026",
+    "note": "截至10月30日已披露业绩",
+    "detail": "2026年第三季度指数 EPS 的同比增速。截至10月30日的财报季阶段值，报告同期一致预期为43.2%。"
+  },
+  "realYield": {
+    "value": 2.95,
+    "date": "2026-12-03",
+    "source": "Tushare · 美国国债实际收益率曲线",
+    "url": "https://tushare.pro/document/2?doc_id=220"
+  },
+  "revision": {
+    "value": 2.6,
+    "date": "2026-11-26",
+    "source": "Nasdaq 指数研究报告",
+    "url": "https://www.nasdaq.com/articles/global-indexes/beyond-the-headlines-of-20-percent-drawdown",
+    "detail": "2027 财年 EPS 一致预期较 2026-10-06 上修 2.6%，观测日期为报告发布日期。"
+  },
+  "growth": {
+    "value": 43,
+    "date": "2026-11-26",
+    "source": "Nasdaq 引述 Bloomberg 一致预期",
+    "url": "https://www.nasdaq.com/articles/global-indexes/beyond-the-headlines-of-20-percent-drawdown",
+    "detail": "报告披露的未来一年盈利增速，日期采用报告发布日期。"
+  },
+  "buffett": {
+    "value": 15.13130823445168,
+    "date": "2026-06-30",
+    "source": "美联储 Z.1 / BEA GDP（FRED）",
+    "detail": "上市股权市值 / GDP 为 287.47%，前40季对数趋势外推为 249.69%。"
+  },
+  "oas": {
+    "date": "2026-12-02",
+    "value": 3.48,
+    "source": "FRED · BAMLH0A0HYM2",
+    "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2"
+  }
+}

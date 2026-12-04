@@ -7,7 +7,7 @@ function dpReasons(reasons) {
 
 export function renderDividendPlanDetails(data = {}) {
   return `<article class="dp-sheet dp-strategy-details" aria-labelledby="dp-strategy-details-title">
-    <header class="dp-sectionhead"><h2 id="dp-strategy-details-title">策略详情</h2><span class="dp-secondary">南方红利低波50ETF · 515450</span></header>
+    <header class="dp-sectionhead"><h2 id="dp-strategy-details-title">策略详情</h2></header>
     <p class="dp-footnote">信号提供计划提示，实际买卖须在上方手动确认后记账。</p>
     <div class="dp-rules-grid">
       <section aria-labelledby="dp-buy-rules-title"><h3 id="dp-buy-rules-title">买入规则</h3>
@@ -51,17 +51,11 @@ export function initDividendPlan(root, { storage, now = () => new Date(), onRefr
     selectedId = id;
     executionDate = dividendPlanToday(now());
     quantity = String(suggestion(selected()));
-    feedback = '';
-  }
-  function autoChoose() {
-    const states = dividendPlanLatest(ledger);
-    const candidates = data.signals.filter(signal => signal.date.startsWith(year) && !states.has(signal.id));
-    choose(candidates[0]?.id ?? '');
   }
   function inputError() {
     const value = Number(quantity), signal = selected();
-    if (!Number.isSafeInteger(value) || value < 1) return '实际份数须为正整数，且在可精确记录的范围内。';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(executionDate) || executionDate < signal?.date || executionDate > dividendPlanToday(now())) return '请选择信号触发日至今天之间的成交日期。';
+    if (!Number.isSafeInteger(value) || value < 1) return { field: 'quantity', message: '请输入可精确记录的正整数份数。' };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(executionDate) || executionDate < signal?.date || executionDate > dividendPlanToday(now())) return { field: 'date', message: '成交日期须在触发日与今天之间。' };
     return '';
   }
   function renderMeter() {
@@ -91,45 +85,99 @@ export function initDividendPlan(root, { storage, now = () => new Date(), onRefr
     const planned = root.querySelector('[data-dp-planned]');
     if (planned) planned.textContent = `${signal.side === 'buy' ? '计划买入' : '提示卖出'} ${suggestion(signal)}份`;
     const sell = signal.side === 'sell', over = !sell && annual.bought + amount > 10;
-    notice.dataset.tone = sell ? 'sell' : over ? 'warning' : 'normal';
-    notice.innerHTML = issue ? dpEscape(issue) : sell
-      ? `<strong>${annual.outstanding ? `待卖出超额 ${annual.outstanding}份` : '无待卖出超额，默认卖出1份'}</strong>本次填写卖出${amount}份，先扣最早年度的超额。${amount > annual.outstanding ? '超过超额的部分计入普通卖出。' : ''}确认后才计入累计已卖出。`
-      : `<strong>${annual.bought >= 10 ? '年度额度已用满，本次买入将超额' : over ? '本次买入将超过年度额度' : '年度额度内买入'}</strong>${executionDate.slice(0, 4)}年截至成交日已买入${annual.bought}份；确认后为${annual.bought + amount}份${over ? `，累计超出${annual.bought + amount - 10}份` : `，剩余额度${Math.max(0, 10 - annual.bought - amount)}份`}。${executionDate.startsWith(year) ? '' : `将计入${executionDate.slice(0, 4)}年度。`}`;
+    notice.dataset.tone = over ? 'warning' : sell ? 'sell' : 'normal';
+    notice.hidden = Boolean(issue || ledgerError);
+    for (const input of root.querySelectorAll('[data-dp-field]')) {
+      const invalid = issue?.field === input.dataset.dpField;
+      input.setAttribute('aria-invalid', String(invalid));
+      const hint = root.querySelector(`#dp-error-${input.dataset.dpField}`);
+      hint.textContent = invalid ? issue.message : '';
+    }
+    if (!notice.hidden) {
+      const metrics = sell
+        ? [['待卖出超额', annual.outstanding], ['本次卖出', amount], ['确认后待卖超额', Math.max(0, annual.outstanding - amount)]]
+        : [['截至成交日已买', annual.bought], ['确认后累计', annual.bought + amount],
+           [over ? '超出额度' : '剩余额度', Math.abs(DIVIDEND_PLAN_QUOTA - annual.bought - amount)]];
+      const title = sell ? (annual.outstanding ? '优先扣除最早年度超额' : '无待卖出超额，默认卖出1份')
+        : over ? '本次买入将超过年度额度' : '年度额度内买入';
+      notice.innerHTML = `<div class="dp-preview-head"><strong>${title}</strong><span>${executionDate.slice(0, 4)} 年度</span></div>
+        <dl class="dp-preview-values">${metrics.map(([label,value]) => `<div><dt>${label}</dt><dd>${value}<small>份</small></dd></div>`).join('')}</dl>
+        ${sell && amount > annual.outstanding ? '<p>超过待卖超额的部分计入普通卖出。</p>' : ''}`;
+    }
     const button = root.querySelector('[data-dp-confirm]');
     if (button) button.disabled = Boolean(issue || ledgerError || saving);
   }
+  function revealSelection(list) {
+    const row = list?.querySelector(':checked')?.closest('label');
+    if (!row) return;
+    if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
+    else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
+  }
+  let lastWidth;
+  new win.ResizeObserver(([entry]) => {
+    if (entry.contentRect.width === lastWidth) return;
+    lastWidth = entry.contentRect.width;
+    revealSelection(root.querySelector('.dp-queue-list'));
+  }).observe(root);
   function render() {
     const active = doc.activeElement, field = root.contains(active) ? active?.dataset.dpField : null;
+    const oldList = root.querySelector('.dp-queue-list');
+    const listScroll = oldList?.dataset.year === year ? oldList.scrollTop : 0;
+    const previousId = oldList?.querySelector('[checked]')?.value;
     const expanded = [...root.querySelectorAll('details[open]')].map(node => node.dataset.dpDetails);
-    const annual = totals(), signal = selected(), handled = resolved(), statuses = dividendPlanLatest(ledger);
+    const annual = totals(), statuses = dividendPlanLatest(ledger);
     const years = [...new Set([dividendPlanToday(now()).slice(0, 4), year, ...data.signals.map(item => item.date.slice(0, 4)), ...ledger.entries.flatMap(entry => [entry.signalDate.slice(0, 4), entry.executionDate?.slice(0, 4)].filter(Boolean))])].sort().reverse();
-    const candidates = data.signals.filter(item => item.date.startsWith(year) && (!statuses.has(item.id) || statuses.get(item.id).status === 'deferred' || item.id === selectedId));
-    if (signal && !candidates.includes(signal)) candidates.unshift(signal);
+    const candidates = data.signals.filter(item => item.date.startsWith(year) &&
+      (!statuses.has(item.id) || (item.id === reopened && statuses.get(item.id).status !== 'confirmed')));
+    if (!candidates.some(item => item.id === selectedId)) {
+      reopened = '';
+      choose(candidates[0]?.id ?? '');
+    }
+    const signal = selected();
     const records = [...ledger.entries].reverse().filter(entry => (entry.executionDate ?? entry.signalDate).startsWith(year));
     page = Math.min(page, Math.max(0, Math.ceil(records.length / 10) - 1));
-    const actions = signal && !handled ? `<div class="dp-actiontitle"><strong data-dp-planned>${signal.side === 'buy' ? '计划买入' : '提示卖出'} ${suggestion(signal)}份</strong><span class="dp-secondary">触发日 ${signal.date} · 历史信号，需核对实际成交</span></div>
-      <div class="dp-reasons">${dpReasons(signal.reasons)}</div><div class="dp-notice" data-dp-notice></div>
-      <div class="dp-execution"><label>实际${signal.side === 'buy' ? '买入' : '卖出'}份数<input type="number" min="1" step="1" inputmode="numeric" data-dp-field="quantity" value="${dpEscape(quantity)}" aria-describedby="dp-feedback"></label>
-      <label>实际成交日期<input type="date" data-dp-field="date" min="${signal.date}" max="${dividendPlanToday(now())}" value="${dpEscape(executionDate)}" aria-describedby="dp-date-note"></label>
-      <button type="button" class="dp-primary" data-dp-confirm ${ledgerError || saving ? 'disabled' : ''}>${saving ? '正在保存…' : `确认已${signal.side === 'buy' ? '买入' : '卖出'}`}</button>
-      <button type="button" data-dp-skip ${ledgerError || saving ? 'disabled' : ''}>${signal.side === 'buy' ? '跳过本次' : '暂缓处理'}</button></div>
-      <p class="dp-footnote" id="dp-date-note">按实际成交日期计入年度。历史信号可补记日期；这里只记录你已完成的交易。</p>`
-      : signal && handled ? `<div class="dp-resolved"><p>${signal.date} · ${handled.status === 'confirmed' ? `已确认${signal.side === 'buy' ? '买入' : '卖出'} ${handled.quantity}份` : handled.status === 'skipped' ? '已跳过，未计入份数' : '已暂缓，未计入份数'}</p>${handled.status !== 'confirmed' ? '<button type="button" data-dp-reopen>重新处理</button>' : '<p class="dp-secondary">同一信号不会重复记账。可从上方选择其他信号。</p>'}</div>`
-      : `<p class="dp-empty">${loading && !data.priceThrough ? '正在读取515450行情与触发信号…' : !data.priceThrough ? '暂无可用行情，请刷新重试。已保存记录仍保留。' : `${year}年没有待处理的新信号。可切换年份查看历史信号。`}</p>`;
-    root.innerHTML = `<article class="dp-sheet" aria-labelledby="dp-title"><section class="dp-annual"><header class="dp-sectionhead"><h2 id="dp-title">加仓计划</h2><label class="dp-secondary">年度 <select data-dp-year aria-label="加仓计划年度">${years.map(value => `<option ${value === year ? 'selected' : ''}>${value}</option>`).join('')}</select></label></header>
+    const queue = `<section class="dp-queue" aria-labelledby="dp-queue-title">
+      <header><h4 id="dp-queue-title">历史信号</h4><span>${candidates.length} 条待处理</span></header>
+      <div class="dp-queue-list" role="radiogroup" aria-labelledby="dp-queue-title" data-year="${year}">${candidates.map(item => {
+        return `<label class="dp-queue-row"><input type="radio" name="dp-history-signal" data-dp-signal value="${dpEscape(item.id)}" ${item.id === selectedId ? 'checked' : ''} ${saving ? 'disabled' : ''}>
+          <span class="dp-queue-copy"><span class="dp-queue-meta"><time>${item.date}</time><span>${item.side === 'buy' ? '买入' : '卖出'}${item.id === reopened ? ' · 重新处理' : ''}</span></span>
+          <span class="dp-queue-trigger">${item.reasons.map(reason => DIVIDEND_PLAN_REASONS[reason]).join(' / ')}</span></span></label>`;
+      }).join('')}</div></section>`;
+    const actions = signal ? `<section class="dp-entry" aria-labelledby="dp-plan-title">
+        <p class="dp-signal-date"><time>${signal.date}</time> · ${signal.date < dividendPlanToday(now()) ? '历史触发' : '当日触发'}</p>
+        <h4 class="dp-actiontitle" id="dp-plan-title" data-dp-planned></h4>
+        <div class="dp-reasons">${dpReasons(signal.reasons)}</div>
+        <h4 class="dp-entry-label">登记实际成交</h4>
+        <div class="dp-execution"><label>实际${signal.side === 'buy' ? '买入' : '卖出'}份数<input type="number" min="1" step="1" inputmode="numeric" data-dp-field="quantity" value="${dpEscape(quantity)}" aria-describedby="dp-error-quantity"><span id="dp-error-quantity" class="dp-input-error"></span></label>
+        <label>成交日期<input type="date" data-dp-field="date" min="${signal.date}" max="${dividendPlanToday(now())}" value="${dpEscape(executionDate)}" aria-describedby="dp-error-date"><span id="dp-error-date" class="dp-input-error"></span></label></div>
+        <div class="dp-notice" data-dp-notice></div>
+        <div class="dp-entry-actions"><button type="button" class="dp-primary" data-dp-confirm ${ledgerError || saving ? 'disabled' : ''}>${saving ? '正在保存…' : `确认已${signal.side === 'buy' ? '买入' : '卖出'}`}</button>
+        <button type="button" data-dp-skip ${ledgerError || saving ? 'disabled' : ''}>${signal.side === 'buy' ? '跳过本次' : '暂缓处理'}</button></div>
+      </section>`
+      : `<p class="dp-empty">${loading && !data.priceThrough ? '正在读取行情与触发信号…' : !data.priceThrough ? '暂无可用行情，请刷新重试。已保存记录仍保留。' : `${year} 年暂无待处理信号。`}</p>`;
+    root.innerHTML = `<article class="dp-sheet" aria-labelledby="dp-title"><section class="dp-annual"><header class="dp-sectionhead"><h2 id="dp-title">加仓计划</h2><label class="dp-secondary">年度 <select data-dp-year ${saving ? 'disabled' : ''} aria-label="加仓计划年度">${years.map(value => `<option ${value === year ? 'selected' : ''}>${value}</option>`).join('')}</select></label></header>
       <dl class="dp-stats"><div><dt>年度额度</dt><dd>10<small>份</small></dd></div><div><dt>累计已买入</dt><dd data-dp-bought>${ledgerError ? '—' : annual.bought}<small>份</small></dd></div><div><dt>累计已卖出</dt><dd data-dp-sold>${ledgerError ? '—' : annual.sold}<small>份</small></dd></div><div><dt>待卖出超额</dt><dd data-dp-outstanding>${ledgerError ? '—' : annual.outstanding}<small>份</small></dd></div></dl>
       <div class="dp-meter" data-dp-meter role="img"></div><div class="dp-meterlabels"><span data-dp-meter-label></span><span class="dp-warning-text" data-dp-meter-right></span></div><p class="dp-meter-key" data-dp-meter-key></p>
       ${annual.carryIn ? `<p class="dp-footnote">年初结转超额 ${annual.carryIn}份；待卖出超额含历年尚未卖出部分。</p>` : ''}</section>
-      <section class="dp-workspace" aria-labelledby="dp-pending-title"><div class="dp-sectionhead"><h3 id="dp-pending-title">待处理信号</h3><button type="button" data-dp-refresh ${loading ? 'disabled' : ''}>${loading ? '正在刷新…' : '刷新信号'}</button></div>
-      <p class="dp-footnote">南方红利低波50ETF · 515450 · 日线截至 ${data.priceThrough ?? '暂无数据'}</p>
+      <section class="dp-workspace" aria-labelledby="dp-pending-title"><header class="dp-sectionhead"><div><h3 id="dp-pending-title">待处理信号</h3>
+      <p class="dp-price-through">日线截至 ${data.priceThrough ?? '暂无数据'}</p></div><button type="button" data-dp-refresh ${loading ? 'disabled' : ''}>${loading ? '正在刷新…' : '刷新信号'}</button></header>
       ${sourceError ? `<p class="dp-error" role="status">${dpEscape(sourceError)}；仅展示已取得的历史信号及其日期。</p>` : ''}${data.incomplete ? '<p class="dp-error">部分历史周期缺失或交易日尚不能核验，对应信号未生成。</p>' : ''}
-      ${candidates.length ? `<label class="dp-selector">选择信号<select data-dp-signal aria-label="选择待处理信号"><option value="">选择一条信号</option>${candidates.map(item => `<option value="${item.id}" ${item.id === selectedId ? 'selected' : ''}>${item.date} · ${item.reasons.map(reason => DIVIDEND_PLAN_REASONS[reason]).join(' / ')}${statuses.has(item.id) ? ' · 已处理' : ''}</option>`).join('')}</select></label>` : ''}${actions}
+      ${candidates.length ? `<div class="dp-ticket">${queue}${actions}</div>` : actions}
       <p class="dp-feedback ${ledgerError || /^(未完成|导入失败)/.test(feedback) ? 'dp-error' : ''}" id="dp-feedback" role="status" aria-live="polite">${dpEscape(ledgerError || feedback)}</p></section>
-      <section class="dp-records" aria-labelledby="dp-records-title"><div class="dp-sectionhead"><h3 id="dp-records-title">执行记录</h3><span class="dp-secondary">${year}年 · ${records.length}条</span></div>
+      <details class="dp-records" data-dp-details="records"><summary>执行记录<span class="dp-secondary">${year}年 · ${records.length}条</span></summary>
       <table><thead><tr><th scope="col">成交／处理日期</th><th scope="col">触发条件</th><th scope="col">实际份数</th><th scope="col">处理状态</th></tr></thead><tbody>${records.slice(page * 10, page * 10 + 10).map(entry => `<tr><td>${entry.executionDate ?? dividendPlanToday(new Date(entry.recordedAt))}<span class="dp-secondary">触发 ${entry.signalDate}</span></td><td>${dpReasons(entry.reasons)}</td><td>${entry.status === 'confirmed' ? `${entry.side === 'buy' ? '买入' : '卖出'} ${entry.quantity}份` : '—'}</td><td>${entry.status === 'confirmed' ? '已确认' : entry.status === 'skipped' ? '已跳过' : '已暂缓'}${entry.status !== 'confirmed' && statuses.get(entry.signalId)?.id === entry.id && data.signals.some(item => item.id === entry.signalId) ? `<button class="dp-record-action" type="button" data-dp-reopen-id="${entry.signalId}">重新处理</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="4" class="dp-empty">${ledgerError ? '记录暂不可读，请查看上方错误。' : '本年度尚无手动确认记录。行情信号不会自动计入买卖份数。'}</td></tr>`}</tbody></table>
-      ${records.length > 10 ? `<div class="dp-pagination"><button type="button" data-dp-page="-1" ${page === 0 ? 'disabled' : ''}>上一页</button><span>${page + 1} / ${Math.ceil(records.length / 10)}</span><button type="button" data-dp-page="1" ${(page + 1) * 10 >= records.length ? 'disabled' : ''}>下一页</button></div>` : ''}</section>
+      ${records.length > 10 ? `<div class="dp-pagination"><button type="button" data-dp-page="-1" ${page === 0 ? 'disabled' : ''}>上一页</button><span>${page + 1} / ${Math.ceil(records.length / 10)}</span><button type="button" data-dp-page="1" ${(page + 1) * 10 >= records.length ? 'disabled' : ''}>下一页</button></div>` : ''}</details>
       <details data-dp-details="storage"><summary>记录保存与备份</summary><p>记录保存在当前浏览器的本站点中，刷新后保留。更换浏览器、地址或清理站点数据不会自动同步，请导出备份。首次使用为空账册，不导入预览中的示例成交。</p><div class="dp-backup"><button type="button" data-dp-export>导出记录</button><label class="dp-import">导入备份<input type="file" accept="application/json,.json" data-dp-import></label><button type="button" data-dp-reload>重新读取记录</button></div></details></article>${renderDividendPlanDetails(data)}`;
     root.querySelectorAll('details').forEach(node => { node.open = expanded.includes(node.dataset.dpDetails); });
+    const list = root.querySelector('.dp-queue-list');
+    if (list) {
+      list.scrollTop = listScroll;
+      const checked = list.querySelector(':checked');
+      if (checked && checked.value !== previousId) {
+        revealSelection(list);
+      }
+      if (active?.matches('[data-dp-signal]')) checked?.focus({ preventScroll: true });
+    }
     renderMeter();
     if (ledgerError) { root.querySelector('[data-dp-meter]').hidden = true; root.querySelector('[data-dp-meter-key]').textContent = '记录未读取，额度使用情况未知。'; root.querySelector('[data-dp-meter-label]').textContent = ''; root.querySelector('[data-dp-meter-right]').textContent = ''; }
     renderNotice();
@@ -152,7 +200,7 @@ export function initDividendPlan(root, { storage, now = () => new Date(), onRefr
       if (status === 'confirmed') { year = executionDate.slice(0, 4); page = 0; }
       feedback = status === 'confirmed' ? '已保存确认记录，份数已更新。' : '已保存处理状态，份数未改变。';
     } catch (error) { feedback = `未完成记账：${error.message} 请重新读取记录后再试。`; }
-    finally { saving = false; render(); root.querySelector('#dp-feedback')?.scrollIntoView({ block: 'nearest' }); }
+    finally { saving = false; render(); (root.querySelector('[data-dp-signal]:checked') ?? root.querySelector('[data-dp-refresh]'))?.focus({ preventScroll: true }); root.querySelector('#dp-feedback')?.scrollIntoView({ block: 'nearest' }); }
   }
   root.addEventListener('input', event => {
     if (event.target.dataset.dpField === 'quantity') quantity = event.target.value;
@@ -168,8 +216,8 @@ export function initDividendPlan(root, { storage, now = () => new Date(), onRefr
     renderMeter(); renderNotice();
   });
   root.addEventListener('change', async event => {
-    if (event.target.matches('[data-dp-year]')) { year = event.target.value; page = 0; reopened = ''; autoChoose(); render(); }
-    if (event.target.matches('[data-dp-signal]')) { reopened = ''; choose(event.target.value); render(); }
+    if (event.target.matches('[data-dp-year]')) { year = event.target.value; page = 0; reopened = ''; feedback = ''; render(); }
+    if (event.target.matches('[data-dp-signal]')) { reopened = ''; feedback = ''; choose(event.target.value); render(); }
     if (event.target.matches('[data-dp-import]') && event.target.files?.[0]) {
       try {
         if (ledgerError) throw new Error('当前记录不可读，请先导出原记录并检查，避免覆盖。');
@@ -194,8 +242,8 @@ export function initDividendPlan(root, { storage, now = () => new Date(), onRefr
     if (event.target.closest('[data-dp-skip]')) void commit(selected()?.side === 'sell' ? 'deferred' : 'skipped');
     if (event.target.closest('[data-dp-refresh]')) onRefresh();
     if (event.target.closest('[data-dp-reload]')) { readLedger(); feedback = ledgerError ? '' : '已重新读取记录。'; reopened = ''; render(); }
-    const reopen = event.target.closest('[data-dp-reopen],[data-dp-reopen-id]');
-    if (reopen) { choose(reopen.dataset.dpReopenId ?? selectedId); reopened = selectedId; render(); }
+    const reopen = event.target.closest('[data-dp-reopen-id]');
+    if (reopen && !saving) { feedback = ''; choose(reopen.dataset.dpReopenId); reopened = selectedId; render(); root.querySelector('[data-dp-field="quantity"]')?.focus(); }
     const paging = event.target.closest('[data-dp-page]');
     if (paging) { page += Number(paging.dataset.dpPage); render(); }
     if (event.target.closest('[data-dp-export]')) {
@@ -212,7 +260,6 @@ export function initDividendPlan(root, { storage, now = () => new Date(), onRefr
     if (signature === nextSignature) return;
     signature = nextSignature; data = calculateDividendPlanSignals(history, { asOf: now() });
     sourceError = options.error ?? ''; loading = Boolean(options.loading);
-    if (!selectedId) autoChoose();
     render();
   } };
 }

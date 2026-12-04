@@ -1,0 +1,12 @@
+{
+  "readOnlyAndNoPageTriggeredCollection": true,
+  "timerUpdatesMetricsAndChartPreservesZoom": true,
+  "responsive": true,
+  "todayPrimaryAndHistoryDisclosurePersist": true,
+  "annualTriggersIndependentOfConfirmedPurchases": true,
+  "strategyConfirmationImmediatelySyncsSummary": true,
+  "thermometerConfigEditsSaveAndSharedCalculation": true,
+  "failureRetainsConfirmedProgressAndPrices": true,
+  "crossTabCorruptionNotShownAsZero": true,
+  "errors": []
+}

@@ -1,0 +1,10 @@
+{
+  "fourMetricsFullWidthDesktopMobile": true,
+  "independentCsiValuesAndDates": true,
+  "initialCsiSelectionStillLoadsETF": true,
+  "visibleMinuteRefreshWithCsiPreference": true,
+  "otherPageChoicesDoNotChangeDashboard": true,
+  "failureRetentionMissingAndRecovery": true,
+  "reloadFixedDashboard": true,
+  "pageErrors": []
+}

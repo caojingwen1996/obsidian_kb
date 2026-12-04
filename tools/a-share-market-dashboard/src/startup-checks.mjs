@@ -166,7 +166,7 @@ export function createStartupScreen() {
     screen.setAttribute('aria-hidden', 'true');
     screen.classList.add('is-leaving');
     if (reducedMotion.matches || document.hidden) screen.hidden = true;
-    else setTimeout(() => { screen.hidden = true; }, 180);
+    else setTimeout(() => { screen.hidden = true; }, parseFloat(getComputedStyle(screen).getPropertyValue('--motion-exit')) || 120);
     shell.hidden = false;
     shell.inert = false;
     document.body.classList.remove('is-starting');

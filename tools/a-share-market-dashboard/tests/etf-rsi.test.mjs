@@ -38,3 +38,18 @@ test('one failed refresh retains its snapshot while the other updates; concurren
  assert.match(content.innerHTML,/测试断网/);assert.match(content.innerHTML,/保留本地数据/);
  assert.equal((content.innerHTML.match(/class="rsi-line"/g)||[]).length,2);
 });
+
+test('ETF wave charts calculate separate rebound and retracement prices in yuan', () => {
+  const daily = [1, 3, 2, 2.3].map((close, i) => ({date: `2026-11-0${i + 2}`, close}));
+  const states = {'159915': {data: {daily}}, '510500': {data: {daily: daily.map(row => ({...row, close: row.close * 2}))}}};
+  const html = renderEtfRsiCards(states, {asOf: new Date('2026-11-06T08:00:00Z')});
+  for (const [code, rebound, retracement] of [['159915', '2.618', '1.764'], ['510500', '5.236', '3.528']]) {
+    const plan = html.split(`id="etf-${code}-fib-title"`)[1].split('</article>')[0];
+    assert.ok(plan.includes(`data-fib-resistance="0.618">${rebound} 元`));
+    assert.ok(plan.includes(`data-fib-price="0.618">${retracement} 元`));
+    assert.doesNotMatch(plan, /NDX|调整波段/);
+  }
+  const empty = renderEtfRsiCards();
+  assert.match(empty, /等待读取日收盘数据/);
+  assert.doesNotMatch(empty, /data-fib-price=/);
+});

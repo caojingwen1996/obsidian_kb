@@ -1,0 +1,22 @@
+{
+  "allPagesContainUniqueDatesAndEverySignal": true,
+  "categoryStatisticsUnchanged": true,
+  "filtersAndDateLocationWork": true,
+  "desktopAndMobileDoNotOverflow": true,
+  "emptyStateWorks": true,
+  "dynamicMonthlyWatch": {
+    "count": 4,
+    "first": "2023-04-17",
+    "rsi": "79.26 → 80.80",
+    "confirmation": "daily-close"
+  },
+  "monthlyExitPreview": {
+    "count": 4,
+    "first": "2023-05-16",
+    "rsi": "81.64 → 78.46",
+    "scope": "chart-only",
+    "zoom": true
+  },
+  "strategyShowsDynamicDatesWithoutExecutions": true,
+  "errors": []
+}

@@ -193,3 +193,50 @@ test('missing sessions are interval changes and invalid points, duplicates and z
  for(const points of [[],[{date:'2026-11-12',value:0}],[{date:'2026-11-12',value:0},{date:'2026-11-13',value:10}],[{date:'2026-11-12',value:0},{date:'2026-11-13',value:0}]]) assert.doesNotMatch(renderFinancingBalanceChanges({points}),/NaN|Infinity|undefined/);
  assert.match(renderFinancingBalanceChanges({points:[{date:'2026-11-12',value:100},{date:'2026-11-16',value:80}]}),/区间变化，不计连续减少天数/);
 });
+
+test('credit spread shows dated bp changes and suppresses stale direction', () => {
+  const m = {id:'hy_oas',name:'美国高收益债信用利差（OAS）',unit:'%',value:3.52,date:'2026-11-19',status:'ok',reference:true,score:null,change:null,baseline:null,direction:'走阔',rule:'仅观察，不计分',points:[{date:'2026-11-18',value:3.47},{date:'2026-11-19',value:3.52}],comparisons:[{observations:1,fromDate:'2026-11-18',toDate:'2026-11-19',changeBp:5},{observations:5,fromDate:null,toDate:'2026-11-19',changeBp:null}],sourceUrls:['https://fred.stlouisfed.org/series/BAMLH0A0HYM2']};
+  assert.match(renderLiquidityRows([m],'hy_oas'),/观察项 · 走阔/);
+  const chart = renderLiquidityChart(m);
+  for (const re of [/\+5 bp/,/2026-11-18 → 2026-11-19/,/样本不足/,/BAMLH0A0HYM2/]) assert.match(chart,re);
+  assert.doesNotMatch(renderLiquidityRows([{...m,status:'stale'}],'hy_oas'),/观察项 · 走阔/);
+  assert.match(renderLiquidityChart({...m,status:'stale'}),/旧数据不代表当前方向/);
+  assert.match(renderLiquiditySources({metrics:[m]}),/FRED BAMLH0A0HYM2/);
+});
+
+test('missing credit names configured FRED and exposes failure reason', () => {
+  const html = renderLiquidityRows([{id:'hy_oas',name:'信用利差',status:'missing',source:'待获取',configuredSource:'FRED · BAMLH0A0HYM2',reason:'取数失败（timeout）；可稍后刷新',value:null,unit:'%',reference:true,score:null}], 'hy_oas');
+  assert.match(html,/FRED · BAMLH0A0HYM2/);
+  assert.match(html,/取数失败（timeout）/);
+  assert.doesNotMatch(html,/待获取|已更新/);
+});
+
+test('company CDS distinguishes trades from settlement and preserves stale dates', () => {
+  const metric = {id:'oracle_cds',name:'甲骨文 5Y CDS（成交）',unit:'bp',value:365,date:'2026-11-24',
+    status:'ok',reference:true,companyCredit:true,score:null,change:null,baseline:null,direction:'走阔',
+    changeBp:48,changeLabel:'较前次观测',tradeCount:3,basis:'成交利差日中位数（非日终报价）',
+    tapeThrough:'2026-11-24',rule:'公开成交，非日终报价',source:'All of These Words · DTCC成交整理',
+    points:[{date:'2026-11-23',value:317},{date:'2026-11-24',value:365}],
+    comparisons:[{observations:1,fromDate:'2026-11-23',toDate:'2026-11-24',changeBp:48}],sourceUrls:[]};
+  const row=renderLiquidityRows([metric],'oracle_cds');
+  for(const pattern of [/365/, /2026-11-24/, /较前次观测 \+48 bp/, /当日 3 笔 · 非日终报价/]) assert.match(row,pattern);
+  assert.doesNotMatch(row,/\+4,800|undefined/);
+  const chart=renderLiquidityChart(metric);
+  assert.match(chart,/2026-11-23 → 2026-11-24/);
+  assert.match(chart,/公开报告覆盖至 2026-11-24/);
+  const stale=renderLiquidityRows([{...metric,status:'stale',reason:'取数失败'}],'oracle_cds');
+  assert.match(stale,/历史较前次观测/); assert.match(stale,/取数失败/);
+  assert.doesNotMatch(stale,/观察项 · 走阔/);
+  const empty=renderLiquidityRows([{...metric,value:null,date:null,changeBp:null,tradeCount:null,status:'missing'}],'oracle_cds');
+  assert.doesNotMatch(empty,/NaN|undefined|当日 3 笔/);
+  assert.match(renderLiquiditySources({metrics:[metric]}),/JSCC.*Markit日终报告/);
+});
+
+test('indicator detail keeps stale status visible and puts method and source inside disclosure',()=>{
+ const html=renderLiquidityChart({name:'示例指标',rule:'测试阈值',status:'stale',reason:'数据已过期',points:[],sourceUrls:['https://example.org/series']});
+ const [main,detail]=html.split('<details class="liquidity-history">');
+ assert.match(main,/数据已过期/);
+ assert.doesNotMatch(main,/测试阈值|example.org/);
+ assert.match(detail,/测试阈值/);
+ assert.match(detail,/example.org/);
+});

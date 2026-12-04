@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "instrumentId": "515450",
-  "generatedAt": "2026-11-23T09:00:03+08:00",
+  "generatedAt": "2026-12-04T09:00:04+08:00",
   "signals": [
     {
       "id": "515450:buy:2026-07-03",
@@ -1242,9 +1242,9 @@
       ]
     }
   ],
-  "priceThrough": "2026-11-20",
-  "weeklyThrough": "2026-11-20",
-  "monthlyThrough": "2026-11-20",
+  "priceThrough": "2026-12-03",
+  "weeklyThrough": "2026-11-27",
+  "monthlyThrough": "2026-12-03",
   "readiness": {
     "weekly": true,
     "monthly": true,

@@ -139,6 +139,13 @@ DATASETS = {
         },
         "date_fields": {"trade_date", "start_date", "end_date"},
     },
+    "us_trycr": {
+        "fields": ("date", "y5", "y7", "y10", "y20", "y30"),
+        "allowed_params": {"date", "start_date", "end_date", "fields"},
+        "required_params": set(),
+        "defaults": {"fields": "date,y10"},
+        "date_fields": {"date", "start_date", "end_date"},
+    },
     "us_tycr": {
         "fields": ("date", "m1", "m2", "m3", "m6", "y1", "y2", "y3", "y5", "y7", "y10", "y20", "y30"),
         "allowed_params": {"date", "start_date", "end_date", "fields"},

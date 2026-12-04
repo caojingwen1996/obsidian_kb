@@ -38,13 +38,18 @@
 .dcs-today-reasons:empty{display:none}
 .dcs-today-reasons b{font-weight:600;color:var(--dcs-ink)}
 .dcs-today-reasons p:last-child{margin-bottom:12px}
-.dcs-today button{margin-top:18px}
-.dcs-reading+.dcs-reading{border-top:1px solid var(--dcs-line);margin-top:20px;padding-top:20px}
-.dcs-reading>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
-.dcs-reading h4{font-size:13px;font-weight:500}
-.dcs-reading strong{font-size:28px;line-height:1.3;font-weight:600}
-.dcs-reading p+p{margin-top:4px}
-.dcs-observation .dcs-observation-note{margin-top:18px}
+.dcs-progress button{margin-top:24px}
+.dcs-meter-heading{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:8px}
+.dcs-meter-heading h3{margin:0}
+.dcs-meter-heading>div{display:flex;align-items:center;gap:12px}
+.dcs-meter-heading :is(button,a){display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--dcs-action)}
+.dcs-meter-heading button,.dcs-meter-heading button:hover{background:transparent;border:0;padding:0}
+.dcs-meter-heading a:focus-visible{outline:2px solid var(--dcs-action);outline-offset:2px}
+.dcs-meter-card{position:relative;overflow:clip;width:100%;max-width:460px;aspect-ratio:374/334;margin:auto;border-radius:10px;background:#fff}
+ /* Official card bounds in a fixed 400px mobile viewport: (13,158), 374 by 334. */
+.dcs-meter-card iframe{position:absolute;top:0;left:0;width:400px;max-width:none;height:650px;border:0;transform-origin:0 0;transform:scale(var(--meter-scale,1)) translate(-13px,-158px);pointer-events:none}
+.dcs-meter-card>a{position:absolute;inset:0;border-radius:inherit}
+.dcs-meter-card>a:focus-visible{outline:2px solid var(--dcs-action);outline-offset:-3px}
 .dcs-sheet .dcs-warning,.dcs-sheet .dcs-warning b{color:#83500b}
 .dcs-sheet .dcs-error{color:#b32631}
 .dcs-sheet[data-dcs-state="unknown"] .dcs-headline{color:#83500b}
@@ -56,6 +61,72 @@
 .dcs-history{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:8px 0 16px}
 .dcs-history h3{font-size:13px;font-weight:600;color:var(--dcs-ink);margin-bottom:8px}
 .dcs-history b{font-weight:500;color:var(--dcs-ink)}
-@media(max-width:1100px){.dcs-grid>section{padding:24px 20px}.dcs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}.dcs-reading>div{display:block}.dcs-reading h4{margin-bottom:6px}.dcs-headline{font-size:42px}}
+@media(max-width:1100px){.dcs-grid>section{padding:24px 20px}.dcs-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}.dcs-headline{font-size:42px}}
 @media(max-width:760px){.dcs-sheet header{align-items:flex-start;padding:18px 20px}.dcs-sheet header p{flex-direction:column;gap:2px;text-align:right}.dcs-grid{grid-template-columns:1fr 1fr}.dcs-today{grid-column:1/-1;grid-row:1;border-inline:0;border-bottom:1px solid var(--dcs-line)}.dcs-observation{border-left:1px solid var(--dcs-line)}.dcs-sheet footer{padding:12px 20px}.dcs-details{padding-inline:20px}.dcs-headline{font-size:44px;margin-top:18px}.dcs-history{grid-template-columns:1fr;gap:18px}}
-@media(max-width:430px){.dcs-sheet header{gap:10px}.dcs-sheet header span{max-width:20ch}.dcs-sheet h2{white-space:nowrap}.dcs-grid{grid-template-columns:1fr}.dcs-today{grid-column:1}.dcs-progress{border-bottom:1px solid var(--dcs-line)}.dcs-observation{border-left:0}.dcs-dial{max-width:200px}.dcs-quota-line{max-width:260px;margin-inline:auto}.dcs-reading>div{display:flex}.dcs-reading h4{margin-bottom:0}.dcs-headline{font-size:40px}.dcs-grid>section{padding:24px 20px}.dcs-sheet footer{display:block}.dcs-sheet footer p+p{margin-top:4px}}
+@media(max-width:430px){.dcs-sheet header{gap:10px}.dcs-sheet header span{max-width:20ch}.dcs-sheet h2{white-space:nowrap}.dcs-grid{grid-template-columns:1fr}.dcs-today{grid-column:1}.dcs-progress{border-bottom:1px solid var(--dcs-line)}.dcs-observation{border-left:0}.dcs-dial{max-width:200px}.dcs-quota-line{max-width:260px;margin-inline:auto}.dcs-headline{font-size:40px}.dcs-grid>section{padding:24px 20px}.dcs-sheet footer{display:block}.dcs-sheet footer p+p{margin-top:4px}}
+
+.dcs-dates{min-width:0;text-align:right}
+.dcs-sheet .dcs-dates p{justify-content:flex-end;flex-wrap:wrap;gap:4px 16px;line-height:1.7}
+.dcs-sheet .dcs-date-primary{margin-top:4px}
+.dcs-dates details{margin-top:4px;font-size:12px;color:var(--dcs-muted)}
+.dcs-dates summary{cursor:pointer;min-height:32px;align-content:center}
+.dcs-dates dl{padding-top:8px;max-width:440px;margin-left:auto}
+.dcs-dates dl>div{display:flex;justify-content:space-between;gap:16px;padding:4px 0;line-height:1.7}
+.dcs-dates dt{text-align:left;flex-shrink:0}
+.dcs-dates dd{overflow-wrap:anywhere}
+@media(max-width:760px){.dcs-dates dl>div{flex-direction:column;gap:0}.dcs-dates dt{text-align:right}.dcs-dates summary{min-height:44px}.dcs-sheet .dcs-dates p{gap:2px}}
+
+.dcs-temperature{width:100%;max-width:460px;text-align:left}
+.dcs-temperature h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dcs-temperature-reading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:20px 0 28px}
+.dcs-temperature-reading>div>span{display:block;font-size:12px;color:var(--dcs-muted);margin-bottom:6px}
+.dcs-temperature-reading strong{font-size:52px;line-height:1.15;font-weight:650;color:var(--dcs-ink)}
+.dcs-temperature-reading .dt-market-reading{text-align:right}
+.dcs-temperature-reading .dt-market-reading strong{font-size:28px}
+.dcs-temperature .dt-thermometer{width:100%;margin:0 0 16px}
+.dcs-temperature .dcs-temperature-note{font-size:12px;line-height:1.8;min-height:22px}
+.dcs-temperature-empty{padding:28px 0}
+.dcs-today .dcs-headline{font-size:14px;letter-spacing:0;margin:20px 0 4px;line-height:1.6}
+.dcs-today .dcs-actions{padding:20px 0 0;margin:24px 0 0;width:min(100%,460px);gap:24px;border-bottom:0;text-align:left}
+.dcs-actions>div{min-width:0}
+.dcs-today .dcs-actions .dcs-rule-hint{font-size:12px;font-weight:400;margin-top:10px}
+.dcs-rule-hint b{font-weight:600;color:var(--dcs-ink)}
+.dcs-rule-hint p+p{margin-top:4px}
+.dcs-today .dcs-actions dd{font-size:20px}
+@media(max-width:1100px){.dcs-temperature-reading strong{font-size:42px}.dcs-temperature h3 span{margin-left:0}}
+
+.dcs-temperature-link{display:block;width:100%;max-width:460px;color:inherit;text-decoration:none;border-radius:6px}
+.dcs-temperature-link:hover .dcs-temperature-entry{text-decoration:underline;text-underline-offset:3px}
+.dcs-temperature-link:focus-visible{outline:2px solid var(--dcs-action);outline-offset:8px}
+.dcs-temperature h3 .dcs-temperature-entry{font-size:12px;color:#2464bf;font-weight:500}
+
+.dcs-overview {
+  --dcs-ink: var(--ink);
+  --dcs-muted: var(--muted);
+  border-left: 4px solid var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.dcs-overview .dcs-temperature { max-width: none; }
+.dcs-overview .dcs-temperature-reading { margin: 0 0 12px; }
+.dcs-overview .dcs-temperature-reading strong { font-size: 38px; font-weight: 700; }
+.dcs-overview .dcs-temperature-reading small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.dcs-overview .dt-market-reading strong { font-size: 22px; }
+#dividend-signal-card .dt-temperature-segments { height: 12px; border-radius: 6px; overflow: hidden; }
+#dividend-signal-card .dt-temperature-pointer { top: -4px; bottom: -4px; width: 5px; border: 1px solid white; border-radius: 3px; background: var(--ink); }
+#dividend-signal-card .dt-temperature-pointer::before { content: none; }
+#dividend-signal-card .dt-temperature-labels { margin-top: 6px; font-size: 11px; color: var(--muted); }
+.dcs-overview .dcs-temperature-note { margin: 0 0 12px; font-size: 11px; line-height: 1.65; }
+.dcs-overview .dcs-actions { width: 100%; gap: 8px; margin: auto 0 0; padding: 0; border: 0; }
+.dcs-overview .dcs-actions > div { padding: 12px; border-radius: 9px; background: #f5f7f8; }
+.dcs-overview .dcs-actions dt { color: var(--muted); font-size: 11px; }
+.dcs-overview .dcs-actions dd { margin: 0; font-size: 18px; }
+.dcs-overview .dcs-actions small { font-size: 11px; font-weight: 400; }
+.dcs-overview .dcs-rule-hint p { margin: 4px 0 0; font-size: 11px; font-weight: 400; overflow-wrap: anywhere; }
+@media (max-width: 430px) {
+  .dcs-overview .overview-card-head { margin-bottom: 12px; }
+  .dcs-overview .dt-thermometer { margin-bottom: 10px; }
+  .dcs-overview .dcs-actions > div { padding: 10px; }
+}
+
+/* Direct navigation must expose the model before moving keyboard focus. */
+.dividend-plan-legacy[open]::details-content{content-visibility:visible;transition:none}

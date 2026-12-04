@@ -46,8 +46,11 @@ try {
  for (const code of ['159915','510500']) {
   assert.deepEqual(await page.locator(`[data-etf-rsi="${code}"] .dividend-rsi-axis span`).allTextContents(),['100','80','50','20','0']);
   assert.equal(await page.locator(`[data-etf-rsi="${code}"] .dividend-detail-metrics`).count(),0);
-  assert.ok((await page.locator(`[data-etf-rsi="${code}"]`).innerText()).includes(snapshots[code].daily.at(-1).date));
-  assert.match(await page.locator(`[data-etf-rsi="${code}"]`).innerText(),/本月未收盘/);
+  const latestDate=snapshots[code].daily.at(-1).date;
+  const cardText=await page.locator(`[data-etf-rsi="${code}"]`).innerText();
+  assert.ok(cardText.includes(latestDate));
+  const month=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit'}).format(new Date());
+  assert.equal(cardText.includes('本月未收盘'),latestDate.slice(0,7)===month);
  }
  for(const code of ['159915','510500']) {
   const card=page.locator(`[data-etf-rsi="${code}"]`);
@@ -57,6 +60,21 @@ try {
  }
  for (const width of [1440,390]) {
   await page.setViewportSize({width,height:1050});
+  const waves=page.locator('#indicator-signals-view .etf-fib-plan');
+  const panel=page.locator('[data-etf-rsi-content] > .etf-fib-panel');
+  assert.equal(await panel.count(),1);
+  assert.equal(await panel.locator('.etf-fib-plan').count(),2);
+  assert.equal(await page.locator('[data-etf-rsi] .etf-fib-plan').count(),0);
+  const lastRsi=await page.locator('[data-etf-rsi]').last().boundingBox();
+  assert.ok((await panel.boundingBox()).y >= lastRsi.y + lastRsi.height);
+  const first=await waves.first().boundingBox(), second=await waves.last().boundingBox();
+  if (width>900) assert.equal(first.y,second.y);
+  else assert.ok(second.y >= first.y+first.height);
+  assert.equal(await waves.locator('figure').count(),4);
+  for (const chart of await waves.locator('figure').all()) {
+   assert.ok(await chart.isVisible());
+   assert.ok(await chart.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.screenshot({path:new URL(`page-${width}.png`,out).pathname,fullPage:true});
  }

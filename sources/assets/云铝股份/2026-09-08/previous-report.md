@@ -23,7 +23,7 @@ framework_refs:
 sources:
   - "[[sources/webpages/2026-09-03-云铝股份v4.2.1估值证据快照|云铝股份v4.2.1估值证据快照]]"
   - "[[sources/webpages/2026-08-28-云铝股份H1与估值重估快照|云铝股份H1与估值重估快照]]"
-  - "[[sources/articles/2025-12-27-冰冰小美：铜与铝的不同|冰冰小美：铜与铝的不同]]"
+  - "[[2025-12-27-冰冰小美：铜与铝的不同|冰冰小美：铜与铝的不同]]"
 related:
   - "[[workbench/targets/2026-09-03-1631-云铝股份-产业思维分析|云铝股份产业思维分析]]"
   - "[[_archives/2026-10-20-wiki-rebuild/wiki/concepts/冰冰小美-framework-估值判断|冰冰小美估值判断框架]]"

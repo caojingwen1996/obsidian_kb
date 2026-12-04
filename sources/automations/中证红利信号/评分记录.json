@@ -61,12 +61,12 @@
   },
   "latest": {
     "input": {
-      "dividendYield": 4.28,
-      "bondYield": 1.5803
+      "dividendYield": 4.31,
+      "bondYield": 1.5578
     },
     "dates": {
-      "index": "2026-11-20",
-      "bond": "2026-11-20"
+      "index": "2026-12-03",
+      "bond": "2026-12-03"
     },
     "sourceKey": "股息率与股债倍数",
     "reference": false,
@@ -74,7 +74,7 @@
     "strategyVersion": "dividend-two-factor-v2-r5",
     "components": {
       "absolute": {
-        "score": 45.60000000000001,
+        "score": 46.19999999999999,
         "interval": [
           [
             4,
@@ -86,12 +86,12 @@
           ]
         ],
         "clipped": false,
-        "value": 4.28,
+        "value": 4.31,
         "weight": 92,
-        "contribution": 41.952000000000005
+        "contribution": 42.50399999999999
       },
       "ratio": {
-        "score": 81.6667721318737,
+        "score": 82.13377840544356,
         "interval": [
           [
             2.5,
@@ -103,34 +103,34 @@
           ]
         ],
         "clipped": false,
-        "value": 2.708346516484212,
+        "value": 2.7667223006804464,
         "weight": 8,
-        "contribution": 6.533341770549896
+        "contribution": 6.5707022724354855
       }
     },
-    "score": 48.4853417705499,
-    "lower": 48.4853417705499,
-    "upper": 48.4853417705499,
+    "score": 49.074702272435474,
+    "lower": 49.074702272435474,
+    "upper": 49.074702272435474,
     "grade": "B",
     "label": "观察区间",
     "nextGrade": "A",
-    "nextDistance": 16.5146582294501,
+    "nextDistance": 15.925297727564526,
     "quality": [
       "数据完整"
     ],
     "eligible": true,
-    "recordDate": "2026-11-23",
+    "recordDate": "2026-12-04",
     "raw": {
-      "run_date": "2026-11-23",
-      "run_time": "09:00:03",
-      "index_date": "2026-11-20",
-      "bond_date": "2026-11-20",
-      "akshare_dividend_yield_2": 4.28,
-      "bond_10y_yield": 1.5803,
-      "spread": 2.6997,
+      "run_date": "2026-12-04",
+      "run_time": "09:00:05",
+      "index_date": "2026-12-03",
+      "bond_date": "2026-12-03",
+      "akshare_dividend_yield_2": 4.31,
+      "bond_10y_yield": 1.5578,
+      "spread": 2.7521999999999993,
       "source_note": "面板AKShare直连：中证指数 stock_zh_index_value_csindex(000922, 股息率2)；东方财富 bond_zh_us_rate(中国国债收益率10年)；各取最新可得日期；本次仅采集两项指标"
     },
-    "collectedAt": "2026-11-23T09:00:03+08:00",
+    "collectedAt": "2026-12-04T09:00:05+08:00",
     "trigger": "dashboard",
     "strategySnapshot": {
       "version": "dividend-two-factor-v2-r5",
@@ -69343,6 +69343,1275 @@
     },
     {
       "input": {
+        "dividendYield": 4.31,
+        "bondYield": 1.5861
+      },
+      "dates": {
+        "index": "2026-11-23",
+        "bond": "2026-11-23"
+      },
+      "sourceKey": "股息率与股债倍数",
+      "reference": false,
+      "kind": "daily",
+      "strategyVersion": "dividend-two-factor-v2-r5",
+      "components": {
+        "absolute": {
+          "score": 46.19999999999999,
+          "interval": [
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ]
+          ],
+          "clipped": false,
+          "value": 4.31,
+          "weight": 92,
+          "contribution": 42.50399999999999
+        },
+        "ratio": {
+          "score": 81.73885631422988,
+          "interval": [
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ],
+          "clipped": false,
+          "value": 2.717357039278734,
+          "weight": 8,
+          "contribution": 6.53910850513839
+        }
+      },
+      "score": 49.04310850513838,
+      "lower": 49.04310850513838,
+      "upper": 49.04310850513838,
+      "grade": "B",
+      "label": "观察区间",
+      "nextGrade": "A",
+      "nextDistance": 15.956891494861623,
+      "quality": [
+        "数据完整"
+      ],
+      "eligible": true,
+      "recordDate": "2026-11-24",
+      "raw": {
+        "run_date": "2026-11-24",
+        "run_time": "09:00:05",
+        "index_date": "2026-11-23",
+        "bond_date": "2026-11-23",
+        "akshare_dividend_yield_2": 4.31,
+        "bond_10y_yield": 1.5861,
+        "spread": 2.7238999999999995,
+        "source_note": "面板AKShare直连：中证指数 stock_zh_index_value_csindex(000922, 股息率2)；东方财富 bond_zh_us_rate(中国国债收益率10年)；各取最新可得日期；本次仅采集两项指标"
+      },
+      "collectedAt": "2026-11-24T09:00:05+08:00",
+      "trigger": "dashboard",
+      "strategySnapshot": {
+        "version": "dividend-two-factor-v2-r5",
+        "weights": {
+          "absolute": 92,
+          "ratio": 8
+        },
+        "anchors": {
+          "absolute": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ],
+            [
+              5.5,
+              80
+            ],
+            [
+              6,
+              100
+            ]
+          ],
+          "ratio": [
+            [
+              1,
+              0
+            ],
+            [
+              1.5,
+              40
+            ],
+            [
+              2,
+              60
+            ],
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ]
+        },
+        "thresholds": {
+          "C": 40,
+          "B": 48,
+          "A": 65
+        },
+        "confirmationDays": 1
+      },
+      "confirmation": {
+        "status": "insufficient",
+        "baseline": null,
+        "candidate": null,
+        "count": 0,
+        "required": 1,
+        "message": "证据不足"
+      }
+    },
+    {
+      "input": {
+        "dividendYield": 4.34,
+        "bondYield": 1.5853
+      },
+      "dates": {
+        "index": "2026-11-24",
+        "bond": "2026-11-24"
+      },
+      "sourceKey": "股息率与股债倍数",
+      "reference": false,
+      "kind": "daily",
+      "strategyVersion": "dividend-two-factor-v2-r5",
+      "components": {
+        "absolute": {
+          "score": 46.8,
+          "interval": [
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ]
+          ],
+          "clipped": false,
+          "value": 4.34,
+          "weight": 92,
+          "contribution": 43.056
+        },
+        "ratio": {
+          "score": 81.90121743518577,
+          "interval": [
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ],
+          "clipped": false,
+          "value": 2.7376521793982214,
+          "weight": 8,
+          "contribution": 6.5520973948148615
+        }
+      },
+      "score": 49.60809739481486,
+      "lower": 49.60809739481486,
+      "upper": 49.60809739481486,
+      "grade": "B",
+      "label": "观察区间",
+      "nextGrade": "A",
+      "nextDistance": 15.391902605185138,
+      "quality": [
+        "数据完整"
+      ],
+      "eligible": true,
+      "recordDate": "2026-11-25",
+      "raw": {
+        "run_date": "2026-11-25",
+        "run_time": "09:00:02",
+        "index_date": "2026-11-24",
+        "bond_date": "2026-11-24",
+        "akshare_dividend_yield_2": 4.34,
+        "bond_10y_yield": 1.5853,
+        "spread": 2.7546999999999997,
+        "source_note": "面板AKShare直连：中证指数 stock_zh_index_value_csindex(000922, 股息率2)；东方财富 bond_zh_us_rate(中国国债收益率10年)；各取最新可得日期；本次仅采集两项指标"
+      },
+      "collectedAt": "2026-11-25T09:00:02+08:00",
+      "trigger": "dashboard",
+      "strategySnapshot": {
+        "version": "dividend-two-factor-v2-r5",
+        "weights": {
+          "absolute": 92,
+          "ratio": 8
+        },
+        "anchors": {
+          "absolute": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ],
+            [
+              5.5,
+              80
+            ],
+            [
+              6,
+              100
+            ]
+          ],
+          "ratio": [
+            [
+              1,
+              0
+            ],
+            [
+              1.5,
+              40
+            ],
+            [
+              2,
+              60
+            ],
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ]
+        },
+        "thresholds": {
+          "C": 40,
+          "B": 48,
+          "A": 65
+        },
+        "confirmationDays": 1
+      },
+      "confirmation": {
+        "status": "insufficient",
+        "baseline": null,
+        "candidate": null,
+        "count": 0,
+        "required": 1,
+        "message": "证据不足"
+      }
+    },
+    {
+      "input": {
+        "dividendYield": 4.36,
+        "bondYield": 1.5914
+      },
+      "dates": {
+        "index": "2026-11-25",
+        "bond": "2026-11-25"
+      },
+      "sourceKey": "股息率与股债倍数",
+      "reference": false,
+      "kind": "daily",
+      "strategyVersion": "dividend-two-factor-v2-r5",
+      "components": {
+        "absolute": {
+          "score": 47.2,
+          "interval": [
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ]
+          ],
+          "clipped": false,
+          "value": 4.36,
+          "weight": 92,
+          "contribution": 43.42400000000001
+        },
+        "ratio": {
+          "score": 81.91780821917808,
+          "interval": [
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ],
+          "clipped": false,
+          "value": 2.7397260273972606,
+          "weight": 8,
+          "contribution": 6.553424657534247
+        }
+      },
+      "score": 49.97742465753426,
+      "lower": 49.97742465753426,
+      "upper": 49.97742465753426,
+      "grade": "B",
+      "label": "观察区间",
+      "nextGrade": "A",
+      "nextDistance": 15.022575342465743,
+      "quality": [
+        "数据完整"
+      ],
+      "eligible": true,
+      "recordDate": "2026-11-26",
+      "raw": {
+        "run_date": "2026-11-26",
+        "run_time": "09:00:04",
+        "index_date": "2026-11-25",
+        "bond_date": "2026-11-25",
+        "akshare_dividend_yield_2": 4.36,
+        "bond_10y_yield": 1.5914,
+        "spread": 2.7686,
+        "source_note": "面板AKShare直连：中证指数 stock_zh_index_value_csindex(000922, 股息率2)；东方财富 bond_zh_us_rate(中国国债收益率10年)；各取最新可得日期；本次仅采集两项指标"
+      },
+      "collectedAt": "2026-11-26T09:00:04+08:00",
+      "trigger": "dashboard",
+      "strategySnapshot": {
+        "version": "dividend-two-factor-v2-r5",
+        "weights": {
+          "absolute": 92,
+          "ratio": 8
+        },
+        "anchors": {
+          "absolute": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ],
+            [
+              5.5,
+              80
+            ],
+            [
+              6,
+              100
+            ]
+          ],
+          "ratio": [
+            [
+              1,
+              0
+            ],
+            [
+              1.5,
+              40
+            ],
+            [
+              2,
+              60
+            ],
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ]
+        },
+        "thresholds": {
+          "C": 40,
+          "B": 48,
+          "A": 65
+        },
+        "confirmationDays": 1
+      },
+      "confirmation": {
+        "status": "insufficient",
+        "baseline": null,
+        "candidate": null,
+        "count": 0,
+        "required": 1,
+        "message": "证据不足"
+      }
+    },
+    {
+      "input": {
+        "dividendYield": 4.31,
+        "bondYield": 1.5912
+      },
+      "dates": {
+        "index": "2026-11-26",
+        "bond": "2026-11-26"
+      },
+      "sourceKey": "股息率与股债倍数",
+      "reference": false,
+      "kind": "daily",
+      "strategyVersion": "dividend-two-factor-v2-r5",
+      "components": {
+        "absolute": {
+          "score": 46.19999999999999,
+          "interval": [
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ]
+          ],
+          "clipped": false,
+          "value": 4.31,
+          "weight": 92,
+          "contribution": 42.50399999999999
+        },
+        "ratio": {
+          "score": 81.6691804927099,
+          "interval": [
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ],
+          "clipped": false,
+          "value": 2.7086475615887378,
+          "weight": 8,
+          "contribution": 6.533534439416792
+        }
+      },
+      "score": 49.03753443941678,
+      "lower": 49.03753443941678,
+      "upper": 49.03753443941678,
+      "grade": "B",
+      "label": "观察区间",
+      "nextGrade": "A",
+      "nextDistance": 15.962465560583219,
+      "quality": [
+        "数据完整"
+      ],
+      "eligible": true,
+      "recordDate": "2026-11-27",
+      "raw": {
+        "run_date": "2026-11-27",
+        "run_time": "09:00:02",
+        "index_date": "2026-11-26",
+        "bond_date": "2026-11-26",
+        "akshare_dividend_yield_2": 4.31,
+        "bond_10y_yield": 1.5912,
+        "spread": 2.7188,
+        "source_note": "面板AKShare直连：中证指数 stock_zh_index_value_csindex(000922, 股息率2)；东方财富 bond_zh_us_rate(中国国债收益率10年)；各取最新可得日期；本次仅采集两项指标"
+      },
+      "collectedAt": "2026-11-27T09:00:02+08:00",
+      "trigger": "dashboard",
+      "strategySnapshot": {
+        "version": "dividend-two-factor-v2-r5",
+        "weights": {
+          "absolute": 92,
+          "ratio": 8
+        },
+        "anchors": {
+          "absolute": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ],
+            [
+              5.5,
+              80
+            ],
+            [
+              6,
+              100
+            ]
+          ],
+          "ratio": [
+            [
+              1,
+              0
+            ],
+            [
+              1.5,
+              40
+            ],
+            [
+              2,
+              60
+            ],
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ]
+        },
+        "thresholds": {
+          "C": 40,
+          "B": 48,
+          "A": 65
+        },
+        "confirmationDays": 1
+      },
+      "confirmation": {
+        "status": "insufficient",
+        "baseline": null,
+        "candidate": null,
+        "count": 0,
+        "required": 1,
+        "message": "证据不足"
+      }
+    },
+    {
+      "input": {
+        "dividendYield": 4.31,
+        "bondYield": 1.5972
+      },
+      "dates": {
+        "index": "2026-11-27",
+        "bond": "2026-11-27"
+      },
+      "sourceKey": "股息率与股债倍数",
+      "reference": false,
+      "kind": "daily",
+      "strategyVersion": "dividend-two-factor-v2-r5",
+      "components": {
+        "absolute": {
+          "score": 46.19999999999999,
+          "interval": [
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ]
+          ],
+          "clipped": false,
+          "value": 4.31,
+          "weight": 92,
+          "contribution": 42.50399999999999
+        },
+        "ratio": {
+          "score": 81.587778612572,
+          "interval": [
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ],
+          "clipped": false,
+          "value": 2.6984723265715,
+          "weight": 8,
+          "contribution": 6.527022289005759
+        }
+      },
+      "score": 49.03102228900575,
+      "lower": 49.03102228900575,
+      "upper": 49.03102228900575,
+      "grade": "B",
+      "label": "观察区间",
+      "nextGrade": "A",
+      "nextDistance": 15.968977710994253,
+      "quality": [
+        "数据完整"
+      ],
+      "eligible": true,
+      "recordDate": "2026-11-30",
+      "raw": {
+        "run_date": "2026-11-30",
+        "run_time": "15:12:51",
+        "index_date": "2026-11-27",
+        "bond_date": "2026-11-27",
+        "akshare_dividend_yield_2": 4.31,
+        "bond_10y_yield": 1.5972,
+        "spread": 2.7127999999999997,
+        "source_note": "面板AKShare直连：中证指数 stock_zh_index_value_csindex(000922, 股息率2)；东方财富 bond_zh_us_rate(中国国债收益率10年)；各取最新可得日期；本次仅采集两项指标"
+      },
+      "collectedAt": "2026-11-30T15:12:51+08:00",
+      "trigger": "dashboard",
+      "strategySnapshot": {
+        "version": "dividend-two-factor-v2-r5",
+        "weights": {
+          "absolute": 92,
+          "ratio": 8
+        },
+        "anchors": {
+          "absolute": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ],
+            [
+              5.5,
+              80
+            ],
+            [
+              6,
+              100
+            ]
+          ],
+          "ratio": [
+            [
+              1,
+              0
+            ],
+            [
+              1.5,
+              40
+            ],
+            [
+              2,
+              60
+            ],
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ]
+        },
+        "thresholds": {
+          "C": 40,
+          "B": 48,
+          "A": 65
+        },
+        "confirmationDays": 1
+      },
+      "confirmation": {
+        "status": "insufficient",
+        "baseline": null,
+        "candidate": null,
+        "count": 0,
+        "required": 1,
+        "message": "证据不足"
+      }
+    },
+    {
+      "input": {
+        "dividendYield": 4.3,
+        "bondYield": 1.584
+      },
+      "dates": {
+        "index": "2026-11-30",
+        "bond": "2026-11-30"
+      },
+      "sourceKey": "股息率与股债倍数",
+      "reference": false,
+      "kind": "daily",
+      "strategyVersion": "dividend-two-factor-v2-r5",
+      "components": {
+        "absolute": {
+          "score": 46.0,
+          "interval": [
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ]
+          ],
+          "clipped": false,
+          "value": 4.3,
+          "weight": 92,
+          "contribution": 42.32
+        },
+        "ratio": {
+          "score": 81.71717171717171,
+          "interval": [
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ],
+          "clipped": false,
+          "value": 2.7146464646464645,
+          "weight": 8,
+          "contribution": 6.537373737373737
+        }
+      },
+      "score": 48.857373737373734,
+      "lower": 48.857373737373734,
+      "upper": 48.857373737373734,
+      "grade": "B",
+      "label": "观察区间",
+      "nextGrade": "A",
+      "nextDistance": 16.142626262626266,
+      "quality": [
+        "数据完整"
+      ],
+      "eligible": true,
+      "recordDate": "2026-12-01",
+      "raw": {
+        "run_date": "2026-12-01",
+        "run_time": "10:09:24",
+        "index_date": "2026-11-30",
+        "bond_date": "2026-11-30",
+        "akshare_dividend_yield_2": 4.3,
+        "bond_10y_yield": 1.584,
+        "spread": 2.7159999999999997,
+        "source_note": "面板AKShare直连：中证指数 stock_zh_index_value_csindex(000922, 股息率2)；东方财富 bond_zh_us_rate(中国国债收益率10年)；各取最新可得日期；本次仅采集两项指标"
+      },
+      "collectedAt": "2026-12-01T10:09:24+08:00",
+      "trigger": "dashboard",
+      "strategySnapshot": {
+        "version": "dividend-two-factor-v2-r5",
+        "weights": {
+          "absolute": 92,
+          "ratio": 8
+        },
+        "anchors": {
+          "absolute": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ],
+            [
+              5.5,
+              80
+            ],
+            [
+              6,
+              100
+            ]
+          ],
+          "ratio": [
+            [
+              1,
+              0
+            ],
+            [
+              1.5,
+              40
+            ],
+            [
+              2,
+              60
+            ],
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ]
+        },
+        "thresholds": {
+          "C": 40,
+          "B": 48,
+          "A": 65
+        },
+        "confirmationDays": 1
+      },
+      "confirmation": {
+        "status": "insufficient",
+        "baseline": null,
+        "candidate": null,
+        "count": 0,
+        "required": 1,
+        "message": "证据不足"
+      }
+    },
+    {
+      "input": {
+        "dividendYield": 4.28,
+        "bondYield": 1.5626
+      },
+      "dates": {
+        "index": "2026-12-01",
+        "bond": "2026-12-01"
+      },
+      "sourceKey": "股息率与股债倍数",
+      "reference": false,
+      "kind": "daily",
+      "strategyVersion": "dividend-two-factor-v2-r5",
+      "components": {
+        "absolute": {
+          "score": 45.60000000000001,
+          "interval": [
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ]
+          ],
+          "clipped": false,
+          "value": 4.28,
+          "weight": 92,
+          "contribution": 41.952000000000005
+        },
+        "ratio": {
+          "score": 81.91219761935236,
+          "interval": [
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ],
+          "clipped": false,
+          "value": 2.7390247024190453,
+          "weight": 8,
+          "contribution": 6.5529758095481885
+        }
+      },
+      "score": 48.50497580954819,
+      "lower": 48.50497580954819,
+      "upper": 48.50497580954819,
+      "grade": "B",
+      "label": "观察区间",
+      "nextGrade": "A",
+      "nextDistance": 16.495024190451808,
+      "quality": [
+        "数据完整"
+      ],
+      "eligible": true,
+      "recordDate": "2026-12-02",
+      "raw": {
+        "run_date": "2026-12-02",
+        "run_time": "09:00:05",
+        "index_date": "2026-12-01",
+        "bond_date": "2026-12-01",
+        "akshare_dividend_yield_2": 4.28,
+        "bond_10y_yield": 1.5626,
+        "spread": 2.7174000000000005,
+        "source_note": "面板AKShare直连：中证指数 stock_zh_index_value_csindex(000922, 股息率2)；东方财富 bond_zh_us_rate(中国国债收益率10年)；各取最新可得日期；本次仅采集两项指标"
+      },
+      "collectedAt": "2026-12-02T09:00:05+08:00",
+      "trigger": "dashboard",
+      "strategySnapshot": {
+        "version": "dividend-two-factor-v2-r5",
+        "weights": {
+          "absolute": 92,
+          "ratio": 8
+        },
+        "anchors": {
+          "absolute": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ],
+            [
+              5.5,
+              80
+            ],
+            [
+              6,
+              100
+            ]
+          ],
+          "ratio": [
+            [
+              1,
+              0
+            ],
+            [
+              1.5,
+              40
+            ],
+            [
+              2,
+              60
+            ],
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ]
+        },
+        "thresholds": {
+          "C": 40,
+          "B": 48,
+          "A": 65
+        },
+        "confirmationDays": 1
+      },
+      "confirmation": {
+        "status": "insufficient",
+        "baseline": null,
+        "candidate": null,
+        "count": 0,
+        "required": 1,
+        "message": "证据不足"
+      }
+    },
+    {
+      "input": {
+        "dividendYield": 4.3,
+        "bondYield": 1.5509
+      },
+      "dates": {
+        "index": "2026-12-02",
+        "bond": "2026-12-02"
+      },
+      "sourceKey": "股息率与股债倍数",
+      "reference": false,
+      "kind": "daily",
+      "strategyVersion": "dividend-two-factor-v2-r5",
+      "components": {
+        "absolute": {
+          "score": 46.0,
+          "interval": [
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ]
+          ],
+          "clipped": false,
+          "value": 4.3,
+          "weight": 92,
+          "contribution": 42.32
+        },
+        "ratio": {
+          "score": 82.18066928880005,
+          "interval": [
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ],
+          "clipped": false,
+          "value": 2.7725836611000063,
+          "weight": 8,
+          "contribution": 6.574453543104004
+        }
+      },
+      "score": 48.89445354310401,
+      "lower": 48.89445354310401,
+      "upper": 48.89445354310401,
+      "grade": "B",
+      "label": "观察区间",
+      "nextGrade": "A",
+      "nextDistance": 16.105546456895993,
+      "quality": [
+        "数据完整"
+      ],
+      "eligible": true,
+      "recordDate": "2026-12-03",
+      "raw": {
+        "run_date": "2026-12-03",
+        "run_time": "09:00:04",
+        "index_date": "2026-12-02",
+        "bond_date": "2026-12-02",
+        "akshare_dividend_yield_2": 4.3,
+        "bond_10y_yield": 1.5509,
+        "spread": 2.7491,
+        "source_note": "面板AKShare直连：中证指数 stock_zh_index_value_csindex(000922, 股息率2)；东方财富 bond_zh_us_rate(中国国债收益率10年)；各取最新可得日期；本次仅采集两项指标"
+      },
+      "collectedAt": "2026-12-03T09:00:04+08:00",
+      "trigger": "dashboard",
+      "strategySnapshot": {
+        "version": "dividend-two-factor-v2-r5",
+        "weights": {
+          "absolute": 92,
+          "ratio": 8
+        },
+        "anchors": {
+          "absolute": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ],
+            [
+              5.5,
+              80
+            ],
+            [
+              6,
+              100
+            ]
+          ],
+          "ratio": [
+            [
+              1,
+              0
+            ],
+            [
+              1.5,
+              40
+            ],
+            [
+              2,
+              60
+            ],
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ]
+        },
+        "thresholds": {
+          "C": 40,
+          "B": 48,
+          "A": 65
+        },
+        "confirmationDays": 1
+      },
+      "confirmation": {
+        "status": "insufficient",
+        "baseline": null,
+        "candidate": null,
+        "count": 0,
+        "required": 1,
+        "message": "证据不足"
+      }
+    },
+    {
+      "input": {
+        "dividendYield": 4.31,
+        "bondYield": 1.5578
+      },
+      "dates": {
+        "index": "2026-12-03",
+        "bond": "2026-12-03"
+      },
+      "sourceKey": "股息率与股债倍数",
+      "reference": false,
+      "kind": "daily",
+      "strategyVersion": "dividend-two-factor-v2-r5",
+      "components": {
+        "absolute": {
+          "score": 46.19999999999999,
+          "interval": [
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ]
+          ],
+          "clipped": false,
+          "value": 4.31,
+          "weight": 92,
+          "contribution": 42.50399999999999
+        },
+        "ratio": {
+          "score": 82.13377840544356,
+          "interval": [
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ],
+          "clipped": false,
+          "value": 2.7667223006804464,
+          "weight": 8,
+          "contribution": 6.5707022724354855
+        }
+      },
+      "score": 49.074702272435474,
+      "lower": 49.074702272435474,
+      "upper": 49.074702272435474,
+      "grade": "B",
+      "label": "观察区间",
+      "nextGrade": "A",
+      "nextDistance": 15.925297727564526,
+      "quality": [
+        "数据完整"
+      ],
+      "eligible": true,
+      "recordDate": "2026-12-04",
+      "raw": {
+        "run_date": "2026-12-04",
+        "run_time": "09:00:05",
+        "index_date": "2026-12-03",
+        "bond_date": "2026-12-03",
+        "akshare_dividend_yield_2": 4.31,
+        "bond_10y_yield": 1.5578,
+        "spread": 2.7521999999999993,
+        "source_note": "面板AKShare直连：中证指数 stock_zh_index_value_csindex(000922, 股息率2)；东方财富 bond_zh_us_rate(中国国债收益率10年)；各取最新可得日期；本次仅采集两项指标"
+      },
+      "collectedAt": "2026-12-04T09:00:05+08:00",
+      "trigger": "dashboard",
+      "strategySnapshot": {
+        "version": "dividend-two-factor-v2-r5",
+        "weights": {
+          "absolute": 92,
+          "ratio": 8
+        },
+        "anchors": {
+          "absolute": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              40
+            ],
+            [
+              5,
+              60
+            ],
+            [
+              5.5,
+              80
+            ],
+            [
+              6,
+              100
+            ]
+          ],
+          "ratio": [
+            [
+              1,
+              0
+            ],
+            [
+              1.5,
+              40
+            ],
+            [
+              2,
+              60
+            ],
+            [
+              2.5,
+              80
+            ],
+            [
+              5,
+              100
+            ]
+          ]
+        },
+        "thresholds": {
+          "C": 40,
+          "B": 48,
+          "A": 65
+        },
+        "confirmationDays": 1
+      },
+      "confirmation": {
+        "status": "insufficient",
+        "baseline": null,
+        "candidate": null,
+        "count": 0,
+        "required": 1,
+        "message": "证据不足"
+      }
+    },
+    {
+      "input": {
         "percentile": null,
         "dividendYield": 4.83,
         "bondYield": 1.7036
@@ -74064,6 +75333,15 @@
     "2026-11-16",
     "2026-11-17",
     "2026-11-18",
-    "2026-11-19"
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02"
   ]
 }

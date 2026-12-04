@@ -37,7 +37,7 @@ try {
   assert.equal(await page.locator('#startup-enter').innerText(), '查看已取得的数据');
   assert.match(await page.locator('#startup-summary').innerText(), /组检查存在异常/);
   assert.ok(Math.abs(buttons[0].width - buttons[1].width) < 1);
-  assert.ok(buttons.every(button => button.height >= 52 && button.glow === 'startup-action-glow' && button.cycles === '3'), JSON.stringify(buttons));
+  assert.ok(buttons.every(button => button.height >= 52 && button.glow === 'none'), JSON.stringify(buttons));
   await page.screenshot({ path: '/tmp/dashboard-startup-actions-desktop.png' });
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
@@ -75,7 +75,7 @@ try {
     await held.locator('#startup-screen').waitFor({ state: 'hidden' });
   }
   assert.deepEqual(errors, []);
-  console.log('Startup action browser checks passed: completion-only expansion, equal widths, glow, mobile, keyboard entry, delayed automatic entry, interaction cancellation, reduced motion, no script errors.');
+  console.log('Startup action browser checks passed: completion-only expansion, equal widths, no decorative glow, mobile, keyboard entry, delayed automatic entry, interaction cancellation, reduced motion, no script errors.');
 } finally {
   await browser.close();
 }

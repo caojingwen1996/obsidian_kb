@@ -1,0 +1,450 @@
+{
+  "card": {
+    "id_str": "1276018613139013664",
+    "type": "DYNAMIC_TYPE_AV",
+    "basic": {
+      "rid_str": "117698344256290",
+      "comment_type": 1,
+      "comment_id_str": "117698344256290",
+      "like_icon": {
+        "id": "0",
+        "start_url": "",
+        "action_url": "",
+        "end_url": ""
+      },
+      "in_audit": false,
+      "is_only_fans": false,
+      "editable": false,
+      "open_app_extra": "",
+      "jump_url": "",
+      "aigc": false
+    },
+    "visible": true,
+    "modules": {
+      "module_tag": null,
+      "module_author": {
+        "type": "AUTHOR_TYPE_NORMAL",
+        "avatar": {
+          "container_size": {
+            "width": 1.35,
+            "height": 1.35
+          },
+          "layers": [],
+          "fallback_layers": {
+            "group_id": "",
+            "layers": [
+              {
+                "layer_id": "",
+                "visible": true,
+                "general_spec": {
+                  "pos_spec": {
+                    "coordinate_pos": 2,
+                    "axis_x": 0.675,
+                    "axis_y": 0.675
+                  },
+                  "size_spec": {
+                    "width": 1,
+                    "height": 1
+                  },
+                  "render_spec": {
+                    "opacity": 1
+                  }
+                },
+                "layer_config": {
+                  "tags": {
+                    "AVATAR_LAYER": {
+                      "config_type": 0
+                    },
+                    "GENERAL_CFG": {
+                      "config_type": 1,
+                      "general_config": {
+                        "web_css_style": {
+                          "borderRadius": "50%"
+                        }
+                      }
+                    }
+                  },
+                  "is_critical": true,
+                  "allow_over_paint": false,
+                  "layer_mask": null
+                },
+                "resource": {
+                  "res_type": 3,
+                  "res_image": {
+                    "image_src": {
+                      "src_type": 1,
+                      "placeholder": 6,
+                      "remote": {
+                        "url": "https://i2.hdslb.com/bfs/face/66e250625841c8dee803b1ecdab354bf69ef6e2d.jpg",
+                        "bfs_style": "widget-layer-avatar"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "layer_id": "",
+                "visible": true,
+                "general_spec": {
+                  "pos_spec": {
+                    "coordinate_pos": 1,
+                    "axis_x": 0.8000000000000002,
+                    "axis_y": 0.8000000000000002
+                  },
+                  "size_spec": {
+                    "width": 0.41666666666666663,
+                    "height": 0.41666666666666663
+                  },
+                  "render_spec": {
+                    "opacity": 1
+                  }
+                },
+                "layer_config": {
+                  "tags": {
+                    "GENERAL_CFG": {
+                      "config_type": 1,
+                      "general_config": {
+                        "web_css_style": {
+                          "background-color": "var(--bg1)",
+                          "border": "2px solid var(--bg1)",
+                          "borderRadius": "50%",
+                          "boxSizing": "border-box"
+                        }
+                      }
+                    },
+                    "ICON_LAYER": {
+                      "config_type": 0
+                    }
+                  },
+                  "is_critical": false,
+                  "allow_over_paint": false,
+                  "layer_mask": null
+                },
+                "resource": {
+                  "res_type": 3,
+                  "res_image": {
+                    "image_src": {
+                      "src_type": 2,
+                      "placeholder": 0,
+                      "local": 1
+                    }
+                  }
+                }
+              }
+            ],
+            "group_mask": null,
+            "is_critical_group": true
+          },
+          "mid": "3546781568731724"
+        },
+        "face": "https://i2.hdslb.com/bfs/face/66e250625841c8dee803b1ecdab354bf69ef6e2d.jpg",
+        "face_nft": false,
+        "nft_info": null,
+        "name": "买股票的老木匠",
+        "name_render": null,
+        "label": "",
+        "mid": 3546781568731724,
+        "jump_url": "//space.bilibili.com/3546781568731724/dynamic",
+        "following": true,
+        "pub_ts": "1795934635",
+        "pub_time": "18小时前",
+        "pub_action": "投稿了直播回放",
+        "pub_location_text": "",
+        "pendant": {
+          "pid": 0,
+          "name": "",
+          "image": "",
+          "expire": "0",
+          "image_enhance": "",
+          "image_enhance_frame": "",
+          "n_pid": "0"
+        },
+        "vip": {
+          "type": 2,
+          "status": 1,
+          "due_date": "1820851200000",
+          "vip_pay_type": 1,
+          "theme_type": 0,
+          "label": {
+            "path": "http://i0.hdslb.com/bfs/vip/label_annual.png",
+            "text": "年度大会员",
+            "label_theme": "annual_vip",
+            "text_color": "#FFFFFF",
+            "bg_style": 1,
+            "bg_color": "#FB7299",
+            "border_color": "",
+            "use_img_label": true,
+            "img_label_uri_hans": "",
+            "img_label_uri_hant": "",
+            "img_label_uri_hans_static": "https://i0.hdslb.com/bfs/vip/8d4f8bfc713826a5412a0a27eaaac4d6b9ede1d9.png",
+            "img_label_uri_hant_static": "https://i0.hdslb.com/bfs/activity-plat/static/20220614/e369244d0b14644f5e1a06431e22a4d5/VEW8fCC0hg.png"
+          },
+          "avatar_subscript": 1,
+          "nickname_color": "#FB7299",
+          "role": "3",
+          "avatar_subscript_url": "",
+          "tv_vip_status": 0,
+          "tv_vip_pay_type": 0,
+          "tv_due_date": "0",
+          "avatar_icon": {
+            "icon_type": 1,
+            "icon_resource": {
+              "type": 0,
+              "url": ""
+            }
+          }
+        },
+        "official_verify": {
+          "type": -1,
+          "desc": ""
+        },
+        "decorate": null,
+        "decoration_card": null,
+        "is_top": false,
+        "icon_badge": null,
+        "views_text": "",
+        "official": null,
+        "more": null,
+        "decorate_card": null,
+        "identity_badges": []
+      },
+      "module_more": {
+        "rcmd_text": "",
+        "three_point_items": [
+          {
+            "label": "举报",
+            "type": "THREE_POINT_REPORT",
+            "params": {},
+            "modal": null,
+            "jump_url": ""
+          }
+        ]
+      },
+      "module_dispute": null,
+      "module_dynamic": {
+        "topic": null,
+        "desc": null,
+        "major": {
+          "type": "MAJOR_TYPE_ARCHIVE",
+          "none": null,
+          "blocked": null,
+          "archive": {
+            "type": 1,
+            "bvid": "BV1sv1jzpESk",
+            "aid": "117698344256290",
+            "cover": "http://i0.hdslb.com/bfs/archive/079bfc12b1e6e23af6cdad2230663d970a1db04b.png",
+            "jump_url": "//www.bilibili.com/video/BV1sv1jzpESk",
+            "stat": {
+              "danmaku": "3154",
+              "play": "3186",
+              "vt": ""
+            },
+            "duration_text": "03:00:56",
+            "title": "【直播回放】评书 2026年11月29日08点场",
+            "desc": "",
+            "badge": {
+              "icon_url": "",
+              "text": "直播回放",
+              "bg_color": "#FB7299",
+              "color": "#FFFFFF"
+            },
+            "enable_vt": 0,
+            "disable_preview": 0,
+            "premiere_online": "",
+            "stat_hidden": 0
+          },
+          "pgc": null,
+          "courses": null,
+          "draw": null,
+          "article": null,
+          "music": null,
+          "common": null,
+          "upower_common": null,
+          "live": null,
+          "live_rcmd": null,
+          "medialist": null,
+          "subscription": null,
+          "ugc_season": null,
+          "subscription_new": null,
+          "opus": null
+        },
+        "additional": null
+      },
+      "module_extend": null,
+      "module_stat": {
+        "forward": {
+          "status": false,
+          "count": 0,
+          "forbidden": false,
+          "disabled": false,
+          "silent": false,
+          "hidden": false
+        },
+        "comment": {
+          "status": false,
+          "count": 8,
+          "forbidden": false,
+          "disabled": false,
+          "silent": false,
+          "hidden": false
+        },
+        "like": {
+          "status": false,
+          "count": 82,
+          "forbidden": false,
+          "disabled": false,
+          "silent": false,
+          "hidden": false
+        },
+        "coin": null,
+        "favorite": null
+      },
+      "module_interaction": {
+        "items": [
+          {
+            "type": 0,
+            "desc": {
+              "text": "",
+              "rich_text_nodes": [
+                {
+                  "text": "牛牛牛233333",
+                  "orig_text": "牛牛牛233333",
+                  "type": "RICH_TEXT_NODE_TYPE_AT",
+                  "jump_url": "",
+                  "icon_url": "",
+                  "icon_name": "",
+                  "rid": "22450804",
+                  "emoji": null,
+                  "goods": null,
+                  "style": null,
+                  "pics": [],
+                  "video": null
+                },
+                {
+                  "text": " 赞了",
+                  "orig_text": " 赞了",
+                  "type": "RICH_TEXT_NODE_TYPE_TEXT",
+                  "jump_url": "",
+                  "icon_url": "",
+                  "icon_name": "",
+                  "rid": "",
+                  "emoji": null,
+                  "goods": null,
+                  "style": null,
+                  "pics": [],
+                  "video": null
+                }
+              ],
+              "paragraphs": [],
+              "has_more": false
+            }
+          }
+        ]
+      },
+      "module_share_info": null,
+      "module_fold": null
+    },
+    "orig": null
+  },
+  "detail": {
+    "title": "买股票的老木匠的动态-哔哩哔哩",
+    "text": "首页\n番剧\n直播\n游戏中心\n会员购\n漫画\n赛事\n下载客户端\n大会员\n99+\n消息\n6\n动态\n收藏\n历史\n创作中心\n投稿\n买股票的老木匠\n2026年11月29日 14:43 · 投稿了直播回放\n直播回放\n03:00:56\n【直播回放】评书 2026年11月29日08点场\n3186\n3154\n评论 8\n赞与转发\n82\n0\n8\n顶部",
+    "html": "<div class=\"bili-dyn-item__avatar\"><div data-module=\"avatar\" class=\"bili-dyn-avatar\" style=\"width: 48px; height: 48px;\"><!----><div class=\"b-avatar\" style=\"width: 48px; height: 48px;\"><div class=\"b-avatar__canvas\" style=\"width: 64.8px; height: 64.8px;\"><div class=\"b-avatar__layers\"><div class=\"b-avatar__layer center\" data-layer-tag=\"AVATAR_LAYER\" style=\"width: 48px; height: 48px; opacity: 1; border-radius: 50%;\"><div class=\"b-avatar__layer__res\"><picture><source type=\"image/webp\" srcset=\"//i2.hdslb.com/bfs/face/66e250625841c8dee803b1ecdab354bf69ef6e2d.jpg@96w_96h_1c_1s.webp\"><img src=\"//i2.hdslb.com/bfs/face/66e250625841c8dee803b1ecdab354bf69ef6e2d.jpg@96w_96h_1c_1s.webp\" onload=\"bmgOnLoad(this)\" onerror=\"bmgOnError(this)\" data-onload=\"onAvtSrcLoad\" data-onerror=\"onAvtSrcError\"></picture></div></div><div class=\"b-avatar__layer\" data-layer-tag=\"ICON_LAYER\" style=\"left: 38.4px; top: 38.4px; width: 20px; height: 20px; opacity: 1; background-color: var(--bg1); border: 2px solid var(--bg1); border-radius: 50%; box-sizing: border-box;\"><div class=\"b-avatar__layer__res local-0 local-1\"></div></div></div></div></div></div></div> <div class=\"bili-dyn-item__header\"><div data-module=\"title\" class=\"bili-dyn-title\" end=\"true\"><span class=\"bili-dyn-title__text bili-dyn-title__text fs-large normal-vip-color\">\n    买股票的老木匠\n  </span></div> <div class=\"bili-dyn-item__desc\"><div data-module=\"time\" class=\"bili-dyn-time fs-small default bili-ellipsis\">\n  2026年11月29日 14:43 · 投稿了直播回放\n</div> <!----></div> <!----> <div class=\"bili-dyn-item__more\"><div class=\"bili-dyn-more\"><div class=\"tp bili-dyn-more__btn\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M13.7485 5.49841C13.7485 6.46404 12.9657 7.24683 12.0001 7.24683C11.0344 7.24683 10.2516 6.46404 10.2516 5.49841C10.2516 4.53279 11.0344 3.75 12.0001 3.75C12.9657 3.75 13.7485 4.53279 13.7485 5.49841ZM13.7484 18.4982C13.7484 19.4639 12.9656 20.2467 11.9999 20.2467C11.0343 20.2467 10.2515 19.4639 10.2515 18.4982C10.2515 17.5326 11.0343 16.7498 11.9999 16.7498C12.9656 16.7498 13.7484 17.5326 13.7484 18.4982ZM11.9999 13.7487C12.9656 13.7487 13.7484 12.9658 13.7484 12.0002C13.7484 11.0345 12.9656 10.2517 11.9999 10.2517C11.0343 10.2517 10.2515 11.0345 10.2515 12.0002C10.2515 12.9658 11.0343 13.7487 11.9999 13.7487Z\" fill=\"currentColor\"></path></svg> <div class=\"bili-cascader bili-dyn-more__cascader\" style=\"flex-direction: row-reverse; display: none;\"></div></div></div></div></div> <div class=\"bili-dyn-item__body\"><div class=\"bili-dyn-content end\"><!----> <!----> <!----> <div class=\"bili-dyn-content__orig\"><!----> <!----> <!----> <div class=\"bili-dyn-content__orig__major suit-video-card\"><a href=\"//www.bilibili.com/video/BV1sv1jzpESk/\" class=\"bili-dyn-card-video\"><div class=\"bili-dyn-card-video__header\"><div class=\"bili-dyn-card-video__badge\"><!---->直播回放</div> <div class=\"bili-dyn-card-video__cover\"><div class=\"b-img\"><picture class=\"b-img__inner\"><source type=\"image/avif\" srcset=\"//i2.hdslb.com/bfs/archive/079bfc12b1e6e23af6cdad2230663d970a1db04b.png@472w_264h_1c_!web-dynamic.avif\"><source type=\"image/webp\" srcset=\"//i2.hdslb.com/bfs/archive/079bfc12b1e6e23af6cdad2230663d970a1db04b.png@472w_264h_1c_!web-dynamic.webp\"><img src=\"//i2.hdslb.com/bfs/archive/079bfc12b1e6e23af6cdad2230663d970a1db04b.png@472w_264h_1c_!web-dynamic.webp\" loading=\"lazy\" onload=\"bmgCmptOnload(this)\" onerror=\"bmgCmptOnerror(this)\"></picture></div> <div class=\"bili-dyn-card-video__cover__mask\"><div class=\"dyn-video-preview\" style=\"display: none;\"><div class=\"dyn-video-preview__progress\"><div class=\"dyn-video-preview__progress__bar\"><span style=\"width: 0%;\"></span></div></div> <div class=\"dyn-video-preview__shot\"></div> <div class=\"dyn-video-preview__danmaku\"></div></div> <div class=\"bili-dyn-card-video__mark\"><div class=\"bili-dyn-card-video__mark__tip\" style=\"display: none;\"></div></div></div> <div class=\"bili-dyn-card-video__cover-shadow\"><div class=\"duration-time\">03:00:56</div></div></div></div> <div class=\"bili-dyn-card-video__body\"><div class=\"bili-dyn-card-video__title bili-ellipsis fs-medium\">【直播回放】评书 2026年11月29日08点场</div> <!----> <div class=\"bili-dyn-card-video__stat fs-small\"><div class=\"bili-dyn-card-video__stat__item\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" style=\"width: 16px; height: 16px;\"><path d=\"M8 3.3320333333333334C6.321186666666667 3.3320333333333334 4.855333333333333 3.4174399999999996 3.820593333333333 3.5013466666666666C3.1014733333333333 3.5596599999999996 2.5440733333333334 4.109013333333333 2.48 4.821693333333333C2.4040466666666664 5.666533333333334 2.333333333333333 6.780666666666666 2.333333333333333 7.998666666666666C2.333333333333333 9.216733333333334 2.4040466666666664 10.330866666666665 2.48 11.175699999999999C2.5440733333333334 11.888366666666666 3.1014733333333333 12.437733333333334 3.820593333333333 12.496066666666666C4.855333333333333 12.579933333333333 6.321186666666667 12.665333333333333 8 12.665333333333333C9.678999999999998 12.665333333333333 11.144933333333334 12.579933333333333 12.179733333333333 12.496033333333333C12.898733333333332 12.4377 13.456 11.888533333333331 13.520066666666667 11.176033333333333C13.595999999999998 10.331533333333333 13.666666666666666 9.217633333333332 13.666666666666666 7.998666666666666C13.666666666666666 6.779766666666667 13.595999999999998 5.665846666666667 13.520066666666667 4.821366666666666C13.456 4.108866666666666 12.898733333333332 3.55968 12.179733333333333 3.5013666666666663C11.144933333333334 3.417453333333333 9.678999999999998 3.3320333333333334 8 3.3320333333333334zM3.7397666666666667 2.50462C4.794879999999999 2.41906 6.288386666666666 2.3320333333333334 8 2.3320333333333334C9.7118 2.3320333333333334 11.2054 2.4190733333333334 12.260533333333331 2.5046399999999998C13.458733333333331 2.6018133333333333 14.407866666666665 3.5285199999999994 14.516066666666667 4.73182C14.593933333333332 5.597933333333334 14.666666666666666 6.7427 14.666666666666666 7.998666666666666C14.666666666666666 9.2547 14.593933333333332 10.399466666666665 14.516066666666667 11.2656C14.407866666666665 12.468866666666665 13.458733333333331 13.395566666666667 12.260533333333331 13.492766666666665C11.2054 13.578333333333333 9.7118 13.665333333333333 8 13.665333333333333C6.288386666666666 13.665333333333333 4.794879999999999 13.578333333333333 3.7397666666666667 13.492799999999999C2.541373333333333 13.395599999999998 1.5922066666666668 12.468633333333333 1.4840200000000001 11.265266666666665C1.4061199999999998 10.3988 1.3333333333333333 9.253866666666667 1.3333333333333333 7.998666666666666C1.3333333333333333 6.743533333333333 1.4061199999999998 5.598579999999999 1.4840200000000001 4.732153333333333C1.5922066666666668 3.5287466666666667 2.541373333333333 2.601793333333333 3.7397666666666667 2.50462z\" fill=\"currentColor\"></path><path d=\"M9.8092 7.3125C10.338433333333333 7.618066666666666 10.338433333333333 8.382 9.809166666666666 8.687533333333333L7.690799999999999 9.910599999999999C7.161566666666666 10.216133333333332 6.5 9.8342 6.500006666666666 9.223066666666666L6.500006666666666 6.776999999999999C6.500006666666666 6.165873333333334 7.161566666666666 5.783913333333333 7.690799999999999 6.089479999999999L9.8092 7.3125z\" fill=\"currentColor\"></path></svg> <span>3186</span></div> <div class=\"bili-dyn-card-video__stat__item danmaku\"><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" style=\"width: 16px; height: 16px;\"><path d=\"M8 3.3320333333333334C6.321186666666667 3.3320333333333334 4.855333333333333 3.4174399999999996 3.820593333333333 3.5013466666666666C3.1014733333333333 3.5596599999999996 2.5440733333333334 4.109013333333333 2.48 4.821693333333333C2.4040466666666664 5.666533333333334 2.333333333333333 6.780666666666666 2.333333333333333 7.998666666666666C2.333333333333333 9.216733333333334 2.4040466666666664 10.330866666666665 2.48 11.175699999999999C2.5440733333333334 11.888366666666666 3.1014733333333333 12.437733333333334 3.820593333333333 12.496066666666666C4.855333333333333 12.579933333333333 6.321186666666667 12.665333333333333 8 12.665333333333333C9.678999999999998 12.665333333333333 11.144933333333334 12.579933333333333 12.179733333333333 12.496033333333333C12.898733333333332 12.4377 13.456 11.888533333333331 13.520066666666667 11.176033333333333C13.595999999999998 10.331533333333333 13.666666666666666 9.217633333333332 13.666666666666666 7.998666666666666C13.666666666666666 6.779766666666667 13.595999999999998 5.665846666666667 13.520066666666667 4.821366666666666C13.456 4.108866666666666 12.898733333333332 3.55968 12.179733333333333 3.5013666666666663C11.144933333333334 3.417453333333333 9.678999999999998 3.3320333333333334 8 3.3320333333333334zM3.7397666666666667 2.50462C4.794879999999999 2.41906 6.288386666666666 2.3320333333333334 8 2.3320333333333334C9.7118 2.3320333333333334 11.2054 2.4190733333333334 12.260533333333331 2.5046399999999998C13.458733333333331 2.6018133333333333 14.407866666666665 3.5285199999999994 14.516066666666667 4.73182C14.593933333333332 5.597933333333334 14.666666666666666 6.7427 14.666666666666666 7.998666666666666C14.666666666666666 9.2547 14.593933333333332 10.399466666666665 14.516066666666667 11.2656C14.407866666666665 12.468866666666665 13.458733333333331 13.395566666666667 12.260533333333331 13.492766666666665C11.2054 13.578333333333333 9.7118 13.665333333333333 8 13.665333333333333C6.288386666666666 13.665333333333333 4.794879999999999 13.578333333333333 3.7397666666666667 13.492799999999999C2.541373333333333 13.395599999999998 1.5922066666666668 12.468633333333333 1.4840200000000001 11.265266666666665C1.4061199999999998 10.3988 1.3333333333333333 9.253866666666667 1.3333333333333333 7.998666666666666C1.3333333333333333 6.743533333333333 1.4061199999999998 5.598579999999999 1.4840200000000001 4.732153333333333C1.5922066666666668 3.5287466666666667 2.541373333333333 2.601793333333333 3.7397666666666667 2.50462z\" fill=\"currentColor\"></path><path d=\"M10.583333333333332 7.166666666666666L6.583333333333333 7.166666666666666C6.307193333333332 7.166666666666666 6.083333333333333 6.942799999999999 6.083333333333333 6.666666666666666C6.083333333333333 6.390526666666666 6.307193333333332 6.166666666666666 6.583333333333333 6.166666666666666L10.583333333333332 6.166666666666666C10.859466666666666 6.166666666666666 11.083333333333332 6.390526666666666 11.083333333333332 6.666666666666666C11.083333333333332 6.942799999999999 10.859466666666666 7.166666666666666 10.583333333333332 7.166666666666666z\" fill=\"currentColor\"></path><path d=\"M11.583333333333332 9.833333333333332L7.583333333333333 9.833333333333332C7.3072 9.833333333333332 7.083333333333333 9.609466666666666 7.083333333333333 9.333333333333332C7.083333333333333 9.0572 7.3072 8.833333333333332 7.583333333333333 8.833333333333332L11.583333333333332 8.833333333333332C11.859466666666666 8.833333333333332 12.083333333333332 9.0572 12.083333333333332 9.333333333333332C12.083333333333332 9.609466666666666 11.859466666666666 9.833333333333332 11.583333333333332 9.833333333333332z\" fill=\"currentColor\"></path><path d=\"M5.25 6.666666666666666C5.25 6.942799999999999 5.02614 7.166666666666666 4.75 7.166666666666666L4.416666666666666 7.166666666666666C4.140526666666666 7.166666666666666 3.9166666666666665 6.942799999999999 3.9166666666666665 6.666666666666666C3.9166666666666665 6.390526666666666 4.140526666666666 6.166666666666666 4.416666666666666 6.166666666666666L4.75 6.166666666666666C5.02614 6.166666666666666 5.25 6.390526666666666 5.25 6.666666666666666z\" fill=\"currentColor\"></path><path d=\"M6.25 9.333333333333332C6.25 9.609466666666666 6.02614 9.833333333333332 5.75 9.833333333333332L5.416666666666666 9.833333333333332C5.140526666666666 9.833333333333332 4.916666666666666 9.609466666666666 4.916666666666666 9.333333333333332C4.916666666666666 9.0572 5.140526666666666 8.833333333333332 5.416666666666666 8.833333333333332L5.75 8.833333333333332C6.02614 8.833333333333332 6.25 9.0572 6.25 9.333333333333332z\" fill=\"currentColor\"></path></svg> <span>3154</span></div></div></div></a></div> <!----></div> <!----></div> <!----> <!----></div> <!---->",
+    "links": [
+      {
+        "text": "首页",
+        "url": "https://www.bilibili.com/"
+      },
+      {
+        "text": "番剧",
+        "url": "https://www.bilibili.com/anime/"
+      },
+      {
+        "text": "直播",
+        "url": "https://live.bilibili.com/"
+      },
+      {
+        "text": "游戏中心",
+        "url": "https://game.bilibili.com/platform"
+      },
+      {
+        "text": "会员购",
+        "url": "https://show.bilibili.com/platform/home.html?msource=pc_web"
+      },
+      {
+        "text": "漫画",
+        "url": "https://manga.bilibili.com/?from=bill_top_mnav"
+      },
+      {
+        "text": "赛事",
+        "url": "https://www.bilibili.com/match/home/"
+      },
+      {
+        "text": "下载客户端",
+        "url": "https://app.bilibili.com/"
+      },
+      {
+        "text": "",
+        "url": "https://space.bilibili.com/56392958"
+      },
+      {
+        "text": "\n    \n      \n\n\n      \n      \n      \n\n      \n    \n  ",
+        "url": "https://space.bilibili.com/56392958"
+      },
+      {
+        "text": "大会员",
+        "url": "https://account.bilibili.com/big"
+      },
+      {
+        "text": "99+\n消息",
+        "url": "https://message.bilibili.com/"
+      },
+      {
+        "text": "回复我的 ",
+        "url": "https://message.bilibili.com/#/reply"
+      },
+      {
+        "text": "@我的 ",
+        "url": "https://message.bilibili.com/#/at"
+      },
+      {
+        "text": "收到的赞 ",
+        "url": "https://message.bilibili.com/#/love"
+      },
+      {
+        "text": "系统消息 ",
+        "url": "https://message.bilibili.com/#/system"
+      },
+      {
+        "text": "我的消息 99+",
+        "url": "https://message.bilibili.com/#/whisper"
+      },
+      {
+        "text": "6\n动态",
+        "url": "https://t.bilibili.com/"
+      },
+      {
+        "text": "收藏",
+        "url": "https://space.bilibili.com/56392958/favlist"
+      },
+      {
+        "text": "历史",
+        "url": "https://www.bilibili.com/history"
+      },
+      {
+        "text": "创作中心",
+        "url": "https://member.bilibili.com/platform/home"
+      },
+      {
+        "text": "投稿",
+        "url": "https://member.bilibili.com/platform/upload/video/frame"
+      },
+      {
+        "text": "直播回放\n03:00:56\n【直播回放】评书 2026年11月29日08点场\n3186\n3154",
+        "url": "https://www.bilibili.com/video/BV1sv1jzpESk/"
+      }
+    ],
+    "state": null
+  },
+  "reason": "仅直播回放，无动态文字正文或可用文字稿；不保存简介"
+}

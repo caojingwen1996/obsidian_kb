@@ -15,6 +15,7 @@ const catalogBaseRows = [
   ['turnover-total', 'overview', '沪深每日成交额', 'Tushare daily_info：SH_MARKET + SZ_MARKET', '日度统计', '同日两市相加，单位亿元，含A/B股；缺少单边的日期剔除。不同于盘中成交额。'],
   ['nasdaq-etf', 'overview', '159941 ETF前高、回撤与网格参考价', 'Tushare-data Python fund_daily + fund_adj', '行情＋本地计算', '广发纳指100ETF：前高取已收盘前复权日线最高价，不含盘中行情；触发状态用最新已收盘日线。网格页可见时每分钟刷新。'],
   ['margin-total', 'macro', '融资余额及变化', 'Tushare margin，经本机tushare-data读取', '日度汇总', '用于总览与风险观察；与资金面日报的东财融资序列分开，实际日期以对应页面为准。'],
+  ['damodaran-erp', 'macro', '美国隐含股权风险溢价', 'Damodaran Online · Trailing 12 month cash yield', '月度公布', '按月报日期记录，用于 QQQ 折现率计算器。'],
   ['us10y', 'macro', '美国10年国债收益率', 'Tushare us_tycr，经本机tushare-data读取', '日度收益率', '用于总览风险观察；资金面日报另用FRED及东财备用。'],
   ['dollar', 'macro', '美元指数', 'Tushare fx_daily，经本机tushare-data读取', '日度行情', '用于总览风险观察；资金面日报另用新浪DXY，不混用两条序列。'],
   ['usdjpy', 'macro', '美元兑日元', 'Tushare USDJPY fx_daily，经本机tushare-data读取', '日度行情', '1美元折合日元。保留来源日期，不将本机刷新时间当作行情日期。'],

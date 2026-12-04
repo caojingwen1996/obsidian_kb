@@ -1,9 +1,12 @@
-import { DIVIDEND_TEMPERATURE_BANDS, calculateDividendTemperature, dividendTemperatureTechnicals, DIVIDEND_TEMPERATURE_DEFAULTS, DIVIDEND_TEMPERATURE_CONFIG_KEY, validateDividendTemperatureParameters, dividendExecutionChecks } from './dividend-temperature.mjs';
+import { renderTemperatureHistory } from './dividend-price-rsi.mjs';
+import { backtestDividendTemperature, normalizeDividendTemperatureParameters, dividendTemperatureTimeframe, DIVIDEND_TEMPERATURE_BANDS, calculateDividendTemperature, dividendTemperatureTechnicals, DIVIDEND_TEMPERATURE_DEFAULTS, DIVIDEND_TEMPERATURE_CONFIG_KEY, validateDividendTemperatureParameters, dividendExecutionChecks } from './dividend-temperature.mjs';
 
 const temperatureEscape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const temperatureNumber = (value, digits=2) => Number.isFinite(value) ? value.toFixed(digits) : '—';
-const temperatureTimeframeLabel = value => ({day:'日线',week:'周线',month:'月线'}[value] || '日线');
-const temperaturePeriodUnit = value => ({day:'交易日',week:'周',month:'月'}[value] || '交易日');
+const temperatureDividendLabel='中证红利指数股息率（000922）';
+const temperatureDividendBasis='采用中证红利指数（000922）的股息率2；股债利差 = 该指数股息率 − 中国10年国债收益率';
+export const temperatureTimeframeLabel = value => ({day:'日线',week:'周线',month:'月线'}[value] || '日线');
+export const temperaturePeriodUnit = value => ({day:'交易日',week:'周',month:'月'}[value] || '交易日');
 function temperatureScale(band, score) {
   return `<div class="dt-scale" aria-label="五档温度，越向右温度越高">${DIVIDEND_TEMPERATURE_BANDS.map((item,i) => `<div class="dt-band dt-${item.color}${band === i ? ' is-selected' : ''}"${band === i ? ' aria-current="true"' : ''}><strong>${item.name}</strong><span>${item.action}</span><small>${['＜1.8','1.8～2.6','＞2.6～3.4','＞3.4～＜4.2','≥4.2'][i]}</small></div>`).join('')}</div><p class="dt-scale-note">${Number.isFinite(score) ? `原始温度 ${score.toFixed(2)} / 5.00；` : ''}冷、热需完成技术确认，未确认时分别显示凉、温。</p>`;
 }
@@ -20,7 +23,7 @@ export function renderDividendTemperatureLive(signal, history = [], asOf = new D
   const blocked = missing || !aligned;
   const label = missing ? '等待完整数据' : !aligned ? '数据待对齐' : '模型预览';
   return `<header class="dt-section-head"><div><h3>中证红利投资温度计</h3><p>从低估超卖到高估超买 · 000922 · V2.1</p></div><span class="dt-status">${label}</span></header>
-    <div class="dt-live-summary"><div><span class="dt-muted">${blocked ? '暂不输出交易信号' : '五档模型信号'}</span><h4>${blocked ? '先核对数据，再判断温度' : `${DIVIDEND_TEMPERATURE_BANDS[result.band].name} · ${DIVIDEND_TEMPERATURE_BANDS[result.band].action}`}</h4><p>${missing ? `需要250个交易日的有效收盘价及完整估值；当前有${technical.count}条日线。` : !aligned ? '股息率、国债与收盘数据日期不一致，下列读数仅作参考。' : '按已有收盘数据试算；模型阈值待回测验证，尚未应用到每日任务。'}</p></div><div class="dt-live-score"><span>${blocked ? '参考温度' : '综合温度'}</span><strong>${temperatureNumber(result.score)}<small> / 5</small></strong></div></div>
+    <div class="dt-live-summary"><div><span class="dt-muted">${blocked ? '温度读数仅供参考' : '五档模型信号'}</span><h4>${blocked ? '先核对数据，再判断温度' : `${DIVIDEND_TEMPERATURE_BANDS[result.band].name} · ${DIVIDEND_TEMPERATURE_BANDS[result.band].action}`}</h4><p>${missing ? `需要250个交易日的有效收盘价及完整估值；当前有${technical.count}条日线。` : !aligned ? '股息率、国债与收盘数据日期不一致，下列读数仅作参考。' : '按已有收盘数据试算；模型阈值待回测验证，尚未应用到每日任务。'}</p></div><div class="dt-live-score"><span>${blocked ? '参考温度' : '综合温度'}</span><strong>${temperatureNumber(result.score)}<small> / 5</small></strong></div></div>
     ${temperatureScale(blocked ? null : result.band, result.score)}${temperatureContributions(result)}
     <div class="dt-dates"><span>股息率 ${temperatureEscape(signal?.indexDate || '待取得')}</span><span>10年国债 ${temperatureEscape(signal?.bondDate || '待取得')}</span><span>指数收盘 ${temperatureEscape(technical.date || '待取得')}</span></div>
     <details class="dt-disclosure"><summary>技术确认与计算依据</summary><div class="dt-detail-copy"><p>买入确认：ΔRSI₁ > 0 ${technical.buyRsi ? '已满足' : '未满足'}；连续两日收盘高于各自MA5 ${technical.buyMa ? '已满足' : '未满足'}。</p><p>卖出确认：ΔRSI₁ < 0 ${technical.sellRsi ? '已满足' : '未满足'}；连续两日收盘低于各自MA20 ${technical.sellMa ? '已满足' : '未满足'}。</p><p>RSI(14)前值 ${temperatureNumber(technical.rsiTrend?.pastByLookback?.[1])} → 当前 ${temperatureNumber(technical.rsiTrend?.current)}；MA5 ${temperatureNumber(technical.ma5)}；MA20 ${temperatureNumber(technical.ma20)}。</p><p>股息率沿用中证股息率2，国债沿用每日信号记录，价格使用中证红利收盘日线。技术条件按各自当日均线判断；盘中当日数据不计入。此处是页面模型预览，不生成成交记录。</p></div></details>`;
@@ -62,27 +65,10 @@ export function renderDividendConfirmation(result, confirmation = {}) {
     }).join('')}</div><p class="dt-confirmation-footnote">${result.live ? '观察状态根据当前评分与MA偏离率计算。' : '模拟中，观察状态可由当前评分、MA偏离率或手动标记的近10日历史状态满足。'}执行仍要求综合分进入交易区，已启用的 RSI 或均线任一满足即可；两项均停用时仅按温区触发。停用项不计入条件数量。当前只展示规则计算结果，不自动执行交易。</p></section>`;
 }
 
-export function renderDividendFinalSignal(result, confirmation = {}, round = {}) {
+export function renderDividendFinalSignal(result) {
   if (result.errors.length) return '';
-  const config = result.config ?? DIVIDEND_TEMPERATURE_DEFAULTS;
-  const band = DIVIDEND_TEMPERATURE_BANDS[result.band];
-  const selling = result.rawBand >= 3, buying = result.rawBand <= 1;
-  const activeZone = result.rawBand === 0 || result.rawBand === 4;
-  const confirmed = result.confirmed;
-  const operation = result.blockReason ? '等待数据核对' : round.executed ? '继续持有' : confirmed ? (selling ? '分批卖出' : '分批买入') : buying ? '保持计划仓位' : '继续持有';
-  const action = result.blockReason ? '暂不输出交易信号' : round.executed ? '等待下一轮' : confirmed ? (selling ? '首笔卖出25%' : '首笔买入25%') : activeZone ? '等待确认' : selling ? '等待进入高温区' : buying ? '等待进入低温区' : '维持计划仓位';
-  const note = result.blockReason ? result.blockReason : result.live ? '基于已收盘日线计算，仅作策略预览；未生成或记录交易。' : round.executed ? '本轮首笔模拟已记录，不重复触发。' : confirmed ? `${selling ? '卖出比例按当前策略仓位计算' : '买入比例按计划资金计算'}；仅为手动模拟。`
-    : activeZone ? '已启用的RSI或均线条件任一满足即可确认；下列状态为示例预览。'
-    : selling ? `综合分达到${config.bands[3]}后，再按RSI或均线条件确认卖出。`
-    : buying ? `综合分低于${config.bands[0]}后，再按RSI或均线条件确认买入。` : '中性区间保持计划仓位，继续观察。';
-  return `<section class="dt-final-signal" aria-label="温度计算过程详情">
-    ${renderDividendTemperatureReading(result)}
-    <header class="dt-final-header"><h4>温度计算过程</h4><span>中证红利 · V2.1 · ${result.live ? '日线预览' : '模拟'}</span></header>
-    <div class="dt-final-overview"><strong data-dt-final-temperature aria-label="最终信号${result.blockReason ? '待核对' : band.name}">${result.blockReason ? '待核对' : band.name}</strong><div><span>当前操作</span><strong data-dt-current-operation>${operation}</strong></div></div>
-    ${renderDividendConfirmation(result, confirmation)}
-    <footer class="dt-strategy-action"><span>当前策略动作</span><strong data-dt-final-signal>${action}</strong></footer>
-    <p class="dt-final-note">${note}</p>
-  </section>`;
+  const note=result.blockReason || (result.live ? '' : '示例温度，仅用于预览评分规则。');
+  return `<section class="dt-final-signal" aria-label="温度计模型读数">${renderDividendTemperatureReading(result)}${note ? `<p class="dt-final-note" role="status">${temperatureEscape(note)}</p>` : ''}</section>`;
 }
 
 export function renderDividendTemperatureCalculator(result, confirmation = {}, round = {}) {
@@ -90,36 +76,63 @@ export function renderDividendTemperatureCalculator(result, confirmation = {}, r
   return renderDividendFinalSignal(result, confirmation, round);
 }
 
-function renderDividendTemperatureReading(result) {
+export function renderDividendTemperatureReading(result, {summary=false, ndx=false} = {}) {
   const market = DIVIDEND_TEMPERATURE_BANDS[result.rawBand];
   const edges = [1,...(result.config ?? DIVIDEND_TEMPERATURE_DEFAULTS).bands,5];
   // Keep the marker inside its temperature band when custom boundaries are uneven.
   const index=result.rawBand;
   const position = Math.min(100, Math.max(0, (index+(result.score-edges[index])/(edges[index+1]-edges[index]))*20));
-  return `<div class="dt-calculator-reading"><div><span>${result.blockReason ? '参考综合温度' : '当前综合温度'}</span><strong>${result.score.toFixed(2)} <small>/ 5.00</small></strong></div><div class="dt-market-reading"><span>当前市场温度</span><strong data-dt-market-temperature>${market.name}</strong></div></div>
-    <div class="dt-thermometer" role="img" aria-label="综合温度${result.score.toFixed(2)}分，市场温度${market.name}，满分5分">
+  const temperatureName = ndx ? '基础温度' : '综合温度';
+  return `<div class="${summary ? 'dcs-temperature-reading' : 'dt-calculator-reading'}"><div><span>${result.blockReason ? '参考' : '当前'}${temperatureName}</span><strong>${result.score.toFixed(2)} <small>/ 5.00</small></strong></div><div class="dt-market-reading"><span>当前市场温度</span><strong ${ndx ? 'data-ndx-temperature-band' : summary ? 'data-dcs-temperature-band' : 'data-dt-market-temperature'}>${market.name}</strong></div></div>
+    <div class="dt-thermometer" role="img" aria-label="${temperatureName}${result.score.toFixed(2)}分，市场温度${market.name}，满分5分">
       <div class="dt-thermometer-track"><div class="dt-temperature-segments" aria-hidden="true">${DIVIDEND_TEMPERATURE_BANDS.map(item => `<span class="dt-segment-${item.color}"></span>`).join('')}</div><span class="dt-temperature-pointer" style="left:${position}%" aria-hidden="true"></span></div>
       <div class="dt-temperature-labels" aria-hidden="true">${DIVIDEND_TEMPERATURE_BANDS.map(item => `<span>${item.name}</span>`).join('')}</div>
     </div>`;
 }
 
+export function dividendTemperatureETFData(data) {
+  if(data?.instrumentId!=='515450' || data.priceBasis!=='qfq') return null;
+  return {instrumentId:'515450',data:data.daily ?? [],valuation:data.valuation,source:data.source,fetchedAt:data.fetchedAt,status:data.sourceStatus?.status ?? 'cached'};
+}
+
 export function dividendTemperatureMarketModel(signal, market, config = DIVIDEND_TEMPERATURE_DEFAULTS) {
   const technical=dividendTemperatureTechnicals(market?.data ?? [],config);
   const result=calculateDividendTemperature({dividendYield:signal?.dividendYield2,bondYield:signal?.bond10yYield,maDeviation:technical.maDeviation,rsi:technical.rsi},technical,config);
-  const reason=market?.status!=='updated' ? '行情刷新未成功，当前日线仅供参考。' : signal?.indexDate!==technical.date || signal?.bondDate!==technical.date ? '股息率、国债与指数收盘日期未对齐，暂不输出交易信号。' : '';
+  const reason=market?.status!=='updated' ? '行情刷新未成功，当前日线仅供参考。' : signal?.indexDate!==technical.date || signal?.bondDate!==technical.date ? '股息率、国债与价格收盘日期未对齐，温度读数仅供参考。' : '';
   return {technical,result:{...result,live:true,blockReason:reason}};
 }
 
 export function renderDividendTemperatureMarket(signal, market, config, request = {}) {
   const {technical,result}=dividendTemperatureMarketModel(signal,market,config);
-  if(request.loading) result.blockReason='正在更新日线，暂不输出交易信号。';
+  if(request.loading) result.blockReason='正在更新日线，温度读数仅供参考。';
   if(request.error) result.blockReason=request.error;
-  const source=market?.source || 'AKShare · 腾讯优先／新浪备用';
-  const text=request.loading ? '正在读取指数日线…' : request.error || market?.message || (market?.status==='updated' ? '日线读取成功；收盘日期以实际返回为准。' : '等待读取指数日线');
+  const source=market?.source || '价格数据待取得';
+  const text=request.loading ? '正在读取价格日线…' : request.error || market?.message || (market?.status==='updated' ? '日线读取成功；收盘日期以实际返回为准。' : '等待读取价格日线');
   const stamp=value=>temperatureEscape(value || '待取得');
-  const details=`<div class="dt-dates"><span>来源 ${temperatureEscape(source)}</span><span>收盘 ${stamp(technical.date)}</span><span>股息率 ${stamp(signal?.indexDate)}</span><span>国债 ${stamp(signal?.bondDate)}</span><span>读取时间 ${stamp(market?.fetchedAt)}</span></div>`;
-  const metrics=`<div class="dt-metrics"><div><span>收盘价</span><strong>${temperatureNumber(market?.data?.at(-1)?.close)}</strong></div><div><span>${temperatureTimeframeLabel(config.scoringTimeframe)} MA${config.maPeriod}偏离率</span><strong>${temperatureNumber(technical.maDeviation)}<small> %</small></strong></div><div><span>${temperatureTimeframeLabel(config.scoringTimeframe)}评分 RSI(${config.rsiPeriod})</span><strong>${temperatureNumber(technical.rsi)}</strong></div><div><span>趋势 RSI(14)</span><strong>${temperatureNumber(technical.rsiTrend?.current)}</strong></div></div>`;
-  return `<p class="dt-parameters-note" role="status">${temperatureEscape(text)}${market?.status==='cached' ? ' 当前使用上次成功缓存。' : ''}</p>${details}${metrics}${result.errors.length ? `<p class="dt-error" role="status">数据不足，暂不评分：${result.errors.map(temperatureEscape).join('；')}。已有${technical.count}条${temperatureTimeframeLabel(config.scoringTimeframe)}收盘记录，评分MA需要${config.maPeriod}条、RSI需要${config.rsiPeriod+1}条。</p>` : renderDividendTemperatureCalculator(result,technical)}${(market?.warnings ?? []).map(warning=>`<p class="dt-parameters-note">${temperatureEscape(warning)}</p>`).join('')}`;
+  const details=`<div class="dt-dates"><span>来源 ${temperatureEscape(source)}</span><span>股息率 ${stamp(signal?.indexDate)}</span><span>国债 ${stamp(signal?.bondDate)}</span><span>读取时间 ${stamp(market?.fetchedAt)}</span></div>`;
+  const dividendDate = stamp(signal?.indexDate);
+  const spreadDate = signal?.indexDate === signal?.bondDate ? dividendDate
+    : `股息率 ${dividendDate}<br>国债 ${stamp(signal?.bondDate)}`;
+  const closeDate = stamp(technical.date);
+  const rows=[
+    ['D',temperatureDividendLabel,signal?.dividendYield2,'%',config.weights.dividend,dividendDate],
+    ['B','股债利差',Number.isFinite(signal?.dividendYield2) && Number.isFinite(signal?.bond10yYield) ? signal.dividendYield2-signal.bond10yYield : null,'个百分点',config.weights.spread,spreadDate],
+    ['P',`${temperatureTimeframeLabel(technical.maTimeframe)} MA${config.maPeriod}偏离率`,technical.maDeviation,'%',config.weights.deviation,closeDate],
+    ['R',`${temperatureTimeframeLabel(technical.rsiTimeframe)}评分 RSI(${config.rsiPeriod})`,technical.rsi,'',config.weights.rsi,closeDate],
+  ];
+  const metrics=`<div class="dt-metrics dt-indicator-breakdown" role="region" aria-label="温度计指标实际值与评分，可横向滚动" tabindex="0"><table><caption>指标实际值与评分</caption><thead><tr><th scope="col">指标</th><th scope="col">实际值</th><th scope="col">计算日期</th><th scope="col">评分</th><th scope="col">权重</th><th scope="col">加权分</th></tr></thead><tbody>${rows.map(([key,name,value,unit,weight,date])=>{
+    const component=result.components.find(item=>item.key===key);
+    return `<tr data-dt-component="${key}"><th scope="row">${temperatureEscape(name)}</th><td>${temperatureNumber(value)}${Number.isFinite(value) && unit ? `<small> ${unit}</small>` : ''}</td><td>${Number.isFinite(value) ? date : '—'}</td><td>${component ? `${component.score} / 5` : '—'}</td><td>${temperatureNumber(weight,0)}%</td><td>${temperatureNumber(component?.contribution)}</td></tr>`;
+  }).join('')}</tbody><tfoot><tr><th scope="row" colspan="5">综合温度</th><td>${temperatureNumber(result.score)}</td></tr></tfoot></table></div>`;
+  const basis=`<p class="dt-parameters-note">股息率口径：${temperatureDividendBasis}。</p><p class="dt-parameters-note">收盘价 ${temperatureNumber(market?.data?.at(-1)?.close,3)} 元 · 10年国债收益率 ${temperatureNumber(signal?.bond10yYield)}% · 加权分 = 指标评分 × 权重</p>`;
+  const reading = result.errors.length
+    ? `<p class="dt-error" role="status">${temperatureEscape(request.error || (request.loading ? '正在更新日线。' : ''))}数据不足，暂不评分：${result.errors.map(temperatureEscape).join('；')}。</p>`
+    : renderDividendTemperatureCalculator(result,technical);
+  const coverage = result.errors.length ? `<p>MA已有${technical.maCount}条${temperatureTimeframeLabel(technical.maTimeframe)}记录，需要${config.maPeriod}条；RSI已有${technical.rsiCount}条${temperatureTimeframeLabel(technical.rsiTimeframe)}记录，需要${config.rsiPeriod+1}条。</p>` : '';
+  return `<p class="dt-parameters-note">收盘 ${stamp(technical.date)}</p>${reading}${metrics}
+    <details class="dt-disclosure" data-dt-model-details><summary>数据与计算说明</summary><div class="dt-detail-copy">
+    <p>${temperatureEscape(text)}${market?.status==='cached' ? ' 当前使用上次成功缓存。' : ''}</p>${details}${basis}${coverage}
+    ${(market?.warnings ?? []).map(warning=>`<p>${temperatureEscape(warning)}</p>`).join('')}</div></details>`;
 }
 
 const dividendTemperatureExample = Object.freeze({ dividendYield:5.2, bondYield:1.7, maDeviation:-18, rsi:28 });
@@ -152,30 +165,33 @@ export function renderDividendExecutionParameters(config = DIVIDEND_TEMPERATURE_
   }).join('')}</div><p class="dt-parameters-note">启用 RSI 与均线时，任一条件满足即可确认；两项都关闭时，仅按温区触发。同一轮信号只执行一次首笔交易。</p></section>`;
 }
 
+export function renderTemperatureScoreLegend() {
+  return `<div class="dt-parameter-scale" aria-label="冷凉平温热分别对应1至5分">${DIVIDEND_TEMPERATURE_BANDS.map((band,i)=>`<div><strong class="dt-segment-${band.color}">${band.name}</strong><span>${i+1}分</span></div>`).join('')}</div>`;
+}
+
 export function renderDividendTemperatureParameters(config = DIVIDEND_TEMPERATURE_DEFAULTS, {live=false} = {}) {
-  const rows = [['dividend','股息率','% · 越低越热'],['spread','股债利差','百分点 · 越低越热'],['deviation',`MA${config.maPeriod}偏离率`,'% · 越高越热'],['rsi',`RSI(${config.rsiPeriod})`,'越高越热']];
+  const rows = [['dividend',temperatureDividendLabel,'股息率2 · % · 越低越热'],['spread','股债利差','百分点 · 越低越热'],['deviation',`MA${config.maPeriod}偏离率`,'% · 越高越热'],['rsi',`RSI(${config.rsiPeriod})`,'越高越热']];
   const boundaries=['冷/凉界','凉/平界','平/温界','温/热界'];
-  return `<section class="panel dt-parameters" aria-labelledby="dt-parameters-title"><header class="dt-section-head"><div><h3 id="dt-parameters-title">中证红利 · 策略参数调整</h3><p>000922.CSI · 1～5分制 · 参数配置</p></div><button type="button" class="dt-reset" data-dt-parameters-reset><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9a8 8 0 1 1 1 9M4 4v5h5"/></svg>重置</button></header>
-  <h4 class="dt-parameters-heading">01 · 核心指标评分</h4><div class="dt-timeframe-field"><label for="dt-scoring-timeframe">评分级别</label><select id="dt-scoring-timeframe" data-dt-config="scoringTimeframe" aria-describedby="dt-timeframe-help dt-parameters-status">${[['month','月线级别'],['week','周线级别'],['day','日线级别']].map(([value,label])=>`<option value="${value}"${(config.scoringTimeframe ?? 'day')===value?' selected':''}>${label}</option>`).join('')}</select><p id="dt-timeframe-help" class="dt-parameters-note">作用于本节MA与评分RSI；下方交易执行确认仍按日线计算。周／月取各周期最后一个有效收盘，当前周期随已收盘日线更新；历史不足时留空。</p></div><div class="dt-period-fields"><label><span data-dt-period-label="ma">MA 均线周期（${temperaturePeriodUnit(config.scoringTimeframe)}）</span><input type="number" data-dt-config="maPeriod" min="2" max="1000" step="1" required value="${config.maPeriod}" aria-describedby="dt-parameters-status"></label><label><span data-dt-period-label="rsi">RSI 周期（${temperaturePeriodUnit(config.scoringTimeframe)}）</span><input type="number" data-dt-config="rsiPeriod" min="2" max="250" step="1" required value="${config.rsiPeriod}" aria-describedby="dt-parameters-status"></label></div>
+  return `<section class="panel dt-parameters" aria-labelledby="dt-parameters-title"><header class="dt-section-head"><div><h3 id="dt-parameters-title">温度计参数</h3><p>1～5分制</p></div><button type="button" class="dt-reset" data-dt-parameters-reset><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9a8 8 0 1 1 1 9M4 4v5h5"/></svg>重置</button></header>
+  <h4 class="dt-parameters-heading">01 · 核心指标评分</h4><div class="dt-period-fields">${[['ma','MA 均线','maPeriod','maTimeframe',1000],['rsi','RSI','rsiPeriod','rsiTimeframe',250]].map(([id,label,periodKey,timeKey,max])=>`<div class="dt-indicator-period"><label><span data-dt-period-label="${id}">${label}${id==='rsi'?' ':''}周期（${temperaturePeriodUnit(dividendTemperatureTimeframe(config,timeKey))}）</span><input type="number" data-dt-config="${periodKey}" min="2" max="${max}" step="1" required value="${config[periodKey]}" aria-describedby="dt-parameters-status"></label><label><span>${label}单位</span><select data-dt-config="${timeKey}" aria-label="${label}周期单位" aria-describedby="dt-period-help dt-parameters-status">${[['day','日线 · 交易日'],['week','周线 · 周'],['month','月线 · 月']].map(([value,text])=>`<option value="${value}"${dividendTemperatureTimeframe(config,timeKey)===value?' selected':''}>${text}</option>`).join('')}</select></label></div>`).join('')}</div><p id="dt-period-help" class="dt-parameters-note">MA与RSI各自使用所选周期。周／月取各周期最后一个有效收盘，当前周期随已收盘日线更新；历史不足的指标留空。</p>
   <div class="dt-parameters-table" role="region" aria-label="核心指标分界值" tabindex="0"><table><thead><tr><th scope="col">指标</th>${boundaries.map(name=>`<th scope="col">${name}</th>`).join('')}</tr></thead><tbody>${rows.map(([key,label,unit])=>`<tr><th scope="row"><strong data-dt-parameter-label="${key}">${label}</strong><small>${unit}</small></th>${config.thresholds[key].map((value,i)=>`<td><input type="number" data-dt-threshold="${key}" data-dt-boundary="${i}" step="any" required value="${value}" aria-label="${label} ${boundaries[i]}" aria-describedby="dt-parameters-status"${key==='rsi' ? ' min="0" max="100"' : key==='dividend' ? ' min="0"' : ''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <div class="dt-parameter-scale" aria-label="冷凉平温热分别对应1至5分">${DIVIDEND_TEMPERATURE_BANDS.map((band,i)=>`<div><strong class="dt-segment-${band.color}">${band.name}</strong><span>${i+1}分</span></div>`).join('')}</div>
+  <p class="dt-parameters-note">股息率口径：${temperatureDividendBasis}。</p>
+  ${renderTemperatureScoreLegend()}
   <p class="dt-parameters-note">MA偏离率 =（收盘价 ÷ 对应周期均线 − 1）×100%。均线周期与RSI周期在此统一设置，评分表名称同步更新。</p>
   <section class="dt-composite-parameters" aria-labelledby="dt-composite-title"><header class="dt-composite-heading"><h4 id="dt-composite-title">02 · 综合温度分档</h4><span data-dt-weight-total>权重合计 ${Object.values(config.weights).reduce((sum,value)=>sum+value,0)}%</span></header>
   <fieldset><legend>指标权重</legend><div class="dt-composite-grid">${rows.map(([key,label])=>`<label>${key==='deviation' ? 'MA偏离率' : key==='rsi' ? 'RSI' : label} %<input type="number" data-dt-weight="${key}" min="0" max="100" step="1" required value="${config.weights[key]}" aria-describedby="dt-parameters-status"></label>`).join('')}</div></fieldset>
   <fieldset><legend>综合温度分界值</legend><div class="dt-composite-grid dt-band-sliders">${boundaries.map((name,i)=>`<label for="dt-band-${i}"><span>${name.replace('界','')}<output for="dt-band-${i}" data-dt-band-value="${i}">${config.bands[i].toFixed(1)}</output></span><input id="dt-band-${i}" type="range" data-dt-band="${i}" min="1.1" max="4.9" step="0.1" value="${config.bands[i]}" aria-describedby="dt-band-help dt-parameters-status" aria-valuetext="${config.bands[i].toFixed(1)}分"></label>`).join('')}</div><p id="dt-band-help" class="dt-parameters-note">拖动或用方向键调整，每次0.1分；相邻分界至少间隔0.1分，不可交叉。</p></fieldset>
   <div class="dt-score-formula"><h5>综合评分公式</h5><p data-dt-weight-formula>${dividendWeightFormula(config.weights)}</p><p class="dt-parameters-note">各指标评分范围1～5，权重和为100%时综合评分范围也是1～5。</p></div></section>
-  ${renderDividendExecutionParameters(config)}
-  <div class="dt-parameters-actions"><button type="button" class="button-primary" data-dt-parameters-save>保存参数</button><p id="dt-parameters-status" role="status" aria-live="polite">当前使用默认参数。</p></div>
-  <p class="dt-parameters-note">参数仅保存到当前浏览器，尚未应用到每日任务。${live ? '上方使用中证红利日线及已有股息率、国债记录；参数修改后按已有日线重新计算，日期未对齐或刷新失败时暂不输出交易信号。' : '上方固定示例为股息率5.2%、国债1.7%、MA偏离率−18%、RSI 28；修改分界会重新评分，修改周期不会重算这些示例指标。'}</p></section>`;
+  <div class="dt-parameters-actions"><button type="button" class="button-primary" data-dt-parameters-save>保存参数</button>${live ? '<button type="button" class="button-secondary" data-dt-backtest aria-controls="dt-backtest-result">回测计算</button>' : ''}<p id="dt-parameters-status" role="status" aria-live="polite">当前使用默认参数。</p></div>
+  ${live ? '' : '<p class="dt-parameters-note">上方固定示例为股息率5.2%、国债1.7%、MA偏离率−18%、RSI 28；修改分界会重新评分，修改周期不会重算这些示例指标。</p>'}</section>`;
 }
 
 export function renderDividendTemperaturePage(config = DIVIDEND_TEMPERATURE_DEFAULTS, {live=false} = {}) {
   const example = calculateDividendTemperature(dividendTemperatureExample, {}, config);
-  return `<section class="panel dt-simulator" aria-labelledby="dt-simulator-title"><header class="dt-section-head"><div><h3 id="dt-simulator-title">信号计算过程</h3><p>000922.CSI · 策略 V2.1 · ${live ? '已收盘日线 · 数据日期见下方' : '示例预览 · 非实时行情'}</p></div>${live ? '<button type="button" class="dt-reset" data-dt-data-refresh>刷新数据</button>' : ''}</header><div class="dt-sim-output"><div id="dt-sim-result">${live ? '<p role="status">等待读取中证红利日线</p>' : renderDividendTemperatureCalculator(example)}</div></div></section>${renderDividendTemperatureParameters(config,{live})}
-  <section class="panel dt-backtest-results" aria-labelledby="dt-backtest-results-title"><header class="dt-section-head"><h3 id="dt-backtest-results-title">策略回测结果</h3></header></section>`;
+  return `<section class="panel dt-simulator" aria-labelledby="dt-simulator-title"><header class="dt-section-head"><div><h3 id="dt-simulator-title">温度计模型</h3><p>温度模型 V2.1 · ${live ? '已收盘日线' : '示例预览 · 非实时行情'}</p></div>${live ? '<button type="button" class="dt-reset" data-dt-data-refresh>刷新数据</button>' : ''}</header><div class="dt-sim-output"><div id="dt-sim-result">${live ? '<p role="status">等待读取ETF日线</p>' : renderDividendTemperatureCalculator(example)}</div></div></section>${renderDividendTemperatureParameters(config,{live})}${live ? '<section id="dt-backtest-result" class="panel ndx-backtest" data-dt-backtest-result aria-label="红利温度回测结果" hidden></section>' : ''}`;
 }
 
-export function initDividendTemperaturePage(root, {live=false,fetcher=globalThis.fetch} = {}) {
+export function initDividendTemperaturePage(root, {live=false,fetcher=globalThis.fetch,externalMarket=false,valuationHistory=[]} = {}) {
   if (!root || root.dataset.initialized) return;
   root.dataset.initialized = 'true';
   let config=structuredClone(DIVIDEND_TEMPERATURE_DEFAULTS), storage=null, notice='当前使用默认参数。';
@@ -183,10 +199,10 @@ export function initDividendTemperaturePage(root, {live=false,fetcher=globalThis
     storage=globalThis.localStorage;
     const raw=storage?.getItem(DIVIDEND_TEMPERATURE_CONFIG_KEY);
     if (raw) {
-      const saved=JSON.parse(raw);
+      const saved=normalizeDividendTemperatureParameters(JSON.parse(raw));
       // Older V2.1 settings predate configurable weights and composite boundaries.
       if(saved && typeof saved==='object') {
-        if(!Object.hasOwn(saved,'scoringTimeframe')) saved.scoringTimeframe='day';
+        for(const key of ['maTimeframe','rsiTimeframe']) if(!Object.hasOwn(saved,key)) saved[key]=dividendTemperatureTimeframe(saved,key);
         if(!Object.hasOwn(saved,'weights')) saved.weights=structuredClone(DIVIDEND_TEMPERATURE_DEFAULTS.weights);
         if(!Object.hasOwn(saved,'bands')) saved.bands=[...DIVIDEND_TEMPERATURE_DEFAULTS.bands];
         if(!Object.hasOwn(saved,'execution')) saved.execution=structuredClone(DIVIDEND_TEMPERATURE_DEFAULTS.execution);
@@ -200,13 +216,28 @@ export function initDividendTemperaturePage(root, {live=false,fetcher=globalThis
         }
       }
       if(saved.version!=='2.1' || validateDividendTemperatureParameters(saved).length) throw new Error('invalid parameters');
-      config=saved; if(notice==='当前使用默认参数。') notice='已载入本浏览器保存的参数。';
+      config=saved; if(notice==='当前使用默认参数。') notice='旧浏览器参数已载入，点击保存后写入项目文件。';
     }
   } catch { notice='保存的参数无法读取，已使用默认值。'; }
   root.innerHTML=renderDividendTemperaturePage(config,{live});
-  let market=null,signal=null,pending=null,loadedAt=0,request={};
-  const renderResult=()=>{root.querySelector('#dt-sim-result').innerHTML=live ? renderDividendTemperatureMarket(signal,market,config,request) : renderDividendTemperatureCalculator(calculateDividendTemperature(dividendTemperatureExample,{},config));};
+  let market=null,signal=null,pending=null,loadedAt=0,request={},signalError='';
+  let parameterState='loading';
+  const modelSignal=()=>signal;
+  const notify=()=>root.dispatchEvent(new CustomEvent('dividend-temperature-changed',{bubbles:true}));
+  const getSnapshot=()=>({...dividendTemperatureMarketModel(modelSignal(),market,config), request, signalError, parameterState, dates:{close:market?.data?.at(-1)?.date,dividend:modelSignal()?.indexDate,bond:modelSignal()?.bondDate,fetched:market?.fetchedAt}});
+  const renderResult=()=>{
+    const output=root.querySelector('#dt-sim-result');
+    const previous=output.querySelector('[data-dt-model-details]');
+    const open=previous?.open;
+    const focused=previous?.querySelector('summary') === root.ownerDocument.activeElement;
+    output.innerHTML=live ? renderDividendTemperatureMarket(modelSignal(),market,config,request) : renderDividendTemperatureCalculator(calculateDividendTemperature(dividendTemperatureExample,{},config));
+    const details=output.querySelector('[data-dt-model-details]');
+    if(details && open) details.open=true;
+    if(details && focused) details.querySelector('summary').focus({preventScroll:true});
+    notify();
+  };
   const refresh=async(force=false)=>{
+    if(externalMarket) return;
     if(!live || pending || (!force && Date.now()-loadedAt<60_000)) return pending;
     const button=root.querySelector('[data-dt-data-refresh]');
     request={loading:true};button.disabled=true;renderResult();
@@ -223,12 +254,19 @@ export function initDividendTemperaturePage(root, {live=false,fetcher=globalThis
     })();
     return pending;
   };
+  let projectReady=false, projectRevision=0, saving=false;
+  const endpoint='/api/dividend-temperature-settings';
+  const parameters=root.querySelector('.dt-parameters');
   const status=root.querySelector('#dt-parameters-status');
   const save=root.querySelector('[data-dt-parameters-save]');
   status.textContent=notice;
-  const read=()=>({version:'2.1',execution:Object.fromEntries(['buy','sell'].map(direction=>[direction,Object.fromEntries([...root.querySelectorAll(`[data-dt-execution="${direction}"]`)].map(field=>[field.dataset.dtRule,field.type==='checkbox'?field.checked:field.valueAsNumber]))])),...Object.fromEntries([...root.querySelectorAll('[data-dt-config]')].map(field=>[field.dataset.dtConfig,field.tagName==='SELECT'?field.value:field.valueAsNumber])),weights:Object.fromEntries([...root.querySelectorAll('[data-dt-weight]')].map(field=>[field.dataset.dtWeight,field.valueAsNumber])),bands:[...root.querySelectorAll('[data-dt-band]')].map(field=>field.valueAsNumber),thresholds:Object.fromEntries(['dividend','spread','deviation','rsi'].map(key=>[key,[...root.querySelectorAll(`[data-dt-threshold="${key}"]`)].map(field=>field.valueAsNumber)]))});
+  const read=()=>({version:'2.1',dividendDirection:'descending',execution:structuredClone(config.execution),...Object.fromEntries([...root.querySelectorAll('[data-dt-config]')].map(field=>[field.dataset.dtConfig,field.tagName==='SELECT'?field.value:field.valueAsNumber])),weights:Object.fromEntries([...root.querySelectorAll('[data-dt-weight]')].map(field=>[field.dataset.dtWeight,field.valueAsNumber])),bands:[...root.querySelectorAll('[data-dt-band]')].map(field=>field.valueAsNumber),thresholds:Object.fromEntries(['dividend','spread','deviation','rsi'].map(key=>[key,[...root.querySelectorAll(`[data-dt-threshold="${key}"]`)].map(field=>field.valueAsNumber)]))});
+  const backtest = root.querySelector('[data-dt-backtest-result]');
+  const clearBacktest = () => { if (backtest) backtest.hidden = true; };
   const update=()=>{
+    clearBacktest();
     const draft=read(), errors=validateDividendTemperatureParameters(draft);
+    parameterState=errors.length ? 'invalid' : 'draft';
     root.querySelectorAll('[data-dt-config], [data-dt-threshold], [data-dt-weight], [data-dt-band], [data-dt-execution]').forEach(field=>field.setAttribute('aria-invalid',String(errors.some(error=>error.field===(field.dataset.dtConfig || field.dataset.dtThreshold || (field.dataset.dtExecution ? `${field.dataset.dtExecution}.${field.dataset.dtRule}` : '') || (field.hasAttribute('data-dt-weight') ? 'weights' : 'bands'))))));
     const total=Object.values(draft.weights).reduce((sum,value)=>sum+value,0);
     const totalLabel=root.querySelector('[data-dt-weight-total]');
@@ -239,18 +277,12 @@ export function initDividendTemperaturePage(root, {live=false,fetcher=globalThis
       root.querySelector(`[data-dt-band-value="${i}"]`).textContent=draft.bands[i].toFixed(1);
       field.setAttribute('aria-valuetext',`${draft.bands[i].toFixed(1)}分`);
     });
-    for(const direction of ['buy','sell']) {
-      const rule=draft.execution[direction], copy=dividendExecutionCopy(rule,direction);
-      for(const [key,enabled] of [['rsiLookback',rule.rsiEnabled],['deltaRsiThreshold',rule.rsiEnabled],['maPeriod',rule.maEnabled]]) root.querySelector(`[data-dt-execution="${direction}"][data-dt-rule="${key}"]`).disabled=!enabled;
-      for(const key of ['rsi','ma']) root.querySelector(`[data-dt-rule-copy="${direction}.${key}"]`).textContent=copy[key];
-      root.querySelector(`[data-dt-execution-mode="${direction}"]`).textContent=dividendExecutionMode(rule);
-    }
-    save.disabled=errors.length>0;
+    save.disabled=errors.length>0 || !projectReady || saving;
     status.classList.toggle('dt-error',Boolean(errors.length));
-    if(errors.length) { status.textContent=errors.map(error=>error.message).join('；')+'。上方保留最近有效的计算结果。'; return false; }
+    if(errors.length) { notify();status.textContent=errors.map(error=>error.message).join('；')+'。上方保留最近有效的计算结果。'; return false; }
     config=draft;
-    root.querySelector('[data-dt-period-label="ma"]').textContent=`MA 均线周期（${temperaturePeriodUnit(config.scoringTimeframe)}）`;
-    root.querySelector('[data-dt-period-label="rsi"]').textContent=`RSI 周期（${temperaturePeriodUnit(config.scoringTimeframe)}）`;
+    root.querySelector('[data-dt-period-label="ma"]').textContent=`MA 均线周期（${temperaturePeriodUnit(dividendTemperatureTimeframe(config,'maTimeframe'))}）`;
+    root.querySelector('[data-dt-period-label="rsi"]').textContent=`RSI 周期（${temperaturePeriodUnit(dividendTemperatureTimeframe(config,'rsiTimeframe'))}）`;
     for(const [key,label] of [['deviation',`MA${config.maPeriod}偏离率`],['rsi',`RSI(${config.rsiPeriod})`]]) {
       root.querySelector(`[data-dt-parameter-label="${key}"]`).textContent=label;
       root.querySelectorAll(`[data-dt-threshold="${key}"]`).forEach((field,i)=>field.setAttribute('aria-label',`${label} ${['冷/凉界','凉/平界','平/温界','温/热界'][i]}`));
@@ -267,26 +299,67 @@ export function initDividendTemperaturePage(root, {live=false,fetcher=globalThis
     }
     if(event.target.matches('[data-dt-config], [data-dt-threshold], [data-dt-weight], [data-dt-band], [data-dt-execution]')) update();
   });
-  const resetExecution=()=>root.querySelectorAll('[data-dt-execution]').forEach(field=>{
-    const value=DIVIDEND_TEMPERATURE_DEFAULTS.execution[field.dataset.dtExecution][field.dataset.dtRule];
-    if(field.type==='checkbox') field.checked=value;else field.value=value;
-  });
-  root.addEventListener('click',event=>{
-    if(event.target.closest('[data-dt-data-refresh]')) {void refresh(true);root.dispatchEvent(new CustomEvent('dividend-temperature-refresh',{bubbles:true}));}
-    if(event.target.closest('[data-dt-execution-reset]')) {
-      resetExecution();const valid=update();if(valid) status.textContent='已恢复默认交易执行规则，点击保存后保留。';
+  root.addEventListener('click',async event=>{
+    if(event.target.closest('[data-dt-backtest]')) {
+      const draft = read();
+      if (validateDividendTemperatureParameters(draft).length) { update(); return; }
+      const points = backtestDividendTemperature(market?.data ?? [],valuationHistory,draft);
+      const scored = points.filter(p=>p.score !== null).length;
+      backtest.innerHTML = renderTemperatureHistory(points,{title:'红利综合温度回测',key:'dividend-temperature-backtest',
+        unit:'元',decimals:4,coverage:`可评分 ${scored} 天 · 515450 前复权收盘`});
+      if (points.length >= 2) backtest.insertAdjacentHTML('beforeend','<details><summary>回测口径</summary><p>中证红利股息率2和中国10年期国债收益率按工作簿记录日计入。股债利差取同一观测日的两项数据。</p></details>');
+      backtest.hidden=false;
+      status.textContent=points.length >= 2 ? '已按当前参数回测。' : 'ETF 收盘数据不足。';
+      return;
     }
+    if(event.target.closest('[data-dt-data-refresh]')) {void refresh(true);root.dispatchEvent(new CustomEvent('dividend-temperature-refresh',{bubbles:true}));}
     if(event.target.closest('[data-dt-parameters-reset]')) {
-      root.querySelectorAll('[data-dt-config]').forEach(field=>{field.value=DIVIDEND_TEMPERATURE_DEFAULTS[field.dataset.dtConfig];});
+      root.querySelectorAll('[data-dt-config]').forEach(field=>{field.value=DIVIDEND_TEMPERATURE_DEFAULTS[field.dataset.dtConfig] ?? (field.dataset.dtConfig.endsWith('Timeframe') ? 'day' : '');});
       root.querySelectorAll('[data-dt-threshold]').forEach(field=>{field.value=DIVIDEND_TEMPERATURE_DEFAULTS.thresholds[field.dataset.dtThreshold][Number(field.dataset.dtBoundary)];});
       root.querySelectorAll('[data-dt-weight]').forEach(field=>{field.value=DIVIDEND_TEMPERATURE_DEFAULTS.weights[field.dataset.dtWeight];});
       root.querySelectorAll('[data-dt-band]').forEach(field=>{field.value=DIVIDEND_TEMPERATURE_DEFAULTS.bands[Number(field.dataset.dtBand)];});
-      resetExecution();update();status.textContent='已恢复默认参数，点击保存后保留。';
+      update();status.textContent='已恢复默认参数，点击保存后保留。';
     }
-    if(event.target.closest('[data-dt-parameters-save]') && update()) {
-      try { if(!storage) throw new Error('storage unavailable'); storage.setItem(DIVIDEND_TEMPERATURE_CONFIG_KEY,JSON.stringify(config)); status.textContent='已保存到本浏览器。'; }
-      catch { status.classList.add('dt-error');status.textContent='浏览器未能保存参数，本次预览仍有效；请检查浏览器存储权限后重试。'; }
+    if(event.target.closest('[data-dt-parameters-save]') && projectReady && !saving && update()) {
+      saving=true;parameters.inert=true;save.disabled=true;status.textContent='正在保存到项目…';
+      try {
+        const response=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({config:structuredClone(config),expectedRevision:projectRevision}),signal:AbortSignal.timeout(15000)});
+        const payload=await response.json();
+        if(!response.ok)throw new Error(payload.error || '保存失败');
+        if(!Number.isInteger(payload.revision)||payload.revision<=projectRevision)throw new Error('保存结果无法确认');
+        projectRevision=payload.revision;parameterState='saved';notify();status.textContent='已保存到项目 data/红利温度计参数配置.json。';
+      } catch(error) {status.classList.add('dt-error');status.textContent=`未能确认保存：${error.message}。当前修改仍保留在页面，请检查本地服务；冲突时刷新后重试。`;}
+      finally {saving=false;parameters.inert=false;save.disabled=false;}
     }
   });
-  return {refresh,setSignal(value){signal=value;if(live) renderResult();}};
+  parameters.inert=true;save.disabled=true;status.textContent='正在读取项目参数…';
+  const ready=(async()=>{
+    try {
+      const response=await fetcher(endpoint,{cache:'no-store',signal:AbortSignal.timeout(15000)}), payload=await response.json();
+      if(!response.ok)throw new Error(payload.error || '读取失败');
+      if(payload.schemaVersion!==1||!Number.isInteger(payload.revision)||payload.revision<0)throw new Error('项目配置格式无效');
+      if(payload.config!==null){
+        payload.config=normalizeDividendTemperatureParameters(payload.config);
+        if(payload.config?.version!=='2.1'||validateDividendTemperatureParameters(payload.config).length)throw new Error('项目参数校验失败');
+        config=payload.config;
+        root.querySelectorAll('[data-dt-config]').forEach(field=>{field.value=field.dataset.dtConfig.endsWith('Timeframe') ? dividendTemperatureTimeframe(config,field.dataset.dtConfig) : config[field.dataset.dtConfig];});
+        root.querySelectorAll('[data-dt-threshold]').forEach(field=>{field.value=config.thresholds[field.dataset.dtThreshold][Number(field.dataset.dtBoundary)];});
+        root.querySelectorAll('[data-dt-weight]').forEach(field=>{field.value=config.weights[field.dataset.dtWeight];});
+        root.querySelectorAll('[data-dt-band]').forEach(field=>{field.value=config.bands[Number(field.dataset.dtBand)];});
+      }
+      projectRevision=payload.revision;projectReady=true;update();
+      parameterState=payload.config!==null ? 'saved' : 'local';notify();
+      status.textContent=payload.config!==null ? '已载入项目配置。' : notice!=='当前使用默认参数。' ? notice : '项目尚无配置文件，点击保存后创建。';
+    } catch(error) {parameterState='error';notify();status.classList.add('dt-error');status.textContent=`项目配置读取失败：${error.message}。已保留当前预览，请重启本地服务并刷新；未写入文件。`;}
+    finally {parameters.inert=false;save.disabled=!projectReady;}
+  })();
+
+  return {refresh,ready,getSnapshot,setValuationHistory(value){
+    if (value !== valuationHistory) { valuationHistory=value; clearBacktest(); }
+  },setInstrument(data,options={}){
+    if(!externalMarket)return;
+    if (market?.data !== data?.daily) clearBacktest();
+    market=dividendTemperatureETFData(data);request={loading:Boolean(options.loading),error:options.error || data?.sourceStatus?.error || ''};
+    renderResult();
+  },setSignal(value,error=''){signal=value;signalError=error;if(live) renderResult();}};
 }

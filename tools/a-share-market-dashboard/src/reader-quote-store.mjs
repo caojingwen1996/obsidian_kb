@@ -15,7 +15,9 @@ export function createReaderQuoteStore(win, author) {
   }
 
   async function request(article, method, payload, importing = false) {
-    const path = '/api/reader-quotes' + (importing ? '/import' : '') + '?' + new URLSearchParams({author, article});
+    const params = new URLSearchParams({author});
+    if (article !== null) params.set('article', article);
+    const path = '/api/reader-quotes' + (importing ? '/import' : '') + '?' + params;
     const response = await win.fetch(path, {
       method, cache: 'no-store',
       ...(payload === undefined ? {} : {headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)}),
@@ -31,12 +33,12 @@ export function createReaderQuoteStore(win, author) {
       if (method === 'POST' && !rows.some(q => q.articleId === payload.articleId && q.text === payload.text)) rows.push(payload);
       if (method === 'DELETE') rows = rows.filter(q => q.id !== payload);
       if (method !== 'GET') win.localStorage.setItem(key, JSON.stringify(rows));
-      return rows.filter(q => q.articleId === article);
+      return article === null ? rows : rows.filter(q => q.articleId === article);
     }
     if (!migrated) {
       try {
         const rows = legacy();
-        if (rows.length) await request(article, 'POST', rows, true);
+        if (rows.length) await request(article ?? rows[0].articleId, 'POST', rows, true);
         migrated = true;
         migrationWarning = '';
       } catch {

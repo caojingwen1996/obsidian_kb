@@ -191,8 +191,10 @@ export function parseUsTreasuryYield(payload) {
   const rows = Array.isArray(payload?.rows) ? payload.rows : [];
   return rows.flatMap(row => {
     const date = row.date ?? row.trade_date ?? row.tradeDate;
-    const value = finiteNumber(row.y10 ?? row.value);
-    return date && value !== null ? [{ date: normalizeDate(date), value }] : [];
+    const raw = row.y10 ?? row.value;
+    const value = raw == null || String(raw).trim() === '' ? null : finiteNumber(raw);
+    const day = normalizeDate(date);
+    return /^\d{4}-\d{2}-\d{2}$/.test(day) && value !== null ? [{ date: day, value }] : [];
   }).sort((left, right) => left.date.localeCompare(right.date));
 }
 

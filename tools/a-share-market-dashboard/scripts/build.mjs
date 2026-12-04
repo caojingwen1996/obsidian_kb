@@ -14,7 +14,7 @@ const sourceDir = join(root, 'src');
 const dataDir = join(root, 'data');
 const marketOverviewDataDir = join(dataDir, '市场总览');
 const outputPath = join(root, 'a-share-market-dashboard.html');
-const moduleOrder = ['chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-months.mjs', 'reader-quote-store.mjs', 'featured-reader.mjs', 'featured-sync.mjs', 'app.mjs'];
+const moduleOrder = ['motion.mjs', 'chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'nasdaq-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'broad-etf.mjs', 'broad-etf-ratio.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-months.mjs', 'reader-quote-store.mjs', 'featured-reader.mjs', 'featured-sync.mjs', 'qqq-temperature-bands.mjs', 'qqq-temperature-gauge.mjs', 'qqq-fundamentals.mjs', 'qqq-temperature.mjs', 'qqq-fibonacci.mjs', 'qqq-strategy-details.mjs', 'app.mjs'];
 const automationsDir = join(repoRoot, 'sources', 'automations');
 const topicsDir = join(repoRoot, 'wiki', 'topics');
 const dividendStrategy = JSON.parse(await readFile(join(repoRoot, '.agents', 'skills', 'zzhl-dividend-signal', 'strategy-v2.json'), 'utf8'));
@@ -613,14 +613,18 @@ function parseDividendYieldHistoryFromWorkbook(buffer) {
   const runDateIndex = header.findIndex(value => String(value).trim() === 'run_date__record_date');
   const dateIndex = indexDateIndex >= 0 ? indexDateIndex : runDateIndex;
   const dividendIndex = header.findIndex(value => String(value).trim() === 'akshare_dividend_yield_2');
+  const bondIndex = header.indexOf('bond_10y_yield');
+  const bondDateIndex = header.indexOf('bond_date__china_10y_yield_date');
   const headlineIndex = header.findIndex((value, index) => String(value).trim() === 'headline_signal'
     || String(rows[1]?.[index] ?? '').trim() === '综合结论');
   if (dateIndex < 0 || dividendIndex < 0) return [];
   return rows.slice(2).map(row => {
     const date = backtestDate(row[dateIndex]);
-    const value = Number(row[dividendIndex]);
+    const value = String(row[dividendIndex] ?? '').trim() ? Number(row[dividendIndex]) : NaN;
+    const bond = String(row[bondIndex] ?? '').trim() ? Number(row[bondIndex]) : NaN;
     return date && Number.isFinite(value)
       ? { date, recordDate: backtestDate(row[runDateIndex]) ?? '', value,
+        bondDate:backtestDate(row[bondDateIndex]), bondYield:Number.isFinite(bond) ? bond : null,
         headline: String(row[headlineIndex] ?? '').trim() }
       : null;
   }).filter(Boolean);
@@ -881,6 +885,9 @@ const [template, styles, changelogSource, eventCalendarSource, ...modules] = awa
   readFile(join(marketOverviewDataDir, 'event-calendar.json'), 'utf8'),
   ...moduleOrder.map(filename => readFile(join(sourceDir, filename), 'utf8')),
 ]);
+const qqqFundamentalSnapshot = JSON.parse(await readOptionalSnapshot('qqq-fundamentals.json') ?? '{}');
+const vxnSnapshot = JSON.parse(await readOptionalSnapshot('vxn-daily.json') ?? 'null');
+const ndxSnapshot = JSON.parse(await readOptionalSnapshot('nasdaq100-daily-cache.json') ?? 'null');
 const nasdaqEtfHistory = JSON.parse(await readOptionalSnapshot('nasdaq-etf-history.json') ?? 'null');
 const nasdaqEtfSnapshot = nasdaqEtfHistory ? parseNasdaqEtfHistory(nasdaqEtfHistory) : {};
 const industries = await Promise.all(industryDefinitions.map(scanIndustryReports));
@@ -952,6 +959,9 @@ const bundle = modules
       : moduleOrder[index] === 'app.mjs'
       ? source
         .replace('  // ETF_RSI_SNAPSHOT', JSON.stringify(etfRsiSnapshots).slice(1, -1))
+        .replace('// QQQ_FUNDAMENTAL_SNAPSHOT', JSON.stringify(qqqFundamentalSnapshot).slice(1,-1))
+        .replace('  // VXN_DAILY_SNAPSHOT', JSON.stringify(vxnSnapshot?.daily ?? []).slice(1,-1))
+        .replace('  // NDX_DAILY_SNAPSHOT', JSON.stringify(ndxSnapshot?.symbol === 'NDX' ? ndxSnapshot : {}).slice(1, -1))
         .replace('  // NASDAQ_ETF_SNAPSHOT', JSON.stringify(nasdaqEtfSnapshot).slice(1, -1))
         .replace('  // STOCK_REPORT_LINKS', stockReportLinks)
         .replace('  // STOCK_THREE_FACTOR_REPORT_LINKS', stockThreeFactorReportLinks)

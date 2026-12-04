@@ -1,0 +1,7 @@
+{
+  "stage": "generic_extraction",
+  "reason": "Generic extraction included navigation and third-party comments; discarded all 16 generic bodies.",
+  "recovery": "16 complete SNOWMAN_STATUS.text HTML bodies verified id, publisher, precise time and truncated=false.",
+  "request_pacing": "auto; recovery4-8seconds; after10details30-60seconds cooldown",
+  "unresolved_failures": 0
+}

@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 import unittest
 from unittest.mock import patch
+import socket
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
@@ -193,3 +194,74 @@ class LiquidityDataTests(unittest.TestCase):
 
 
 if __name__ == '__main__': unittest.main()
+
+class CreditSpreadObservationTests(unittest.TestCase):
+    def test_bp_changes_and_score_isolation(self):
+        before = build_report({'us_VIX': series([18])}, TODAY)
+        after = build_report({'us_VIX': series([18]), 'us_HY_OAS': series([3] * 20 + [3.52])}, TODAY)
+        m = next(m for m in after['metrics'] if m['id'] == 'hy_oas')
+        self.assertEqual(m['value'], 3.52)
+        self.assertEqual([x['changeBp'] for x in m['comparisons']], [52, 52, 52])
+        self.assertEqual(m['direction'], '走阔')
+        self.assertTrue(m['reference'])
+        self.assertIsNone(m['score'])
+        self.assertEqual(before['markets'], after['markets'])
+        self.assertEqual(before['alerts'], after['alerts'])
+
+    def test_sparse_dates_partial_and_stale(self):
+        rows = {'points': [{'date': '2026-10-30', 'value': 3.6}, {'date': '2026-11-05', 'value': 3.52}]}
+        m = next(m for m in build_report({'us_HY_OAS': rows}, TODAY)['metrics'] if m['id'] == 'hy_oas')
+        self.assertEqual(m['status'], 'ok')
+        self.assertEqual(m['comparisons'][0]['fromDate'], '2026-10-30')
+        self.assertEqual(m['comparisons'][0]['changeBp'], -8)
+        self.assertIsNone(m['comparisons'][1]['changeBp'])
+        self.assertEqual(m['direction'], '收窄')
+        for data in ({}, {'us_HY_OAS': series([3.5])}, {'us_HY_OAS': series([3.5, 3.6], status='stale')}):
+            m = next(m for m in build_report(data, TODAY)['metrics'] if m['id'] == 'hy_oas')
+            self.assertIsNone(m['direction'])
+            self.assertIsNone(m['score'])
+
+    def test_fred_adapter_units_and_missing(self):
+        from scripts.liquidity_data import free_adapters, SERIES_UNITS
+        seen = []
+        def fetch(url):
+            seen.append(url)
+            return 'observation_date,BAMLH0A0HYM2\n2026-11-04,.\n2026-11-05,3.52\n'
+        points, source, url = free_adapters(fetch, TODAY)['us_HY_OAS'][0]()
+        self.assertIn('id=BAMLH0A0HYM2', seen[0])
+        self.assertEqual(points, [{'date': '2026-11-05', 'value': 3.52}])
+        self.assertEqual(SERIES_UNITS['us_HY_OAS'], '%')
+        self.assertEqual(url, 'https://fred.stlouisfed.org/series/BAMLH0A0HYM2')
+
+class FredTransportRecoveryTests(unittest.TestCase):
+    def test_timeout_retries_same_fred_url_with_bounded_curl(self):
+        from scripts.liquidity_data import request_text
+        from types import SimpleNamespace
+        url = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2'
+        with patch('scripts.liquidity_data.build_opener') as opener, patch('scripts.liquidity_data.subprocess.run') as run:
+            opener.return_value.open.side_effect = socket.timeout()
+            run.return_value = SimpleNamespace(stdout=b'observation_date,BAMLH0A0HYM2\n2026-11-19,3.52\n')
+            self.assertIn('3.52', request_text(url))
+            args = run.call_args.args[0]
+            self.assertEqual(args[-1], url)
+            self.assertIn('--fail', args)
+            self.assertIn('--max-filesize', args)
+            self.assertLessEqual(run.call_args.kwargs['timeout'], 10)
+            self.assertFalse(run.call_args.kwargs.get('shell', False))
+
+    def test_other_hosts_and_failed_curl_remain_failures(self):
+        from scripts.liquidity_data import request_text
+        import subprocess
+        with patch('scripts.liquidity_data.build_opener') as opener, patch('scripts.liquidity_data.subprocess.run') as run:
+            opener.return_value.open.side_effect = TimeoutError()
+            with self.assertRaises(TimeoutError): request_text('https://example.org/data.csv')
+            run.assert_not_called()
+            run.side_effect = subprocess.CalledProcessError(28, 'curl')
+            with self.assertRaises(subprocess.CalledProcessError): request_text('https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2')
+
+    def test_missing_credit_retains_configured_source_without_claiming_actual(self):
+        m = next(m for m in build_report({}, TODAY)['metrics'] if m['id'] == 'hy_oas')
+        self.assertEqual(m['configuredSource'], 'FRED · BAMLH0A0HYM2')
+        self.assertEqual(m['source'], '待获取')
+        self.assertEqual(m['status'], 'missing')
+        self.assertIsNone(m['value'])

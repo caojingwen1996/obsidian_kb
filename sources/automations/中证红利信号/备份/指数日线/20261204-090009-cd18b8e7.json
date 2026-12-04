@@ -1,0 +1,1267 @@
+{
+  "source": "Tushare index_daily via tushare-data",
+  "sourceUrl": "https://tushare.pro/",
+  "fetchedAt": "2026-12-03T01:00:07.788456+00:00",
+  "data": [
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251120",
+      "close": 5656.0404
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251121",
+      "close": 5554.5184
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251124",
+      "close": 5527.1668
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251125",
+      "close": 5554.2173
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251126",
+      "close": 5530.7929
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251127",
+      "close": 5539.999
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251128",
+      "close": 5545.8415
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251201",
+      "close": 5591.822
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251202",
+      "close": 5584.8627
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251203",
+      "close": 5573.9
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251204",
+      "close": 5552.9572
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251205",
+      "close": 5557.9653
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251208",
+      "close": 5527.4237
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251209",
+      "close": 5476.8405
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251210",
+      "close": 5481.5776
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251211",
+      "close": 5435.6228
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251212",
+      "close": 5426.7244
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251215",
+      "close": 5457.0324
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251216",
+      "close": 5414.3168
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251217",
+      "close": 5429.6808
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251218",
+      "close": 5473.7057
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251219",
+      "close": 5483.3469
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251222",
+      "close": 5458.2256
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251223",
+      "close": 5459.1338
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251224",
+      "close": 5472.2364
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251225",
+      "close": 5486.4444
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251226",
+      "close": 5513.7509
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251229",
+      "close": 5501.7422
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251230",
+      "close": 5499.2122
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20251231",
+      "close": 5503.9812
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260105",
+      "close": 5525.1164
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260106",
+      "close": 5591.0408
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260107",
+      "close": 5592.9103
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260108",
+      "close": 5574.5975
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260109",
+      "close": 5592.677
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260112",
+      "close": 5611.1655
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260113",
+      "close": 5591.9684
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260114",
+      "close": 5552.3081
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260115",
+      "close": 5541.7041
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260116",
+      "close": 5493.3899
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260119",
+      "close": 5538.8923
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260120",
+      "close": 5611.8413
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260121",
+      "close": 5577.5405
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260122",
+      "close": 5618.1484
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260123",
+      "close": 5611.477
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260126",
+      "close": 5648.09
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260127",
+      "close": 5599.9241
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260128",
+      "close": 5687.3191
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260129",
+      "close": 5757.6384
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260130",
+      "close": 5700.0072
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260202",
+      "close": 5521.8717
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260203",
+      "close": 5563.8039
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260204",
+      "close": 5712.025
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260205",
+      "close": 5686.5133
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260206",
+      "close": 5671.1173
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260209",
+      "close": 5709.0636
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260210",
+      "close": 5730.0051
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260211",
+      "close": 5770.1328
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260212",
+      "close": 5751.6415
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260213",
+      "close": 5668.2221
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260224",
+      "close": 5754.4118
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260225",
+      "close": 5785.569
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260226",
+      "close": 5768.9179
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260227",
+      "close": 5826.709
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260302",
+      "close": 5905.2525
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260303",
+      "close": 5952.0941
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260304",
+      "close": 5856.1523
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260305",
+      "close": 5849.5206
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260306",
+      "close": 5860.5058
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260309",
+      "close": 5864.5076
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260310",
+      "close": 5820.4882
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260311",
+      "close": 5905.1798
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260312",
+      "close": 5976.5321
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260313",
+      "close": 5954.4609
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260316",
+      "close": 5912.3653
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260317",
+      "close": 5868.4806
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260318",
+      "close": 5833.4001
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260319",
+      "close": 5799.1901
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260320",
+      "close": 5772.6458
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260323",
+      "close": 5626.1198
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260324",
+      "close": 5712.7877
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260325",
+      "close": 5726.7812
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260326",
+      "close": 5729.3351
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260327",
+      "close": 5742.4535
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260330",
+      "close": 5795.5141
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260331",
+      "close": 5727.8494
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260401",
+      "close": 5731.251
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260402",
+      "close": 5744.6375
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260403",
+      "close": 5649.4273
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260407",
+      "close": 5677.9813
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260408",
+      "close": 5723.6461
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260409",
+      "close": 5680.3388
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260410",
+      "close": 5692.53
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260413",
+      "close": 5688.0892
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260414",
+      "close": 5700.236
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260415",
+      "close": 5720.5908
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260416",
+      "close": 5734.5086
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260417",
+      "close": 5695.3235
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260420",
+      "close": 5702.5138
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260421",
+      "close": 5752.8395
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260422",
+      "close": 5752.3753
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260423",
+      "close": 5781.3231
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260424",
+      "close": 5776.3372
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260427",
+      "close": 5763.8706
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260428",
+      "close": 5828.8751
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260429",
+      "close": 5884.2729
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260430",
+      "close": 5865.0714
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260506",
+      "close": 5881.8356
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260507",
+      "close": 5787.1972
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260508",
+      "close": 5767.6711
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260511",
+      "close": 5783.4605
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260512",
+      "close": 5774.7235
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260513",
+      "close": 5748.0787
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260514",
+      "close": 5694.3058
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260515",
+      "close": 5680.3708
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260518",
+      "close": 5654.2014
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260519",
+      "close": 5662.3624
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260520",
+      "close": 5643.5763
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260521",
+      "close": 5554.6741
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260522",
+      "close": 5545.1377
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260525",
+      "close": 5572.2261
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260526",
+      "close": 5577.2612
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260527",
+      "close": 5527.1603
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260528",
+      "close": 5513.8769
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260529",
+      "close": 5578.6947
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260601",
+      "close": 5726.102
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260602",
+      "close": 5708.5511
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260603",
+      "close": 5706.4679
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260604",
+      "close": 5681.5155
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260605",
+      "close": 5683.8457
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260608",
+      "close": 5633.6247
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260609",
+      "close": 5629.9739
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260610",
+      "close": 5588.9842
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260611",
+      "close": 5566.7432
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260612",
+      "close": 5649.5033
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260615",
+      "close": 5590.6994
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260616",
+      "close": 5493.6702
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260617",
+      "close": 5434.1544
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260618",
+      "close": 5316.6517
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260622",
+      "close": 5373.3271
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260623",
+      "close": 5342.6871
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260624",
+      "close": 5262.823
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260625",
+      "close": 5198.5078
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260626",
+      "close": 5085.7304
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260629",
+      "close": 5120.7122
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260630",
+      "close": 5022.4598
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260701",
+      "close": 5108.2124
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260702",
+      "close": 5154.9399
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260703",
+      "close": 5207.4591
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260706",
+      "close": 5314.9215
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260707",
+      "close": 5239.3719
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260708",
+      "close": 5264.7879
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260709",
+      "close": 5200.4369
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260710",
+      "close": 5184.0974
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260713",
+      "close": 5198.1145
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260714",
+      "close": 5307.4975
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260715",
+      "close": 5378.8412
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260716",
+      "close": 5321.0747
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260717",
+      "close": 5281.8147
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260720",
+      "close": 5450.5115
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260721",
+      "close": 5391.0897
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260722",
+      "close": 5452.5882
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260723",
+      "close": 5505.6897
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260724",
+      "close": 5404.2835
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260727",
+      "close": 5433.9958
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260728",
+      "close": 5437.9221
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260729",
+      "close": 5519.1242
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260730",
+      "close": 5579.5974
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260731",
+      "close": 5569.4095
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260803",
+      "close": 5549.1553
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260804",
+      "close": 5459.3401
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260805",
+      "close": 5447.9752
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260806",
+      "close": 5513.6663
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260807",
+      "close": 5506.753
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260810",
+      "close": 5561.232
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260811",
+      "close": 5531.3096
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260812",
+      "close": 5513.6822
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260813",
+      "close": 5464.4234
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260814",
+      "close": 5478.3945
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260817",
+      "close": 5500.0632
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260818",
+      "close": 5534.8334
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260819",
+      "close": 5553.3329
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260820",
+      "close": 5585.0951
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260821",
+      "close": 5579.3428
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260824",
+      "close": 5653.4024
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260825",
+      "close": 5619.1613
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260826",
+      "close": 5658.9661
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260827",
+      "close": 5676.0467
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260828",
+      "close": 5691.5182
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260831",
+      "close": 5718.4233
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260901",
+      "close": 5719.0541
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260902",
+      "close": 5634.5752
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260903",
+      "close": 5635.0626
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260904",
+      "close": 5648.2771
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260907",
+      "close": 5580.2097
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260908",
+      "close": 5652.7968
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260909",
+      "close": 5716.0034
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260910",
+      "close": 5677.0894
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260911",
+      "close": 5580.2832
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260914",
+      "close": 5568.7628
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260915",
+      "close": 5534.245
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260916",
+      "close": 5503.6976
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260917",
+      "close": 5473.8519
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260918",
+      "close": 5461.7623
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260921",
+      "close": 5527.3831
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260922",
+      "close": 5527.9699
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260923",
+      "close": 5484.0326
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260924",
+      "close": 5469.4037
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260928",
+      "close": 5439.6047
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260929",
+      "close": 5428.6703
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20260930",
+      "close": 5493.3409
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261008",
+      "close": 5556.007
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261009",
+      "close": 5601.3438
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261012",
+      "close": 5618.8685
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261013",
+      "close": 5635.0682
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261014",
+      "close": 5672.928
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261015",
+      "close": 5535.5809
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261016",
+      "close": 5580.7083
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261019",
+      "close": 5623.3738
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261020",
+      "close": 5555.5384
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261021",
+      "close": 5497.9961
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261022",
+      "close": 5405.7496
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261023",
+      "close": 5398.8212
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261026",
+      "close": 5465.0076
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261027",
+      "close": 5497.7422
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261028",
+      "close": 5499.3298
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261029",
+      "close": 5546.7676
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261030",
+      "close": 5592.4547
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261102",
+      "close": 5587.6619
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261103",
+      "close": 5594.8685
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261104",
+      "close": 5590.8221
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261105",
+      "close": 5517.8053
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261106",
+      "close": 5532.0658
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261109",
+      "close": 5561.9225
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261110",
+      "close": 5529.3217
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261111",
+      "close": 5525.0952
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261112",
+      "close": 5492.2728
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261113",
+      "close": 5510.9164
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261116",
+      "close": 5589.2889
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261117",
+      "close": 5568.6059
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261118",
+      "close": 5573.6129
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261119",
+      "close": 5548.0475
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261120",
+      "close": 5529.782
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261123",
+      "close": 5492.1688
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261124",
+      "close": 5447.8826
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261125",
+      "close": 5423.7483
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261126",
+      "close": 5480.146
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261127",
+      "close": 5483.7229
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261130",
+      "close": 5466.8051
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261201",
+      "close": 5493.9984
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261202",
+      "close": 5465.5034
+    }
+  ],
+  "updatedRange": {
+    "start": "20251203",
+    "end": "20261202"
+  },
+  "retainedHistorySource": "Tushare index_daily via tushare-data"
+}

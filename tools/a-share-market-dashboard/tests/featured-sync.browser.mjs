@@ -91,6 +91,32 @@ try {
   await reader.locator('[data-reader-focus]').click();
   assert.equal(await old.evaluate(el=>document.activeElement===el),true);
   assert.equal(await root.locator('.reader-quotes').count(),1);
+  const library=page.locator('#quote-collection'), toggle=page.locator('#open-quote-collection');
+  const search=library.getByRole('searchbox');
+  await toggle.click();
+  await library.locator('blockquote').waitFor();
+  assert.equal(await library.locator('blockquote').innerText(),await board.locator('blockquote').textContent());
+  await library.getByRole('button',{name:'展开全文'}).click();
+  await library.getByRole('button',{name:'收起全文'}).click();
+  await search.fill('没有这个摘录');
+  await library.getByText('没有匹配的金句。').waitFor();
+  await search.fill('同步测试旧文章');
+  assert.equal(await library.locator('blockquote').count(),1);
+  await page.locator('#featured-tab-laomujiang').click();
+  await search.fill('');
+  await library.getByText(/这位作者还没有金句/).waitFor();
+  await page.locator('#featured-tab-bbxm').click();
+  await library.locator('blockquote').waitFor();
+  for(const width of [1440,390]){
+    await page.setViewportSize({width,height:900});
+    await library.screenshot({path:new URL('../.impeccable/review/featured-reader/library-'+width+'.png',import.meta.url).pathname});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  }
+  await page.setViewportSize({width:1440,height:1000});
+  await toggle.click();
+  assert.equal(await library.isVisible(),false);
+  assert.equal(await page.locator('[data-featured-filter="industry"]').getAttribute('aria-pressed'),'true');
+
   await page.locator('#featured-tab-laomujiang').click();
   await writeFile(join(laomu,'2026-11-26_120000_新文章.md'),post('老木匠新归档'),'utf8');
   await page.locator('#refresh-featured-posts').click();await waitSync();

@@ -2,6 +2,7 @@ import {
   INDEX_IDS,
   SOURCES,
   buildTreasuryUrl,
+  buildLocalProxyUrl,
   fetchJson,
   isLocalProxyLocation,
   loadCsindexPerformance,
@@ -279,6 +280,16 @@ export function createDefaultDomainDefinitions(nowDate = new Date(), location = 
         ],
       validate: data => Array.isArray(data) && data.length >= 20,
       maxAgeMs: 72 * 60 * 60 * 1000,
+    },
+    {
+      id: 'damodaranErp',
+      providers: localProxy ? [{name:'Damodaran · Trailing 12 month cash yield',
+        load: () => fetchJson(buildLocalProxyUrl('/api/damodaran-erp')),
+        dataAt: row => Date.parse(row.date + 'T00:00:00Z'),
+      }] : [],
+      validate: row => row?.basis === 'trailing-12-month-cash-yield' && Number.isFinite(row.value)
+        && /^\d{4}-\d{2}-\d{2}$/.test(row.date) && row.date <= nowDate.toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'}),
+      maxAgeMs: 40 * 24 * 60 * 60 * 1000,
     },
     {
       id: 'usTreasury10y',

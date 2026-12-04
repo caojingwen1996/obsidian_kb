@@ -1,4 +1,4 @@
-import { openDividendSignals } from './dividend-navigation-helper.mjs';
+import { DIVIDEND_TEMPERATURE_DEFAULTS } from '../src/dividend-temperature.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -9,6 +9,16 @@ await mkdir(output, { recursive: true });
 const artifact = await readFile(new URL('../a-share-market-dashboard.html', import.meta.url), 'utf8');
 const etf = JSON.parse(await readFile(new URL('../data/红利信号/南方红利低波50ETF.json', import.meta.url), 'utf8'));
 const scored = JSON.parse(await readFile(new URL('../../../sources/automations/中证红利信号/评分记录.json', import.meta.url), 'utf8'));
+// Keep fixture closes within the mocked morning's previous trading day.
+etf.daily = etf.daily.filter(row => row.date <= '2026-11-19');
+etf.unadjustedDaily = etf.unadjustedDaily.filter(row => row.date <= '2026-11-19');
+etf.lastPoint = { ...etf.lastPoint, ...etf.unadjustedDaily.at(-1) };
+etf.valuation = null;
+etf.distributions = etf.distributions.filter(row => row.exDate <= '2026-11-19');
+const temperatureHistory=JSON.parse(await readFile(new URL('../data/红利信号/中证红利AKShare日线.json', import.meta.url),'utf8'));
+temperatureHistory.data=temperatureHistory.data.filter(row=>row.date<='2026-11-19');
+let temperatureConfig=structuredClone(DIVIDEND_TEMPERATURE_DEFAULTS), revision=1;
+let meterLoads = 0;
 let mode = 'ready', polls = 0, collections = 0;
 const errors = [], results = {};
 const view = () => {
@@ -21,6 +31,15 @@ try {
   const context = await browser.newContext({ viewport: { width: 1500, height: 1100 }, reducedMotion: 'reduce' });
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
+    if (url.origin === 'https://wap.southernfund.com') {
+      meterLoads++;
+      return route.fulfill({contentType:'text/html; charset=utf-8', body:'<p>官方温度计测试页</p>'});
+    }
+    if(url.pathname==='/api/dividend-temperature-settings') {
+      if(route.request().method()==='POST'){temperatureConfig=route.request().postDataJSON().config;revision++;}
+      return route.fulfill({json:{schemaVersion:1,revision,config:temperatureConfig}});
+    }
+    if(url.pathname==='/api/dividend-index-history') return route.fulfill({json:{...temperatureHistory,status:'updated',instrumentId:'000922',provider:'akshare'}});
     if (url.pathname === '/') return route.fulfill({ contentType: 'text/html', body: artifact });
     if (url.pathname === '/api/dividend-dashboard') {
       polls++;
@@ -40,22 +59,77 @@ try {
   await page.goto('http://127.0.0.1:49886/');
   await page.waitForFunction(() => !document.getElementById('startup-enter').disabled, {}, { timeout: 70000 });
   await page.locator('#startup-enter').click();
-  await openDividendSignals(page);
+  const overview = page.locator('#dividend-signal-card');
+  await overview.locator('.dcs-temperature-reading').waitFor();
+  assert.equal(await overview.locator('[data-dcs-rule]').count(), 2);
+  assert.doesNotMatch(await overview.innerText(), /观察区间|综合分 \/ 100/);
+  for (const width of [1500, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    assert.ok(await overview.evaluate(el => el.scrollWidth <= el.clientWidth));
+    const styles = await page.locator('.overview-grid > div > .overview-card').evaluateAll(cards =>
+      cards.map(card => {
+        const style = getComputedStyle(card);
+        return [card.offsetHeight, style.backgroundColor, style.borderRadius, style.padding, style.boxShadow];
+      }));
+    assert.ok(await overview.locator('a').evaluate(el => el.scrollHeight <= el.clientHeight));
+    assert.equal(styles.length, 3);
+    assert.deepEqual(styles[1], styles[0]);
+    assert.deepEqual(styles[1], styles[2]);
+    if (width === 1500) await page.locator('.overview-grid').screenshot({ path: `${output}/overview-row.png` });
+    await overview.screenshot({ path: `${output}/overview-temperature-${width}.png` });
+  }
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  const nasdaqEntry = page.locator('#nasdaq100-card [data-open-nasdaq-grid]');
+  await nasdaqEntry.click();
+  await page.locator('[data-nasdaq-tab="history"]').click();
+  await page.locator('#nasdaq-grid-back').click();
+  await nasdaqEntry.press('Enter');
+  await page.locator('#nasdaq-signals-panel').waitFor({state:'visible'});
+  assert.equal(await page.locator('[data-nasdaq-tab="signals"]').evaluate(el => document.activeElement === el),true);
+  await page.locator('[data-nasdaq-tab="history"]').click();
+  await page.locator('#nasdaq-grid-back').click();
+  await overview.locator('a.dcs-overview').focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#dividend-signal-view.is-active').waitFor();
+  assert.equal(await page.locator('#dividend-signal-view .dividend-page-nav [aria-current="page"]').evaluate(el => document.activeElement === el),true);
+  results.overviewOpensStrategySignalHome = true;
   const summary = page.locator('#dividend-current-summary');
   await page.waitForFunction(() => document.querySelector('#dividend-current-summary')?.textContent.includes('更新完成'));
+  await summary.locator('.dcs-temperature-reading').waitFor();
+  assert.match(await summary.locator('.dcs-temperature').innerText(),/按项目已保存参数计算/);
+  assert.doesNotMatch(await summary.locator('.dcs-temperature').innerText(),/000922|515450|中证红利/);
   assert.equal(await summary.locator('[data-dcs-bought]').innerText(), '0 / 10份');
   assert.deepEqual(await summary.locator('.dcs-quota-line span').allTextContents(), ['已触发', '已买入', '剩余额度']);
   assert.equal(await summary.locator('[data-dcs-triggered]').innerText(), '16份');
   assert.equal(await summary.locator('[data-dcs-purchased]').innerText(), '0份');
   assert.equal(await summary.locator('[data-dcs-remaining]').innerText(), '10份');
+  assert.doesNotMatch(await summary.locator('.dcs-grid').innerText(), /20[0-9]{2}|[0-9]{2}:[0-9]{2}/);
+  await summary.locator('[data-dcs-times] > summary').click();
+  await summary.locator('[data-dcs-times][open] dd').first().waitFor();
+  assert.match(await summary.locator('[data-dcs-times] dd').first().textContent(), /2026-11-19/);
+  await summary.locator('[data-dcs-times] > summary').click();
   assert.equal(collections, 0);
   assert.equal(await summary.locator('input,select,[data-dp-confirm]').count(), 0);
-  assert.equal(await summary.locator('[data-dcs-headline]').innerText(), '观望');
-  assert.doesNotMatch(await summary.innerText(), /2026-07-03|2024-09-30/);
-  await summary.locator('summary').click();
-  assert.match(await summary.innerText(), /历史最近一次/);
-  await summary.locator('summary').click();
+  assert.match(await summary.locator('[data-dcs-rule="buy"]').innerText(), /未触发加仓/);
+  assert.match(await summary.locator('[data-dcs-rule="sell"]').innerText(), /未触发减仓/);
+  assert.equal(await summary.locator('.dcs-today button').count(),0);
+  assert.equal(await summary.locator('.dcs-progress [data-dividend-view]').innerText(),'前往策略页处理');
+  assert.equal(await summary.locator('[data-dcs-details]').evaluate(el => el.open), false);
+  assert.doesNotMatch(await summary.locator('.dcs-grid').innerText(), /2026-07-03|2024-09-30/);
+  await summary.locator('[data-dcs-details] > summary').click();
+  await summary.locator('[data-dcs-details][open] .dcs-history').waitFor();
+  assert.match(await summary.locator('.dcs-history').textContent(), /历史最近一次/);
+  await summary.locator('[data-dcs-details] > summary').click();
   results.readOnlyAndNoPageTriggeredCollection = true;
+  await summary.locator('.dcs-temperature-link').focus();await page.keyboard.press('Enter');
+  await page.locator('#dividend-management-view.is-active').waitFor();
+  assert.equal(await page.locator('.dividend-plan-legacy').evaluate(el=>el.open),true);
+  await page.waitForFunction(() => document.activeElement.id === 'dt-simulator-title');
+  assert.equal(await page.locator('[data-dt-component]').count(),4);
+  assert.match(await page.locator('#dividend-management-view .dt-indicator-breakdown').innerText(),/实际值.*评分.*权重.*加权分/s);
+  assert.ok((await page.locator('#dt-simulator-title').boundingBox()).y>=0);
+  await page.locator('#dividend-management-view [data-dividend-view="dividend-signal-view"]').click();
+  results.thermometerKeyboardLinkOpensAndFocusesBreakdown=true;
   const chart = page.locator('#dividend-price-dashboard');
   await chart.locator('[data-price-rsi-year]').selectOption('2026');
   const bounds = await chart.locator('[data-dividend-price-rsi]').evaluate(node => [node.dataset.viewStart, node.dataset.viewEnd]);
@@ -64,26 +138,58 @@ try {
   await page.clock.fastForward(61000);
   await page.waitForFunction(() => document.querySelector('[data-price-csi-yield-value]')?.textContent === '4.50%');
   assert.ok(polls >= 2);
+  const meter = summary.locator('.dcs-grid > section').nth(2);
+  await meter.scrollIntoViewIfNeeded();
+  await meter.frameLocator('iframe').getByText('官方温度计测试页').waitFor();
+  const crop = meter.locator('.dcs-meter-card');
+  const official = meter.getByRole('link',{name:'在南方基金官网查看当前及历史红利温度'});
+  assert.equal(await official.getAttribute('href'),await meter.locator('iframe').getAttribute('src'));
+  for (const width of [1440,390,320]) {
+    await page.setViewportSize({width,height:960});
+    await page.waitForFunction(()=>{const c=document.querySelector('.dcs-meter-card'); return Math.abs(parseFloat(c.style.getPropertyValue('--meter-scale'))*374-c.getBoundingClientRect().width)<0.1;});
+    const box = await crop.boundingBox();
+    const frameBox = await meter.locator('iframe').boundingBox();
+    const scale = frameBox.width / 400;
+    assert.ok(Math.abs(frameBox.x + 13 * scale - box.x) < 1);
+    assert.ok(Math.abs(frameBox.y + 158 * scale - box.y) < 1);
+    assert.ok(Math.abs(box.height - 334 * scale) < 1);
+  }
+  await page.setViewportSize({width:1500,height:1100});
+  const initialLoads = meterLoads;
+  await page.clock.fastForward(61000);
+  await meter.frameLocator('iframe').getByText('官方温度计测试页').waitFor();
+  assert.equal(meterLoads,initialLoads);
+  await Promise.all([page.waitForResponse(r=>new URL(r.url()).origin === 'https://wap.southernfund.com'), meter.getByRole('button',{name:'刷新南方基金温度计'}).click()]);
+  assert.equal(meterLoads,initialLoads+1);
   assert.equal(collections, 0);
   assert.notEqual(await chart.locator('.price-rsi-svg').innerHTML(), oldPath);
   assert.deepEqual(await chart.locator('[data-dividend-price-rsi]').evaluate(node => [node.dataset.viewStart, node.dataset.viewEnd]), bounds);
   results.timerUpdatesMetricsAndChartPreservesZoom = true;
-  await summary.locator('summary').click();
+  await page.clock.setFixedTime(new Date('2026-11-20T15:10:00+08:00'));
+  await page.clock.fastForward(61000);
+  await page.waitForFunction(()=>document.querySelector('.dcs-date-primary')?.textContent.includes('2026-11-19'));
+  assert.doesNotMatch(await summary.locator('.dcs-actions').innerText(), /等待更新/);
+  assert.match(await summary.locator('[data-dcs-rule="buy"]').innerText(), /未触发加仓/);
+  results.afterCloseRetainsSavedCloseHints=true;
+  await summary.locator('[data-dcs-details] > summary').click();
   await page.clock.fastForward(61000);
   await page.waitForFunction(() => document.querySelector('[data-dcs-details]')?.open);
   assert.ok(await summary.locator('[data-dcs-details]').evaluate(node => node.open));
-  await summary.locator('summary').click();
+  await summary.locator('[data-dcs-details] > summary').click();
   for (const width of [1500, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 1100 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert.equal(await summary.locator('[data-dcs-headline]').innerText(), '观望');
+    assert.match(await summary.locator('[data-dcs-rule="buy"]').innerText(), /未触发加仓/);
+  assert.match(await summary.locator('[data-dcs-rule="sell"]').innerText(), /未触发减仓/);
+  assert.equal(await summary.locator('.dcs-today button').count(),0);
+  assert.equal(await summary.locator('.dcs-progress [data-dividend-view]').innerText(),'前往策略页处理');
     assert.equal(await summary.locator('[data-dcs-details]').evaluate(node => node.open), false);
     if (width === 1500 || width === 390) await summary.screenshot({ path: `${output}/current-signal-${width}.png` });
   }
   results.responsive = true;
   results.todayPrimaryAndHistoryDisclosurePersist = true;
   await page.setViewportSize({ width: 1500, height: 1100 });
-  await summary.locator('[data-dividend-view]').click();
+  await summary.locator('.dcs-progress [data-dividend-view]').click();
   const plan = page.locator('#dividend-plan');
   await page.waitForFunction(() => document.querySelector('[data-dp-refresh]')?.textContent === '刷新信号');
   await plan.locator('[data-dp-field="quantity"]').fill('9');
@@ -96,6 +202,18 @@ try {
   assert.equal(await summary.locator('[data-dcs-remaining]').innerText(), '1份');
   results.annualTriggersIndependentOfConfirmedPurchases = true;
   results.strategyConfirmationImmediatelySyncsSummary = true;
+  await summary.locator('.dcs-progress [data-dividend-view]').click();
+  await page.locator('.dividend-plan-legacy').evaluate(el=>el.open=true);
+  const oldScore=await summary.locator('.dcs-temperature-reading').innerText();
+  for(const [key,value] of Object.entries({dividend:100,spread:0,deviation:0,rsi:0})) await page.locator(`[data-dt-weight="${key}"]`).fill(String(value));
+  assert.match(await summary.locator('.dcs-temperature').innerText(),/参数调整预览/);
+  assert.notEqual(await summary.locator('.dcs-temperature-reading').innerText(),oldScore);
+  await page.locator('[data-dt-parameters-save]').click();
+  await page.waitForFunction(()=>document.querySelector('#dividend-current-summary .dcs-temperature')?.textContent.includes('按项目已保存参数计算'));
+  const modelScore=await page.locator('.dt-calculator-reading>div:first-child>strong').innerText();
+  assert.equal(await summary.locator('.dcs-temperature-reading>div:first-child>strong').innerText(),modelScore);
+  await page.locator('#dividend-management-view [data-dividend-view="dividend-signal-view"]').click();
+  results.thermometerConfigEditsSaveAndSharedCalculation=true;
   mode = 'failed';
   await page.clock.fastForward(61000);
   await page.waitForFunction(() => document.querySelector('#dividend-current-summary')?.textContent.includes('读取失败'));

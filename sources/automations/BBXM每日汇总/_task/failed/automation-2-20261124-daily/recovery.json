@@ -1,0 +1,9 @@
+{
+  "stage": "generic_detail_extraction",
+  "issue": "正文混入导航、非作者评论及私用区图标；未发布该结果",
+  "candidate_count": 17,
+  "recovery": "详情页SNOWMAN_STATUS原始正文、发布账号、created_at与truncated字段逐条核验",
+  "recovered": true,
+  "recovered_count": 17,
+  "verification": "SNOWMAN_STATUS id/account/time/truncated=false/body verified; generic contaminated extraction discarded"
+}

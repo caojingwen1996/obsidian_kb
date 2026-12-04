@@ -124,7 +124,6 @@ test('dashboard shell exposes every approved navigation and rendering target', (
     'audit-errors',
     'example-mode',
     'refresh-data',
-    'fugui-provider-toggle',
   ]) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
@@ -145,6 +144,17 @@ test('window controls use native buttons with the four approved values', () => {
   }
 });
 
+test('strategy sidebar lists the three available pages in order', () => {
+  for (const path of [sourcePath, artifactPath]) {
+    const html = readFileSync(path, 'utf8');
+    const strategyTree = html.match(/<div class="tree-children" id="tree-strategy" hidden>([\s\S]*?)<\/div>/)[1];
+    assert.deepEqual([...strategyTree.matchAll(/data-view="([^"]+)"><span>(\d+)<\/span>/g)].map(match => match.slice(1)), [
+      ['dividend-management-view','01'], ['dual-index-rotation-strategy','02'], ['nasdaq-grid-view','03'],
+    ]);
+    assert.doesNotMatch(html, /id="(?:fugui-strategy|xiaomei-strategy|fugui-provider-toggle)"/);
+  }
+});
+
 test('sidebar exposes the personal workspace as a first-level tree domain', () => {
   const html = readFileSync(sourcePath, 'utf8');
   const artifact = readFileSync(artifactPath, 'utf8');
@@ -161,15 +171,6 @@ test('sidebar exposes the personal workspace as a first-level tree domain', () =
     'position-manager',
     'holding-tracker',
     'featured-digest',
-    'fugui-strategy',
-    'fugui-strategy-heading',
-    'fugui-strategy-form',
-    'fugui-panel-collapse',
-    'fugui-panel-open',
-    'fugui-strategy-status',
-    'fugui-strategy-body',
-    'xiaomei-strategy',
-    'xiaomei-strategy-heading',
     'topic-map',
     'todo-summary',
     'todo-board',
@@ -236,7 +237,6 @@ test('sidebar exposes the personal workspace as a first-level tree domain', () =
   assert.doesNotMatch(html.match(/<div class="tree-children" id="tree-thermometer">[\s\S]*?<\/div>/)?.[0] ?? '', /data-view="fugui-strategy"/);
   assert.match(html, /id="tree-thermometer"[\s\S]*<button class="nav-item" type="button" data-view="risk-monitor"><span>04<\/span>风险大屏<\/button>/);
   assert.match(html, /id="tree-thermometer"[\s\S]*<button class="nav-item" type="button" data-view="topic-map"><span>05<\/span>主题<\/button>/);
-  assert.match(html, /id="tree-strategy"[\s\S]*<button class="nav-item" type="button" data-view="fugui-strategy"><span>01<\/span>富贵策略<\/button>\s*<button class="nav-item" type="button" data-view="xiaomei-strategy"><span>02<\/span>小美策略<\/button>/);
   const personalTree = html.match(/<div class="tree-children" id="tree-personal" hidden>[\s\S]*?<\/div>/)?.[0] ?? '';
   assert.match(personalTree, /data-view="position-manager"><span>01<\/span>需求清单<\/button>/);
   assert.match(personalTree, /data-view="holding-tracker"><span>02<\/span>持仓跟踪<\/button>/);
@@ -365,61 +365,6 @@ test('sidebar exposes the personal workspace as a first-level tree domain', () =
   assert.match(html, /<h2 class="visually-hidden" id="featured-digest-heading">每日跟踪<\/h2>/);
   assert.match(html, /<section class="view" id="risk-monitor" data-shell-content="thermometer" aria-labelledby="risk-monitor-heading">/);
   assert.match(html, /<h2 class="visually-hidden" id="risk-monitor-heading">风险大屏<\/h2>/);
-  assert.match(html, /<section class="view" id="fugui-strategy" data-shell-content="strategy" aria-labelledby="fugui-strategy-heading">/);
-  assert.match(html, /<h2 class="visually-hidden" id="fugui-strategy-heading">富贵策略<\/h2>/);
-  assert.match(html, /<section class="view" id="xiaomei-strategy" data-shell-content="strategy" aria-labelledby="xiaomei-strategy-heading">/);
-  assert.match(html, /<h2 class="visually-hidden" id="xiaomei-strategy-heading">小美策略<\/h2>/);
-  assert.match(html, /<p class="eyebrow">XIAOMEI STRATEGY<\/p>\s*<h3>小美策略<\/h3>/);
-  assert.doesNotMatch(html, /class="section-header fugui-strategy-head"/);
-  assert.match(html, /<form class="fugui-form panel" id="fugui-strategy-form">/);
-  assert.match(html, /id="fugui-panel-collapse"[^>]*aria-controls="fugui-strategy-form"[^>]*>收起面板<\/button>/);
-  assert.match(html, /id="fugui-panel-open"[^>]*aria-controls="fugui-strategy-form"[^>]*hidden>打开面板<\/button>/);
-  assert.match(html, /id="fugui-strategy-status"[\s\S]*自动填写行业[\s\S]*10年国债利率/);
-  assert.match(html, /name="name"[^>]*placeholder="例如 长江电力"/);
-  const fuguiForm = html.match(/<form class="fugui-form panel" id="fugui-strategy-form">[\s\S]*?<\/form>/)?.[0] ?? '';
-  assert.doesNotMatch(fuguiForm, /name="industry"|name="code"|name="ownership"|name="marketCapYi"|name="dividendYield"|name="price"|name="bond10yYield"/);
-  assert.doesNotMatch(html, /scan-fugui-strategy|一键扫描/);
-  assert.match(html, /<thead><tr><th>行业<\/th><th>标的<\/th><th><button class="table-sort-button" type="button" id="fugui-sort-ttm"[^>]*>TTM股息率<\/button><\/th><th>预期股息率<\/th><th>价值锚<\/th><th>是否达标<\/th><th>操作<\/th><\/tr><\/thead>/);
-  assert.match(html, /id="fugui-filter"[\s\S]*data-fugui-filter="all"[\s\S]*全部/);
-  assert.match(html, /data-fugui-filter="passed"[^>]*>达标<\/button>/);
-  assert.match(html, /data-fugui-filter="failed"[^>]*>未达标<\/button>/);
-  assert.match(html, /<tbody id="fugui-strategy-body">/);
-  assert.match(appSource, /const impliedDividendPerShare = savedPrice !== null && savedDividendYield !== null/);
-  assert.doesNotMatch(appSource, /const displayDividendYield = impliedDividendPerShare !== null && Number\.isFinite\(livePriceValue\)/);
-  assert.doesNotMatch(appSource, /impliedDividendPerShare \/ livePriceValue \* 100/);
-  assert.match(appSource, /const targetDividendPrice = targetYield => impliedDividendPerShare !== null && targetYield > 0/);
-  assert.match(appSource, /targetDividendPrice\(5\.5\)/);
-  assert.match(appSource, /renderGridLine\('市值', item\.marketCapYi, '亿'\)/);
-  assert.match(appSource, /loadFuguiDividendYield\(secid\)\.then\(\(\) => renderFuguiStrategy\(\)\)/);
-  assert.match(appSource, /\/api\/stock-dividend-yield\?secid=/);
-  assert.match(appSource, /renderGridValue\(ttmDividendYield, '%'\)/);
-  assert.doesNotMatch(appSource, /renderGridLine\('TTM', ttmDividendYield/);
-  assert.match(appSource, /renderGridValue\(expectedDividendYield, '%', '待接入'\)/);
-  assert.doesNotMatch(appSource, /renderGridLine\('预期', expectedDividendYield/);
-  assert.match(appSource, /fuguiTtmSortMode === 'ttm-desc' \? 'ttm-asc' : 'ttm-desc'/);
-  assert.match(appSource, /rows\.sort\(\(left, right\) =>/);
-  assert.doesNotMatch(appSource, /renderGridLine\('周中', item\.weeklyMiddle\)/);
-  assert.doesNotMatch(appSource, /renderGridLine\('周下', item\.weeklyLower\)/);
-  assert.doesNotMatch(appSource, /renderGridLine\('日下', item\.dailyLower\)/);
-  assert.match(appSource, /stockSecidFromCode\(item\.code\)/);
-  assert.match(appSource, /loadTrackingQuote\(secid\)\.then\(\(\) => renderFuguiStrategy\(\)\)/);
-  assert.match(appSource, /fuguiStatusFilter === 'passed'/);
-  assert.match(appSource, /button\.dataset\.fuguiFilter/);
-  assert.match(appSource, /<td><button class="fugui-remove" type="button" data-fugui-id=/);
-  assert.doesNotMatch(appSource, /元<button class="fugui-remove"/);
-  assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.fugui-table \{ width: 100%; min-width: 1180px; table-layout: fixed;/);
-  assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.fugui-table-head \{ display: flex;/);
-  assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.fugui-grid-list \{ display: grid;/);
-  assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.fugui-remove \{ min-height: 30px;/);
-  assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.fugui-table-wrap \{ overflow-x: auto;/);
-  assert.doesNotMatch(appSource, /\/api\/fugui-strategy|scanFuguiStrategy/);
-  assert.match(html, /<button class="button-secondary" id="fugui-provider-toggle" type="button">切换到Tushare<\/button>/);
-  assert.match(appSource, /\/api\/fugui-candidate\?name=.*provider=/);
-  assert.match(appSource, /切换到Tushare/);
-  assert.match(appSource, /切换到AKShare/);
-  assert.match(appSource, /FUGUI_PANEL_COLLAPSED_STORAGE_KEY/);
-  assert.match(appSource, /setFuguiPanelCollapsed/);
-  assert.match(readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8'), /\.fugui-form\.is-collapsed \.fugui-form-body/);
   assert.match(html, /<section class="view" id="topic-map" data-shell-content="thermometer" aria-labelledby="topic-map-heading">/);
   assert.match(html, /<h2[^>]*id="topic-map-heading"[^>]*>主题<\/h2>/);
   assert.match(html, /<thead><tr><th>标的<\/th><th>公允价值区间<\/th><th>交易定价偏离<small>盘中实时<\/small><\/th><th><button class="table-sort-button" type="button" id="tracking-sort-close-performance"[^>]*>收盘表现<\/button><small id="tracking-close-date"><\/small><\/th><th>每日估值监控<\/th><th>三要素判断<\/th><th>基本面状态<\/th><th>复盘<\/th><th>星级<\/th><th>操作<\/th><\/tr><\/thead>/);
@@ -572,7 +517,7 @@ test('market summary renders three overview cards and includes signal sources in
   assert.match(source, /每日跟踪/);
   assert.match(source, /id="risk-monitor-card"/);
   assert.match(source, /id="risk-level-value"/);
-  assert.match(source, /风险等级/);
+  assert.match(source, /<h2 id="risk-monitor-card-heading">宏观风险\(待开放\)<\/h2>/);
   assert.match(source, /进入风险大屏/);
   assert.equal((source.match(/class="summary-shortcut-card/g) ?? []).length, 4);
   assert.equal((source.match(/summary-shortcut-card-empty/g) ?? []).length, 0);
@@ -716,7 +661,7 @@ test('Nasdaq ETF missing or invalid history never produces invented buy prices',
 test('Nasdaq overview card opens the internal grid strategy view', () => {
   const template = readFileSync(sourcePath, 'utf8');
   const strategyMenu = template.match(/id="tree-strategy"[\s\S]*?<\/div>/)[0];
-  assert.match(strategyMenu, /data-view="nasdaq-grid-view"><span>05<\/span>QQQ策略/);
+  assert.match(strategyMenu, /data-view="nasdaq-grid-view"><span>03<\/span>QQQ策略/);
   assert.match(template, /id="nasdaq-grid-view" data-shell-content="strategy"/);
 
   const source = readFileSync(sourcePath, 'utf8');
@@ -725,21 +670,15 @@ test('Nasdaq overview card opens the internal grid strategy view', () => {
   assert.doesNotMatch(source, /NASDAQ GRID STRATEGY|id="nasdaq-grid-heading"|分批规划加仓金额/);
   assert.match(source, /id="nasdaq-grid-view"[^>]*aria-label="QQQ策略"/);
   assert.doesNotMatch(appSource, /<td>\$\{formatNumber\(level\.assumedPrice/);
-  assert.match(source, /<th>档位<\/th><th>相对前高跌幅<\/th><th>买入参考价（元）<\/th><th>加仓倍数<\/th><th>本档金额<\/th><th>累计投入<\/th><th>状态<\/th>/);
-  for (const id of ['nasdaq-grid-view', 'nasdaq-grid-unit-amount', 'nasdaq-grid-summary', 'nasdaq-grid-table-body']) {
-    assert.match(source, new RegExp(`id="${id}"`));
-  }
   assert.match(appSource, /data-open-nasdaq-grid/);
   assert.match(appSource, /setShell\('strategy', 'nasdaq-grid-view'\)/);
   assert.doesNotMatch(appSource, /<a class="overview-card nasdaq-card/);
-  const settings = source.match(/<details class="dividend-history-disclosure nasdaq-grid-settings"[^>]*>[\s\S]*?<\/details>/)?.[0];
-  assert.ok(settings);
-  assert.match(settings.split('>')[0], /\bopen\b/);
-  assert.match(settings, /<summary id="nasdaq-grid-settings-heading">加仓计划<\/summary>/);
-  assert.match(settings, /id="nasdaq-grid-unit-amount"/);
-  assert.match(settings, /id="nasdaq-grid-reset"/);
-  for (const id of ['nasdaq-grid-summary', 'nasdaq-grid-reference', 'nasdaq-grid-plan-heading', 'nasdaq-grid-table-body']) {
-    assert.match(settings, new RegExp(`id="${id}"`));
+  for (const html of [source, readFileSync(artifactPath, 'utf8')]) {
+    const strategy = html.split('id="nasdaq-strategy-panel"')[1].split('id="nasdaq-monitor-panel"')[0];
+    assert.match(html, /id="nasdaq-signals-panel"[^>]*>\s*<section[^>]*id="ndx-temperature"[^>]*>[\s\S]*?<h3 id="ndx-temp-title">今日温度<\/h3>/);
+    assert.doesNotMatch(strategy, /id="ndx-temperature"|仓位信号|规则待设置/);
+    assert.match(strategy, /<details class="strategy-disclosure" open>\s*<summary>613策略<\/summary>[\s\S]*?id="qqq-strategy-details"[\s\S]*?id="qqq-daily-investment"[\s\S]*?id="qqq-annual-rebalance"[\s\S]*?<details class="strategy-disclosure">\s*<summary>技术面温度计<\/summary>[\s\S]*?id="ndx-temperature-parameters"/);
+    assert.doesNotMatch(html, /id="nasdaq-grid-(?:settings-heading|unit-amount|table-body)"/);
   }
 });
 
@@ -1116,7 +1055,6 @@ test('tracking duplicate check blocks same code or same name while editing self'
 });
 
 test('fugui strategy keeps rule results as status instead of admission gate', () => {
-  const appSource = readFileSync(new URL('../src/app.mjs', import.meta.url), 'utf8');
   const passed = evaluateFuguiStrategyCandidate({
     ownership: '央企',
     marketCapYi: 1200,
@@ -1167,11 +1105,6 @@ test('fugui strategy keeps rule results as status instead of admission gate', ()
   assert.equal(normalized[0].weeklyMiddle, 29.2);
   assert.equal(normalized[0].weeklyLower, 26.8);
   assert.equal(normalized[0].dailyLower, 27.4);
-  assert.match(appSource, /const result = evaluateFuguiStrategyCandidate\(item\)/);
-  assert.match(appSource, /fuguiDividendYieldCache/);
-  assert.match(appSource, /payload\?\.data\?\.dividendYieldTtm/);
-  assert.match(appSource, /result\.passed \? '达标' : '未达标'/);
-  assert.doesNotMatch(appSource, /未加入：\$\{normalizedCandidate\.name/);
 });
 
 test('tracking intraday sort distance measures closeness to dynamic value left edge', () => {
@@ -1309,6 +1242,7 @@ test('us treasury yield parser keeps 10 year rate sorted by date', () => {
       { date: '20260730', y10: '4.51' },
       { date: '2026-07-29', y10: '4.48' },
       { date: '2026-07-28', y10: null },
+      { date: '2026-07-31', y10: ' ' },
     ],
   });
 
@@ -1367,7 +1301,8 @@ test('built artifact is self-contained and directly openable', () => {
   assert.match(output, /<style>[\s\S]+<\/style>/);
   assert.match(output, /<script type="module">[\s\S]+<\/script>/);
   assert.match(output, /温度计/);
-  assert.ok(Buffer.byteLength(output, 'utf8') < 2_000_000);
+  // The offline artifact includes every archived month, not just ten recent dates.
+  assert.ok(Buffer.byteLength(output, 'utf8') < 8_000_000);
 });
 
 test('offline score snapshot retains the latest result without duplicating the full score archive', () => {

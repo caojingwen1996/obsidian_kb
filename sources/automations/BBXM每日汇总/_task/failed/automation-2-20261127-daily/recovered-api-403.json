@@ -1,0 +1,15 @@
+{
+  "stage": "status_api",
+  "http_status": 403,
+  "recovered": true,
+  "method": "SNOWMAN_STATUS.text; truncated=false; exact publisher/date; visible DOM cross-check",
+  "source_ids": [
+    "418776497",
+    "418768524",
+    "418762628",
+    "418710074",
+    "418706065",
+    "418698105",
+    "418665486"
+  ]
+}

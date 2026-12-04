@@ -53,11 +53,11 @@ test('RSI chart displays a calendar year without restarting smoothing', () => {
   assert.doesNotMatch(renderDividendRsiChart(result.series.slice(0,1)),/NaN|Infinity/);
 });
 
-test('market card names the selected instrument and never substitutes CSI data when ETF data is missing', () => {
+test('fixed ETF chart omits repeated identity and never substitutes CSI data when ETF data is missing', () => {
   const options = {asOf, namespace:'spdividend', indexName:'南方红利低波50ETF', indexCode:'515450', unit:'元', decimals:3};
   const empty = renderDividendMarketIndicators([], options);
   assert.match(empty,/价格走势与 RSI 信号/);
-  assert.match(empty,/南方红利低波50ETF · 515450/);
+  assert.doesNotMatch(empty,/南方红利低波50ETF · 515450/);
   assert.match(empty,/data-status="missing"/);
   assert.doesNotMatch(empty,/信号2|中证红利|<svg/);
   const filled = renderDividendMarketIndicators(monthRows(Array(8).fill(1.491)), options);
@@ -93,8 +93,8 @@ test('monthly RSI marks the current month dynamic and excludes intraday and futu
   assert.equal(result.rsi,100);
   assert.equal(result.isPartialMonth,true);
   const html=renderDividendMarketIndicators(rows,options);
-  assert.match(html,/月线RSI\(6\)上穿80/);
-  assert.match(html,/未收盘周期不确认信号/);
+  assert.match(html,/高位观察/);
+  assert.match(html,/周线下穿仍在每周最后交易日收盘确认/);
   assert.doesNotMatch(html,/前一月 RSI/);
   assert.equal(calculateDividendMonthlyRsi([],options).status,'missing');
   assert.equal(calculateDividendMonthlyRsi(monthRows(Array(8).fill(10)),options).rsi,50);
@@ -125,4 +125,18 @@ test('daily and monthly RSI reference lines use 20/80 with matching axis and acc
     const card = renderDividendRsiStrategy([], {rsiTimeframe:monthly?'month':'day'});
     assert.doesNotMatch(card, /dividend-detail-metrics/);
   }
+});
+
+
+test('price card moves supporting notes into disclosure and displays the actual update time in its header', () => {
+  const rows=history(Array.from({length:20},(_,i)=>10+i));
+  const html=renderDividendMarketIndicators(rows,{asOf,unit:'元',indexFetchedAt:'2026-11-17T01:02:03Z',monthlyQuoteError:'报价更新失败：HTTP 502'});
+  const [main,method]=html.split('data-dividend-disclosure="price-rsi-method"');
+  for(const text of ['报价更新失败：HTTP 502','前复权日收盘价','候选规则预览','RSI折线按周']) {
+    assert.ok(!main.replace(/<[^>]+>/g,'').includes(text),text);
+    assert.ok(method.includes(text),text);
+  }
+  assert.match(main,/data-price-rsi-updated>数据更新 2026-11-17 09:02:03/);
+  assert.match(renderDividendMarketIndicators(rows,{asOf,indexFetchedAt:'invalid'}),/data-price-rsi-updated>数据截至 2026-/);
+  assert.match(renderDividendMarketIndicators([],{asOf}),/data-price-rsi-updated>数据截至 暂无数据/);
 });

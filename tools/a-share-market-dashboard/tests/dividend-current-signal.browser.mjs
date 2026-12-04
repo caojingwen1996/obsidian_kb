@@ -9,6 +9,10 @@ const output = process.env.DASHBOARD_REVIEW_DIR || fileURLToPath(new URL('../.im
 await mkdir(output, { recursive: true });
 const artifact = await readFile(new URL('../a-share-market-dashboard.html', import.meta.url), 'utf8');
 const etf = JSON.parse(await readFile(new URL('../data/红利信号/南方红利低波50ETF.json', import.meta.url), 'utf8'));
+// Keep the saved price history within the test clock's trading date.
+for (const key of ['daily','unadjustedDaily']) etf[key] = etf[key].filter(row => row.date <= '2026-11-19');
+etf.lastPoint = {...etf.lastPoint, ...etf.unadjustedDaily.at(-1)};
+etf.valuation = null;
 const scored = JSON.parse(await readFile(new URL('../../../sources/automations/中证红利信号/评分记录.json', import.meta.url), 'utf8'));
 const index = JSON.parse(await readFile(new URL('../data/红利信号/中证红利布林日线.json', import.meta.url), 'utf8'));
 const errors = [], results = {};
@@ -48,7 +52,7 @@ try {
   assert.match(await card.locator('[data-price-csi-bond]').innerText(), /数据日 2026-11-17/);
   assert.equal(await view.locator('#dividend-current-signal,[data-dividend-instrument-picker],[data-dividend-instrument-select],.dividend-buy-decision').count(),0);
   assert.equal(await view.locator('.dividend-market-indicators').count(),1);
-  assert.match(await card.innerText(),/南方红利低波50ETF · 515450/);
+  assert.doesNotMatch(await card.locator('.price-rsi-heading-meta').innerText(), /南方红利低波|515450/);
   assert.ok(etfCalls > 0 && csiCalls > 0);
   await year.selectOption('2024');
   const bounds = () => card.locator('[data-dividend-price-rsi]').evaluate(n => [n.dataset.viewStart,n.dataset.viewEnd]);
@@ -81,7 +85,7 @@ try {
   for(const code of ['515450','000922']) {
     await picker.selectOption(code);
     await history.locator('[data-dividend-view="dividend-signal-view"]').click();
-    assert.match(await card.innerText(),/南方红利低波50ETF · 515450/);
+    assert.doesNotMatch(await card.locator('.price-rsi-heading-meta').innerText(), /南方红利低波|515450/);
     await page.waitForFunction(() => document.querySelector('#dividend-price-dashboard [data-price-rsi-year]')?.value === '2024');
     assert.equal(await year.inputValue(),'2024');
     await view.locator('[data-dividend-view="dividend-history-view"]').click();
@@ -114,7 +118,7 @@ try {
   results.failureRetentionMissingAndRecovery = true;
   await page.reload();
   await page.waitForFunction(() => document.querySelector('[data-price-csi-yield-value]')?.textContent==='5.01%',{}, {timeout:70000});
-  assert.match(await card.innerText(),/南方红利低波50ETF · 515450/);
+  assert.doesNotMatch(await card.locator('.price-rsi-heading-meta').innerText(), /南方红利低波|515450/);
   assert.equal(await view.locator('[data-dividend-instrument-select]').count(),0);
   results.reloadFixedDashboard = true;
   assert.deepEqual(errors,[]);

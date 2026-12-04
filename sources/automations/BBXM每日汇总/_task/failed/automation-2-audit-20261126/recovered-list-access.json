@@ -1,0 +1,9 @@
+{
+  "error": {
+    "stage": "list",
+    "error": "Error: {\"exceptionId\":1,\"text\":\"Uncaught (in promise) SyntaxError: Unexpected token '<', \\\"<script>fu\\\"... is not valid JSON\",\"lineNumber\":0,\"columnNumber\":0,\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: Unexpected token '<', \\\"<script>fu\\\"... is not valid JSON\",\"objectId\":\"7321447593533595003.3.1\"}}",
+    "at": "2026-11-26T02:04:33.181Z"
+  },
+  "recovered": true,
+  "method": "Accept application/json header, fresh dedicated browser tab and slower resumed pagination; reached date boundary"
+}

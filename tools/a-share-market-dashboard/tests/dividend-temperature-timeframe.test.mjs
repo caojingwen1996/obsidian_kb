@@ -43,8 +43,25 @@ test('parameter selector exposes all levels and matching period units',()=>{
  for(const [scoringTimeframe,unit] of [['month','月'],['week','周'],['day','交易日']]) {
   const html=renderDividendTemperatureParameters({...config,scoringTimeframe});
   assert.match(html,new RegExp(`<option value="${scoringTimeframe}" selected>`));
-  for(const label of ['月线级别','周线级别','日线级别']) assert.ok(html.includes(label));
+  for(const label of ['月线 · 月','周线 · 周','日线 · 交易日']) assert.ok(html.includes(label));
   assert.ok(html.includes(`MA 均线周期（${unit}）`));assert.ok(html.includes(`RSI 周期（${unit}）`));
-  assert.ok(html.includes('交易执行确认仍按日线计算'));
+  assert.doesNotMatch(html,/data-dt-config="scoringTimeframe"/);
+  assert.match(html,/data-dt-config="maTimeframe"/);assert.match(html,/data-dt-config="rsiTimeframe"/);
  }
+});
+
+
+test('MA and RSI can use separate histories and missing data stays indicator-specific',()=>{
+ const rows=closes.flatMap((close,i)=>[{date:`2026-${String(i+1).padStart(2,'0')}-01`,close:99},{date:`2026-${String(i+1).padStart(2,'0')}-03`,close}]);
+ const mixed=technical(rows,{...config,maTimeframe:'day',rsiTimeframe:'month'});
+ assert.equal(mixed.baseline,43);assert.equal(mixed.maCount,16);assert.equal(mixed.rsiCount,8);
+ assert.ok(Math.abs(mixed.rsi-100*47/62)<1e-10);
+ const changedMa=technical(rows,{...config,maTimeframe:'month',rsiTimeframe:'month'});
+ assert.equal(changedMa.baseline,15);assert.equal(changedMa.rsi,mixed.rsi);
+ const changedRsi=technical(rows,{...config,maTimeframe:'day',rsiTimeframe:'day'});
+ assert.equal(changedRsi.baseline,mixed.baseline);assert.notEqual(changedRsi.rsi,mixed.rsi);
+ const short=technical(rows.slice(0,8),{...config,maTimeframe:'day',rsiTimeframe:'month'});
+ assert.notEqual(short.baseline,null);assert.equal(short.rsi,null);
+ assert.ok(validate({...config,maTimeframe:'year',rsiTimeframe:'day'}).some(e=>e.field==='maTimeframe'));
+ assert.ok(validate({...config,maTimeframe:'day',rsiTimeframe:'year'}).some(e=>e.field==='rsiTimeframe'));
 });

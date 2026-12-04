@@ -1831,7 +1831,7 @@
 - 操作：从库内已有原文提炼概念，归属冰冰小美知识库，不新增或改写原始资料。
 - 新增文件：`wiki_bbxm/concepts/冰冰小美-concept-定价锚.md`。
 - 修改文件：`index.md`、`log.md`。
-- 资料来源：[[sources/articles/2026-05-21-冰冰小美：风险转弱的节点|《风险转弱的节点》]]、[[sources/articles/2024-11-08-冰冰小美：中央加杠杆|《中央加杠杆》]]、[[sources/articles/2025-06-09-冰冰小美：信息的金融意义（四）|《信息的金融意义（四）》]]正文。
+- 资料来源：[[2026-05-21-冰冰小美：风险转弱的节点|《风险转弱的节点》]]、[[2024-11-08-冰冰小美：中央加杠杆|《中央加杠杆》]]、[[2025-06-09-冰冰小美：信息的金融意义（四）|《信息的金融意义（四）》]]正文。
 - 说明：区分作者原文与整理者工作定义，保留油矿、股息及政策规模的原文参照；说明价值与交易价格的区别和缺少统一公式的边界。《风险转弱的节点》按正文标注2024-05-09，并说明文件名日期差异。使用实际存在的wiki_bbxm路径和正文来源双链；无source／sources属性，不创建重复概念或人物页。索引新增入口并按本轮增加1页更新登记数量，保留恢复历史口径与原有其他改动。
 - 验证：本轮3个Markdown文件表格检查通过；新页全部双链目标存在，UTF-8读取、替换字符与私用区字符检查通过，新页未生成source／sources属性。
 
@@ -2432,7 +2432,7 @@
 - 验证：四文件／9项共享检查及56项额外核对通过，完整r5参数与分项贡献复算一致（92/8、C40/B48/A65）。Excel127→128，今日及规范化后全日期唯一、原127条逐项保留；评分425→426，本次估值日／版本唯一、其余保留，既有20个历史重复组未变。20份任务／技能／参数／依赖／索引／调度保护文件哈希未变。核验保存在本地忽略目录 `.work/zzhl-dividend-signal/audit-20261117-090158-isfataiw/verification.json` 及 `valuation-freshness.json`。
 - 运行环境：web-access浏览器代理预检18秒超时，指定AKShare／中证／腾讯API均成功，未启动浏览器。后续按实际交易日运行，关注来源日期与11月12日历史估值缺口；旧11月6日执行缺口原因未新增核实。日志写入时间：2026-11-17T09:05:01.503311+08:00。交付前执行Markdown表格、UTF-8及产物最终读回检查。
 
-- [2026-11-17T11:23:07+08:00] QUERY query="冰冰小美说的套利投机是什么意思？" result_pages=1 mode=normal escalated=true；依据 [[sources/articles/2023-11-11-冰冰小美：情绪体系交易篇第十期空仓|2023-11-11《情绪体系交易篇：空仓》]] 第1.1与1.3节解释短期情绪套利、先后手及拉升阻力；手工文本为同文副本，不作独立印证。仅追加本日志，未新增知识页，索引无需变更。
+- [2026-11-17T11:23:07+08:00] QUERY query="冰冰小美说的套利投机是什么意思？" result_pages=1 mode=normal escalated=true；依据 [[2023-11-11-冰冰小美：情绪体系交易篇第十期空仓|2023-11-11《情绪体系交易篇：空仓》]] 第1.1与1.3节解释短期情绪套利、先后手及拉升阻力；手工文本为同文副本，不作独立印证。仅追加本日志，未新增知识页，索引无需变更。
 
 - [2026-11-17] QUERY query="根据原始帖子的时间，冰冰小美最早讲套利是什么时候？" mode=normal escalated=true；检索sources内套利记录，核对作者及原帖发布时间，排除目录标签命中。现有可核时间材料最早为 [[sources/manual/体系及案例分析/二、市场研判/2、指数与趋势预判/173_目前市场阶段|2022-06-06 12:12《目前市场阶段》]]；[[sources/manual/体系及案例分析/三、实战操作/1、套利机会与风险提示/221_杂毛的套利的最佳窗口|2022-07-28 11:50套利窗口原帖]]已有专题解释。不宣称为作者全部历史首次；仅追加本日志，无知识页及索引变更。
 
@@ -3322,6 +3322,45 @@
 - 覆盖边界：仅截至逐账号快照时点可见内容，不涵盖后发、删除或不可见资料；本轮失败0，无人工跟进项，历史缺口不回补。
 - 边界：不生成汇总、分析、HTML、Timeline或Wiki，不修改索引、Excel、技能及调度；Markdown表格、UTF-8与日志事件在收尾复核。
 - 收尾核验（2026-11-22T22:06:19.645756+08:00）：2份Markdown表格检查、UTF-8、正文版本哈希、637份既有原文未变及逐账号唯一开始／结束事件均通过；临时状态清理。
+
+
+## 2026-11-23
+
+### config / 取消老木匠 B 站标题关键词限制
+
+- 操作：用户明确要求取消标题过滤，两个现有 B 站来源的目标日期文字动态及链接文章不再要求标题包含“老木匠”。
+- 修改文件：`.agents/automations/bbxm_daliy_brief.md`、`.agents/skills/cjw-xueqiu-daily-monitor/EXTEND.md`、技能 `log.md`、本日志；通过自动化工具更新 automation-2 提示词，并更新其 memory.md。
+- 说明：移除两条 `title_contains` 路由条件，按账号归属；保留文字全文、实际发布者、第三方转录性质、去重、原文目录、单个任务日志及仅抓取要求。每日22:00安排、启用状态与运行配置保持。未回补历史原文、未改写历史抓取记录、未修改知识库索引。
+- 验证：现有相关测试22项通过；双账号无关键词／空标题及未知账号路由断言通过；实际自动化提示词与原调度字段核对通过；修改Markdown表格和UTF-8收尾检查。
+
+
+## 2026-11-23
+
+### capture / automation-2-backfill-20261123T100748
+
+- 操作：用户要求取消标题限制后补抓，目标发布日期2026-11-22；仅处理两个既有老木匠B站账号，不重跑雪球。
+- 新增文件：老木匠来源根目录的《铜和铝.md》《2026-11-22 老木匠直播：扮演一个赢家.md》；修改固定 `_task/task.log`、本日志及自动化记忆。
+- 账号3546781568731724：候选2／符合文字条件1／新增1／已有0／修订0／失败0，另有视频动态1条无自带文字稿；对应第三方转录已在第二账号保存，不把视频简介当全文。
+- 账号22450804：候选1／符合1／新增1／已有0／修订0／失败0。11月22日22:29:38发布的整理稿晚于原自动化快照；保留实际发布者牛牛牛233333与第三方转录性质，cv54034198入口重定向后全文核验通过。
+- 完整性：两篇详情DOM与结构化全文逐字核对（忽略排版空白），分别1／209段；保留原有27个标题、原视频链接及末段，不保存截断预览或评论。动态和文章各自ID、链接、发布时间、抓取时间及正文哈希分别记录；直播日期来自原标题与正文。
+- 覆盖：账号3546781568731724截至2026-11-23T02:08:48.802Z可见的11月22日资料，可见12条，已跨目标日期下界；不含删除或不可见内容。
+- 覆盖：账号22450804截至2026-11-23T02:08:54.915Z可见的11月22日资料，可见12条，已跨目标日期下界；不含删除或不可见内容。
+- 去重：固定日志及原文核验，解析5条改名事件；75份既有原文哈希未变。两个保存入口均传 `--capture-only`，强制状态仅在来源目录外临时产生；恢复错误证据保存在 `_task/failed/automation-2-backfill-20261123T100748/`。
+- 边界：仅抓取，无分析、汇总、Timeline、Wiki、索引、Excel、技能或调度变更。本轮无需人工跟进；Markdown表格、UTF-8与哈希收尾核验。
+- 收尾核验（2026-11-23T10:13:25.004190+08:00）：3份项目Markdown表格、UTF-8、2篇正文版本哈希、75份既有原文未变、逐账号唯一开始／结束事件全部通过；来源目录外临时状态清理。
+
+
+## 2026-11-23
+
+### repair / 每日跟踪最新文章缺失
+
+- 原因：10:00构建的HTML早于10:13原文补抓；文章在构建时内嵌，行情缓存刷新及浏览器刷新均不重新扫描归档。读取器还会排除无日期文件名，未识别新抓取元数据。
+- 修改文件：`tools/a-share-market-dashboard/scripts/laomujiang-digest-files.mjs`、`tools/a-share-market-dashboard/tests/laomujiang-digest-files.test.mjs`、`tools/a-share-market-dashboard/README.md`、重建的 `tools/a-share-market-dashboard/a-share-market-dashboard.html`、本日志及自动化记忆。
+- 最小修复：无日期文件名可使用明确的发布时间；兼容动态／文章发布时间、实际发布者、动态／文章链接。保留旧格式、去重、排序及无日期／任务资料过滤。
+- 验证：读取器2项测试通过，构建通过；当前49888服务返回两篇11月22日原文，时间、来源、发布者和排序断言通过。Markdown表格及UTF-8检查通过。原文未修改，未执行新抓取或修改调度。
+- 收尾时间：2026-11-23T10:28:24.774686+08:00。
+
+
 ## 2026-11-23
 
 ### UI / 移除全局刷新提示条
@@ -3332,6 +3371,18 @@
 - 验证：缓存单元测试3项通过，构建通过；独立Chrome for Testing回归验证同日缓存进入、重载不请求行情、手动刷新、过期缓存启动及无页面异常；每日跟踪桌面1440与手机390截图检查通过，提示条不可见、占位高度为0。
 - Impeccable：context及craft-floor已读取；机械检测只报告既有颜色、标题层级等问题，本轮没有新增颜色、字号或布局。
 - 收尾时间：2026-11-23T10:35:55.524813+08:00；Markdown表格、UTF-8收尾核验。未改抓取规则、原文、交易策略或调度。
+
+
+## 2026-11-23
+
+### config / 抓取标题添加文章发布时间
+
+- 操作：按用户要求，修改automation-2及对应本地任务规则，适用于三个指定来源后续自动、手动抓取及补抓。
+- 修改文件：`.agents/automations/bbxm_daliy_brief.md`、`.agents/skills/cjw-xueqiu-daily-monitor/EXTEND.md`、技能log.md、本日志、automation-2提示词与记忆。
+- 规则：标题“YYYY-MM-DD HH:mm 原标题”，Markdown一级标题、标题字段及报告链接统一；文件名带可靠发布时间前缀，原标题单独保存。文章与动态时间分别追溯；直播日期不替代发表日期，未知时间不编造，时区已知才换算。
+- 去重：来源ID及原始正文版本不变，标题格式变化不计修订；历史原文不自动改名，不修改知识库索引，不执行抓取或分析。
+- 验证：13项技能文档测试及实际自动化配置断言通过，原22:00调度、启用状态及模型保持；Markdown表格与UTF-8收尾核验。
+- 收尾时间：2026-11-23T10:38:03.818124+08:00。
 
 
 ## 2026-11-23
@@ -3356,6 +3407,24 @@
 
 ## 2026-11-23
 
+### update / 美股资金面信用利差观察
+
+- 需求：用户指定FRED BAMLH0A0HYM2，增加信用利差观察。
+- 修改文件：`tools/a-share-market-dashboard/scripts/liquidity_data.py`、`tools/a-share-market-dashboard/scripts/liquidity_signals.py`、`tools/a-share-market-dashboard/src/liquidity-dashboard.mjs`、`tools/a-share-market-dashboard/tests/test_liquidity.py`、`tools/a-share-market-dashboard/tests/liquidity-dashboard.test.mjs`、`tools/a-share-market-dashboard/docs/liquidity-dashboard.md`、`tools/a-share-market-dashboard/a-share-market-dashboard.html`。
+- 实现：日度高收益债OAS最新值、前1/5/20有效观测变化bp、真实比较日期、历史与来源；仅观察，不计分。
+- 验证：评分/数据测试及渲染测试通过，构建成功，Impeccable检测无新增问题；浏览器与服务验证在本轮完成。FRED实际CSV超时，缺失状态如实保留。
+- 知识库：未新增正式知识页，索引无需变更；未修改原文抓取或调度。
+
+
+## 2026-11-23T11:38:52.998951+08:00 - FRED credit spread recovery
+
+- Diagnosed identical official CSV: urllib timed out with system proxy and direct connection; curl succeeded in under one second. Added bounded curl fallback only for HTTPS FRED URL/timeout failures, including Python 3.9 socket.timeout.
+- Changed liquidity_data.py, liquidity_signals.py, liquidity-dashboard.mjs, corresponding Python/JS tests, docs/liquidity-dashboard.md and built HTML. Missing data now keeps configured source and shows the error.
+- Verified 30 Python and 19 JS tests, build, diff, dedicated Chromium desktop/mobile interaction and screenshots using live API data. FRED returned 395 observations; latest 2026-11-19=3.52%; changes over 1/5/20 observations=+5/+32/+12bp. Restarted service; production API status ok, source FRED BAMLH0A0HYM2, score denominator remains 6.
+- No source article, knowledge page, index, capture or scheduling changes.
+
+## 2026-11-23
+
 ### UI / 每日跟踪紧凑页头
 
 - 操作：标题与作者导航合并一行，分类保留第二行；本页隐藏英文眉题与全局行情工具栏，其他页面保留；正文起点约129px，增加普通阅读区高度。
@@ -3363,6 +3432,20 @@
 - 验证：构建通过；独立Chrome for Testing桌面及手机回归通过，检查页头高度、导航切换、专注恢复、市场按钮保留及截图；Impeccable layout扫描零发现。
 - 说明：界面优化，未新增知识页，无需修改索引。
 
+
+## 2026-11-23
+
+### update / 资金面日报新增头部宽基ETF每日净买入
+
+- 需求：按用户图片的份额变化×成交均价口径，在每日成交额下增加净买入数据。
+- 新增：看板`scripts/broad_etf.py`、`src/broad-etf.mjs`、Python与JavaScript单元测试、`tests/broad-etf.browser.mjs`；业务缓存为`data/资金面日报/cache/broad-etf/series.json`。
+- 修改：看板`src/index.html`、`src/app.mjs`、`src/styles.css`、`scripts/local_proxy.py`、`scripts/build.mjs`、构建HTML、`docs/liquidity-dashboard.md`、`README.md`、`DESIGN.md`，项目`index.md`与本日志。保留工作区已有改动。
+- 实现：18只固定参考ETF，同日成交额÷成交量得到均价；分组明确区分中证500与中证A500；18只完整合计、部分样本净额、缺项原因分开，保留日期与刷新失败状态。首次8自然日、逐日积累最多260交易日，未新增定时任务。原全市场ETF估算与评分保持独立。
+- 实测：11月16日至20日共5个交易日均18/18覆盖，11月19日487.93049263885183亿元与图中487.93一致，11月20日912.0658535723652亿元。
+- 验证：新模块Python7项、JS4项；原资金面Python46项、JS及成交额28项通过；构建成功。独立Chrome for Testing检查桌面与手机、键盘、日期切换、明细、失败保留及无页面异常；Impeccable检查后修正手机SVG标签缩小问题，保留既有全局样式。截图位于看板`.impeccable/review/broad-etf/`。
+- 知识库归属：此次为看板工具维护，未创建正式知识页或修改原始资料；技能文件未修改。
+
+- 收尾：原49888服务已按既有service.py重启；线上新增API返回ok，5日均18/18，实际HTML包含新模块。使用真实缓存完成第二轮1440/768/390浏览器检查，手机刻度字号已确认；Markdown表格、UTF-8与git diff --check通过。
 
 ## 2026-11-23
 
@@ -3383,11 +3466,29 @@
 
 ## 2026-11-23
 
+### UI / 头部宽基ETF每日净买入改为折线图
+
+- 按用户要求将柱图替换为蓝色折线与日期点，保留零线、选中点高亮与缺项断线。
+- 修改：看板src/broad-etf.mjs、src/styles.css、tests/broad-etf.test.mjs、docs/liquidity-dashboard.md、DESIGN.md及构建HTML；本日志。计算与缓存口径不变，无新增知识页，index现有入口继续有效。
+- 验证：5项图表测试与构建通过；独立Chrome for Testing在1440/768/390宽度检查真实数据、日期切换与刷新保留，手机截图复核通过；Impeccable模块检测无命中，线上HTML已包含折线。
+
+## 2026-11-23
+
 ### UI / 阅读标题与控件同排
 
 - 操作：文章标题左对齐，字号及专注按钮右对齐同排；桌面上下内边距16px，窄屏12px并自动换行。
 - 修改文件：`tools/a-share-market-dashboard/src/styles.css`、`tools/a-share-market-dashboard/tests/featured-reader.browser.mjs`、构建HTML、README.md、DESIGN.md。
 - 验证：重新构建；浏览器验证标题与控件同排及紧凑高度，兼容桌面与手机布局；原文及索引不变。
+
+
+## 2026-11-23
+
+### UI / ETF净买入左图右表
+
+- 按用户要求复用每日成交额的两栏及表格样式，左折线、右每日净买入排名；小屏上下排列。
+- 支持金额正反排序、并列排名、展开全部、最新日期定位及表图日期联动；缺项不排名，图表与表格共用全部已保存日期。保留18只明细与分组。
+- 修改：看板src/broad-etf.mjs、src/styles.css、tests/broad-etf.test.mjs、tests/broad-etf.browser.mjs、docs/liquidity-dashboard.md、DESIGN.md、构建HTML与本日志。index入口有效，无新增正式知识页。
+- 验证：7项单元测试与构建通过；独立Chrome for Testing核验1440双栏、768/390上下布局、金额排序、表格点选、滑块、日期同步、失败保留与无横向溢出。截图人工复核完成；Impeccable模块检测无命中，线上HTML及UTF-8检查通过。
 
 
 ## 2026-11-23
@@ -3398,6 +3499,698 @@
 - 修改文件：`tools/a-share-market-dashboard/src/featured-reader.mjs`、`tools/a-share-market-dashboard/src/styles.css`、`tools/a-share-market-dashboard/tests/featured-reader.browser.mjs`、构建HTML、README.md与DESIGN.md。
 - 验证：3项文本渲染单测及Chrome for Testing桌面/手机回归通过，覆盖右键加入、去重、刷新、文章及作者隔离、导出、移除、存储失败。已检查截图，Impeccable布局扫描零发现，本地服务已更新。
 - 说明：不调用AI、不改原文和调度，无新增Wiki页面，索引不变。
+
+
+## 2026-11-23
+
+### feature / ETF每日净买入市值比率
+
+- 操作：在资金面日报净买入卡片下接入18只ETF每日净买入÷同日沪深300自由流通市值，新增折线、日期选择、明细与来源状态。
+- 修改文件：看板scripts/broad_etf_ratio.py、scripts/local_proxy.py、scripts/build.mjs、src/broad-etf-ratio.mjs、src/broad-etf.mjs、src/app.mjs、src/index.html、src/styles.css、分母来源记录、相关tests、构建HTML、README.md、DESIGN.md、docs/liquidity-dashboard.md；根index.md和本日志。
+- 来源与限制：Tushare账号已有指数每日指标权限，但无可直接替代的自由流通市值字段。理杏仁公开页面2026-11-20为22.02万亿元，作为单日近似观测得到约0.4142%。未配置API凭证，自动更新与完整历史尚未验证，其他4日不填值；中证指数官方最新日报下载超时。
+- 验证：13项Python测试、11项前端测试及构建通过；隔离浏览器核验卡片位置、同日单点、历史缺失、键盘交互、失败保留及1440/768/390布局；Impeccable检测无命中。无新增正式Wiki页面。
+
+
+## 2026-11-23
+
+### memory / 每日面板优先核查Tushare
+
+- 用户要求：以后每日面板接入新数据时，先考虑Tushare中是否已有数据，写入项目记忆。
+- 修改文件：[[AGENTS#每日面板数据源优先级|项目规则]]、[[index#看板维护|看板维护索引]]及本日志。
+- 具体规则：先核查已有客户端与缓存、字段口径和现有账号权限；Tushare适用则优先复用，不满足后再选其他来源。相近口径解释差异并同步名称与公式，不默认要求新增数据服务。
+- 验证：本次为规则与导航更新，不修改运行代码或数据源配置；执行Markdown表格与UTF-8检查。
+
+
+## 2026-11-23
+
+### feature / ETF市值比率统一为Tushare流通市值
+
+- 用户确认：继续采用Tushare float_mv作分母，名称改为“头部宽基ETF净买入占沪深300流通市值比率”。
+- 修改文件：看板scripts/broad_etf_ratio.py、src/broad-etf-ratio.mjs、tests/test_broad_etf_ratio.py、tests/broad-etf-ratio.test.mjs、tests/broad-etf-ratio.browser.mjs、README.md、DESIGN.md、docs/liquidity-dashboard.md、构建HTML及截图；根index.md、本日志。
+- 实现：复用共享Tushare客户端，index_dailybasic的000300.SH float_mv按元转换；使用独立口径及denominator-tushare.json缓存。旧自由流通市值记录保留但不读取，同日配对、缺项断线、失败保留，随日报进入与刷新更新。
+- 实测：2026-11-16至20日5/5交易日成功配对；11月20日流通市值482345.88286168006亿元，净买入912.0658535723652亿元，比率0.18908959026689026%，显示0.1891%。当前历史长度由已有净买入日期决定。
+- 验证：14项Python与11项前端测试、构建通过；隔离Chrome for Testing核验真实5点、缺项、键盘、失败保留及1440/768/390布局，桌面／手机截图复核完成。Impeccable检测无命中；原本地服务重启后API为ok、5/5，HTML名称与新口径均已验证。无新增定时任务、凭证或正式知识页。
+
+
+## 2026-11-23
+
+### feature / ETF自由流通市值比率改从理杏仁网页读取
+
+- 用户要求：分母从理杏仁网页读取，卡片标题固定为“头部宽基ETF净买入占沪深300自由流通市值比率”。
+- 修改文件：看板scripts/lixinger_web.mjs、scripts/lixinger_web.py、scripts/broad_etf_ratio.py、src/broad-etf-ratio.mjs、相关3个测试文件、.gitignore、README.md、DESIGN.md、docs/liquidity-dashboard.md、构建HTML与截图；根index.md、本日志。
+- 实现：独立Chrome for Testing与项目专用登录目录，读取页面可见自由流通市值，同时核验该次正常网页加载返回的原始数值和数据日期。UTC时间转北京时间，不以抓取日期代替；网页原始值覆盖同日旧近似值，不混用Tushare普通流通市值。读取后关闭浏览器，登录目录忽略提交，并拒绝较低浏览器版本打开较高版本使用过的目录。
+- 访问验证：匿名访问403，用户在独立窗口登录后已成功读取页面。当前网页重定向至analytics指数页面，头部原始数据可读；不绕过历史图表权限，不要求开放平台API Token。
+- 实测：数据日期2026-11-20，页面显示22.02万亿元，原始值22018591128671.07元；配对当日912.0658535723652亿元净买入，比率0.41422534631870106%，展示0.4142%。只有1/5个历史日期可配对，其余4日留空，后续按网页日期积累。
+- 验证：17项Python测试与11项前端测试通过，构建及Impeccable检查通过；隔离浏览器检查1440/768/390、指定标题、原始／近似值、日期交互、缺项与失败保留，桌面／手机截图已复核。服务重启后强制刷新实际网页成功，页面日期和比率一致；登录目录已验证被git忽略。Markdown与UTF-8检查通过。无新增后台调度或正式Wiki页面。
+
+
+## 2026-11-23
+
+### feature / 宽基ETF累计净流入占固定4000亿元
+
+- 用户要求：在头部宽基ETF每日净买入卡片增加11月19日起的累计净流入÷固定4000亿元信息，分母代表用户设定的“距离慢牛期生产队还需买入的额度”。
+- 修改文件：看板scripts/broad_etf.py、src/broad-etf.mjs、src/styles.css、tests/test_broad_etf.py、tests/broad-etf.test.mjs、tests/broad-etf.browser.mjs、构建HTML及截图、README.md、DESIGN.md、docs/liquidity-dashboard.md；根index.md与本日志。
+- 实现：起算日2026-11-19含当日，负净流入扣减，占比不封顶；独立累计日度摘要保留起算以来数据，不受260日明细滚动影响。按日期修订，不重复累加；起点、交易日链或18只完整合计缺失时留空。显示最新截止日，历史日期选择不改变累计。
+- 实测：截至2026-11-20，累计1399.996346211217亿元，占固定4000亿元的34.99990865528043%，显示1400.00亿元、35.00%。无新增数据源请求或后台任务。
+- 验证：20项Python与12项前端测试、构建通过；独立Chrome for Testing验证1440/768/390、固定累计截止日、日期交互、排序和失败保留；桌面／手机截图已复核。Impeccable检测无命中，本地服务重启后接口及HTML均已验证。表格和UTF-8检查通过。
+
+
+## 2026-11-23
+
+### feature / 宽基ETF比率分子改为总资产
+
+- 用户要求：将卡片改为“头部宽基ETF总资产占沪深300自由流通市值比率”。
+- 修改文件：看板scripts/broad_etf.py、scripts/broad_etf_ratio.py、src/broad-etf.mjs、src/broad-etf-ratio.mjs、相关4个测试文件、README.md、DESIGN.md、docs/liquidity-dashboard.md、构建HTML及截图；根index.md、本日志。
+- 实现：总资产采用固定18只当日份额×单位净值的基金规模（净资产估算），复用已有Tushare取数。新增独立资产完整性和口径标识，不能用净买入、成交均价或累计资金替代；缺一只不发布完整分子。旧缓存重新补取现有窗口；同日配对规则与理杏仁网页分母保留。图表标题、读数、历史表、提示和来源同步更新。每日净买入及4000亿元累计计算保持原口径。
+- 实测：2026-11-16至20日每天18/18只资产数据完整；11月20日合计12023.196712744411亿元，除以同日220185.9112867107亿元自由流通市值得5.460475033340641%，显示5.4605%。其他4天缺网页分母，比率留空。
+- 验证：21项Python、12项前端测试及构建通过；覆盖单位净值与成交均价区分、资产与净买入独立完整性、旧净买入口径拒绝、负资产拒绝、缺失与日期配对。隔离Chrome for Testing核验1440/768/390、标题、12023.20亿元、5.4605%、日期与失败保留；截图复核和Impeccable检查通过。服务重启后接口与HTML已验证，累计净流入仍为1399.996346211217亿元。Markdown与UTF-8检查通过。
+
+
+## 2026-11-23
+
+### polish / 宽基ETF总资产展示改用万亿元
+
+- 用户要求：总资产直接使用万亿单位。
+- 修改文件：看板src/broad-etf-ratio.mjs、两项比率前端测试、DESIGN.md、docs/liquidity-dashboard.md、构建HTML和验证截图；本日志。
+- 变更：当前资产读数与历史明细统一为万亿元、保留两位小数；11月20日显示1.20万亿元，占比仍使用原始精度计算，显示5.4605%。不涉及数据源和计算口径变更。
+- 验证：4项前端测试及构建通过；独立Chrome for Testing通过1440/768/390布局、日期交互与失败保留检查，桌面及手机截图已复核。
+
+
+## 2026-11-23
+
+### polish / ETF净买入卡片去除重复日期
+
+- 用户要求：日期集中在一个位置显示，减少重复。
+- 修改文件：tools/a-share-market-dashboard/src/broad-etf.mjs、tests/broad-etf.test.mjs、tests/broad-etf.browser.mjs、DESIGN.md、构建HTML及验证截图；本日志。
+- 实现：所选日期集中于顶部选择器，合计和滑块输出只显示金额；前一交易日移入折叠计算明细。保留历史表、时间轴与累计区间的必要日期，以及滑块无障碍日期读数。无新增导航或知识页。
+- 验证：12项前端测试、构建与Impeccable检测通过；独立Chrome for Testing通过1440/768/390布局、日期同步、键盘操作及刷新失败保留检查，桌面和手机截图已复核。
+
+
+## 2026-11-23
+
+### polish / ETF总资产占比改为表格展示
+
+- 用户要求：总资产占沪深300自由流通市值比率仅用表格显示。
+- 修改文件：看板src/broad-etf-ratio.mjs、src/styles.css、两项比率前端测试、DESIGN.md、docs/liquidity-dashboard.md、构建HTML及截图；本日志。
+- 实现：常显每日表格，按日期倒序；移除折线、滑块、日期选择器与顶部重复读数。金额统一为万亿元、两位小数，比率保留四位，缺值保留原因；沿用来源折叠与失败保留。计算和数据源不变，无新增导航。
+- 验证：12项前端测试及构建通过，Impeccable检测无命中；独立Chrome for Testing验证1440/768/390布局、表格缺项、键盘来源展开和刷新失败保留，桌面及手机截图复核通过。
+
+
+## 2026-11-23
+
+### polish / 增加慢牛期比例参考值
+
+- 用户要求：增加“慢牛期比例10%”指标。
+- 修改文件：看板src/broad-etf-ratio.mjs、两项比率前端测试、DESIGN.md、构建HTML及截图；本日志。
+- 实现：占比表格上方集中显示慢牛期比例10%，来源折叠区注明用户设定的固定参考值。每日实际占比及计算保持原口径，无新增取数或导航。
+- 验证：4项前端测试、构建、Impeccable检查及独立Chrome for Testing的1440/768/390布局、缺项与失败保留检查通过。
+
+
+## 2026-11-23
+
+### polish / 累计宽基净流入并入合计小字区
+
+- 用户要求：以小字显示自11.19起累计规模及固定4000亿额度，放在当日合计辅助信息区。
+- 修改文件：看板src/broad-etf.mjs、src/styles.css、两项净买入前端测试、DESIGN.md、docs/liquidity-dashboard.md、构建HTML及截图；本日志。
+- 实现：累计信息以14px文字并入合计下方，移除独立标题、分隔线、大数字和占比展示；固定分母及累计计算不变。历史选择与累计截止不一致时补充截止日，缺失及旧数据提示保留。无新增导航。
+- 验证：8项前端测试、构建与Impeccable检测通过；独立Chrome for Testing验证1440/768/390布局、日期联动、键盘及刷新失败保留，桌面及手机截图已复核。
+
+
+## 2026-11-23
+
+### copy / 累计额度文案删去“距离”
+
+- 用户要求：删除累计净流入小字中“距离”二字。
+- 修改文件：看板src/broad-etf.mjs、两项净买入前端测试、DESIGN.md、docs/liquidity-dashboard.md及构建HTML；本日志。
+- 变更：文案改为“（慢牛期生产队还需买入的额度）4000亿”，计算与布局不变；同步现行说明及测试断言，无导航变化。
+
+
+## 2026-11-23
+
+### update / 红利价格图增加周线与月线 RSI(6)
+
+- 修改文件：tools/a-share-market-dashboard/src/dividend-price-rsi.mjs、src/styles.css、tests/dividend-price-rsi.test.mjs、tests/dividend-rsi.test.mjs、README.md、DESIGN.md、构建HTML及index.md、本日志。
+- 新增文件：tools/a-share-market-dashboard/tests/dividend-rsi-overlays.browser.mjs；.impeccable/review/rsi-overlays/桌面与手机检查截图。
+- 来源：用户截图及本地已有前复权行情／RSI计算。
+- 变更：叠加周线棕色实线、月线绿色虚线及0–100右轴，补充实际周期日期和状态读数；沿用完整历史计算和既有缩放，不改变信号规则或QQQ展示。更新一项仍引用旧月线规则的测试断言。
+- 验证：49项相关单元测试通过；构建成功；独立Chrome for Testing验证1440／390宽度、缩放、键盘双序列读数及无横向溢出，按Impeccable原则复核截图。
+
+
+## 2026-11-23
+
+### UI / 红利今日指示日期集中展示
+
+- 操作：将卡片日期统一放至右上角，常显页面与收盘日期，其余时间进入时间明细；移除进度、中央状态、RSI与页尾重复日期，保留数据新鲜度及估算性质。
+- 修改文件：`tools/a-share-market-dashboard/src/dividend-current-summary.mjs`、`tools/a-share-market-dashboard/src/dividend-current-summary.css`、对应单元及浏览器测试、构建HTML、README.md与DESIGN.md。
+- 验证：14项单元测试通过；专用Chrome for Testing验证桌面、768/390/320px布局、自动刷新、记录更新与错误保留；截图已检查。浏览器样本限定到模拟时点之前，避免后续数据混入。Impeccable布局扫描零发现。
+- 说明：仅展示变化，信号计算及更新调度不变；未新增知识页，索引不变。
+
+## 2026-11-23
+
+### UI / 温度计模型卡片精简
+
+- 操作：将“信号计算过程”卡片改名为“温度计模型”；移除截图中的交易信号确认区域，保留温度刻度和模型参数。
+- 修改文件：`tools/a-share-market-dashboard/src/dividend-temperature-view.mjs`、对应单元与浏览器测试、构建HTML、README.md、DESIGN.md。
+- 验证：25项模型单元测试通过，构建完成；计算规则与原始数据未修改，无需更新知识索引。
+
+
+## 2026-11-23
+
+### update / RSI折线独立显示开关
+
+- 修改文件：tools/a-share-market-dashboard/src/dividend-price-rsi.mjs、src/styles.css、tests/dividend-price-rsi.test.mjs、tests/dividend-rsi-overlays.browser.mjs、README.md、DESIGN.md、构建HTML、检查截图，以及index.md、本日志。
+- 来源：用户要求为两条RSI折线增加显示选择按钮。
+- 变更：图例改为独立按钮，默认显示，支持键盘与aria-pressed；隐藏相应折线和序列读数，全关收起右轴；缩放、日期切换及同页重绘保留选择，刷新页面恢复默认。价格、信号标记与顶部指标保持现有行为。
+- 验证：50项相关单元测试、构建通过；独立Chrome for Testing验证桌面／手机独立切换、全关、键盘、缩放保留和无横向溢出。
+
+
+## 2026-11-23
+
+### update / 红利价格卡片说明归位与更新时间
+
+- 修改文件：tools/a-share-market-dashboard/src/dividend-price-rsi.mjs、src/app.mjs、src/styles.css、tests/dividend-rsi.test.mjs、tests/dividend-rsi-overlays.browser.mjs、README.md、DESIGN.md、构建HTML及检查截图；index.md、本日志。
+- 来源：用户截图和界面调整要求；行情既有fetchedAt字段。
+- 变更：截图中的报价状态、前复权口径、候选规则、RSI折线说明移入底部折叠说明；右上角显示实际行情更新时间，缺失或无效时间戳回退至已收盘数据截止日。保留顶部指标各自日期和状态、现有折线开关及信号规则。
+- 验证：51项相关测试、构建通过；独立Chrome for Testing验证1440／390布局、说明默认隐藏与展开、时间可见、折线开关与缩放；Impeccable排版复核通过。
+
+## 2026-11-23
+
+### UI / 仅保留温度计评分与参数
+
+- 操作：移除交易执行规则、当前操作、策略动作和空回测区域；保留评分、权重、温区及参数保存。温区展示使用综合分原始温区；保存/重置兼容保留旧执行配置。
+- 修改文件：`tools/a-share-market-dashboard/src/dividend-temperature-view.mjs`、模型单元及浏览器测试、构建HTML、README.md、DESIGN.md。
+- 验证：25项单测通过；专用Chrome for Testing验证编辑、校验、保存刷新、重置、旧配置保留、存储失败与桌面/手机布局；Impeccable布局扫描零发现。
+- 说明：无新增知识页，不更新索引，不修改其他策略页或交易记录。
+
+## 2026-11-23
+
+### feature / 温度计MA与RSI独立周期
+
+- 操作：移除统一评分级别，MA和RSI各自控制日周月与周期长度；分别聚合收盘序列计算，历史不足独立提示。旧统一单位作为两项初始值，保存与重置支持独立字段，保留旧执行配置。
+- 修改文件：`tools/a-share-market-dashboard/src/dividend-temperature.mjs`、`src/dividend-temperature-view.mjs`、`src/styles.css`、模型/周期单测、浏览器回归、构建HTML、README.md、DESIGN.md（均属该工具目录）。
+- 验证：30项单测通过，包含混合周期数值及相互独立性、单项数据不足、旧版回退；Chrome for Testing验证独立选择、保存刷新、旧设置迁移、重置、320/390px布局。截图与Impeccable布局扫描通过。
+- 说明：不修改行情原始数据、其他策略或知识索引。
+
+
+## 2026-11-23
+
+### maintenance / 红利温度参数保存到项目
+
+- 操作：温度计保存入口改为本地文件持久化；项目实际目录为data，目标文件名为红利温度计参数配置.json。
+- 修改文件：`tools/a-share-market-dashboard/src/dividend-temperature-view.mjs`、`scripts/local_proxy.py`、`tests/dividend-temperature.browser.mjs`（后两项同属看板目录）、看板HTML、README.md与DESIGN.md。
+- 新增文件：看板`scripts/temperature_settings.py`与`tests/test_temperature_settings.py`。
+- 说明：项目配置优先读取，首次保存迁移旧浏览器参数；共用校验、原子替换及版本冲突保护。不用默认值冒充用户已保存的参数，实际项目文件待用户首次点击保存创建。既有浏览器参数保留。
+- 验证：30项Node专项测试、3项Python文件/API测试及隔离Chromium交互测试通过；Impeccable布局检查无发现。更新页面构建并重启原本地服务，确认新接口返回未建配置状态。
+
+
+## 2026-11-23
+
+### cleanup / 看板data目录废弃文件清理
+
+- 操作：按用户要求审查看板data目录985个文件，删除65个已停用缓存、未使用导出与临时文件，共524629字节。
+- 删除范围：`tools/a-share-market-dashboard/data/Wind/`下47个文件、`资金面日报/cache/wind-etf/`下6个文件、根`cache/`下8个旧网格行情缓存、`000922-pe-history.csv`、`000922-pe-percentile.json`、`.DS_Store`、`~$512400-有色.xlsx`；以上均相对于看板data目录。
+- 核验依据：Wind两开关关闭且当前服务未接入Wind缓存；旧网格缓存与PE导出无当前代码/构建/任务引用；候选锁文件无打开句柄。保留当前行情缓存、备份证据、需求清单、持仓配置、手工表格和历史监控报告，不以缺少静态引用直接判定历史材料无用。
+- 恢复位置：`.work/dashboard-data-cleanup-20261123/files/`保存全部删除前副本；同级`manifest.json`逐文件保存路径、原因、字节数和SHA-256。删除前后均校验备份完整性；清理仅移出data，不声称释放备份占用。
+- 验证：清理前后各运行一次看板构建，HTML的SHA-256一致；8项Python测试（Wind停用与温度参数持久化）、19项资金面页面测试全部通过。未修改业务代码或知识库导航，无需更新索引。
+
+
+## 2026-11-23
+
+### UI / 今日指示接入实时温度计
+
+- 修改文件：看板`src/dividend-current-summary.mjs`、`src/dividend-current-summary.css`、`src/dividend-temperature-view.mjs`、`src/app.mjs`、`src/styles.css`、今日指示单元/浏览器测试、构建HTML、README.md与DESIGN.md。
+- 操作：中央主视觉改为与参数页共用的中证红利温度计，项目参数加载、有效编辑与保存即时同步；打开页面、每分钟可见刷新及手动刷新连接日线读取。原ETF加减仓提示降为辅助信息，手动账册保持原逻辑。
+- 口径：当前模型使用最新取得的收盘数据，非逐笔报价；缺失不评分，过期/日期错位/刷新失败标参考，日期保留在右上角。项目参数读取失败或编辑非法时不输出温度分数。
+- 验证：45项模型/周期/今日指示单元测试通过；今日指示与参数页两组隔离Chromium交互测试通过，覆盖配置同步、刷新、保存、失败和320/390/768/1500宽度。桌面及手机截图核验通过，Impeccable布局检查无发现，构建通过。未修改策略计算、调度或知识库页面，无索引增量。
+
+
+## 2026-11-23
+
+### UI / 加减仓提示与策略入口归位
+
+- 修改文件：看板`src/dividend-current-summary.mjs`、`src/dividend-current-summary.css`、`tests/dividend-current-summary.test.mjs`、`tests/dividend-current-summary.browser.mjs`、构建HTML、README.md与DESIGN.md。
+- 操作：中央温度计下方显示两个独立加减仓提示区，分别沿用规则输出状态、份数、触发原因与年度超额提醒，移除合并状态标题；处理按钮移至年度买入进度并恢复“前往策略页处理”名称。规则、账册与日期归属不变。
+- 验证：16项今日指示单元测试通过；隔离Chromium验证规则提示、按钮归属与跳转、320/390/768/1500宽度、配置同步和异常状态通过；桌面/手机截图检查、Impeccable布局检查和构建通过。无知识页新增或导航变化。
+
+
+## 2026-11-23
+
+### fix / 温度计标的修正为515450
+
+- 修改文件：看板`src/dividend-temperature-view.mjs`、`src/dividend-current-summary.mjs`、`src/app.mjs`、今日指示单元/浏览器测试、温度参数浏览器测试、构建HTML、README.md与DESIGN.md。
+- 操作：核对发现此前实际输入为000922，按用户指正改用515450前复权日线和ETF自身现金分红率，国债沿用现有记录；共享页面ETF刷新结果，不额外抓取指数。项目参数原样保留。温度计内部删除重复标的名称，右上角仍显示515450。
+- 校验：拒绝其他代码和非前复权价格输入，ETF分红率缺失不使用000922替代；保持缺失/过期状态提示。
+- 验证：42项模型与今日指示单元测试通过；今日指示与参数页隔离Chromium交互测试通过，覆盖标的名称不重复、参数同步、保存、刷新、失败及窄屏。桌面截图核验、Impeccable布局检查及构建通过。无知识页或索引增量。
+
+
+## 2026-11-23
+
+### fix / 加减仓提示按实际收盘日更新
+
+- 修改文件：看板`src/dividend-current-summary.mjs`、`tests/dividend-current-summary.test.mjs`、`tests/dividend-current-summary.browser.mjs`、构建HTML及README.md。
+- 操作：加减仓提示选择实际保存的收盘日信号，不再以必须追上预期日期或当天是否交易日作为显示门槛；周末、盘中及收盘数据未入库期间沿用最近有效收盘结果。温度参考日期与该收盘日对齐，右上角继续呈现实际日期。保留数据/账册异常与历史不足提示，不改变交易规则、账册或后台调度。
+- 验证：19项单元测试通过，新增盘中、收盘延迟、周末、入库切换、已处理状态与盘中价格排除检查；专用Chromium集成测试通过，模拟收盘后仍显示上一保存日结果，无等待更新提示。构建和差异检查通过，无知识页或索引增量。
+
+
+## 2026-11-23
+
+### UI / 温度指标实际值与评分及首页跳转
+
+- 修改文件：看板`src/dividend-temperature-view.mjs`、`src/dividend-current-summary.mjs`、`src/dividend-current-summary.css`、`src/styles.css`、`src/app.mjs`、温度模型单元测试、今日指示浏览器测试、构建HTML、README.md与DESIGN.md。
+- 操作：模型展示四项指标实际值、评分、权重、加权分及总分，分值复用已有计算结果；收盘价和国债值作为辅助信息。首页温度计改为原生链接，点击/回车展开并定位至模型标题，参数和交易逻辑不变。
+- 验证：45项模型/今日指示单元测试、两组隔离Chromium交互测试通过；核验键盘跳转、展开与焦点、同源计算值、保存刷新和缺失值；桌面/手机截图检查通过，窄屏补充横向滚动提示，Impeccable布局检查与构建通过。无知识页或索引增量。
+
+
+## 2026-11-23
+
+### fix / 股息率评分方向改为越高越热
+
+- 修改文件：看板`src/dividend-temperature.mjs`、`src/dividend-temperature-view.mjs`、`scripts/temperature_settings.py`、模型单元/浏览器测试、配置读写测试、`data/红利温度计参数配置.json`、构建HTML、README.md与DESIGN.md。
+- 操作：股息率评分改为升序，分界严格递增；默认分界4/4.2/4.5/5，其他指标方向不变。V2.1新增方向标记，读取兼容旧递减配置，原数字反转排列，非法混合顺序不修补。
+- 配置迁移：现有r2→r3，股息率分界5.5/4.5/4.2/4改为4/4.2/4.5/5.5，其余参数保留；原文件备份`.work/temperature-yield-direction-20261123/config-r2.json`。
+- 验证：51项Node单元测试、4项Python持久化测试、两组专用Chromium交互测试通过，覆盖升序临界值、权重、参数保存、旧配置迁移与首页同步；构建和Impeccable布局检查通过，重启原本地服务应用新读取逻辑。无知识页或索引增量。
+
+
+## 2026-11-23
+
+### UI / 明确股息率指标来源与口径
+
+- 修改文件：看板`src/dividend-temperature-view.mjs`、构建HTML及README.md。
+- 操作：指标明细与参数表的股息率名称增加515450 ETF标识，并补充近365天已除息每份现金分红合计÷未复权收盘价×100%的计算说明。数据与评分不变；核对依据为`src/dividend-instruments.mjs`和`scripts/dividend_etf_query.py`。
+- 验证：既有温度模型测试、页面构建和修改Markdown表格检查通过。未新增知识页，无索引增量。
+
+
+## 2026-11-23
+
+### fix / 温度计改用中证红利指数股息率
+
+- 修改文件：看板src/dividend-temperature-view.mjs、src/dividend-current-summary.mjs、相关模型/今日指示单元测试、温度计浏览器测试、构建HTML及README.md。
+- 操作：温度计股息率和股债利差改用000922股息率2及其实际日期；价格技术指标保留515450前复权行情，指标名称与口径说明同步修正，已保存参数不变。指数数据缺失不回退为ETF现金分红率。无知识页及索引增量。
+- 验证：46项Node单元测试、专用Chrome for Testing浏览器测试及构建通过；浏览器使用不同的ETF和指数股息率与日期，验证指数读数实际参与计算，保存/重载和窄屏检查通过。
+
+
+## 2026-11-23
+
+### fix / 中证红利股息率改为越低越热
+
+- 修改文件：看板src/dividend-temperature.mjs、src/dividend-temperature-view.mjs、温度模型单元/浏览器测试、配置读写测试、data/红利温度计参数配置.json、构建HTML、README.md与DESIGN.md。
+- 操作：股息率采用递减分界与反向评分，文案同步；读取兼容ascending及无方向旧配置，非法混合分界不修补，已迁移配置重复读取不反转。项目配置r5→r6，分界5.5/4.5/4.2/4，原配置备份于`.work/temperature-yield-descending-20261123/config-r5.json`；验证其他权重、温区、周期和指标完全保留。
+- 验证：51项Node单元测试、4项Python持久化/API测试通过，覆盖端点、迁移、缺失、冲突与原子保存；页面构建通过。未新增知识页，无索引增量。
+
+- 页面复验：独立Chrome for Testing交互测试通过，含参数保存重载、项目配置优先、失败保留及窄屏布局；Markdown表格检查通过。
+
+
+## 2026-11-23
+
+### UI / 行情观察增加较上一交易日RSI变化
+
+- 修改文件：看板src/dividend-price-rsi.mjs、src/dividend-current-summary.mjs、对应单元测试、构建HTML、README.md与DESIGN.md。
+- 操作：周/月RSI按各自周期回放至上一交易日收盘后相减，支持报价/收盘与跨周跨月；缺失相邻交易日不跳过比较，未知日历或历史不足不填零。显示增加/减少/持平，使用点数及两位小数，基准日期集中右上角。未改正式买卖信号，无知识页或索引增量。
+- 验证：63项模型与今日指示单元测试通过，页面构建通过。
+
+- 页面复验：专用Chrome for Testing交互验证通过，桌面1500与手机390截图确认两项变动文本清晰且无溢出；Impeccable布局检查无问题，Markdown表格检查通过。
+
+
+## 2026-11-23
+
+### UI / QQQ指标页新增斐波那契回撤卡片
+
+- 修改文件：看板src/qqq-fibonacci.mjs、src/index.html、src/app.mjs、src/styles.css、相关单元测试、新增qqq-retracement.browser.mjs、构建HTML、README.md、DESIGN.md及index.md。
+- 操作：未收到标的选择回复，按已说明默认采用页面159941人民币行情；近一年低点及后续高点可按日期更改，七档回撤价格及当前相对位置独立展示，保留原美元手填共振计划。复用现有缓存，不新增数据源或网络请求。
+- 验证：5项计算/渲染测试、独立Chrome for Testing日期编辑/重置/桌面与手机溢出测试通过；截图核验后补充手机横向滚动提示，Impeccable布局检查无问题。
+
+
+## 2026-11-23
+
+### update / QQQ斐波那契共振计划图
+
+- 修改文件：tools/a-share-market-dashboard/src/index.html、src/app.mjs、src/styles.css、scripts/build.mjs、a-share-market-dashboard.html、README.md，以及index.md、log.md。
+- 新增文件：tools/a-share-market-dashboard/src/qqq-fibonacci.mjs、tests/qqq-fibonacci.test.mjs。
+- 来源：用户本轮截图及三组斐波那契与指标配对条件。
+- 说明：在QQQ策略页七档网格后增加美元QQQ三档观察计划；手动输入同一上涨波段L/H，绘制比例和计算参考价，浏览器保存。未输入不生成价格；不接实时指标，不设未经确认的金额。与上方159941人民币网格区分。
+- 验证：新增3项测试通过，构建成功；专用Chrome for Testing验证价格联动、刷新保存、非法输入和1440/390视口区域无横向溢出。离线布局验收临时解除启动遮罩，不代表启动数据流程通过。设计检测器未返回问题。整页build.test.mjs为35通过、8失败，涉及既有导航/研报/体积等断言，本次未修改这些断言或声称全量通过。
+- 并行修改说明：运行中同一模块出现另一个人民币回撤表实现，予以保留，未纳入本次三档计划验收。
+
+
+## 2026-11-23
+
+### capture / 每日原文抓取（automation-2-20261123T220839）
+
+- 操作：仅抓取 2026-11-23 三个指定账号，保存原文；不运行预处理、Timeline、Wiki、索引、分析或调度变更。
+- 新增：冰冰小美17篇、买股票的老木匠1篇、牛牛牛233333第三方直播整理1篇；已有0、修订0。老木匠另1条仅视频回放正文不可得，单独记失败，不用简介替代。
+- 修改文件：两路来源根目录的 `_task/task.log`、本日志；原文分别位于 `sources/automations/BBXM每日汇总/2026/11/` 与 `sources/automations/老木匠每日汇总/`。
+- 来源与覆盖：雪球7143769715截至2026-11-23T14:15:01.346Z，B站3546781568731724截至2026-11-23T14:09:21.227Z，22450804截至2026-11-23T14:09:33.304Z；三路均跨过目标日期下界。仅覆盖截至快照可见资料，不含后发、删除或不可见内容。逐账号候选/符合/新增/已有/修订/失败：17/17/17/0/0/0；2/1/1/0/0/1；1/1/1/0/0/0。
+- 完整性：雪球通用正文污染已拦下，通过详情SNOWMAN_STATUS恢复17篇未截断原始HTML；B站正文与详情结构化段落逐字核对（忽略空白及页面排版零宽字符），专栏cv54043554与动态全文一致。独立记录动态/文章时间、ID、链接及实际发布者；标题采用来源发布时间。
+- 去重与保留：读取固定日志并解析8条改名事件；原文ID和正文版本核对，保留全部640份既有原文不变；三账号保存入口均传`--capture-only`，状态在库外临时目录，收尾删除。
+- 后续：仅视频回放BV115ypzTEXC无原作者文字稿，同场第三方整理已保存；如需原作者文字稿等待其发布。失败及恢复证据保留于对应 `_task/failed/automation-2-20261123T220839/`。
+
+
+## 2026-11-24
+
+### UI / 斐波那契自动高点三列表格
+
+- 修改文件：看板src/qqq-fibonacci.mjs、src/styles.css、两项对应测试文件、构建HTML、README.md、DESIGN.md及index.md。
+- 操作：保留回撤比例及对应价格，第三列改为备注；自动选择近一年最高收盘价及其之前最低收盘价，移除手动日期输入，数据缺失不编造波段。原共振计划保留。
+- 验证：6项单元测试、专用Chrome for Testing三列/自动选点/桌面手机无溢出检查、构建通过；手机截图确认备注换行，Impeccable布局检查通过。
+
+
+## 2026-11-24
+
+### UI / 斐波那契上涨趋势列标记
+
+- 修改文件：看板src/qqq-fibonacci.mjs、相关单元及浏览器测试、构建HTML、README.md、DESIGN.md、index.md。
+- 操作：第三列表头改为上涨趋势，核对五档说明与用户提供文本一致，价格计算不变。
+- 验证：相关单元测试、构建及Markdown表格检查。
+
+
+## 2026-11-24
+
+### UI / 新增下跌波段反弹阻力表
+
+- 修改文件：看板src/qqq-fibonacci.mjs、src/styles.css、两项对应测试、构建HTML、README.md、DESIGN.md及index.md。
+- 操作：在上涨表后新增独立下跌表，以近一年高点及后续低点计算反弹价位；100%高点到0%低点降序展示，明确比例与公式，缺少下跌波段不编造阻力。
+- 验证：7项单元测试、专用Chrome for Testing双表/桌面手机无溢出检查、页面构建通过；手机截图及Impeccable布局检查通过。
+
+
+## 2026-11-24
+
+### feature / 斐波那契两表增加QQQ美元价位
+
+- 修改文件：看板src/qqq-fibonacci.mjs、src/styles.css、scripts/yahoo_data.py、scripts/local_proxy.py、相关Node/Python/浏览器测试、data/Yahoo/qqq-daily.json、构建HTML及README.md、DESIGN.md、index.md。
+- 来源检查：Tushare有美股ETF日线接口；当前共享客户端缺少Token，未发出有效账号取数请求，权限未知。改复用已有Yahoo通道，实际取得500条QQQ日线，最新收盘2026-11-23。
+- 操作：独立美元列、波段日期和币种；服务过滤纽约未收盘日，原子保存缓存，失败保留或标缺失。重启本地服务应用固定QQQ接口，实际GET返回updated与500条记录。
+- 验证：8项Node测试、13项Python测试通过，隔离Chrome for Testing验证美元值与四列表头、两张七行表及桌面手机溢出，构建与Impeccable检查通过。
+
+
+## 2026-11-24
+
+### UI / 斐波那契价位增加自高点下跌幅度
+
+- 修改文件：看板src/qqq-fibonacci.mjs、src/styles.css、相关单元/浏览器测试、构建HTML及README.md、DESIGN.md、index.md。
+- 操作：上涨/下跌两表各增加一列，使用各标的自己的波段高点与参考价计算跌幅，区分159941和QQQ；0%与缺失值分别保留，公式说明明确与回撤比例的区别。
+- 验证：9项单元测试、专用Chrome for Testing双表14行跌幅/桌面手机无溢出验证、构建通过，桌面截图及Impeccable检查通过。
+
+
+## 2026-11-24
+
+### UI / 斐波那契价格与跌幅合并
+
+- 修改文件：看板src/qqq-fibonacci.mjs、src/styles.css、相关单元及浏览器测试、构建HTML、README.md、DESIGN.md和index.md。
+- 操作：两表的人民币及美元价格后分别附加相对各自波段高点的跌幅，移除独立跌幅列；最高点显示0.00%，缺失价位显示—，保留计算口径。
+- 验证：9项单元测试、隔离Chrome for Testing双表四列与桌面手机溢出检查、构建通过；桌面截图及Impeccable布局检查通过。
+
+
+## 2026-11-24
+
+### fix / QQQ页面按日读取收盘数据
+
+- 修改文件：tools/a-share-market-dashboard/src/app.mjs、src/qqq-fibonacci.mjs、tests/qqq-fibonacci.test.mjs、构建HTML和README.md。
+- 操作：移除QQQ页面分钟轮询；159941和QQQ各按北京时间自然日缓存一次检查结果，跨页面重开复用，同日失败不循环重试；保留已收盘日线筛选与原价格计算，不改后台调度。
+- 验证：13项Node测试通过（含并发去重、跨日、页面重开、失败和不可用存储）；13项Yahoo测试通过（含纽约收盘过滤）；隔离Chrome for Testing双表与桌面手机布局验证、构建通过。Python测试首次从仓库根目录启动因导入路径失败，切换至看板目录重跑通过。
+
+
+## 2026-11-24
+
+### UI / 斐波那契回撤备注补充组合条件
+
+- 修改文件：tools/a-share-market-dashboard/src/qqq-fibonacci.mjs、tests/qqq-fibonacci.test.mjs、构建HTML。
+- 操作：按用户提供规则，在上涨回撤表的38.2%、61.8%、78.6%备注中分别补充MACD金叉、MA200均线和RSI超卖条件；保留原有回撤说明，以条件式表达观察含义，不新增自动触发判定。
+- 验证：14项单元测试、构建、隔离Chrome for Testing桌面及手机表格溢出检查通过；截图确认组合条件在对应行完整换行显示。
+
+
+## 2026-11-24
+
+### UI / 缩窄斐波那契两表比例列
+
+- 修改文件：tools/a-share-market-dashboard/src/styles.css、构建HTML。
+- 操作：上涨回撤表和下跌反弹表第一列按内容收紧，保留比例及端点说明完整不换行，释放其余列空间。
+- 验证：构建与隔离Chrome for Testing桌面/手机溢出检查通过，截图确认比例文字完整。
+
+
+## 2026-11-24
+
+### capture / 仅抓取
+
+- 执行：`automation-2-20261124-daily`；上海时间 2026-11-24T22:12:14.326024+08:00。仅指定雪球账号与两个B站账号，项目专用Chrome for Testing CDP；未改调度。
+- 冰冰小美7143769715：候选／符合／新增／已有／修订／失败=17／17／17／0／0／0，列表覆盖至22:04:36，40条精确时间记录跨过当日下界（历史置顶单独排除）。
+- 买股票的老木匠3546781568731724：3／3／3／0／0／0，覆盖至22:07:34；牛牛牛233333（22450804）：0／0／0／0／0／0，覆盖至22:07:39；各12条精确时间跨过当日下界。两账号分别记录，共用老木匠固定日志。
+- 新增17条雪球原文位于 `sources/automations/BBXM每日汇总/2026/11/`；3条B站动态原文直接位于 `sources/automations/老木匠每日汇总/`，包括预约动态原有文字；无链接文章。文件标题及文件名前缀均采用详情可核验发布时间，原标题另存，正文版本SHA256去重。
+- 雪球通用提取混入导航与非作者评论，拒绝发布；经降频详情页SNOWMAN_STATUS完整HTML恢复17条，账号／ID／精确发布时间／truncated=false核验通过。最小恢复证据位于 `sources/automations/BBXM每日汇总/_task/failed/automation-2-20261124-daily/recovery.json`。无当前失败或人工跟进项。
+- 修改：两路 `_task/task.log` 持续追加、项目 `log.md`；新增上述20条原文。3个保存入口均带 `--capture-only`，状态仅在库外临时暂存。未生成汇总、分析、Timeline、Wiki页面、HTML或Excel，未改索引及技能；659个既有原文哈希不变。
+- 覆盖仅限上述时点可见当日内容，不涵盖之后发布、删除或不可见内容；未补抓历史缺口。Markdown表格、UTF-8、标题与正文哈希、逐账号唯一开始／结束日志核验通过后清理临时状态。
+
+
+## 2026-11-25
+
+### update / 看板斐波那契指数替换
+
+- 用户要求：将截图回撤表中的QQQ换为纳斯达克100指数。
+- 修改文件：`tools/a-share-market-dashboard/src/qqq-fibonacci.mjs`、`src/app.mjs`、`tests/qqq-fibonacci.test.mjs`、`tests/qqq-retracement.browser.mjs`（后三项同属看板目录），以及看板README、DESIGN、生成HTML、根index.md与log.md。
+- 两表复用现有NDX已收盘日线，以点为单位独立计算；移除该模块QQQ历史请求，保留失败时的已有指数读数。未新增数据服务。
+- 验证：15项相关单测通过；构建通过；独立Chrome for Testing完成1200px/390px两表、列头、点位及页面溢出检查；Impeccable检测无发现。截图更新于看板`.impeccable/review/qqq-retracement/`。
+
+
+## 2026-11-25
+
+### update / 每日抓取区分长短文
+
+- 修改文件：`.agents/automations/bbxm_daliy_brief.md`、`log.md`；同步更新现有调度 `automation-2` 的提示词，运行时间仍为每天北京时间22:00。
+- 用户要求：少于200字判为短文，按日期合并为summary文件。完整正文去空白计字符，1–199字收入各来源的 `YYYY-MM-DD_summary.md`，200字及以上逐篇保存；合集逐条保留原文、来源、时间和版本哈希。
+- 明确补抓去重、修订追加、缺少可靠日期的独立保存及逐账号计数规则；允许原文合集，继续禁止分析型汇总。历史原文不迁移，本轮不执行抓取；无正式知识页变化，索引无需更新。
+- 验证：已回读调度确认新阈值及原22:00时间；任务文件与本日志执行Markdown表格及UTF-8检查。
+
+
+## 2026-11-25
+
+### update / 短文合集阅读版式
+
+- 修改文件：`.agents/automations/bbxm_daliy_brief.md`、`log.md`；同步现有 `automation-2` 提示词；库外测试目录的生成脚本、两份合集及测试报告重新生成。
+- 根据用户要求，仅显示时间、标题和不重复的正文；日期仅显示一次，来源字段、ID、字数、哈希等移入安全编码的HTML注释。无独立标题时原文首句作为标题，不重复显示；原始正文及来源元数据完整保留。
+- 验证：昨日20条分类仍为14短文、6长文；合集隐藏原文逐条哈希一致，20份历史文件未改动，同批重跑无重复。修改Markdown执行表格检查。无正式知识页新增，索引不变。
+
+
+## 2026-11-25
+
+### repair / 每日跟踪HTML标签显示
+
+- 原因：新归档雪球正文含HTML片段，阅读器仅处理Markdown，摘要未经HTML清理。
+- 修改：看板`src/featured-reader.mjs`、`scripts/build.mjs`、`tests/reader-text.test.mjs`；新增`tests/reader-html.browser.mjs`；重建看板HTML并更新README、DESIGN、根index.md和log.md。
+- 最小修复：共享来源文本转换函数，正文保留换行、HTTP(S)链接和表情alt/title；摘要只保留可读文字。保留代码字面显示，来源HTML不直接插入DOM。未修改sources原文。
+- 验证：5项阅读器单测、构建、截图中两篇真实帖子的专项浏览器回归通过（桌面1440px/手机390px）。完整旧阅读器回归在“老木匠首篇长文应有超过10章节”断言失败，未修改该资料依赖断言；本次专项回归独立通过。Impeccable的broken-image提示命中解析img标签的正则，并非实际图片元素，人工复核为误报。表格与UTF-8检查通过。
+
+
+## 2026-11-25
+
+### organize / 11月已抓取短文按日合并
+
+- 用户授权：将11月份已抓取帖子按已确认的时间、标题及不重复正文版式批量整理。
+- 新增文件：`sources/automations/BBXM每日汇总/2026/11/`内12份`YYYY-MM-DD_summary.md`（11-06、09、10、11、16、17、18、19、20、21、23、24），以及`sources/automations/老木匠每日汇总/2026-11-24_summary.md`。
+- 统计：冰冰小美160条中115条短文入合集、44篇长文保留、1条纯图片帖保留；老木匠11条抓取资料中1条短文入合集、10篇长文保留；另核对2份手工导入直播稿，保持原样。
+- 修改文件：两路固定`_task/task.log`追加`short_summary_materialized`，逐条保存原路径、版本和合集条目标识；本日志追加记录。原始逐帖文件全部保留，合集为阅读副本，不计新增抓取。
+- 完整性：116条短文隐藏原始正文及来源信息；兼容历史哈希口径并核对可见文字，173份既有文件哈希不变。
+- 验证：再次执行新增0份合集且无重复日志条目；13份合集和本日志执行Markdown表格、UTF-8检查。未联网抓取，未修改调度、技能或正式Wiki；没有正式知识页新增，索引不变。
+
+
+## 2026-11-25
+
+### update / 每日跟踪月份日历
+
+- 用户要求：热点区改为月份日历，点击月份展示整月文章。
+- 修改看板 scripts/build.mjs、src/app.mjs、src/styles.css、tests/build.test.mjs、tests/featured-reader.browser.mjs；新增 src/featured-months.mjs、tests/featured-months.test.mjs、tests/featured-months.browser.mjs；同步生成HTML、README、DESIGN、根index.md及log.md。
+- 取消两作者最近10个日期截断；增加年份与12个月选择、归档篇数、分类联动、空状态和作者独立选择。冰冰小美55个归档日期全部载入。无原文修改或新增网络请求。
+- 手机列表高度调整为75dvh，让日历下方仍可看到文章。截图位于看板 .impeccable/review/featured-months/。
+- 验证：10项月份、正文及来源读取单测通过；月份专项和完整阅读器浏览器回归通过；桌面1440px与手机390px截图检查通过；Impeccable检测无发现。
+- 完整历史使离线HTML约6.3MB，体积测试上限由2MB调整为8MB，保留体积约束。单文档、脚本解析、离线产物检查通过。Markdown表格和UTF-8检查通过。
+
+
+## 2026-11-25
+
+### repair / 每日跟踪历史年份缺失
+
+- 原因：年份控件来自实际载入日期，但BBXM扫描器仅识别近期抓取命名，漏掉旧序号＋日期及日期＋标题文件，导致只显示2026年。
+- 修改：看板 scripts/bbxm-digest-files.mjs、scripts/build.mjs、tests/bbxm-digest-files.test.mjs、tests/featured-months.browser.mjs、生成HTML、README、根index.md及log.md。
+- 兼容历史文件名与发布时间／发布日期，排除下划线任务目录和解读文件；历史时间缺失时显示“时间未注明”。原始资料未改写。
+- 扫描结果：2024年65篇、2025年10篇、2026年441篇，共104个日期。老木匠实际归档仍仅2026年。
+- 验证：4项扫描与月份单测通过，构建通过；跨年／月份浏览器回归及单文档、离线构建检查通过；Markdown表格与UTF-8检查通过。
+
+- 跨年回归另发现年份箭头被祖先面板的月份状态属性误匹配；同步修改看板 src/featured-months.mjs，将点击匹配限定为月份按钮，修复上一年／下一年操作。
+
+
+
+## 2026-11-25
+
+### migrate / 通过 Obsidian CLI 归档冰冰小美文章
+
+- 用户授权将 sources/articles 中冰冰小美文章移至 BBXM每日汇总，要求使用 Obsidian 并自动更新链接。已启用CLI，明确指定 vault=wiki，运行时及持久配置均确认 alwaysUpdateLinks=true。使用应用内置 obsidian-cli，不依赖PATH注册。
+- 共移动234篇：2022年3篇、2023年51篇、2024年27篇、2025年71篇、2026年78篇，按年/月归档；4篇发布时间待核实的原文移至“日期待核实”。未收到日期处理补充选择，按已说明的默认方案暂存。
+- 保留原文件名；11篇组帖子文件补日期前缀。日期冲突优先采用来源内发布时间。其他作者文章、3份抓取记录、1份组帖摘要不移动；不覆盖同名文件。
+- 所有原文均调用 Obsidian CLI move，逐篇前后哈希一致。整体233篇内容完全不变，1篇只有备注中的来源链接由Obsidian自动更新。现有一篇乱码原文原样保留，未额外修复。
+- Obsidian自动更新引用，追踪526份引用文件、1663组来源目标关系，最终无缺失。1份旧归档时间线出现自动替换格式异常及6个属性链接遗漏：确认Git版本哈希等于迁移前基线后，通过Obsidian CLI修复该页，保留原文仅替换链接。自动重写frontmatter的格式变化保留；可与基线Git版本核对的页面，正文除链接外无差异。
+- 迁移映射、哈希、CLI回执、检查结果保存于 [[sources/automations/BBXM每日汇总/_task/migrations/2026-11-25-articles-obsidian-move.json|迁移审计清单]]。新增此审计JSON；更新根index.md与log.md。535份Markdown被链接更新或同期变更检测捕获，清单逐项记录，不覆盖迁移前既有修改。
+- 验证：全部目标存在且旧路径消失；无已移动旧路径的未解析链接；移动及关联修改Markdown表格检查通过。
+
+
+## 2026-11-25
+
+### update / 移除文章日历下方小字
+
+- 用户指定移除月份选择说明、当前显示篇数及来源目录三行文字。修改看板 src/featured-months.mjs、src/app.mjs、scripts/build.mjs 和对应构建断言；重新生成HTML，同步README、DESIGN与根索引。月份按钮篇数和筛选逻辑保留。
+- 验证：现有月份单测、构建通过，生成HTML确认三种文字节点均不再输出，Impeccable检测无发现；Markdown表格检查通过。
+
+
+## 2026-11-25
+
+### update / 每日跟踪顶部日历与全宽列表
+
+- 修改看板 src/index.html、src/app.mjs、src/styles.css、src/featured-reader.mjs；日历移动至页头右侧，与作者状态同步，列表恢复全宽时间轴并随页面滚动。点击文章进入阅读与金句工作区，返回恢复滚动和键盘焦点。
+- 更新 tests/featured-months.browser.mjs、tests/featured-reader.browser.mjs，README.md、DESIGN.md及根index.md；重新生成a-share-market-dashboard.html。
+- 验证：构建、月份单测、263个归档日期的月份/年份/分类/作者筛选及原文与金句浏览器回归通过；1440px与390px布局无横向溢出，Impeccable布局检测无发现。未改动原始资料。
+
+
+## 2026-11-25
+
+### update / 全局UI动效规则与状态审查
+
+- 根AGENTS.md新增UI动效规则，按出现/消失/移动/尺寸/内容/图标/数值/操作/加载/成功/错误审查，约束统一语言、可打断、直接操纵、减少动态效果和实测证据。
+- 看板新增src/motion.mjs；修改src/styles.css、src/index.html、src/app.mjs、src/featured-reader.mjs、src/startup-checks.mjs、scripts/build.mjs并重新生成HTML。统一短时长与曲线，移除装饰性启动发光和悬停抬升，接入弹层进退、内容反馈与落位，关闭时inert，保留焦点。筛选缓存索引、仅写变化属性、延后不可见原文解析。
+- 新增tests/motion.browser.mjs和docs/ui-motion-audit.md，更新启动动效断言、README、DESIGN与根索引。详细结果和设备限制见 [[tools/a-share-market-dashboard/docs/ui-motion-audit|状态审查记录]]；不修改原始资料。
+- 构建、16项相关单测、动效/启动/阅读/月份/8图表浏览器回归通过。全量套件561通过、15项失败，涉及历史数据fixture、旧业务预期及8MB体积阈值，未以本轮动效任务扩大修改。
+- 767卡片16次切月，最终桌面正常动效P95约16.9ms；390px且4倍CPU降速P95约33.1ms，两者无超过50ms长任务；不宣称代表真实手机或所有设备满帧。记录减少动态效果对照、长任务、布局偏移与脚本/布局耗时。
+
+
+## 2026-11-25
+
+### update / 软银集团与甲骨文CDS接入
+
+- 新增看板scripts/company_cds.py；修改scripts/liquidity_data.py、scripts/liquidity_signals.py、requirements.txt；JSCC官方PDF直接解析软银集团5年附近合约利差和源报日变动。用户明确选择甲骨文采用公开成交利差，接入All of These Words整理的DTCC SEC公开记录，仅取明确报告利差及成交笔数，排除模型估算，按来源修订替换历史。
+- 修改src/liquidity-dashboard.mjs、src/styles.css并重新生成a-share-market-dashboard.html；两项显示各自日期、bp变化与来源状态，软银标日终，甲骨文标成交且注明非日终报价。新增观察项不参与评分；失败保留旧日期与旧值、撤下当前方向。
+- 新增tests/test_company_cds.py、tests/company-cds.browser.mjs，补充tests/liquidity-dashboard.test.mjs；更新README.md、DESIGN.md、docs/liquidity-dashboard.md与根index.md。缓存写入既有资金面缓存目录cds_SOFTBANK.json和cds_ORACLE.json；安装PDF解析依赖到vendor/python。未修改自动化调度。
+- Tushare共享客户端与官方接口目录未发现符合口径的单公司CDS接口，未将其判为账号权限拒绝。Wind继续停用；ICE/LCH合约价格未冒充利差；Investing.com本机403未作自动源。甲骨文为第三方整理成交，不声称直连DTCC或实时经销商报价。
+- 实测本地API：软银2026-11-24为474.99bp、源报日变动+2.95bp；甲骨文同日365bp、3笔明确利差成交，较前次317bp增加48bp，共98个有效观测。重启现有本地服务，禁用自动打开浏览器，保留原双端口服务方式。
+- 验证：37项Python测试、20项前端测试及构建通过；独立Chrome for Testing完成1440/390px布局、键盘指标选择、历史展开与失败刷新检查，无横向溢出或脚本错误。Impeccable全CSS扫描存在既有设计提示，本次沿用现有辅助文字样式，人工检查新增两行通过；不宣称全站检测零问题。5份修改Markdown的表格检查通过。
+
+
+## 2026-11-25
+
+### update / 冰冰小美与老木匠共用文章日历
+
+- 按用户要求，将两位作者独立的日历与月份状态改为页头单一日历。修改看板src/index.html、src/featured-months.mjs、src/app.mjs、scripts/build.mjs并重新构建HTML。
+- 年份为两位作者归档并集，月份篇数为原文合计；选择月份同步更新两份列表，切换作者不重置月份，无文章保留所选月并显示空状态。
+- 更新月份单测与浏览器用例及动效测试日历选择器，同步README、DESIGN与根索引；验证两位作者联动、合计篇数、跨年与单作者空月。原始归档未修改。
+
+
+## 2026-11-25
+
+### cleanup / 移除短文合集元数据注释
+
+- 按用户要求，删除12份冰冰小美短文合集和1份老木匠短文合集中的116段capture-metadata注释。每段完整元数据及原始正文先持久化到各作者现有_task/task.log，以short_summary_metadata事件保存；记录条目标识、合集路径、标题、显示正文哈希及完整capture_metadata对象。
+- 锁内核验元数据写入后原子替换合集；逐份验证修改结果严格等于原文仅删除目标注释，非注释正文、标题及图片链接均未变。两份固定日志另记summary_comments_removed事件及前后哈希。未修改单篇原帖，未新建状态文件。
+- 更新 [[.agents/automations/bbxm_daliy_brief|每日抓取任务规则]]，并通过Codex自动化工具同步automation-2提示词；保留任务名称、运行时间、启用状态、项目、模型与推理档位。今后不再在合集写入元数据注释，重跑通过日志与实际条目联合核对，兼容旧注释读取。
+- 修改文件：13份sources/automations下的summary.md、两份_task/task.log、本地任务规则、index.md、log.md及对应自动化提示词。元数据115＋1条完整保存，Markdown表格检查通过。
+
+
+## 2026-11-25
+
+### update / 每日跟踪更新方式备注
+
+- 根据用户批注，在分类栏下新增12px灰色备注：“新增文章需重新构建页面后显示，仅刷新浏览器不会更新文章列表。”
+- 修改看板src/index.html、src/styles.css，更新README、DESIGN及根索引/日志并重新生成HTML；核对备注唯一且准确输出，Markdown表格检查通过。
+
+
+## 2026-11-25
+
+### repair / 面板重复启动端口冲突
+
+- 确认49888与49889被同一已有面板进程占用；启动器此前重复绑定时报Address already in use。
+- 修改 [[tools/a-share-market-dashboard/scripts/local_proxy.py|本地服务]]：绑定失败后校验两个端口的服务身份与页面路径；兼容旧版health接口，通过逐字节比对本地HTML识别旧服务。确认属于本项目时复用并打开最新构建页面，不终止已有进程；其他程序或不完整服务仍明确报错。
+- 修改测试test_browser_launch.py、test_local_proxy.py；同步 [[tools/a-share-market-dashboard/README|启动说明]] 与 [[index|根索引]]。复用不重载后端代码或环境变量，原服务须继续运行。
+- 验证：15项浏览器启动及服务识别测试通过；当前实际运行的两个端口校验成功，重复启动路径退出码为0（浏览器打开动作模拟，未额外弹窗）。
+
+
+## 2026-11-25
+
+### repair / 每日跟踪遗漏summary文档
+
+- 原因：构建只在summary包含“总观点／解析今天文章的观点”时显示汇总卡片，新版短文原文合集被过滤。
+- 修改tools/a-share-market-dashboard/scripts/build.mjs：非空summary按真实标题和文件名显示，嵌入全文并复用原文阅读器；保留旧版章节预览和只有汇总的日期，日期行区分单篇与汇总数量。原始资料未改动。
+- 新增tests/featured-summary.browser.mjs，重新生成a-share-market-dashboard.html；更新README.md、DESIGN.md、index.md及本日志。
+- 验证：语法与构建通过；5项归档／月份单测通过。独立Chrome for Testing核对43份summary全文及单篇数量，包含5个仅有汇总的日期；1440px／390px下阅读、返回、Obsidian链接目标与无横向溢出通过，无页面脚本错误。浏览器已关闭。
+
+
+## 2026-11-25
+
+### repair / 日历篇数跟随人物切换
+
+- 原因：共享日历使用两位作者的合计篇数，切换人物仅切换列表，没有刷新日历数量。
+- 修改看板src/featured-months.mjs，按作者预计算月份数量；src/app.mjs在鼠标或键盘切换人物后刷新日历。年份范围仍为双方归档并集，所选年份和月份保持，无资料显示暂无；每份summary仍按1份归档文档计数。
+- 更新tests/featured-months.test.mjs及tests/featured-months.browser.mjs，修正浏览器测试读取中文路径时的URL解码；同步README.md、DESIGN.md、index.md并重建HTML。
+- 验证：2项月份单测、JavaScript语法及构建通过；独立Chrome for Testing验证263个归档日期、逐月作者计数、来回切换、键盘切换、空月、月份保留及1440px/390px无横向溢出，无页面脚本错误；浏览器已关闭。
+
+
+## 2026-11-25
+
+### update / 采集过滤平台模板动态
+
+- 修改采集技能SKILL.md、EXTEND.md和技能log.md，以及 [[.agents/automations/bbxm_daliy_brief|每日采集规则]]、index.md与本日志。保存前过滤纯平台模板提示，单独记录过滤数及来源和版本依据，保留作者直播说明、观点和有效文章；既有归档不变。
+- 通过Codex自动化工具更新automation-2提示词并读取持久化配置核验，保持每天22:00、ACTIVE状态、模型、推理档位及项目配置。
+- 技能文档13项测试、规则一致性与UTF-8验证通过；未联网抓取或修改历史帖子。
+
+
+## 2026-11-25T22:12:45.244411+08:00 - capture / automation-2-20261125-daily
+
+- Target: Asia/Shanghai2026-11-25; only Xueqiu7143769715 and Bilibili3546781568731724/22450804. Dedicated Chrome for Testing CDP9333; all three content_task.py entries used --capture-only with staging outside sources. No schedule changes.
+- Counts candidate/matched/new/existing/revised/failed/template-filtered: BBXM16/16/16/0/0/0/0; Laomujiang3546781568731724=1/1/1/0/0/0/0; transcription publisher22450804=2/1/1/0/0/1/0.
+- BBXM7long files plus9short entries in [[sources/automations/BBXM每日汇总/2026/11/2026-11-25_summary|2026-11-25 short originals]]. Bilibili2long files directly under its source root, no short collection. 18content records in10Markdown files. All publication prefixes, original titles, actual publishers and version hashes retained.
+- Coverage cutoffs Shanghai22:06:40/22:06:02/22:06:08 respectively;40/12/12 precise list records crossed lower date boundary; historical pinned post excluded. Current visible snapshots only; later/deleted/invisible records outside coverage. No historical backfill.
+- Article cv54073762 original publish09:49:55 verified independently against x/article/view.publish_time and opus.pub_info.pub_time; dynamic1274458041044959250 publication and article edit time recorded separately. DOM full bodies match structured paragraphs. Actual publisher22450804, third-party transcript, not original-author publication.
+- Video dynamic1274469263818620930/BV1ZnyzzTE8h lacks independent written body; recorded failed body availability, no description substituted. Related third-party transcript saved independently. Manual follow-up only if a separate video transcript is wanted. Evidence: sources/automations/老木匠每日汇总/_task/failed/automation-2-20261125-daily/22450804-video-only.json.
+- Generic Xueqiu extraction included navigation/comments; all discarded,16full SNOWMAN_STATUS HTML bodies recovered and verified. Recovery paced4-8seconds with30-60second cooldown after10details. Minimal recovery evidence: sources/automations/BBXM每日汇总/_task/failed/automation-2-20261125-daily/recovered-extraction.json. No unresolved access failure.
+- Both fixed task logs appended; short original HTML/metadata fsynced before atomic collection publication, each display body hash checked, no metadata comments.927prior originals unchanged;18post_saved records and9short entries verified, UTF-8 and unique run start/end per account passed. No analysis, Wiki, Timeline, index, Excel, dashboard, skill or scheduling changes.
+- Final Markdown table validation covers all10newMarkdown files and root log/memory; temporary state removed after verification.
+
+
+## 2026-11-26
+
+### automation / 每日原文抓取改为早晨补齐前日
+
+- 执行时间：2026-11-26T09:52:16.740567+08:00。按用户要求，通过 automation_update 更新既有 automation-2：每日北京时间06:00运行，目标日期为运行日期的前一自然日00:00:00（含）至次日00:00:00（不含）。
+- 修改文件：`.agents/automations/bbxm_daliy_brief.md`；同步实际调度提示词与运行时间。目标年月使用前一日，跨月跨年正确归档；分页／滚动至日期下界，历史置顶不提前停止，不以固定页数或帖子数代替全天覆盖。
+- 保留三个来源账号、仅抓取、长短文规则、去重、模型、推理级别、项目和ACTIVE状态；未新增调度，未执行本轮业务抓取，未修改技能或索引。
+- 验证：实际持久化配置与新提示词、06:00调度一致，其余字段保持原值；普通日期、跨月、跨年日期推导检查通过；Markdown表格及UTF-8检查随收尾执行。
+
+
+## 2026-11-26
+
+### audit / 指定账号原文遗漏检查与补抓
+
+- 执行时间：2026-11-26T10:11:56.258411+08:00；执行标识：automation-2-audit-20261126。使用项目内抓取技能与独立Chrome for Testing CDP9333，只核对原有三个账号，范围2026-11-01至本轮快照。
+- 按当前可见帖子与实际原文、固定日志及合集条目联合核对，不以文件改名、重复文章动态入口计作新增；两个平台均已翻页／滚动越过11月1日下界。
+- 账号7143769715：候选191，已有174，新增17，修订0，正文不可得／失败0，平台模板过滤0，新增长文4、短文13。
+- 账号3546781568731724：候选42，已有7，新增28，修订0，正文不可得／失败5，平台模板过滤2，新增长文26、短文2。
+- 账号22450804：候选12，已有7，新增4，修订0，正文不可得／失败1，平台模板过滤0，新增长文3、短文1。
+- 新增日期分布：{"2026-11-02": 1, "2026-11-04": 1, "2026-11-05": 10, "2026-11-06": 1, "2026-11-07": 1, "2026-11-08": 1, "2026-11-09": 1, "2026-11-10": 2, "2026-11-11": 1, "2026-11-12": 1, "2026-11-13": 8, "2026-11-15": 1, "2026-11-16": 3, "2026-11-17": 3, "2026-11-18": 3, "2026-11-19": 2, "2026-11-20": 1, "2026-11-21": 2, "2026-11-23": 1, "2026-11-25": 3, "2026-11-26": 2}。
+- 合计49条，长文33、短文16；今日新发布内容与历史漏帖分开按各自发布日期归档。长文逐篇，短文安全追加原日期合集，完整原始HTML与元数据写固定日志，先核验元数据再发布，无元数据注释。
+- 历史缺口包括雪球11月5日和13日各6条、11月23日晚间1条、11月25日23点后3条；B站旧标题限制下的文字正文按现行规则补抓。仅视频无文字稿不保存简介；纯平台预约模板不计为原文遗漏，均逐条记固定日志。
+- B站实际发布者和第三方性质保留，文章自身发布时间由文章API取得，动态与文章时间分开，原标题中的直播日期另记元数据。所有保存入口使用--capture-only，临时状态仅在来源目录外；没有生成分析、Timeline、Wiki或修改索引、技能、调度。
+- 原文目录：`sources/automations/BBXM每日汇总/2026/11/`、`sources/automations/老木匠每日汇总/`。固定日志仍为两路根目录`_task/task.log`；正文不可得和恢复证据在各自`_task/failed/automation-2-audit-20261126/`。
+- 验证：937份既有原文除合集按原文前缀安全追加外保持原哈希；全部新增长文哈希、短文原始与显示哈希、唯一运行开始／结束事件通过。UTF-8与Markdown表格检查随收尾执行。
+- 覆盖边界：仅当前可见发布记录，已删除、不可见／权限受限历史帖子无法保证检出；11月1日以前未开展本轮全量核对，未核验所有已保存帖的历史修订版本。
+- 账号7143769715覆盖截至：2026-11-26T02:06:55.870Z。
+- 账号3546781568731724覆盖截至：2026-11-26T02:02:39.084Z。
+- 账号22450804覆盖截至：2026-11-26T02:02:46.172Z。
+
+
+## 2026-11-26
+
+### update / 每日跟踪改为读取本地文章接口
+
+- 用户要求进入每日跟踪或点击刷新即可同步新归档，并保持现有样式。抽出scripts/featured-digest.mjs共用原有扫描和HTML模板，新增scripts/read-featured-posts.mjs及本地只读GET /api/featured-posts；每次扫描固定两位作者归档，不执行构建、不访问社交网站、不接收自定义路径、不修改原始资料。
+- 修改scripts/build.mjs、scripts/local_proxy.py、src/app.mjs、src/index.html、src/featured-reader.mjs、src/featured-months.mjs，新增src/featured-sync.mjs并重新生成a-share-market-dashboard.html。保留离线内嵌快照；进入页面和刷新文章时读接口，失败保留当前列表。复用原列表标记和CSS，原更新备注改为状态，在分类行追加同样式刷新按钮；src/styles.css与本次修改前逐字节一致。
+- 列表更新保留作者、月份、分类、日期展开状态和已有文章选择；阅读与金句区域不重新挂载，未修订正文保持DOM与滚动位置。修订内容刷新正文；新增条目的阅读与原有删除入口通过事件委托继续工作，删除范围限制不变。两位作者全部验证成功才应用结果，重复点击合并在途请求，版本未变不重绘。
+- 新增tests/featured-sync.test.mjs、tests/test_featured_posts.py、tests/featured-sync.browser.mjs；更新tests/build.test.mjs的每日跟踪断言以匹配共享模板与现有阅读入口，调整tests/featured-reader.browser.mjs先展开目标归档日期、tests/featured-summary.browser.mjs等待可见状态，避免新归档数量与折叠动画导致旧测试误判。更新README.md、DESIGN.md、根index.md与log.md。
+- 验证：8项归档／月份／同步单测、3项真实HTTP接口测试、1项每日跟踪构建回归通过；构建成功。4组独立Chrome for Testing浏览器验证通过：动态新增、进入／手动刷新、两位作者、筛选保留、阅读DOM／金句／焦点、短文合集、新条目操作、失败重试与1440/390px无溢出；真实归档267个日期、46份汇总全文核对通过。临时测试在不重建、不重启测试服务条件下新增和删除测试文章，核对HTML哈希不变；未在真实归档放测试文章。Impeccable报告9项既有标记／设计提示，新增同步功能无CSS变更，人工布局检查通过。
+- 广泛构建回归曾检出9项失败，修正本次搬移导致的每日跟踪测试及其旧断言后，专项通过；其余8项涉及旧研报路径／内容fixture、总览卡片数量、产业／主题导航预期、行情排序旧实现断言及8MB体积阈值，不在本次范围内，未宣称全量测试通过。
+- 本地服务已重启加载接口，禁用自动打开日常浏览器。实际API读取冰冰小美793份、老木匠113份可阅读归档文档；数量按文档而非短文条目。未修改每日抓取或自动化调度。
 
 ## 2026-11-26
 
@@ -3417,8 +4210,974 @@
 
 ## 2026-11-26
 
+### 修复每日跟踪短文合集显示
+
+- 对照冰冰小美 11 月 25 日归档和抓取日志，10 条短文均有记录。旧预览截取前 118 字，清理 Markdown 时丢失减号。
+- 更新看板生成器、阅读器、样式、同步与浏览器测试、离线 HTML 及索引说明。合集卡按时间显示完整段落，配图提供原图链接。
+- 验证 46 份汇总的内嵌原文与归档一致，1440 和 390 像素视口的合集阅读检查通过。看板全套测试通过 565 项，14 项失败，涉及其他面板、数据及构建断言。
+
+## 2026-11-26
+
 ### 每日跟踪金句 SQLite 存储
 
 - 新增看板 scripts/reader_quotes.py、src/reader-quote-store.mjs、tests/test_reader_quotes.py。更新 scripts/local_proxy.py、src/featured-reader.mjs、scripts/build.mjs、tests/featured-sync.browser.mjs、README.md、DESIGN.md、生成的看板 HTML 及根索引。
 - 文章按作者与归档键唯一，金句通过外键关联文章。在线旧浏览器数据在打开对应作者文章时事务导入，保留原记录，旧 UUID 登记避免重复导入已移除的金句。直接打开 HTML 继续支持离线摘录与导出。
 - 四项数据库测试、在线和离线阅读器回归通过。核对并发写入、导入回滚、重复迁移、删除隔离、第二个浏览器上下文读取与 Markdown 导出。正式服务已重启并通过只读验证。通用代理回归 62 项中 61 项通过，旧白名单测试所需的东材科技 2026-08-06 监控文件缺失，返回 404。
+
+## 2026-11-26
+
+### 每日跟踪金句界面
+
+- 在页头增加按作者浏览、搜索和展开摘录的入口；更新文章金句侧栏的选区预览、时间和操作布局。在线读取本机数据库，离线读取当前浏览器数据。
+- 修改看板 src/index.html、src/app.mjs、src/featured-reader.mjs、src/reader-quote-store.mjs、src/styles.css、scripts/local_proxy.py、tests/featured-reader.browser.mjs、tests/featured-sync.browser.mjs、README.md、DESIGN.md、构建 HTML 和根索引。
+- 验证覆盖 1440px 和 390px 模拟视口、作者和文章切换、选区、导出、搜索、空态及原筛选恢复。正式服务的作者合集接口已经过只读验证。
+
+## 2026-11-26
+
+### 微信公众号原文归档
+
+- 将花甲老头雪球 2026-11-23 的《掌控人生！生活是一场开卷考试｜三万字》及首图保存至 `sources/automations/寿老每日汇总/`。
+- 通过微信已打开的文章导出，核对前言、正文首尾与逐字顺序，归档截止作者末句。
+
+
+## 2026-11-27
+
+### capture / 每日原文抓取（目标日2026-11-26）
+
+- 执行时间：2026-11-27T06:10:00.262409+08:00；执行标识：automation-2-20261127-daily。Asia/Shanghai前一自然日范围为2026-11-26 00:00（含）至2026-11-27 00:00（不含）。
+- 雪球7143769715：候选7、符合7、新增6、已有1、修订0、失败0、平台模板过滤0；新增长文3、短文3。长文逐篇保存在`sources/automations/BBXM每日汇总/2026/11/`，短文在[[sources/automations/BBXM每日汇总/2026/11/2026-11-26_summary|2026-11-26 短文原文合集]]。
+- B站3546781568731724：候选1、符合1、新增0、已有1、修订0、失败0、模板过滤0；正文与既有电解铝原文哈希一致。原文根目录`sources/automations/老木匠每日汇总/`。
+- B站22450804（牛牛牛233333）：候选0、符合0、新增0、已有0、修订0、失败0、模板过滤0；最新可见动态为11月25日，目标日无符合条件资料。两个账号均未新增合集。
+- 覆盖快照（北京时间）：雪球2026-11-27T06:04:15.053000+08:00；B站主账号2026-11-27T06:04:45.444000+08:00；文字版账号2026-11-27T06:04:51.849000+08:00。分别核对40/12/12条列表记录，均越过目标日期下界；雪球2024年历史置顶单独排除，未作为停止依据。仅当前可见记录，不保证删除或不可见内容。
+- 雪球详情接口403后通过详情页SNOWMAN_STATUS.text恢复全部7条，truncated=false、发布者、ID、绝对发布时间和可见正文交叉校验。恢复证据：`sources/automations/BBXM每日汇总/_task/failed/automation-2-20261127-daily/recovered-api-403.json`；无未解决正文失败或人工跟进项。
+- 两路固定日志：`sources/automations/BBXM每日汇总/_task/task.log`和`sources/automations/老木匠每日汇总/_task/task.log`。逐账号单一开始/结束事件；来源与版本哈希去重。短文原始HTML和完整元数据先持久化到日志，再原子发布合集；校正本轮新建条目的首句标题并追加元数据，原始正文与哈希不变。
+- 三个保存入口均通过content_task.py --capture-only在来源目录外临时运行。未启用分析、Timeline、Wiki、索引、Excel或调度变更。验证6条新保存记录、3条短文显示/原始哈希、全文文本顺序及975份既有Markdown原哈希通过；本轮Markdown表格/UTF-8检查随收尾执行。
+
+- 收尾验证 2026-11-27T06:10:14.949904+08:00：6条原文记录、3条短文原始及显示哈希/全文顺序、975份既有Markdown未改动、6份Markdown表格与UTF-8检查全部通过；来源目录外临时状态已清理。
+
+## 2026-11-27 · 看板 RSI 日差动效
+
+- 依据用户提供的行情观察截图，更新看板的 dividend-current-summary.mjs、dividend-current-summary.css、对应测试与构建 HTML。周线与月线分别比较已显示的两位小数差值，箭头在新差值出现时沿对应方向移动 4px，使用看板统一的 160ms 时长。持平和缺数直接显示文字。
+- 验证：摘要模块 20 项测试通过，构建成功。macOS 独立无头 Chrome for Testing 147 在 1440×900 和 390×900 视口测试组件实际渲染入口，两行首次出现、连续重绘、单行更新、持平、缺数及运行中开启减少动态效果均通过，无页面横向溢出。13 个帧间隔抽样分别为 16–18ms、17ms；窄屏使用桌面模拟。
+
+## 2026-11-27 · 资金面日报宽基 ETF 比率历史折叠
+
+- 依据用户截图，调整看板 broad-etf-ratio.mjs、styles.css、对应单元与浏览器测试、DESIGN.md 和构建 HTML。主表按交易日期选最新一行；历史默认收起，展开在定高区域内滚动，刷新沿用已有折叠状态。
+- 摘要渲染测试 5 项通过，HTML 构建通过。独立无头 Chrome for Testing 验证 1440、768、390px 窗口的实际页面入口、键盘展开和失败刷新保留记录。组件分别载入 2、9、365 个交易日：1440×900 下收起/展开高度约 387/643px，390×900 下约 417/673px，每种状态的高度均与记录数无关；365 条可在区域内滚动。窄屏为桌面浏览器模拟。
+
+## 2026-11-27 · 温度计模型主界面信息分层
+
+- 根据用户提供的模型截图，调整看板 dividend-temperature-view.mjs、styles.css、DESIGN.md、温度计单元与浏览器测试，重新构建 HTML。主界面展示收盘日期、温度、温区及评分表；读取回执、来源、估值日期、读取时间与公式归入默认折叠的“数据与计算说明”。数据不足或温度仅供参考时直接展示原因。
+- 验证：27 项温度计单元测试通过；独立 Chrome for Testing 在构建页配合测试行情验证正常读数、缺数、缓存及网络失败状态、说明展开收起、刷新和窄屏布局。浏览器截图落在任务临时目录。
+
+## 2026-11-27 · 资金面日报与 QQQ 策略信息分层
+
+- 按用户要求将“看板主界面信息分层”写入根 AGENTS.md，作为后续页面开发与复查的项目偏好。
+- 资金面日报调整成交额、宽基 ETF、融资与资金观察、双市场指标及来源面板。主视图保留数值、观测日期、覆盖和异常，计算公式与成功读取信息归入详情。QQQ 的指标与信号、历史数据、策略及任务监控页按同一原则调整，保留价位、条件、日期及输入校验。
+- 涉及看板 src/index.html、styles.css、app.mjs、liquidity-dashboard.mjs、broad-etf.mjs、broad-etf-ratio.mjs、dividend-price-rsi.mjs、qqq-fibonacci.mjs、scripts/index-day-chart.mjs、资金日报文档、两组回归测试和构建 HTML。
+- npm run build 成功。相关测试 141 项通过。在独立 Chrome for Testing 使用本地构建和模拟数据走查日报与 QQQ 四个标签，检查 1440/390px 宽度、键盘展开、过期状态、无效金额和横向溢出。通用 build.test.mjs 另有 8 项失败，涉及侧栏研报链接、三要素研报、市场总览、产业面板、主题筛选、跟踪排序及 HTML 的 8 MB 大小断言。
+
+## 2026-11-29 · 每日原文抓取（目标2026-11-28）
+
+- 操作：capture-only；执行标识：automation-2-20261129-daily；收尾时间：2026-11-29T17:37:08.229060+08:00。专用Chrome for Testing CDP9333，仅指定雪球7143769715及B站3546781568731724、22450804。
+- 逐账号候选／符合条件／新增／已有／修订／失败／平台模板过滤全部为0；长文0、短文0，无新增原文或合集，不创建空合集。范围为北京时间11月28日00:00（含）至29日00:00（不含）。
+- 账号7143769715：核对40条记录，覆盖快照2026-11-29T17:34:05.838000+08:00，最早非置顶记录2026-11-24T11:15:28+08:00；已越过目标日期下界。
+- 账号3546781568731724：核对24条记录，覆盖快照2026-11-29T17:35:22.992000+08:00，最早非置顶记录2026-11-18T04:40:46+08:00；已越过目标日期下界。
+- 账号22450804：核对24条记录，覆盖快照2026-11-29T17:35:35.581000+08:00，最早非置顶记录2026-10-10T13:13:05+08:00；已越过目标日期下界。
+- 雪球两页HTTP200，历史置顶290584274单独排除；B站动态页与精确发布时间核对并继续滚动／翻页。仅当前可见内容，删除／隐藏内容无法保证；未补抓其他日期。
+- 修改文件：两路固定_task/task.log、项目log.md及自动化memory.md；已有逐账号完成记录已核实，避免重复运行保存入口或重记空结果。保存入口均为content_task.py --capture-only，临时状态在来源目录外。无正文不可得或人工跟进项。
+- 不执行分析、Timeline或Wiki建页，不改索引、Excel、技能及调度。Markdown表格／UTF-8检查与临时目录清理在交付前完成。
+
+## 2026-11-29
+
+### capture / 每日原文抓取（目标日2026-11-28）
+
+- 执行时间：2026-11-29T17:37:47.187816+08:00；执行标识：automation-2-20261129-daily。目标范围为北京时间2026-11-28 00:00（含）至2026-11-29 00:00（不含）。
+- 雪球7143769715：候选0、符合0、新增0、已有0、修订0、失败0、平台模板过滤0、新增长文0、短文0。主页技能提取与同源时间线两页40条交叉核验；历史置顶290584274单独排除。非置顶从2026-11-27 16:03:33读至2026-11-24 11:15:28，覆盖截至北京时间17:34:05。原文目录`sources/automations/BBXM每日汇总/2026/11/`。
+- B站3546781568731724：候选0、符合0、新增0、已有0、修订0、失败0、模板过滤0、新增长文0、短文0；滚动核验24条卡片绝对发布时间，从11月29日直接接11月27日，读至11月18日04:40:46；覆盖截至北京时间17:35:22。
+- B站22450804（牛牛牛233333）：候选0、符合0、新增0、已有0、修订0、失败0、模板过滤0、新增长文0、短文0；滚动核验24条卡片绝对发布时间，从11月29日直接接11月25日，读至10月10日13:13:05；覆盖截至北京时间17:35:35。两账号原文共用`sources/automations/老木匠每日汇总/`，无当日符合条件的老木匠资料。
+- 三账号均实际越过目标日下界，仅覆盖当前可见发布记录，无法保证已删除或不可见内容。不生成空合集；无原文路径新增、无合集路径、无未解决失败或人工跟进项。B站简化接口探测返回HTML后改用页面已加载卡片pub_ts核验，已恢复，不计目标帖子失败。
+- 修改两路固定日志`sources/automations/BBXM每日汇总/_task/task.log`和`sources/automations/老木匠每日汇总/_task/task.log`，逐账号各一条run_started和run_finished；未生成每日状态文件。三个空输入保存入口均传content_task.py --capture-only，状态仅在来源外临时使用。未修改Wiki、索引、Timeline、分析文件、Excel、技能或调度。
+- 验证：979份既有原文Markdown原哈希保持一致，三个账号开始/结束事件与empty状态通过；本次修改Markdown仅本日志及自动化运行记忆，表格与UTF-8检查随收尾执行。
+
+- 收尾验证 2026-11-29T17:38:04.542850+08:00：本次两份Markdown表格与UTF-8检查通过，979份既有原文哈希保持一致；来源外临时状态已清理。
+
+
+## 2026-11-30
+
+### capture / 昨日原文抓取（2026-11-29，仅抓取）
+
+- 执行时间：2026-11-30T09:42:29.161385+08:00；执行标识：automation-2-20261130-daily。使用项目内抓取技能与专用Chrome for Testing CDP9333，降频auto；仅原有指定三个账号。
+- 范围：北京时间2026-11-29 00:00（含）至11-30 00:00（不含）。雪球40条、两页，排除历史置顶；B站两账号各12条，均已滚动并越过目标日下界。
+- 冰冰小美7143769715：候选0、符合0、新增0、已有0、修订0、失败0、平台模板过滤0、长文0、短文0。快照截至09:38:11，最早非置顶11-24 11:15:28。
+- 老木匠3546781568731724：候选2、符合1、新增1、已有0、修订0、正文不可得1、平台模板过滤0、新增长文1、短文0。快照截至09:38:49，最早11-24 05:28:52。纯直播回放1276018613139013664无文字稿，不保存简介；证据在来源根目录_task/failed/automation-2-20261130-daily/。
+- 牛牛牛233333（22450804）：候选1、符合1、新增1、已有0、修订0、失败0、平台模板过滤0、新增长文1、短文0。快照截至09:39:08，最早11-05 21:33:01。文章cv54140858全文已打开核验，保留实际发布者和第三方转录性质；动态及文章发布时间分别记录。
+- 新增文件：
+  - [[sources/automations/老木匠每日汇总/2026-11-29_141819_20261129|2026-11-29 14:18 20261129]]
+  - [[sources/automations/老木匠每日汇总/2026-11-29_161018_老木匠 2026年11月29日评书（牛市没变、看空成共识要警惕、汇金只管流动性、资本冗余时代）|2026-11-29 16:10 老木匠 2026年11月29日评书（牛市没变、看空成共识要警惕、汇金只管流动性、资本冗余时代）]]
+- 原文目录：sources/automations/BBXM每日汇总/2026/11/、sources/automations/老木匠每日汇总/。两路固定日志均为根目录_task/task.log，逐账号记录。无短文，不创建空合集。
+- 三次保存入口均传--capture-only，临时状态仅在来源外；未执行分析、Timeline、Wiki建页，未修改索引、Excel、技能、调度。
+- 验证：980份既有Markdown哈希不变；两份新原文首尾、原始HTML及显示哈希、账号ID、发布时间、唯一运行事件通过。Markdown表格及UTF-8检查随收尾执行。
+- 覆盖边界：仅当前可见资料，删除、不可见／权限受限内容无法保证；主账号纯回放仍无文字稿，后续若需该回放逐字稿须补充可核验文字来源。
+
+## 2026-11-30
+
+### ingest / 老木匠低位波动策略
+
+- 补存11月27日本人动态《低位波动策略》，记录来源ID、发布时间与原始正文哈希到老木匠固定日志。
+- 将已有一句话的策略概念页扩充为有来源的说明，核对11月22、23、29日材料，区分高总仓位与个人融资例子，并在老木匠索引登记。
+- 文件：wiki_laomujiang/concepts/策略-低位波动策略.md、wiki_laomujiang/index.md、sources/automations/老木匠每日汇总/2026-11-27_155139_低位波动策略.md、sources/automations/老木匠每日汇总/_task/task.log。
+
+### refactor / 低位波动策略的核心内涵
+
+- 将 [[wiki_laomujiang/concepts/策略-低位波动策略|低位波动策略]] 的核心内涵改为 What、Why、How 三节，区分本人定义、采取策略的理由与具体执行例子，保留各段来源。
+
+### ingest / 老木匠资本冗余主题
+
+- 新增[[wiki_laomujiang/topics/资本冗余|资本冗余]]，按资本供需、资产荒与资金配置组织10月7日、10月16日、11月22日和11月29日四场直播整理；区分作者判断、政策猜想和后续核验。登记到[[wiki_laomujiang/index|老木匠索引]]。
+
+### 2026-11-30 市场总览红利卡片替换
+
+- 将市场总览中间的股息率评分卡替换为红利策略页同款实时温度计与加减仓提示，接入已保存行情、项目参数和账册状态；指标明细入口支持键盘跳转。
+- 涉及看板首页模板、应用入口、今日指示渲染及样式、浏览器回归用例与单文件 HTML。
+
+### 2026-11-30 市场总览红利温度计样式
+
+- 首页温度计复用总览卡片的白色表面、标题栏、底部入口和等高布局，沿用原红利卡的绿色左边线。加减仓提示使用并排数据块，读数与策略页共用。
+- 修改首页模板、今日指示渲染与样式、浏览器回归用例及看板 HTML，核对桌面和窄屏的卡片高度、留白和键盘导航。
+
+### 2026-11-30 纳指100加仓计划自动取点
+
+- QQQ策略的斐波那契共振加仓计划改为读取NDX收盘日线，列出近一年历史最高收盘、其前最低收盘和最新收盘各自的日期与点数。以最新收盘为暂定高点计算三档回撤，后续共振条件仍待人工确认。
+- 修改看板应用入口、斐波那契模块、样式、对应测试和单文件HTML。17项专项测试通过，使用本地接口的实际NDX日线核对三档数值，并在1440px和390px视口验证策略页。
+
+### 2026-11-30 纳指加仓计划按轮配对
+
+- 更正加仓计划的波段归属。前高之后取回落低点，与其后的最新收盘组成暂定上涨区间；最新收盘为区间低点时等待反弹。页面显示与三档计算共用同一对端点。
+- 更新斐波那契模块、专项测试和看板 HTML，17 项测试通过。
+
+### 2026-11-30 纳指斐波那契策略分卡
+
+- QQQ策略页分为下跌反弹阻力和上涨回撤支撑两张卡。下跌卡取区间高点及其后低点，从低点向上计算阻力；上涨卡保留低点至暂定高点的三档回撤，反弹阶段标明试算。每卡独立显示端点日期、点位和刻度方向。
+- 修改斐波那契模块、看板样式、对应测试及单文件 HTML。17 项专项测试通过；使用本地 NDX 实际日线核对两卡六档点位，验证桌面并排、390px 窄屏纵排和键盘展开说明。
+
+### 2026-11-30 纳指上一轮上涨波段与手动高低点
+
+- 上涨卡自动选取近一年已有回落的高点及其之前的起涨低点。两张卡支持独立修改高低点、保存到当前浏览器和恢复自动，校验无效点位及存储失败。手动点位标注来源，避免误引自动行情日期。
+- 修改看板首页模板、斐波那契模块、样式、专项单元测试和单文件 HTML，新增波段编辑浏览器回归。实际 NDX 数据核对 3 月 30 日至 10 月 6 日的上涨波段；验证刷新保留、恢复自动、窄屏编辑和取消。
+
+### 2026-11-30 纳指波段卡片显示当前所处位置
+
+- 用 NDX 按交易日排列的收盘折线替换两卡示意线，标出波段转折、最新收盘、七档水平线和当前所在区间。上下行沿用各自端点及公式。手动调整时使用最近 60 个可用收盘绘图，数值越界时标出图外方向。
+- 修改斐波那契模块、看板样式、专项单元和浏览器测试并重建单文件 HTML。19 项专项测试及编辑回归通过。以 11 月 27 日实际收盘核对反弹 27.40%、回撤 54.38%，检查 1440、390 和 320 像素视口。
+
+### 2026-11-30 QQQ 策略页移除七档网格加仓计划
+
+- 按用户截图移除策略页顶部的“加仓计划”折叠区、金额设置和七档表。页签下直接展示纳指100斐波那契波段计划及两张趋势卡，市场总览入口文字同步为“查看QQQ策略”。
+- 修改看板页面模板、应用入口、样式、构建与导航测试、波段编辑回归及说明，更新索引并重建看板 HTML。23 项专项测试通过，独立 Chromium 验证桌面及窄屏布局、刷新和手动高低点编辑；本地看板服务已返回新页面。
+
+### 2026-11-30 纳斯达克100指数走势与月线中轨
+
+- 将 QQQ 指标与信号卡切换至 NDX 已收盘指数日线，增加美股交易日历与指数离线快照。黄色标记改为首次进入动态20月均线上下5%区间。同步图例、读数、筛选、明细和来源说明。
+- 修改看板应用、图表、样式、构建脚本、专项测试及单文件 HTML，同步看板 README 与总索引。专项单元和独立 Chromium 桌面、窄屏回归通过。本地接口核实指数日线截至 11 月 27 日。
+
+### 2026-11-30 QQQ 策略页增加仓位信号卡
+
+- 根据用户截图，在斐波那契区块前增加独立的仓位信号卡，分别展示加仓与减仓。用户选择另行提供触发规则，两栏初始显示“规则待设置”。
+- 更新看板模板、样式、构建和浏览器测试、使用说明、索引及单文件 HTML。
+
+### 2026-11-30 纳斯达克100图表信号显隐
+
+- 在纳指点位图的图例中增加三类信号独立开关，支持键盘操作。图上标记与悬停读数同步，缩放保留选择，统计与触发明细仍按原范围计算。
+- 修改图表模块、导航浏览器测试、看板 README 和索引，重建单文件 HTML。89 项相关单元测试通过，独立 Chromium 验证键盘与鼠标切换、全部隐藏、缩放及桌面和窄屏布局。
+
+### 2026-11-30 纳指图表绿色标记改为月线 RSI(6) 大于80
+
+- 绿色正三角按 NDX 每个交易日收盘计算动态月线 Wilder RSI(6)，严格大于80的日期逐日标记。替换原周线 MACD 零轴上死叉，更新图例、显隐、读数、统计与触发明细。
+- 修改看板图表、样式、专项测试、README 和索引，并重建单文件 HTML。94 项相关单元测试及独立 Chromium 桌面与窄屏回归通过。
+
+### 2026-11-30 纳指100温度计计算器
+
+- 按用户确认的等权试算，在 QQQ 仓位信号与波段卡之间增加五档温度计。三项分别取 NDX 月线 RSI(6) 动态值、上一轮上涨波段回撤比例和日线 MA200 偏离率。各项四个分界值可编辑并保存到本机浏览器。手动上涨波段与计算器联动。日期缺失、历史不足、离线快照及刷新失败就近提示。
+- 新增看板计算模块和单元测试，更新波段和应用入口、温标组件、模板、样式、构建脚本、浏览器测试、说明、索引与单文件 HTML。
+- 56 项专项测试通过。独立 Chromium 验证编辑区间、保存、刷新、恢复默认、行情失败及波段联动，实测 1440／390／320 像素视口。通过本地接口独立复核 2026-11-27 三项数值为 44.04、54.38%、−4.88%，默认参数合成 3.00 分，温区为平。
+
+### 2026-11-30 纳指月线 RSI(6) 超过82后的首次回落
+
+- 绿色三角改为月线 RSI(6) 严格超过82后，从本轮峰值首次回落至少1点的日收盘点位。触发日可低于82；触发后须回到82或以下再超过82才开启新一轮。明细与悬停显示峰值日期、峰值和实际回落点数。
+- 修改图表、样式、相关测试、README、索引并重建看板 HTML。96 项相关测试和独立 Chromium 桌面、窄屏浏览器回归通过。
+
+### 2026-11-30 纳指温度计增加距波段高点跌幅
+
+- 新增距上涨波段高点跌幅，使用高点作分母，收盘达到或超过高点记为 0%。默认试算分界为 5%、10%、15%、20%，跌幅越大评分越低。四项各占 25%，已有三项的自定义分界继续生效。
+- 更新温度计模块、模板、专项测试、浏览器回归、使用说明与索引，重建看板。25 项相关单元和构建检查通过；独立 Chromium 核对旧配置、手动改高点、保存与刷新及窄屏布局。按 11 月 27 日实际收盘复核，新指标为 14.41%，评分 3，加权 0.75，综合 3.00 分。
+
+### 2026-11-30 QQQ策略详情可编辑草稿
+
+- 按用户选择先搭建空白卡片，放在 QQQ 策略页的斐波那契区块下方。买入、卖出规则支持分别增删及编辑条件、数值、单位和份数，年度额度和执行说明可选填；草稿独立保存到当前浏览器。
+- 新增策略详情模块、单元及浏览器测试，更新页面模板、样式、入口、构建清单、单文件 HTML、说明和索引。
+- 28 项相关单元、构建检查通过。独立 Chromium 验证空态、参数校验、多条规则、取消与移除、保存后刷新、1440／390／320 像素布局。已核对本地服务返回新构建。
+
+### 2026-11-30 纳指绿色信号命名
+
+- 将月线 RSI(6) 超过82后首次从峰值回落至少1点的绿色标记命名为「斐波那契回撤线」，同步图例、筛选、悬停、触发明细及看板说明，更新索引和显示名称测试。
+
+### 2026-11-30 QQQ 策略页独立温度计参数卡
+
+- 温度计计算器下方新增常显参数卡。MA 与 RSI 可分别调整周期和单位，默认使用日线 MA200、月线 RSI(6)。四项各占 25%，回撤和距高点跌幅按从冷到热的顺序显示递减分界。
+- 沿用当前浏览器的 QQQ 参数存储键，兼容原有三项和四项分界配置。保存后按所选周期重算，恢复默认同时还原周期、单位和分界。
+- 更新页面模板、样式、QQQ 温度计、共用周期聚合和色带、相关回归测试、看板 HTML、使用说明及索引。核对单元计算、旧配置读取、保存后刷新和桌面及窄屏布局。
+
+### 2026-11-30 上涨趋势图的五档回撤说明
+
+- 在 QQQ 策略的上涨趋势图上，按各档回撤比例显示百分比、指数点位及用户提供的说明。右侧刻度按整组居中对齐，窄卡增加垂直间距。
+- 修改波段组件、样式、浏览器回归和索引，重建单文件看板。19 项波段单元测试通过。
+
+### 2026-11-30 撤回纳指绿色信号改名
+
+- 恢复图例与明细中的「月线 RSI(6) 超82后回落1点」及悬停说明，同步看板 README、索引与显示名称断言。
+
+### 2026-11-30 上涨波段卡标题
+
+- 按截图将上涨波段卡命名为「上涨趋势 · 斐波那契回撤线」，同步标题测试、看板说明及索引。
+
+### 2026-11-30 下跌波段卡标题
+
+- 按截图将下跌波段卡命名为「下跌趋势 · 斐波那契反弹线」，同步标题测试、看板说明及索引。
+
+### 2026-11-30 斐波那契波段图改为单列
+
+- 两张波段图在所有屏宽下各占一行，反弹线在上、回撤线在下。更新布局样式、索引、浏览器布局断言及单文件看板。
+
+### 2026-11-30 QQQ 基础温度改用两项指标
+
+- 按用户选择，基础温度取 RSI 和均线偏离率评分的平均值，默认周期为月线 RSI(6) 和日线 MA200。斐波那契回撤与距波段高点跌幅移至冷区参考，两项门槛可独立保存，沿用旧配置的冷档分界。
+- 更新看板温度计、页面模板、样式、专项单元与浏览器测试、使用说明、索引和单文件看板。
+
+### 2026-11-30 QQQ 回撤指标移至买入规则
+
+- 将斐波那契回撤位、距波段高点跌幅的读数、门槛和状态移入策略详情的买入规则，在“编辑策略”内调整门槛，沿用原已保存数值。收盘日期、波段依据和数据异常随指标显示。
+- 更新 QQQ 温度计、波段和策略详情模块、应用入口、模板、样式、浏览器回归测试、看板 HTML、README 与索引。
+
+## 2026-12-01
+
+### capture / 2026-11-30 每日原文抓取（仅抓取）
+
+- 执行标识：`automation-2-20261201-daily`；执行时间：2026-12-01T10:18:32.848279+08:00；目标为北京时间2026-11-30全天。
+- 雪球7143769715：候选／符合／新增／已有／修订／失败／平台模板过滤均0。
+- B站3546781568731724：3／3／3／0／0／0／0；新增长文3、短文0。
+- B站22450804（牛牛牛233333）：候选／符合／新增／已有／修订／失败／平台模板过滤均0。
+- 新增文件：
+  - `sources/automations/老木匠每日汇总/2026-11-30_154136_提示风险的风险.md`
+  - `sources/automations/老木匠每日汇总/2026-11-30_112114_警惕一致的预期.md`
+  - `sources/automations/老木匠每日汇总/2026-11-30_090952_国家队.md`
+- 修改文件：两路根目录`_task/task.log`、本维护日志和自动化记忆；无短文，不创建空合集。
+- 专用Chrome for Testing/CDP9333，雪球主页提取自动降频及分页API40条，历史置顶独立排除；B站各滚动检查12条。三路均跨目标日期下界。
+- 账号7143769715：覆盖截至2026-12-01T10:14:41.424000+08:00；非置顶发布范围2026-11-24T11:15:28+08:00至2026-11-27T16:03:33+08:00。
+- 账号22450804：覆盖截至2026-12-01T10:15:19.832000+08:00；非置顶发布范围2026-11-05T21:33:01+08:00至2026-11-29T16:10:18+08:00。
+- 账号3546781568731724：覆盖截至2026-12-01T10:15:12.268000+08:00；非置顶发布范围2026-11-24T16:58:50+08:00至2026-11-30T15:41:36+08:00。
+- 三篇动态详情全文核验，无额外链接文章；保留发布者、动态ID/链接及时间、原始HTML/正文哈希。三个保存入口均传`--capture-only`，临时状态仅在来源目录外。
+- 验证：新原文全文与哈希、改名链、固定日志开始/结束唯一性、983份旧Markdown未改动均通过；Markdown表格与UTF-8检查见本轮收尾。
+- 覆盖限于截至抓取时可见记录，删除或不可见内容无法保证；无人工跟进项。不执行分析、Timeline、Wiki、索引、Excel或调度变更。
+
+### 2026-12-01 QQQ 黄色标记改为达到月线中轨
+
+- 按用户确认取消上下 5% 区间。日收盘触及或相邻交易日收盘穿越动态月线中轨时记录一次，明细标出触及、上穿或下穿。
+- 更新走势图模块、专项测试、浏览器断言、看板 HTML、使用说明和索引。
+
+### 2026-12-01 QQQ 买入规则新增温度为冷的条件
+
+- 策略设置的买入指标表移除状态列，新增市场温度，门槛固定为冷，实际温区跟随纳指100温度计重算。同步页面模板、策略与温度计组件、看板说明、索引和单文件 HTML。
+- 58 项 QQQ 单元测试及两组独立 Chromium 浏览器回归通过，覆盖参数编辑、温区联动、刷新和窄屏布局。
+
+### 2026-12-01 QQQ 温度计综合分档
+
+- 在温度计参数的基础评分下方增加 RSI 与 MA 偏离率权重、合计、四档分界滑块及实时公式。权重默认各 50%，分界默认 1.8、2.6、3.4、4.0。保存后重新计算指数温区、温度计指针和买入规则参考值。更新页面模板、样式、计算模块、测试、索引、看板说明与单文件 HTML。
+- 59 项 QQQ 单元测试通过；独立 Chromium 验证权重错误、滑块间距、保存、刷新和恢复默认，并核对桌面与窄屏排版。
+
+### 2026-12-01 精简 QQQ 综合温度分档
+
+- 删除滑块步长和公式评分范围两段辅助文字，清理对应的无障碍引用及样式，重建看板。
+
+### 2026-12-01 QQQ 温度计参数标题编号
+
+- 将两个参数区标题依次改为「01.基础温度评分」和「02.综合温度分档」，并重建看板。
+
+### 2026-12-01 QQQ 策略详情直接编辑
+
+- 按用户要求移除右上角的「编辑策略」按钮，打开页面即可设置买卖规则和加仓计划。保存后可继续编辑，取消时恢复已保存参数。更新页面模板、策略模块、浏览器测试、看板说明、索引和单文件看板。
+- 3 项策略详情单元测试和两组独立 Chromium 浏览器测试通过，覆盖保存、刷新、取消和窄屏布局。
+
+### 2026-12-01 看板移除富贵策略和小美策略
+
+- 移除两个策略入口、页面和富贵策略专用控件。策略菜单依次显示红利信号策略、双指数轮动策略、QQQ 策略。旧页面位置自动转入红利信号策略。同步导航模板、路由、样式、回归测试、看板说明、索引和单文件 HTML。
+- 三项导航专项测试通过。独立 Chromium 在 1440 和 390 像素视口验证旧页面恢复、菜单顺序、切换及刷新。构建、数据服务与红利策略合计 80 项测试中通过 72 项，其余 8 项涉及持仓报告、三要素、总览、产业、主题、排序及单文件体积断言。
+
+### 2026-12-01 QQQ 月线中轨上穿标记
+
+- 按用户要求，NDX 日收盘上穿月线中轨时显示黄色正三角，触及或下穿沿用黄色倒三角。图例和分类统计并列显示两个方向，触发明细按当日事件显示图形。同步图表模块、测试、看板说明、索引和单文件看板。
+- 51 项图表相关测试通过。独立 Chromium 在 1440 和 390 像素视口核对历史图中每个中轨标记与明细方向，并验证图例显隐。
+
+### 2026-12-01 双指数轮动策略增加斐波那契波段图
+
+- 在指标与信号页复用已有波段计算和图表，按 159915、510500 自身的前复权日收盘价绘制反弹线和回撤线。更新图表模块、页面、样式、测试、看板说明、索引及单文件看板。
+- 23 项 ETF 与斐波那契专项测试通过，独立 Chromium 在 1440 和 390 像素视口检查了四张波段图、页面刷新和单只 ETF 更新失败的情况。
+
+### 2026-12-01 QQQ 月线 RSI 高位标记方向
+
+- 月线 RSI(6) 在相邻交易日从 82 或以下升至 82 以上时标记绿色正三角。超过 82 后首次从本轮峰值回落至少 1 点时标记绿色倒三角。图例统一控制两种方向，明细分别列出上穿和回落。同步图表模块、看板说明、索引、测试和单文件看板。
+- 51 项价格与 RSI 图表测试通过。独立 Chromium 验证历史标记朝向、图例显隐、筛选、定位、刷新及窄屏导航。
+
+### 2026-12-01 市场总览宏观风险卡片标题
+
+- 将风险快捷卡片标题从「风险等级」改为「宏观风险(待开放)」。更新看板模板、构建测试和单文件看板，核对模板、构建产物与本地服务的卡片标题一致。
+
+### 2026-12-01 QQQ 斐波那契回撤表标题
+
+- 在回撤比例表上方增加“上涨趋势 · 回撤支撑位”，与下跌趋势标题使用同一层级和样式。更新渲染模块、样式、回归测试及单文件看板。
+
+### 2026-12-01 双指数轮动斐波那契独立卡片
+
+- 将两只 ETF 的波段图集中至 RSI 区域下方的一张卡片。更新页面渲染、响应式样式、浏览器测试、说明、索引和单文件看板。
+
+### 2026-12-01 QQQ 触发明细折叠
+
+- QQQ 指标与信号页的触发明细默认收起。展开后可查看分类统计、筛选与分页记录，行情重绘时保留展开状态。更新图表模块、页面状态、样式、浏览器测试和单文件看板。
+
+### 2026-12-01 QQQ 斐波那契表格比例底色
+
+- 回撤支撑位和反弹阻力位表按行内实际比例显示同一蓝色色阶，比例越大底色越深。更新表格渲染、样式、浏览器测试和单文件看板。
+
+### 2026-12-01 实时温度计总览卡片精简说明
+
+- 移除总览卡片的常规计算说明及两条未触发原因。保留状态、份数和异常提示。更新摘要模块、专项测试与单文件看板。
+
+### 2026-12-01 温度计评分表增加计算日期
+
+- 在 515450 温度计的每项实际值右侧标注计算依据的数据日期。股债利差在两项输入不同日时分别标注日期，MA 和 RSI 使用所取行情的最后有效收盘日。更新表格渲染、窄屏样式、专项测试和单文件看板。
+
+### 2026-12-01 温度计参数卡片精简说明
+
+- 移除实盘温度计“保存参数”下方的配置路径、数据来源及重算说明，保留按钮旁的状态反馈。更新参数视图、浏览器测试及单文件看板。
+
+### 2026-12-01 红利策略待处理信号区重新设计
+
+- 将信号核对和实际成交登记分区展示，增加按成交日期计算的额度对照与字段错误提示。更新策略视图、样式、浏览器测试、说明、索引及单文件看板。
+- 14 项策略单测通过。独立 Chromium 在 1500、768、390、320 像素视口检查布局，覆盖确认、超额、跳过、暂缓、重新处理、跨年、刷新和写入失败。浏览器测试使用隔离账册。
+
+### 2026-12-01 QQQ 买入指标表内编辑
+
+- 将策略详情的买入指标表调整为指标、门槛两列，移除行情实际值、收盘日期及表下的重复输入区。两项百分比直接在表内填写，市场温区直接选择，默认冷。沿用原保存键、百分比校验和取消行为，旧策略门槛保留。更新页面模板、策略模块、波段页接入、样式、看板说明、索引、测试和单文件看板。
+- 30 项相关单元测试及两组独立 Chromium 测试通过，覆盖旧设置、表内编辑、非法值、保存、刷新和取消。检查桌面与 320 像素宽度的表格布局。
+
+### 2026-12-01 QQQ 买入规则回撤位下拉选择
+
+- 回撤位选择器复用波段图的七档比例，支持零阈值，旧自定义值在手动改选前保留。更新策略详情、阈值校验、测试、说明及单文件看板。
+
+### 2026-12-01 红利策略历史待处理信号列表
+
+- 将下拉框改为按触发日期倒序排列的可滚动列表，展示方向、触发条件和已有处理状态。宽屏并排登记，窄屏上下排列；处理后可主动查看下一条。更新信号视图、样式、两份浏览器测试、看板说明、索引及单文件看板。
+- 14 项策略单测通过。在独立 Chromium 的 1500、768、390、320 像素视口验证选择、键盘焦点、窄屏选中行可见、跳过、暂缓、补记和跨年登记；测试使用隔离账册。
+
+### 2026-12-01 QQQ 策略移除自定义买入规则编辑区
+
+- 从策略详情移除整组买入规则输入框及添加、移除按钮，保存其他参数时保留已有买入规则数据。更新页面模板、编辑逻辑、浏览器测试、看板说明与单文件看板。
+- 4 项单测及独立 Chromium 浏览器用例通过，覆盖保存、刷新、取消、卖出规则增删及 1440、390、320 像素布局。
+
+### 2026-12-01 红利待处理列表清理已处理信号
+
+- 修正列表保留当前已处理项和自动选入暂缓项的问题。确认、跳过、暂缓后选中剩余信号，全部处理完显示年度空状态；执行记录可重新打开跳过或暂缓项。更新视图、样式、浏览器回归用例、使用说明及单文件看板。
+
+### 2026-12-01 红利策略执行记录折叠
+
+- 执行记录默认收起，标题保留年度与条数，展开后可翻页或重新处理。复用现有折叠状态恢复逻辑，更新视图、样式、浏览器测试和单文件看板。
+
+### 2026-12-01 红利策略精简标的标识
+
+- 移除待处理信号、策略详情、今日指示、价格图、温度计模型与参数的重复标的字幕，精简 ETF 历史图说明。保留日期、参考指数名称、选择器及跨标的总览入口。更新视图、样式、测试、说明与单文件看板。
+- 70 项相关单测通过。独立 Chromium 验证了待处理卡片和指标页在宽屏、窄屏及切换分析对象后的展示。
+
+### 2026-12-01 QQQ 指标页新增加息折现率情景图
+
+- 在价格走势下方加入独立横条图，使用已有 NDX 近一年收盘高点和假设 5% 基准折现率展示八档理论点位与相对变动。更新页面、计算展示、样式、说明、索引、测试与单文件看板。
+- 20 项相关单测通过，已核对截图八档点位和百分比；独立 Chromium 验证页签入口、1440 和 320 像素宽度及行情读取失败时的缓存状态。
+
+### 2026-12-01 QQQ 加息折现率动态计算器
+
+- 用四个参数滑块计算初始折现率，以最近纳指100收盘或手动点位按固定增长模型重算八档情景。更新计算与界面、样式、测试、说明、索引及单文件看板。
+- 20 项相关单测通过；独立 Chromium 验证键盘调参、手动点位、恢复最新收盘、无效利差提示及 1440 和 320 像素布局。
+
+### 2026-12-01 QQQ 当前点位隐含折现率升幅
+
+- 折现率计算器以纳指100近一年最高收盘为参考，按固定增长模型反推当前点位隐含升幅，显示两个小数位的 BP 及参考高点日期。更新计算、样式、使用说明、单元测试、浏览器测试及单文件看板。
+- 21 项相关单测通过；独立 Chromium 检查调参、手动点位、恢复收盘价和宽窄屏展示。
+
+### 2026-12-01 统一 QQQ 折现率情景的基准点位
+
+- 将加息情景表与隐含折现率升幅的零点统一为近一年最高收盘，表头注明相对高点。当前点位只影响隐含升幅。更新计算、说明、测试及单文件看板；单测逐档核对 31,224.47 点高点与 27,065.43 点当前值的例子。
+
+### 2026-12-01 QQQ 折现率跟随美国十年期国债日线
+
+- 计算器复用看板 Tushare us_tycr.y10 数据域，显示收益率与观测日期。指标页可见时定期检查更新，支持手动试算及恢复跟随。过期缓存显示状态，缺数和示例模式不填示例利率。更新适配器、界面、测试、说明和单文件看板。
+- 本地行情接口返回 2026-11-30 的 4.93%。21 项波段与折现率测试、收益率解析测试及独立 Chromium 页面测试通过，覆盖自动值、手动覆盖、恢复和缺数。
+
+### 2026-12-01 QQQ 计算器接入 Damodaran 月度现金收益率 ERP
+
+- 本地接口读取 Damodaran 官方月报，按发布日期提取 Trailing 12 month cash yield。计算器显示月份，支持月值跟随、手动试算及恢复；缓存与已核实的离线月报均标明状态。更新本地代理、数据域、计算器、来源目录、测试、说明及单文件看板。
+- 新版接口实取 2026-12-01 的 3.97%；解析、折现率单测和独立 Chromium 用例通过，覆盖同页口径区分、手动恢复及离线月报。
+
+
+## 2026-12-02
+
+### capture / 每日原文抓取（目标2026-12-01）
+
+- 执行时间：2026-12-02T06:06:42.777757+08:00；执行标识：automation-2-20261202-daily。专用Chrome for Testing CDP9333，仅三个指定账号，自动降频，仅抓取。
+- 候选／符合条件／新增／已有／修订／失败／平台模板过滤：雪球7143769715为0/0/0/0/0/0/0；B站3546781568731724为1/0/0/0/0/0/1；B站22450804为0/0/0/0/0/0/0。新增长文0、短文0，不创建空合集。
+- 模板动态1276722218970120193于2026-12-01T12:14:16+08:00发布；详情完整正文仅“点击预约按钮，不错过直播”，附平台预约卡，无独立文章链接，按platform_template过滤并在固定日志保留依据与原始哈希。未将过滤结果称作账号无帖。
+- 两路固定日志为[[sources/automations/BBXM每日汇总/_task/task.log|冰冰小美任务日志]]与[[sources/automations/老木匠每日汇总/_task/task.log|老木匠任务日志]]。原文目录本轮无新增。
+- 账号7143769715：抓取截至2026-12-02T06:03:51.545000+08:00，检查40条记录，非置顶发布时间范围2026-11-24T11:15:28+08:00至2026-11-27T16:03:33+08:00，已跨目标日下界。
+- 账号22450804：抓取截至2026-12-02T06:04:47.835000+08:00，检查12条记录，非置顶发布时间范围2026-11-05T21:33:01+08:00至2026-11-29T16:10:18+08:00，已跨目标日下界。
+- 账号3546781568731724：抓取截至2026-12-02T06:04:42.266000+08:00，检查12条记录，非置顶发布时间范围2026-11-26T06:49:15+08:00至2026-12-02T05:48:01+08:00，已跨目标日下界。
+- 三个保存入口均传--capture-only，临时产物位于来源目录外；985份既有原文Markdown哈希不变。无失败或人工跟进项。仅当前可见内容，已删除或不可见记录不保证检出。未修改Wiki、Timeline、索引、Excel、技能或调度。
+- 修改文件：两路固定_task/task.log、项目log.md、自动化memory.md。收尾执行Markdown表格与UTF-8检查。
+
+## 2026-12-02 · QQQ 指数走势图周线 MACD 金叉
+
+- 在 NDX 价格图、图例、分类统计和明细中加入红色空心圆，复用周线 MACD(6,13,5) 零轴下金叉计算和纳斯达克交易日历。
+- 修改看板的 src/dividend-price-rsi.mjs、src/styles.css、tests/qqq-weekly-rsi.test.mjs、tests/nasdaq-grid-navigation.browser.mjs，重建 a-share-market-dashboard.html。
+- 73 项相关单元测试通过，独立 Chromium 桌面和窄屏导航测试通过。本地指数日线快照在 2025 年得到一处金叉（4 月 25 日）。
+
+## 2026-12-02 · NDX 基础温度评分增加历史高点回撤
+
+- 使用已载入 NDX 日线的最高收盘计算当前回撤，显示历史起点、峰值日期与点位。参数表新增四档分界，评分明细新增实际值、评分、权重与加权分。旧参数自动补入新指标，初始权重 0%。
+- 修改看板 src/qqq-temperature.mjs、src/index.html、tests/qqq-temperature.test.mjs、tests/qqq-wave-editor.browser.mjs 并重建 a-share-market-dashboard.html。
+- 8 项温度计单元测试通过。独立 Chromium 验证旧配置加载、回撤值、权重保存与刷新恢复、桌面和窄屏布局。
+
+## 2026-12-02 · NDX 基础温度增加日线 MA200 偏离率历史分位
+
+- 按 [Go3x3 更新版指标说明](https://cn.tradingview.com/script/lMFX0r5K/) 使用 200 日简单均线和 2,520 个日偏离率排名。排除休市记录，连续样本不足时显示缺数。四档分界默认 5、25、75、95，新增权重默认 0%。
+- 修改看板 src/qqq-temperature.mjs、src/index.html、tests/qqq-temperature.test.mjs、tests/qqq-wave-editor.browser.mjs，重建看板 HTML。9 项温度计单元测试、独立 Chromium 桌面与窄屏检查通过。按本地 2026-11-05 快照逐窗口复算为第 11.19 百分位。
+
+## 2026-12-02 · QQQ 上涨波段各回撤档位的距高点跌幅
+
+- 在七个回撤位旁显示相对该波段高点的下跌百分比，同时在当前收盘读数处显示对应跌幅；随手动调整波段和恢复自动重算。
+- 修改看板 src/qqq-fibonacci.mjs、src/styles.css、tests/qqq-wave-editor.browser.mjs，并重建 a-share-market-dashboard.html。25 项相关单元测试通过，独立 Chromium 验证自动和手动锚点及 320、390、980、1440 像素宽度布局。
+
+## 2026-12-02 · QQQ 温度计近十年回测
+
+- 在参数表加入“回测计算”。使用当前表单逐日评分，将 NDX 日收盘线段按终点日期的综合温区着色，支持指针与键盘读数。全历史用于预热，十年展示窗口以最近有效收盘为终点。样本不足使用虚线，日线缺口断开。
+- 计算与回测统一剔除 NASDAQ 休市记录，共用 MA200 偏离率历史分位和综合评分。修改看板 src/qqq-temperature.mjs、src/index.html、src/styles.css、tests/qqq-temperature.test.mjs、tests/qqq-wave-editor.browser.mjs，重建看板 HTML。
+- 40 项相关单元测试通过，独立 Chromium 检查当前表单回测、非法输入、五档颜色、键盘读数及桌面和窄屏布局。本地快照截至 2026-11-05，等权试算 2,513 个交易日均取得评分；按不同周期选取历史日期与截至该日的温度计独立计算核对。
+
+## 2026-12-02 · QQQ 指标页斐波那契图表配对
+
+- 将 NDX 上涨回撤图、下跌反弹图和波段编辑入口从策略页移到指标页，对应支撑位和阻力位表。宽屏左表右图，空间不足时逐组先表后图。
+- 更新看板 src/qqq-fibonacci.mjs、src/app.mjs、src/index.html、src/styles.css、README、相关测试和独立 HTML。21 项斐波那契单测、QQQ 导航构建断言通过，独立 Chromium 在 320、390、980、1440 像素视口验证图表配对、编辑与刷新恢复。完整构建测试另有 8 项失败，其中包含产物大小上限。
+
+## 2026-12-02 · QQQ 温度回测图区间操作
+
+- 十年回测图复用价格图的快捷区间、年份、缩放、固定中心、平移和底部预览，保留五档温区着色、每日读数与缺口。
+- 修改看板 src/dividend-price-rsi.mjs、src/qqq-temperature.mjs、src/index.html、src/styles.css、tests/qqq-wave-editor.browser.mjs，重建看板 HTML。
+- 84 项单元测试通过。独立 Chromium 验证原信号图、回测图的缩放与拖动、年份选择、键盘读数及重算复位，核对 320 和 1440 像素截图。1440 像素宽、减少动态效果开启时的一次近三年视图拖动实测，35 步取得 36 个帧间隔，P95 为 16.7 毫秒，最大 16.8 毫秒，累计脚本 60.0 毫秒、布局 7.7 毫秒。窄屏为桌面模拟。
+
+## 2026-12-02 · QQQ 温度回测起点改为 1996 年
+
+- 将回测起点固定为 1996-01-01，图表与年份选择从实际可用交易日开始。基础指标沿用各自的预热和滚动窗口，历史不足时显示虚线。
+- 修改看板 src/qqq-temperature.mjs、tests/qqq-temperature.test.mjs、tests/qqq-wave-editor.browser.mjs 并重建看板 HTML。11 项温度计单元测试通过，独立 Chromium 验证 1996 年视图、全历史复位及缩放。用于验证的本地快照覆盖 1996-01-02 至 2026-11-05，共 7,762 个有效交易日。
+
+## 2026-12-02 · QQQ 温度计冷档改为绿色
+
+- 修改看板 src/styles.css，重建 a-share-market-dashboard.html。QQQ 冷档使用深绿色 #188361，独立 Chromium 已核对构建产物中温度计、参数色块、回测图例及折线的计算颜色。
+
+## 2026-12-02 · 红利温度计历史回测
+
+- 在红利信号策略的温度计参数区增加“回测计算”，用当前表单参数按日计算综合温度，在南方红利低波50 ETF（515450）前复权收盘价上显示五档颜色。沿用 QQQ 图表的区间、年份、缩放、平移、预览和逐日读数。
+- 从已有股息率工作簿读取国债日期及收益率，按记录日使用历史估值。参与评分的指标缺数时保留价格虚线。本地行情覆盖 2020-02-26 至 2026-12-01，1,642 个交易日中按当前配置可评分 110 天。
+- 修改看板 src/app.mjs、src/dividend-temperature.mjs、src/dividend-temperature-view.mjs、src/dividend-price-rsi.mjs、src/qqq-temperature.mjs、src/styles.css、scripts/build.mjs、scripts/local_proxy.py、scripts/dividend_recalculation.py、tests/dividend-temperature.test.mjs、tests/dividend-temperature.browser.mjs，并重建看板 HTML。
+- 88 项 JavaScript 单元测试和 5 项 Python 历史重算测试通过。独立 Chromium 验证红利回测的参数预览、样本计数、年份、区间、窄屏缩放及修改参数后清除旧图，并通过 QQQ 共用图表交互回归。
+
+## 2026-12-02 · 红利交易策略与信号折叠
+
+- 在红利信号策略页将加仓计划、待处理信号、执行记录、记录保存与备份、策略详情归入默认展开的“交易策略与信号”，与“温度模型与模拟器”共用标题样式，两个区域独立开合。
+- 修改看板 src/index.html、src/dividend-plan.css、tests/dividend-plan.browser.mjs，重建 a-share-market-dashboard.html。
+- 14 项策略单元测试通过。独立 Chromium 验证点击收起、焦点保留、空格展开及策略操作；1500、768、390、320 像素视口通过原有布局检查。
+
+## 2026-12-02 · QQQ 策略页与红利策略页排序对齐
+
+- 第一组“交易策略与信号”默认展开，按仓位信号、策略详情排列；第二组“温度模型与模拟器”默认收起，按计算器、参数与回测图排列。两个策略页共用折叠标题样式。
+- 修改看板 src/index.html、src/dividend-plan.css、tests/build.test.mjs、tests/nasdaq-grid-navigation.browser.mjs、tests/qqq-wave-editor.browser.mjs，并重新构建看板 HTML。
+- 构建结构检查和三组 QQQ 浏览器测试通过。独立 Chromium 验证新顺序、键盘开合、策略参数保存、回测缩放和窄屏布局。
+
+## 2026-12-02 · 增强 QQQ 回测图的温区分界
+
+- QQQ 回测价格线下方增加与日期、缩放区间对齐的温区色带，按连续温区绘制。缺少评分、缺少行情的区段留空。加粗有温度评分的价格线，统一调整 QQQ 温度计、图例、折线和色带的五档颜色，保留冷档绿色。
+- 修改看板 src/dividend-price-rsi.mjs、src/qqq-temperature.mjs、src/styles.css、tests/dividend-price-rsi.test.mjs、tests/qqq-wave-editor.browser.mjs，重建 a-share-market-dashboard.html。
+- 55 项图表及温度计单元测试通过；独立 Chromium 验证历史区间切换、无评分年份留空、缩放、键盘读数和拖动。核对 1440 和 390 像素视口的近三年图表截图。
+
+## 2026-12-02 · QQQ 回测逐日分项读数
+
+- 在 QQQ 温度回测图的日期提示框中增加 RSI、均线偏离率、历史高点回撤、日线 MA200 偏离率历史分位四项原始评分。指标名称取自本次回测参数，零权重指标仍计算原始分，缺样本的单项单独标注。
+- 点击固定日期时沿用当前提示框的选点索引，避免两个交易日间的点击因坐标取整而显示相邻日期的分数。
+- 修改看板 src/qqq-temperature.mjs、src/dividend-price-rsi.mjs、src/chart-readout.mjs、tests/qqq-temperature.test.mjs、tests/qqq-wave-editor.browser.mjs，并重建看板 HTML。
+- 59 项单元测试通过。独立 Chromium 验证点击固定日期与提示分数一致、键盘切换、历史不足区间及 320 和 1440 像素视口的提示框边界。
+
+## 2026-12-02 · QQQ 温度计 RSI 分段连续评分
+
+- 按当前参数的四个 RSI 阈值对应 1、2、3、4 分，0 和 100 对应 0 和 5 分，区间内线性插值。现有读数及历史回测共用计算，原始分参与加权，单项展示最多两位小数。旧配置如用 0 或 100 作阈值，重合点优先使用端点评分。
+- 更新看板 src/qqq-temperature.mjs、src/dividend-temperature-view.mjs、src/dividend-price-rsi.mjs、src/index.html、tests/qqq-temperature.test.mjs、tests/qqq-wave-editor.browser.mjs 和构建产物。QQQ 温度指针使用 0 分起点，参数页说明 RSI 与其余三项的计分方法。
+- 86 项温度计和图表单元测试通过，覆盖六个锚点、五个中点、端点重合、缺数与逐日回测一致性。独立 Chromium 验证回测逐日小数评分、选点、区间缩放和窄屏布局。
+
+## 2026-12-02 · 撤回 QQQ RSI 连续评分
+
+- 按用户要求撤回上一项改动，恢复 RSI 单项 1～5 分的固定分档、对应界面说明和测试，重新构建看板。涉及看板 src/qqq-temperature.mjs、src/dividend-temperature-view.mjs、src/dividend-price-rsi.mjs、src/index.html、tests/qqq-temperature.test.mjs、tests/qqq-wave-editor.browser.mjs 和看板 HTML。
+- 已核对四个分界点及两端评分，85 项单元测试和 QQQ 浏览器回归通过。
+
+## 2026-12-02 · QQQ 回测选点显示指标实际值
+
+- QQQ 回测按日保留参与评分的四项原始读数，提示框同时显示实际值和单项评分。RSI 保留两位小数，均线偏离率、历史高点回撤和 MA200 偏离率历史分位显示百分比，缺数单项显示“样本不足”。
+- 修改看板 src/qqq-temperature.mjs、src/dividend-price-rsi.mjs、tests/qqq-temperature.test.mjs、tests/qqq-wave-editor.browser.mjs，并重建看板 HTML。
+- 59 项单元测试通过；抽查多组周期及历史日期的四项数值与截至当日独立计算结果一致。独立 Chromium 验证选点、键盘切换、缩放及窄屏提示框。
+
+## 2026-12-02 · QQQ 价格走势主图使用温度计折线
+
+- “价格走势与信号”沿用 NDX 收盘点位，以与温度计回测相同的历史评分绘制五档颜色和温区色带。历史样本不足显示虚线。温度计保存、恢复默认或跨页签载入设置后刷新主图，逐日提示同时保留信号说明及四项温度指标读数。
+- 修改看板 src/app.mjs、src/qqq-temperature.mjs、src/dividend-price-rsi.mjs、src/styles.css、tests/qqq-wave-editor.browser.mjs、tests/nasdaq-grid-navigation.browser.mjs，并重建看板 HTML。
+- 64 项单元测试和两组独立 Chromium 场景通过。核对参数保存前后主图与回测每日点位、温区、总分及分项数值一致，实测信号开关、图例配色、缺数虚线、缩放和窄屏布局。
+
+## 2026-12-02 · QQQ 综合温度按五档区间设置
+
+- 将温区设置从四个边界滑块改为冷、凉、平、温、热五组分值区间。前四档可直接输入上限，相邻温区的下限即时同步；各端点按现有判定规则以小于或小于等于表示。
+- 修改看板 src/index.html、src/qqq-temperature.mjs、src/styles.css、tests/qqq-wave-editor.browser.mjs 并重建看板 HTML，兼容现有权重和边界配置。
+- 12 项温度计单元测试通过；独立 Chromium 验证区间显示、重复边界拦截、保存重载、默认值恢复和回测。以 1.4、2.0、3.4、4.4 核对桌面截图及 320 像素视口宽度。
+
+## 2026-12-02 · QQQ 综合温度区间改为可编辑色带
+
+- 按参考图将综合温区改为横向五色色带。色带上方标出各整数分实际所属温区，下方在四个交界处编辑分值。宽度跟随区间跨度变化，小区间预留标签与输入框宽度，沿用已有参数及冷档绿色。
+- 修改看板 src/qqq-temperature.mjs、src/styles.css、tests/qqq-wave-editor.browser.mjs，并重建看板 HTML。
+- 12 项温度计单元测试通过。独立 Chromium 验证参考图的区间比例、整数归属、边界校验、保存重载、恢复默认及窄屏输入框无重叠，核对 1440 和 320 像素视口截图。
+
+## 2026-12-02 · QQQ 温度计使用 VXN 历史分位
+
+- 将普通 MA 偏离率替换为 VXN 历史分位，旧权重迁移至新指标，原有日线 MA200 偏离率历史分位继续独立计分。以同日收盘在截至当日全部有效观测中的百分位反向计分，最少 252 条，默认冷到热分界为 95%、75%、25%、5%。
+- 更新看板的温度计、参数表、价格图和回测，修改 src/qqq-temperature.mjs、src/qqq-fibonacci.mjs、src/app.mjs、src/index.html、src/styles.css、scripts/build.mjs、scripts/local_proxy.py。新增 scripts/vxn_history.py 和 data/市场总览/vxn-daily.json，以 Cboe 日线更新缓存，早期历史补自 FRED 的 VXNCLS。重建看板 HTML。
+- 更新 QQQ 温度单测和浏览器用例，新增 tests/test_vxn_history.py。112 项相关 JavaScript 单测、2 项 Python 缓存测试、桌面及窄屏两组 Chromium 用例通过。临时本地服务实测取得 6,496 条收盘，最新为 2026-12-01。全量 JavaScript 套件另有 14 项失败，涉及其他模块、构建测试依赖的红利归档及 HTML 体积上限。
+
+## 2026-12-02 · QQQ 综合温度区间改用滑杆
+
+- 将 QQQ 温度计色带上的四个分界数值框替换为四个原生滑杆手柄。拖动或使用方向键以 0.1 分为步长调整，相邻分界至少保留 0.1 分，色带宽度和分值就地更新。沿用已保存分界、回测试算与保存并重算流程。
+- 修改看板 src/qqq-temperature.mjs、src/styles.css、tests/qqq-wave-editor.browser.mjs 并重建 a-share-market-dashboard.html。
+- 13 项温度计单元测试通过。独立 Chromium 核对鼠标拖动、键盘边界限制、保存重载、恢复默认、320 像素视口模拟触摸和紧邻分界标签；桌面和窄屏截图用于核对手柄对齐及分值排版。
+
+
+## 2026-12-03
+
+### capture / 仅抓取前一自然日 2026-12-02
+
+- 运行：automation-2-20261203-daily；专用 Chrome for Testing CDP9333，request-pacing auto；仅指定三个账号。
+- 计数（候选/符合/新增/已有/修订/失败/平台模板过滤）：冰冰小美 0/0/0/0/0/0/0；B站本人 1/1/1/0/0/0/0；B站22450804 0/0/0/0/0/0/0。新增长文1、短文0，无空合集。
+- 新增原文：[[sources/automations/老木匠每日汇总/2026-12-02_054801_科技股|2026-12-02 05:48 科技股]]；正文1052字，详情全文和秒级发布时间、首尾及原始HTML已核验，无额外链接文章。
+- 修改文件：两路固定 `_task/task.log`、本维护日志；原始HTML与完整元数据保留在本人账号post_saved事件。
+- 覆盖：雪球2页40条排除历史置顶；两个B站账号各滚动核验12条，均跨过目标日下界。逐账号快照与边界见固定日志；仅覆盖当前可见记录，不保证已删除或不可见内容。
+- 保存入口三次均传 --capture-only，临时状态在来源目录之外；未生成分析、Timeline或Wiki页，未改索引、Excel、技能或调度。985份既有原文哈希未变。无人工跟进项。
+- 验证：新原文全文和哈希已通过；交付前运行Markdown表格、UTF-8及运行事件唯一性检查。
+
+- 收尾验证 2026-12-03T06:02:35.508534+08:00：Markdown表格与UTF-8、全文和原始HTML哈希、逐账号运行事件唯一性、985份既有原文哈希全部通过；库外临时状态已清理。
+
+## 2026-12-03 · 图表增加近五年与近十年范围
+
+- 在看板共用价格图时间栏的近3年与全部之间加入近5年、近10年，分别以最后一个数据日向前取60、120个自然月，历史不足时显示已有区间。QQQ温度回测图同步使用。
+- 更新 src/dividend-price-rsi.mjs、价格图单测、QQQ浏览器测试、README与红利信号需求说明，重新生成看板HTML；44项价格图单测通过。
+
+## 2026-12-03 · QQQ 温度回测冷区间表
+
+- 在温度回测图的全历史预览下，以逆时间顺序列出当前可见范围内连续冷区的起止日期和交易日数。缺失交易日、样本不足及温区变化均会分段。
+- 更新看板 src/qqq-temperature.mjs、src/dividend-price-rsi.mjs、src/styles.css、价格图单测与 QQQ 浏览器测试，并重建 HTML。58 项相关单测通过；独立 Chromium 检查全历史、按年切换、无评分状态与宽窄屏布局。
+
+## 2026-12-03 · QQQ 温度计增加近3年高点回撤
+
+- 近三个自然年的最高日收盘作为独立回撤基准，接入当日评分、分界、权重、指标图与逐日回测，窗口缺失交易日时显示样本不足。默认权重为0%，原浏览器权重保留。
+- 修改看板 src/qqq-temperature.mjs、src/index.html、README、温度计单测及 QQQ 浏览器测试，重建独立 HTML。14 项单测及独立 Chromium 回归通过。按本地 NDX 快照复算 2006-12-29，历史回撤 −62.66%，近三年回撤 −3.45%。
+
+## 2026-12-03 · 补齐 QQQ 温度计的 12 月 2 日 VXN 收盘
+
+- 运行中的旧面板服务对 /api/vxn-history 返回 400 unknown route，纳指已经更新到 12 月 2 日，本地 VXN 则停在 12 月 1 日。使用现有采集器从 Cboe 更新 data/市场总览/vxn-daily.json，重建 a-share-market-dashboard.html。
+- 检查 49888 端口返回的 HTML，最新收盘 26.46、历史观测 6,497 条、分位 69.92%。默认 VXN 分界下计 3 分，25% 权重贡献 0.75 分。现有服务进程需重启以加载新的实时接口。
+
+## 2026-12-03 · QQQ 温度回测按年统计冷区交易日
+
+- 在区间明细旁新增年度统计，按交易日期归属自然年，随图表时间范围筛选，显示冷区交易日、已评分与有行情天数。宽屏并排，窄屏先汇总后明细。
+- 修改看板 src/dividend-price-rsi.mjs、src/styles.css、价格图单测、QQQ 浏览器测试及独立 HTML。46 项价格图测试通过，独立 Chromium 验证 320 与 1440 像素布局、年度与明细合计一致、无评分年份及日期联动。本地服务已提供最新构建。
+
+## 2026-12-03 · QQQ 独立基本面温度计
+
+- 接入六项指标和指定权重，单项及综合五档分界可调整，随各来源展示日期、估算口径、缺数和过期状态。来源为纳指远期 PE 图表、Tushare 美债收益率、Nasdaq 盈利披露和 FRED 系列。首份快照覆盖100%，按初始分界为2.10分（凉）。
+- 更新看板 src/qqq-fundamentals.mjs、src/app.mjs、src/index.html、src/styles.css、scripts/build.mjs、scripts/local_proxy.py、新增快照采集器与 data/市场总览/qqq-fundamentals.json，补充 README、测试并重建 HTML。验证五档计分、按月分位、季度趋势、浏览器保存恢复及宽窄屏。本地服务已重启，实测刷新接口返回六项。
+
+## 2026-12-03 · QQQ 当前温度改为双半圆仪表
+
+- 在温度计计算器并列显示技术面与基本面温度。五段色环对应各自的分界，指针与分数随重算更新，观测不足时显示原因。窄屏按技术面、基本面顺序上下排列。
+- 修改看板 src/index.html、src/styles.css、两套温度计模块及 scripts/build.mjs，新增 src/qqq-temperature-gauge.mjs，更新相关测试并重建独立 HTML。
+- 19 项相关单测和两组独立 Chromium 浏览器回归通过。在运行中的看板以 1440 和 390 像素宽度截图核对排布，验证服务提供最新构建。
+
+## 2026-12-03 · 统一个人看板 QQQ 基本面温度计参数卡片
+
+- 将基本面观测编辑、六项评分分界和综合分界放入独立的参数卡片，复用技术面卡片的表单、响应式表格和五档色带。按冷到热显示分界；反向指标在保存时仍使用原有的升序数据格式。
+- 修改看板 src/index.html、src/styles.css、src/qqq-fundamentals.mjs、tests/qqq-fundamentals.browser.mjs，重建 a-share-market-dashboard.html。核对桌面和窄屏排版，测试分界校验、修改、重算、刷新后恢复及单项重置。
+
+## 2026-12-03 · QQQ 温度计卡片和表题标明技术面与基本面
+
+- 统一两组折叠入口、评分卡、参数卡及评分表的标题，区分技术面温度计与基本面温度计。
+- 修改看板 src/index.html、src/qqq-temperature.mjs、src/styles.css 及对应构建与浏览器测试，重建独立 HTML 并核对本地服务上的表题。
+
+## 2026-12-03 · QQQ 指标与信号页首展示今日温度
+
+- 将双仪表、收盘日期、刷新按钮和技术面评分表整体移到 QQQ「指标与信号」页首，卡片更名为「今日温度」。进入该页时读取基本面的最新观测，策略页继续提供参数与回测。
+- 修改看板 src/index.html、src/app.mjs、src/qqq-fundamentals.mjs、tests/build.test.mjs 和 tests/qqq-wave-editor.browser.mjs，重建独立 HTML。
+
+## 2026-12-03 · 移除 QQQ 基本面手动观测编辑区
+
+- 参数卡直接显示指标评分与综合分档；观测值取自来源快照，兼容原有自定义阈值。恢复默认分界先回填表单，保存后生效。
+- 更新看板 src/index.html、src/qqq-fundamentals.mjs、src/styles.css、README.md 和基本面浏览器测试，重建独立 HTML 并核对本地服务页面。
+
+## 2026-12-03 · QQQ 基本面温度计支持权重和分档滑杆
+
+- 在综合分档区域增加六项可调权重和四个滑柄，复用技术面温度计的色带与拖动逻辑。分界可拖动、按方向键或精确输入；权重合计 100% 才可保存，应用到覆盖率、评分表和今日温度。沿用先前保存的分界，首次采用原六项权重。
+- 修改看板 src/index.html、src/styles.css、src/qqq-fundamentals.mjs、src/qqq-temperature.mjs、scripts/build.mjs、README 和相关测试，新增 src/qqq-temperature-bands.mjs 并重建独立 HTML。检查桌面与窄屏显示、拖动及键盘输入、保存重载、零权重和缺数计分边界。
+
+## 2026-12-03 · QQQ 基本面改为三维度八项等权
+
+- 按用户示意表调整 D01 估值水平、D02 盈利与成长性和 D03 宏观金融环境的八项指标，显示编号与频率，每项默认权重 12.5%。旧六项权重回到八项等权，保留原指标分界。两项新增指标采用可调整的试算分界。
+- 美国10年期实际利率优先复用 Tushare us_trycr.y10，实测 12 月 2 日为 2.91%；纳指100季度实际 EPS 同比采纳 Nasdaq 10 月月报截至 10 月 30 日的三季度已披露业绩 44.5%，在读数旁标注阶段性。两项预期 EPS 区分日度观察目标和现有披露频率。
+- 更新看板 src/qqq-fundamentals.mjs、src/index.html、scripts/update_qqq_fundamentals.py、基本面快照、README、独立 HTML、相关浏览器与单元测试，以及共享 Tushare 客户端数据集。重启本地服务，验证 API 返回八项，默认覆盖 100%、温度 2.25 分（凉）。
+
+## 2026-12-03 · QQQ 基本面评分表移除低温方向列
+
+- 修改看板 src/index.html、src/qqq-fundamentals.mjs 与 tests/qqq-fundamentals.browser.mjs，删除观测表中的方向规则列，验证五列表头和八项观测的列数，重建独立 HTML 并核对本地服务构建。
+
+## 2026-12-03 · 基本面指标评分表按维度分组
+
+- 在参数卡的八项指标之间加入 D01 估值水平、D02 盈利与成长性、D03 宏观金融环境三组通栏标题，组内保留指标编号与分界输入框。
+- 修改看板 src/qqq-fundamentals.mjs、src/styles.css 和 tests/qqq-fundamentals.browser.mjs，重建独立 HTML，核对本地服务提供的版本。
+
+## 2026-12-03 · 补全 QQQ 基本面八项指标的取数说明
+
+- 在看板评分表下方的「计算口径与数据来源」逐项写明数据提供方、字段或报告、取数与日期规则；展示本期实际来源并链接到图表、报告、序列或接口文档。说明利差使用缓存配对、三项 EPS 需要维护报告摘录，以及刷新和离线快照的行为。
+- 修改看板 src/index.html、src/qqq-fundamentals.mjs、src/styles.css 与 tests/qqq-fundamentals.browser.mjs，重建独立 HTML 并核对本地服务构建。
+
+## 2026-12-03 · 年度冷区统计联动明细
+
+- 纳指温度回测支持点选年份筛选冷区间，再次点选恢复当前范围的全部年份。跨年区间按所选年份和图表可见范围截取，明细交易日数与年度统计一致。
+- 修改看板 src/dividend-price-rsi.mjs、src/styles.css 和 tests/qqq-wave-editor.browser.mjs，重建独立 HTML。价格图单元测试 46 项通过，独立 Chrome for Testing 浏览器回归通过，覆盖年份选择、键盘切换、缺数提示与图表范围切换。
+
+## 2026-12-03 · 冷区统计与明细等高
+
+- 调整看板 src/styles.css 与 src/dividend-price-rsi.mjs，两张冷区表并排时上下对齐、行高统一，各自支持滚动。切换筛选年份后，明细从首条记录显示。
+- 更新 tests/qqq-wave-editor.browser.mjs 并重建独立 HTML。独立 Chrome for Testing 在 1440 像素宽度验证两表同高，在 320 像素宽度验证上下排列与独立滚动，本地服务已提供新版本。
+
+## 2026-12-03 · 右侧冷区间明细支持返回全部年份
+
+- 在看板 src/dividend-price-rsi.mjs 与 src/styles.css 中增加「查看全部年份」按钮。仅筛选年份时显示，点击后恢复当前图表范围内的冷区间，并将键盘焦点留在明细区。
+- 更新 tests/qqq-wave-editor.browser.mjs，检查鼠标和键盘返回、全部明细还原与图表范围；重建独立 HTML。
+
+
+## 2026-12-04
+
+### capture-only：automation-2-20261204-daily
+
+- 操作：仅抓取北京时间 2026-12-03 全天。
+- 修改文件：两路固定_task/task.log、本日志；新增原文：['sources/automations/老木匠每日汇总/2026-12-03_104013_日内波动的判断.md']
+- 逐账号计数（候选/符合/新增/已有/修订/失败/模板过滤）：
+  - 7143769715：0/0/0/0/0/0/0
+  - 3546781568731724：1/1/1/0/0/0/0
+  - 22450804：0/0/0/0/0/0/0
+- 新增长文1、短文0；无合集。全文及秒级发布时间已核验，原始HTML及哈希保留于固定日志。
+- 来源：冰冰小美雪球、买股票的老木匠与牛牛牛233333 B站动态页；专用Chrome for Testing CDP9333，自动降频。
+- 覆盖 7143769715：截至 2026-12-03T22:07:30.832Z；列表 2026-11-24T11:15:28+08:00 至 2026-11-27T16:03:33+08:00；已跨过日期下界。
+- 覆盖 3546781568731724：截至 2026-12-04T06:08:14.214591+08:00；列表 2026-11-27T06:19:20+08:00 至 2026-12-03T10:40:13+08:00；已跨过日期下界。
+- 覆盖 22450804：截至 2026-12-04T06:08:22.273874+08:00；列表 2026-11-05T21:33:01+08:00 至 2026-11-29T16:10:18+08:00；已跨过日期下界。
+- 验证：三次content_task.py --capture-only临时保存通过；最终检查Markdown表格、UTF-8、全文及历史原文哈希。
+- 无人工跟进项，仅当前可见记录。未修改Wiki、Timeline、索引、Excel、技能或调度。
+
+## 2026-12-04 · 纳指今日温度自动更新 VXN 历史分位
+
+- 调整看板 src/app.mjs。进入 QQQ 指标与信号、返回可见标签及每分钟的现有定时检查都会判断 VXN 是否到期。可见期间每五分钟向本机服务查询，合并同时发生的刷新。历史收盘变动后按纳指交易日重算。
+- 更新 tests/qqq-wave-editor.browser.mjs、看板 HTML 和本库索引。验证温度计单元测试及隔离 Chromium 中同日 VXN 晚于纳指到达时的读数恢复。
+
+## 2026-12-04 · QQQ 策略买入门槛改为动态月线 RSI(6) 下穿 39
+
+- 按用户截图替换策略详情的首项买入规则，采用纳指价格图已有的动态月线 RSI(6) 收盘口径。默认下穿门槛 39，可编辑并保存。旧策略中的斐波那契回撤百分比不迁入 RSI 门槛，跌幅、市场温区、卖出规则和计划继续沿用。
+- 修改看板 src/index.html、src/qqq-strategy-details.mjs、src/styles.css、README.md、策略单元和浏览器测试、波段编辑器浏览器测试，重建看板 HTML 并更新本库索引。
+- 验证 18 项策略与温度计单元测试及两组隔离 Chromium 回归，覆盖旧设置迁移、非法门槛、保存、取消、刷新与 1440、390、320 像素视口。
+
+## 2026-12-04 · QQQ 交易规则与 MA250 定投回测
+
+- 将策略详情首栏更名为交易规则，右栏新增定投规则，卖出规则与计划仍可编辑。定投采用同日温度为冷且收盘低于包含当天的连续 250 个交易日收盘均价，符合条件的每日收盘点显示红色空心圆。
+- 修改看板 src/index.html、src/styles.css、src/qqq-temperature.mjs、src/dividend-price-rsi.mjs、策略与回测测试、README.md、看板 HTML 和本库索引。
+- 19 项单元测试及两组独立 Chromium 回归通过。确认年窗切换、红圈日期与收盘坐标、桌面与窄屏布局。按默认温度参数独立复核 1996-01-02 至 2026-11-05 的 7,762 个交易日，符合条件 162 天。
+
+## 2026-12-04 · QQQ 交易红圈与年度定投统计
+
+- 交易规则新增纳指收盘严格低于日线 MA250，按已保存的动态月线 RSI(6) 下穿门槛、已确认上涨波段高点跌幅和温区共同判定，红色空心圆标在交易规则触发当日的指数收盘点位。回测只使用截至当日可确认的波段。
+- 定投仅按冷区交易日计数，结果按完整回测范围内的自然年展示。年份附已评分和有行情的交易日数，全年无评分显示缺数。
+- 修改看板 src/index.html、src/styles.css、src/qqq-temperature.mjs、src/qqq-fibonacci.mjs、src/qqq-strategy-details.mjs、src/dividend-price-rsi.mjs、对应测试、README.md、看板 HTML 及本库索引。
+- 验证 65 项相关单元测试及两组隔离 Chromium 回归，包括红圈坐标、历史 RSI 穿越门槛、保存的策略设置、年度定投逐年计数、图表缩放及宽窄屏布局。
+
+## 2026-12-04 · QQQ 定投温区扩展为凉或冷
+
+- 按用户截图更新定投门槛，将收盘温区为凉或冷的交易日各计一次，合并计入所在自然年的定投次数。保留独立的冷区间统计语义与交易触发红圈。
+- 修改看板 src/index.html、src/dividend-price-rsi.mjs、README.md、对应单元与浏览器测试、看板 HTML 和本库索引。
+- 单元测试覆盖五个温区、缺评分、连续凉区及跨年归属。看板已重新构建。
+
+## 2026-12-04 · QQQ 交易规则日均线周期可编辑
+
+- 将纳指收盘价规则的日均线周期改为正整数输入，默认 250 个交易日。读取原有规则时补入默认周期，保存、取消和回测沿用策略表流程。交易回测按选定历史窗口计算，红圈读数显示对应均线周期和点位。
+- 修改看板 src/index.html、src/qqq-strategy-details.mjs、src/qqq-temperature.mjs、src/dividend-price-rsi.mjs、相关策略与回测测试、README.md、看板 HTML 和本库索引。
+- 19 项策略与温度计单元测试通过，覆盖旧设置、200 日与 250 日均值、严格比较及样本不足。
+
+## 2026-12-04 · QQQ 五档定投份额
+
+- 将每日定投改为按收盘温区分配份额，冷区 3 份、凉区 2 份、平区 1 份、温区 0.5 份、热区 9 份。规则表与回测使用同一映射，年度结果汇总已评分交易日的份额并保留半份，全年无评分显示缺数。
+- 修改看板 src/index.html、src/dividend-price-rsi.mjs、src/qqq-strategy-details.mjs、相关单元与浏览器测试、README.md、看板 HTML 和本库索引。
+- 51 项价格图和策略单元测试通过，覆盖五档分配、缺评分、跨年与半份累计。
+
+## 2026-12-04 · 五档每日定投份额可编辑
+
+- 将 QQQ 策略详情的五档每日定投份额改为数值输入，支持 0 和正小数，复用现有策略保存、取消和冲突处理。旧策略默认冷、凉、平、温、热分别为 3、2、1、0.5、9 份。回测从已保存的设置读取各档份额，按自然年汇总。
+- 修改看板 src/qqq-strategy-details.mjs、src/qqq-fibonacci.mjs、src/qqq-temperature.mjs、src/dividend-price-rsi.mjs、src/styles.css、策略与回测浏览器测试、README.md、看板 HTML 和本库索引。
+- 66 项策略、价格图和温度计单元测试通过，看板已重建。
+
+## 2026-12-04 · QQQ 回测区间与年均定投份额
+
+- 将 QQQ 温度回测限定为 2006 至 2026 年，区间前的历史继续用于指标预热和波段确认。图区、年份选择、年度汇总都取同一区间。
+- 在年度表上方展示年均定投份额和参与计算的年数。按有评分年份的实际累计份额计算，计入零份额年，未完年份采用已载入收盘。
+- 修改看板 src/qqq-temperature.mjs、src/dividend-price-rsi.mjs、三个对应测试文件、README.md、看板 HTML 和本库索引。
+- 64 项价格图及温度计单元测试通过。本机接口按默认配置复算 2006-01-03 至 2026-12-03 的 5,263 个交易日，21 个有评分年份合计 27,209 份，年均 1,295.67 份。
+
+## 2026-12-04 · QQQ 策略回测独立卡片
+
+- 在 QQQ 策略页将回测计算、运行反馈、图表及定投汇总移入独立的「策略回测」卡片，放在技术面和基本面温度计下方。试算继续读取当前温度参数与已保存的策略设置。无效参数在卡片报告，同时展开对应参数区并定位字段。
+- 修改看板 src/index.html、src/qqq-temperature.mjs、src/styles.css、tests/qqq-wave-editor.browser.mjs、README.md、看板 HTML 和本库索引。
+- 68 项价格图、温度计和策略单元测试通过；本机看板服务已返回带独立卡片的页面。
+
+## 2026-12-04 · QQQ 日定投策略独立卡片
+
+- 在 QQQ 策略页新增同级「日定投策略」卡片，移入五档每日份额输入框并独立保存、取消。首次读取沿用旧策略中的份额，首次独立保存后按新记录读取。回测继续使用已保存的定投份额。
+- 修改看板 src/index.html、src/styles.css、src/qqq-strategy-details.mjs、策略详情和回测浏览器测试、README.md、看板 HTML 与本库索引。
+- 68 项相关单元测试与两组隔离 Chromium 回归通过，验证旧份额读取、独立编辑草稿、保存和重开、取消、年度及年均份额与 1440、390、320 像素布局。
+
+## 2026-12-04 · QQQ 今日温度新增日定投信号
+
+- 在双温度计上方按技术面收盘温区展示定投份额与五档对照。使用已保存的策略设置，提示数据不足、配置读取失败和历史试算。
+- 修改看板 src/index.html、src/styles.css、src/qqq-temperature.mjs、src/qqq-strategy-details.mjs、tests/qqq-wave-editor.browser.mjs、README.md、构建 HTML 与本库索引。
+- 隔离 Chrome for Testing 通过缺数、刷新、份额保存和响应式回归，实测桌面及手机宽度。相关单元测试和通用构建测试合计 58 项通过、8 项失败，失败涉及其他看板模块的内容断言和离线产物的 8 MB 上限。
+
+## 2026-12-04 · QQQ 温度计与普通日定投收益率对比
+
+- 在策略回测卡片新增全期及各自然年两种方案的资金加权年化收益率和百分点差值。每份为固定金额，前一交易日温区决定本日收盘投入，普通方案每日投入 1 份。年度只计算当年新增资金，全期按持续持有计算。
+- 修改看板 src/dividend-price-rsi.mjs、对应单元测试、tests/qqq-wave-editor.browser.mjs、README.md、构建后的看板 HTML 与本库索引。
+- 70 项相关单元测试和隔离 Chromium 回归通过。使用本机纳指100、VXN 缓存及默认份额复算 2006-01-03 至 2026-12-03，按独立现金流折现核对全期及 21 个年度。全期温度计年化 16.35%，每日 1 份年化 16.67%。
+
+## 2026-12-04 · QQQ 年再平衡策略卡片
+
+- 在日定投策略下方新增独立空白卡片「年再平衡策略」，移除「仓位信号」及加仓、减仓占位提示。同步更新看板模板、样式、构建产物、构建与浏览器测试、使用说明和索引。
+
+## 2026-12-04 · QQQ 年度定投收益率折线图
+
+- 在策略回测年度表上方绘制温度计定投和每日 1 份的双折线。按年份升序使用表中同一组 XIRR，缺值断线，支持指针和键盘逐年读数。同步更新看板收益率渲染、样式、单元及浏览器测试、构建产物、使用说明与索引。
+
+## 2026-12-04 · 明确定投年化收益率标题
+
+- 更新 QQQ 回测图表标题、投入年份表头和全期投入行，明确年度行按当年新增资金计算，汇总行覆盖全期投入。同步更新使用说明、导航、浏览器测试及构建页面。
+
+## 2026-12-04 · 精简 QQQ 日定投信号
+
+- 今日温度页头仅保留指数名。日定投主结论直接区分正常定投、历史试算和缺数；下一行显示收盘日期和命中技术面温区。五档份额收进可用键盘操作的原生折叠区。
+- 修改看板 src/index.html、src/styles.css、src/qqq-temperature.mjs、tests/qqq-wave-editor.browser.mjs、构建 HTML 和本库索引。
+- 22 项专项单元测试通过。使用独立 Chrome for Testing 核对正常、缺数和过期数据状态，检查 1440、390、320 像素视口的展开布局，以及键盘展开、收起和焦点保留。
+
+## 2026-12-04 · QQQ 定投收益率逐日回测图
+
+- 按交易日收盘对当年已投入的资金计算 XIRR，沿用温度计图的缩放、平移、日期读数和区间选择，各图独立操作。同步更新看板收益率模块、样式、单元及浏览器测试、构建页面、README 与索引。
+
+## 2026-12-04 · QQQ 定投全账户收益
+
+- 在回测图加入自首次投入起的账户累计收益率与资金加权平均年化。年度表把上年末持仓与本年现金流纳入当年收益，另列截止日期、累计收益率和平均年化。更新收益率模块、样式、单元和浏览器测试、构建页面、使用说明与索引。
+
+## 2026-12-04 · 定投折线默认累计年化
+
+- 回测主图及预览默认展示从首次投入起算的累计年化收益率（XIRR），纵轴标注对应所选口径。温度计定投用绿色实线，每日 1 份用紫色实线，统一图例、主图和预览。更新渲染、样式、浏览器测试、构建产物、说明和索引。
+
+## 2026-12-04 · 定投收益对照表增加累计收益列
+
+- 在原表右侧新增温度计累计收益、日定投累计收益，按估值年份复用账户累计收益率，全期投入行取最新收盘。同步更新表格样式、浏览器回归、构建页面、说明和索引。
+
+## 2026-12-04 · 定投收益对照表增加当年收益率
+
+- 在累计收益列右侧增加温度计和日定投的当年收益率，取同一年度的全账户期间收益。全期投入行这两项显示“—”。更新看板渲染、样式、浏览器回归、构建页面、说明和索引。
+
+## 2026-12-04 · 定投折线仅展示账户累计收益率
+
+- 移除图表口径选择器，主图和预览统一使用逐日累计盈亏占累计本金的比例。修正超过 1000% 时对数轴将上限跳至 10000% 的问题，改按可见数据绘制等距刻度。更新渲染、测试、构建页面和说明。
+
+## 2026-12-04 · 移除八列定投收益对照表
+
+- 从 QQQ 策略回测移除截图所示的八列定投收益对照表及其专属说明、布局样式，保留账户年度收益、定投份额及折线图。同步更新浏览器测试、构建产物、README 和索引。
+
+## 2026-12-04 · QQQ 账户当年收益率柱状图
+
+- 在累计收益率折线图下新增分组柱状图，按自然年并列对照两种策略含年初持仓的当年收益率。使用同一百分比轴和零线，显示最后估值日期，支持指针与键盘读数。更新图表模块、样式、浏览器测试、构建页面、说明与索引。
+
+## 2026-12-04 · 年度收益率图加入实际定投份额
+
+- 复用回测现金流，按模拟买入日期汇总年度份额。在收益率柱状图下方使用同一年度横轴绘制两种策略的份额柱；统一读数显示各策略收益和投入。更新渲染模块、浏览器回归、构建页面、说明及索引。
+
+## 2026-12-04 · 日定投信号改为首张仪表卡
+
+- 将今日温度内的日定投信号移到三张仪表卡之首，复用五色表盘，按收盘技术面温区定位指针并显示份额。保留日期、异常反馈和可展开的五档份额。更新看板模板、样式、温度与仪表模块、浏览器回归、构建产物、说明与索引。
+
+## 2026-12-04 · 接入南方基金红利温度计
+
+- 在红利信号策略页顶部增加官方温度计折叠区和官网链接。展开后加载南方基金原页，收起时卸载，交易信号继续按现有策略计算。
+- 修改看板 src/index.html、src/app.mjs、src/dividend-plan.css、tests/dividend-plan.browser.mjs、README.md、构建 HTML 和本库索引。
+- 实测官方原页在本地看板中显示 2026-12-03 温度 86，并验证 1440 与 390 像素视口；浏览器用例覆盖键盘展开、收起卸载及 320 像素布局。红利计划 14 项单元测试通过。
+
+## 2026-12-04 · 日定投卡片增加本年已触发份额
+
+- 按卡片收盘日所在年份及已保存规则汇总收盘温区信号，并标明未计入交易日数。更新看板模板、样式、温度计算模块、浏览器测试、构建产物、说明和索引。
+
+## 2026-12-04 · 双指数轮动查看页增加红利低波与纳指走势对比
+
+- 在五年规划图前增加 2020–2026 年南方红利低波50ETF 与纳指100日收盘累计涨跌幅图。复用已接入的本地行情和日期缩放组件，按首个共同交易日对齐。同步更新看板页面模块、样式、测试、构建产物、说明与索引。
+
+## 2026-12-04 · 南方基金红利温度计移入今日指示
+
+- 红利「指标与信号」页的「今日指示」右栏以官方温度计替换原周／月 RSI 行情观察，提供独立刷新与官网入口，撤下红利信号策略页原折叠入口。看板轮询更新本地指示时保留官方页面及其浏览位置。
+- 修改看板今日指示模板与样式、app.mjs、index.html、原策略页样式、两项浏览器用例、今日指示单元测试、README、构建 HTML 及本库索引。
+- 34 项专项单元测试通过。独立 Chrome for Testing 在新位置载入官方数据，检查 1440、390、320 像素宽度；浏览器请求计数验证轮询保留嵌入页、单独刷新触发重新载入。
+
+## 2026-12-04 · 官方红利温度计仅显示当前市场温度卡片
+
+- 在「今日指示」右栏按官网当前卡片边界裁剪嵌入视口，等比适配栏宽，保留刷新、官方读数、日期与解读。点击卡片在官网查看历史。
+- 修改看板 src/dividend-current-summary.mjs、对应 CSS、浏览器回归、README、构建 HTML 和索引。20 项今日指示单元测试和浏览器回归通过。
+
+## 2026-12-04 · 双指数走势按所选区间归零
+
+- 南方红利低波50ETF 与纳指100走势对比以可见区间的首个共同收盘日为基准，切换区间时同步重算曲线、图例与逐日读数。
+- 更新看板图表模块、回归测试、构建页面、README 和索引。58 项专项测试通过，独立 Chromium 在 1440 和 390 像素宽度验证「近1年」与「全部」切换及首尾读数。
+
+## 2026-12-04 · 市场总览策略卡片进入指标与信号首页
+
+- 从市场总览打开南方红利低波50ETF或纳斯达克100指数，直接进入红利或QQQ策略的「指标与信号」。更新卡片链接文案与无障碍名称。
+- 修改看板 src/app.mjs、src/dividend-current-summary.mjs、tests/dividend-current-summary.browser.mjs、构建 HTML 和本库索引。
+- 23 项专项单元测试及隔离 Chromium 浏览器回归通过，包括上次停在 QQQ 历史页后从总览重新进入、红利卡片键盘进入和策略内模型详情导航。
+
+## 2026-12-04 · QQQ 策略页按参数自动展示回测
+
+- 首次进入策略页自动计算；再次打开时，温度计参数、交易门槛、定投份额与已确认回测一致则按当前行情展示。改参后提示重算，未保存温度计参数的试算只在当页生效。
+- 更新 qqq-temperature.mjs、qqq-strategy-details.mjs、浏览器回归用例、看板构建页面、README 和索引。
+- 75 项专项单元测试通过。独立 Chromium 验证首次展示、改回原值、改参后刷新、重算后刷新和未保存试算，覆盖桌面及窄屏。
+
+## 2026-12-04 · QQQ 日定投支持负份额
+
+- 五档每日定投支持负数及负小数。负值在信号中显示为减仓，年度触发份额按带符号的信号汇总。收益回测按下一交易日收盘成交，减仓以可用持仓为限，卖出现金留在账户并优先用于后续买入。
+- 修改看板 src/index.html、src/qqq-strategy-details.mjs、src/qqq-temperature.mjs、src/dividend-price-rsi.mjs、相关单元与浏览器测试、README、构建 HTML 和本库索引。
+- 76 项相关单元测试通过，覆盖部分卖出、跨年、清仓、空仓卖出、现金再投资、收益率与净额图表。隔离浏览器验证负小数保存、重新打开和取消草稿。
+
+## 2026-12-04 · QQQ 613策略折叠分组
+
+- QQQ 策略页将「交易策略与信号」改为「613策略」，默认展开，统一包含「增强仓位交易策略」（原「策略详情」）、「日定投策略」和「年再平衡策略」。同步更新保存反馈、看板说明和索引。
+- 修改看板 src/index.html、src/qqq-strategy-details.mjs、构建与浏览器测试、README.md、构建 HTML 和本库索引。
+- 目标构建检查、4 项策略单元测试通过；隔离浏览器检查键盘收起和展开、编辑草稿保留以及份额保存。
+
+## 2026-12-04 · QQQ 613策略目标仓位配置
+
+- 在「613策略」上方新增独立的「仓位管理」区，按核心仓位 6/10、增强仓位 1/10、安全储备 3/10 绘制目标配置条，并说明三类仓位的用途。
+- 修改看板 src/index.html、src/styles.css、tests/qqq-wave-editor.browser.mjs、README.md、构建 HTML 和本库索引。
+- 隔离 Chrome for Testing 在 1440、390、320 像素视口检查展示，收起 613策略后仓位区仍可见。窄屏用途说明改为纵向排列。
+
+## 2026-12-04 · 日定投方案保存与收益对比
+
+- 看板日定投编辑区可将五档份额另存为浏览器本地方案。回测区对照各方案、当前策略及每日 1 份基准的累计收益率与 XIRR，可切换走势图和年度明细。
+- 修改看板 src/index.html、src/styles.css、src/qqq-strategy-details.mjs、src/qqq-temperature.mjs、src/dividend-price-rsi.mjs、相关回归测试、构建 HTML、README.md 和本库 index.md。
+- 验证覆盖带减仓的方案、零投入、重名保护、刷新恢复、独立于当前生效份额，以及桌面和窄屏布局。
+
+## 2026-12-04 · 增强仓位交易策略指导原则
+
+- 按用户原文，在「613策略」的「增强仓位交易策略」标题下加入最高指导原则，加粗「只处理极端，忽略微波」。修改看板 src/index.html 并更新构建 HTML。
+
+## 2026-12-04 · 日定投策略列表与满仓提醒
+
+- 在日定投编辑器前列出当前策略和已存方案的五档份额；载入方案后可编辑并保存为当前使用的策略。单档买入或减仓达到或超过 5 份时提示。
+- 修改看板 src/index.html、src/styles.css、src/qqq-strategy-details.mjs、tests/qqq-strategy-details.browser.mjs、README.md、构建 HTML 和本库 index.md。
+
+## 2026-12-04 · 温度计与日定投收益率分卡
+
+- 温度计回测保留温区和交易触发点。累计收益率图按同一回测区间叠加当前策略、已存方案和每日 1 份基准。方案选择仅切换收益率卡内的年度明细。
+- 修改看板 src/index.html、src/styles.css、src/qqq-temperature.mjs、src/qqq-strategy-details.mjs、src/dividend-price-rsi.mjs、相关单元与浏览器测试、README.md、构建 HTML 和索引。
+
+## 2026-12-04 · 增强仓位交易规则增加 VXN 收盘点位
+
+- 在纳指增强仓位的交易指标表增加可选的 VXN 收盘点位下限，留空表示不限。启用后，使用同日指数收盘读数筛选交易红圈，缺数跳过。当日读数在触发详情显示。
+- 修改看板策略表、策略参数、VXN 行情传递、温度回测、图表读数、回归测试、说明与构建页面。
+- 99 项专项测试通过。独立 Chromium 验证负值校验、小数门槛保存与刷新以及宽屏和窄屏布局。用本地行情复核触发日读数与同日快照一致。
+
+## 2026-12-04 · 日定投策略左右栏布局
+
+- 看板宽屏左侧展示策略列表，右侧编辑和保存份额，窄屏上下排列。修改 src/index.html、src/styles.css、README.md、布局浏览器测试及构建 HTML。
+
+## 2026-12-04 · 删除日定投方案
+
+- 策略列表支持确认删除具名方案，并同步刷新收益对比；删除当前使用的具名方案时沿用五档份额。修改看板 src/index.html、src/styles.css、src/qqq-strategy-details.mjs、两项浏览器回归测试和构建 HTML。
+
+## 2026-12-04 · 日定投编辑区统一保存
+
+- 合并日定投编辑区的两个提交入口。名称留空时保存当前份额，填写新名称时保存独立回测方案，共用份额校验、保存按钮和操作反馈。
+- 修改看板 src/index.html、src/styles.css、src/qqq-strategy-details.mjs、README.md、两项浏览器回归测试及构建 HTML。
+
+## 2026-12-04 · 编辑当前日定投策略
+
+- 当前使用行增加「编辑」入口，可从其他草稿切回当前五档份额。当前具名策略修改后沿用原名，并将新份额同步写入已存方案。
+- 修改看板 src/qqq-strategy-details.mjs、tests/qqq-strategy-details.browser.mjs、README.md 和构建 HTML。
+
+## 2026-12-04 · 日定投方案编辑状态
+
+- 载入方案时回填名称和五档份额。保留原名时显示「修改保存」，更新原方案；填写新名字可另存独立方案。
+- 修改看板 src/index.html、src/qqq-strategy-details.mjs、README.md、两项浏览器测试和构建 HTML。测试覆盖编辑当前和非当前方案、回车提交、重名提示和刷新恢复。
+
+## 2026-12-04 · 一键切换日定投策略
+
+- 日定投列表的未启用方案新增「设为当前」，点击即持久保存该方案及五档份额，并刷新当前标记和日定投信号。右侧存在未保存修改时保留草稿。
+- 修改看板 src/qqq-strategy-details.mjs、tests/qqq-strategy-details.browser.mjs、README.md 和构建 HTML。
+
+## 2026-12-04 · 日定投收益对比增加区间成交份额
+
+- 对比表为当前策略、已存方案和每日 1 份基准分别展示图表选中区间的买入与减仓份额。按实际成交日计入，支持减仓受持仓上限约束及卖出资金再投入。
+- 修改看板 src/dividend-price-rsi.mjs、src/styles.css、README.md、收益率单元测试、浏览器回归测试及构建 HTML。
+
+## 2026-12-04 · 分开温度计与日定投收益率回测
+
+- 在两张回测卡片的标题旁分别设置「温度计回测」和「收益率回测」。每个按钮独立校验参数和刷新本卡结果，两项回测分别保存已确认的温度参数。
+- 修改看板 src/index.html、src/qqq-temperature.mjs、浏览器回归测试、README.md 及构建 HTML。
+
+## 2026-12-04 · 日定投多策略年度对比图
+
+- 年度图纳入当前策略和全部已存方案，用分组柱比较当年账户收益率与实际净买入份额，两幅图以带圆点的虚线显示每日 1 份基准。年度明细的方案选择独立于对比图。
+- 修改看板 src/dividend-price-rsi.mjs、src/styles.css、收益率单元测试、浏览器回归测试、README.md 及构建 HTML。
+
+## 2026-12-04 · 移除年度定投份额明细表
+
+- 从日定投收益率卡片移除年度定投份额表和专用进度条样式，年均定投份额下方直接显示计算口径。同步更新浏览器测试、看板说明和构建 HTML。
+
+## 2026-12-04 · 日定投年度资金与基线对比
+
+- 年度账户表每年一行，按所选策略 / 每日 1 份基线列出新增外部本金、实际投入和减仓份额及三项收益指标。新增本金按真实外部现金流合计，支持跨年现金再投资。
+- 修改看板 src/dividend-price-rsi.mjs、src/styles.css、README.md、收益率单元测试、浏览器回归测试及构建 HTML。
+
+## 2026-12-04 · 策略收益率与资金占用倍数图
+
+- 在年度对比图下方按自然年展示所有策略的收益率倍数和新增本金倍数，使用每日 1 份基线，标出 1× 参照及原始读数，提示基线为负或无法计算的情形。
+- 修改看板 src/dividend-price-rsi.mjs、src/qqq-temperature.mjs、src/styles.css、README.md、收益率单元测试、浏览器回归测试与构建 HTML。
+
+## 2026-12-04 · 预留回测仓位管理卡片
+
+- 在日定投收益率下方增加静态卡片，说明回测占用资金后续将自动计入增强仓位。修改看板页面、卡片间距、布局测试及构建 HTML。

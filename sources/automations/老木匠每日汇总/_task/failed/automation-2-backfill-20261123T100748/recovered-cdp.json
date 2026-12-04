@@ -1,0 +1,4 @@
+{
+  "reason": "Python Playwright连接时Browser.setDownloadBehavior不受支持；复用相同Chrome for Testing并以技能自带CDP层成功恢复",
+  "recovered": true
+}

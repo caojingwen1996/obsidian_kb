@@ -16,7 +16,7 @@ tags:
   - learning/worldview
   - learning/reasoning
 sources:
-  - "[[sources/articles/2026-05-17-冰冰小美：Ai与国家|冰冰小美：Ai与国家]]"
+  - "[[2026-05-17-冰冰小美：Ai与国家|冰冰小美：Ai与国家]]"
 related:
   - "[[people/冰冰小美|冰冰小美]]"
   - "[[_archives/2026-10-20-wiki-rebuild/wiki/topics/冰冰小美-宏观经济分析合集|宏观经济]]"
@@ -52,7 +52,7 @@ confidence: medium
 - 主体：[[people/冰冰小美|冰冰小美]]
 - 来源：雪球文章《Ai与国家》
 - 时间：2026-05-17 15:31
-- 原始资料：[[sources/articles/2026-05-17-冰冰小美：Ai与国家|冰冰小美：Ai与国家]]
+- 原始资料：[[2026-05-17-冰冰小美：Ai与国家|冰冰小美：Ai与国家]]
 
 ## 3. 观点时间线
 
@@ -166,4 +166,4 @@ confidence: medium
 
 ## 来源
 
-- [[sources/articles/2026-05-17-冰冰小美：Ai与国家|冰冰小美：Ai与国家]]
+- [[2026-05-17-冰冰小美：Ai与国家|冰冰小美：Ai与国家]]

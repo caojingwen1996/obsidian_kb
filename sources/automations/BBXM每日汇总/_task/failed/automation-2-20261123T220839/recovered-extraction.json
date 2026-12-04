@@ -1,0 +1,5 @@
+{
+  "reason": "通用提取器混入导航/评论/排行榜，已拒绝发布；改取详情页 SNOWMAN_STATUS.text，17篇 truncated=false、作者ID和时间均核验。补充时间线 count=40 请求HTTP400、旧会话Page.enable超时，改用新建专用页 count=20 HTTP200恢复。",
+  "recovered": true,
+  "candidate_count": 17
+}

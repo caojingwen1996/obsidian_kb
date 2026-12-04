@@ -17,7 +17,7 @@ test('tree navigation restores the last view for a domain and rejects unknown do
   );
   assert.deepEqual(
     resolveTreeNavigation({}, 'strategy'),
-    { domain: 'strategy', viewId: 'fugui-strategy' },
+    { domain: 'strategy', viewId: 'dividend-management-view' },
   );
   assert.deepEqual(
     resolveTreeNavigation({}, 'changelog'),
@@ -27,6 +27,15 @@ test('tree navigation restores the last view for a domain and rejects unknown do
     resolveTreeNavigation({}, 'unknown'),
     { domain: 'thermometer', viewId: 'market-summary' },
   );
+});
+
+test('retired strategy routes restore the first remaining strategy', () => {
+  const target = { domain: 'strategy', viewId: 'dividend-management-view' };
+  for (const retired of ['fugui-strategy', 'xiaomei-strategy']) {
+    assert.deepEqual(resolveTreeNavigation({strategy:retired}, 'strategy'), target);
+    assert.deepEqual(resolveTreeNavigation({}, 'strategy', retired), target);
+    assert.deepEqual(resolveTreeNavigation({}, 'thermometer', retired), target);
+  }
 });
 
 test('stale portfolio loads cannot overwrite newer local edits', () => {

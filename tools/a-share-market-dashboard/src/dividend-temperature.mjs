@@ -1,3 +1,6 @@
+import { cnMissingSessions } from './cn-trading-calendar.mjs';
+import { mergeDividendIndexHistory } from './dividend-bollinger.mjs';
+
 // V2 temperature rules supplied by the user; independent of the legacy A/B/C strategy.
 export const DIVIDEND_TEMPERATURE_BANDS = [
   { name: '冷', action: '确认买入', color: 'cold' },
@@ -7,7 +10,7 @@ export const DIVIDEND_TEMPERATURE_BANDS = [
   { name: '热', action: '确认卖出', color: 'hot' },
 ];
 export const DIVIDEND_TEMPERATURE_DEFAULTS = Object.freeze({
-  version: '2.1', scoringTimeframe:'day', maPeriod:250, rsiPeriod:14,
+  version: '2.1', dividendDirection:'descending', scoringTimeframe:'day', maPeriod:250, rsiPeriod:14,
   weights:Object.freeze({dividend:30,spread:30,deviation:20,rsi:20}),
   bands:Object.freeze([1.8,2.6,3.4,4.2]),
   execution:Object.freeze({
@@ -19,9 +22,22 @@ export const DIVIDEND_TEMPERATURE_DEFAULTS = Object.freeze({
 export const DIVIDEND_TEMPERATURE_CONFIG_KEY = 'dividend-temperature:parameters:v2.1';
 const temperatureFinite = value => typeof value === 'number' && Number.isFinite(value);
 const temperatureRound = value => Math.round(value * 1e10) / 1e10;
+export const dividendTemperatureTimeframe = (config, key) => config?.[key] ?? config?.scoringTimeframe ?? 'day';
+export function normalizeDividendTemperatureParameters(value) {
+  const config=structuredClone(value);
+  const points=config?.thresholds?.dividend;
+  if(config && (!config.dividendDirection || config.dividendDirection==='ascending')){
+    if(Array.isArray(points) && points.length===4 && points.every(temperatureFinite) && points.every((x,i)=>!i || x>points[i-1])) config.thresholds.dividend=[...points].reverse();
+    config.dividendDirection='descending';
+  }
+  return config;
+}
 export function validateDividendTemperatureParameters(config) {
   const errors=[];
-  if (!['day','week','month'].includes(config?.scoringTimeframe ?? 'day')) errors.push({field:'scoringTimeframe',message:'请选择有效的评分级别'});
+  if(config?.dividendDirection && config.dividendDirection!=='descending') errors.push({field:'dividend',message:'股息率评分方向需为越低越热'});
+  for (const [key,label] of [['maTimeframe','MA'],['rsiTimeframe','RSI']]) {
+    if (!['day','week','month'].includes(dividendTemperatureTimeframe(config,key))) errors.push({field:config?.[key] === undefined ? 'scoringTimeframe' : key,message:`请选择有效的${label}周期单位`});
+  }
   for (const [key,label,max] of [['maPeriod','MA周期',1000],['rsiPeriod','RSI周期',250]]) {
     if (!Number.isInteger(config?.[key]) || config[key]<2 || config[key]>max) errors.push({field:key,message:`${label}需为2～${max}之间的整数`});
   }
@@ -75,6 +91,22 @@ export function dividendExecutionChecks(confirmation = {}, config = DIVIDEND_TEM
   }));
 }
 
+function dividendTemperatureScore({dividendYield,bondYield,maDeviation,rsi}, config) {
+  const spread = temperatureFinite(dividendYield) && temperatureFinite(bondYield) ? temperatureRound(dividendYield - bondYield) : null;
+  const components = [
+    { key:'D', name:'股息率', value:dividendYield, unit:'%', score:dividendTemperatureTier(dividendYield,config.thresholds.dividend,true), weight:config.weights.dividend/100 },
+    { key:'B', name:'股债利差', value:spread, unit:'个百分点', score:dividendTemperatureTier(spread,config.thresholds.spread,true), weight:config.weights.spread/100 },
+    { key:'P', name:`MA${config.maPeriod}偏离率`, value:maDeviation, unit:'%', score:dividendTemperatureTier(maDeviation,config.thresholds.deviation), weight:config.weights.deviation/100 },
+    { key:'R', name:`RSI(${config.rsiPeriod})`, value:rsi, unit:'', score:dividendTemperatureTier(rsi,config.thresholds.rsi), weight:config.weights.rsi/100 },
+  ].map(row => {
+    if (!temperatureFinite(row.value)) return {...row, score:null, contribution:row.weight === 0 ? 0 : null};
+    return {...row, contribution:temperatureRound(row.score*row.weight)};
+  });
+  const score = components.some(row=>row.contribution === null) ? null : temperatureRound(components.reduce((sum,row)=>sum+row.contribution,0));
+  const rawBand = score === null ? null : dividendTemperatureBand(score,config.bands);
+  return {score,rawBand,spread,components};
+}
+
 export function calculateDividendTemperature(input, confirmation = {}, config = DIVIDEND_TEMPERATURE_DEFAULTS) {
   const { dividendYield, bondYield, maDeviation, rsi } = input;
   const errors = validateDividendTemperatureParameters(config).map(error=>error.message);
@@ -83,15 +115,7 @@ export function calculateDividendTemperature(input, confirmation = {}, config = 
   if (!temperatureFinite(maDeviation) || maDeviation<=-100) errors.push('MA偏离率需为大于−100%的有效数值');
   if (!temperatureFinite(rsi) || rsi < 0 || rsi > 100) errors.push('RSI需在0～100之间');
   if (errors.length) return { errors, score: null, band: null, rawBand: null, components: [], config };
-  const spread = temperatureRound(dividendYield - bondYield);
-  const components = [
-    { key:'D', name:'股息率', value:dividendYield, unit:'%', score:dividendTemperatureTier(dividendYield,config.thresholds.dividend,true), weight:config.weights.dividend/100 },
-    { key:'B', name:'股债利差', value:spread, unit:'个百分点', score:dividendTemperatureTier(spread,config.thresholds.spread,true), weight:config.weights.spread/100 },
-    { key:'P', name:`MA${config.maPeriod}偏离率`, value:maDeviation, unit:'%', score:dividendTemperatureTier(maDeviation,config.thresholds.deviation), weight:config.weights.deviation/100 },
-    { key:'R', name:`RSI(${config.rsiPeriod})`, value:rsi, unit:'', score:dividendTemperatureTier(rsi,config.thresholds.rsi), weight:config.weights.rsi/100 },
-  ].map(row=>({...row,contribution:temperatureRound(row.score*row.weight)}));
-  const score = temperatureRound(components.reduce((sum,row)=>sum+row.contribution,0));
-  const rawBand = dividendTemperatureBand(score,config.bands);
+  const {score, rawBand, spread, components} = dividendTemperatureScore(input, config);
   const execution=dividendExecutionChecks(confirmation,config);
   const band = rawBand === 0 && !execution.buy.confirmed ? 1 : rawBand === 4 && !execution.sell.confirmed ? 3 : rawBand;
   return { errors, score, rawBand, band, spread, components, config, execution, confirmed:band===0 || band===4 };
@@ -108,19 +132,59 @@ export function dividendRsiSeries(prices, period) {
   return values;
 }
 
+export function temperaturePeriodStart(date, timeframe) {
+  if (timeframe === 'day') return date;
+  if (timeframe !== 'week') return date.slice(0, 7) + '-01';
+  const monday = new Date(date + 'T00:00:00Z');
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+  return monday.toISOString().slice(0, 10);
+}
+
 export function dividendTemperatureScoringRows(rows, timeframe = 'day') {
   if (timeframe === 'day') return rows;
   const periods = new Map();
-  for (const row of rows) {
-    let key = row.date.slice(0, 7);
-    if (timeframe === 'week') {
-      const date = new Date(`${row.date}T00:00:00Z`);
-      date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
-      key = date.toISOString().slice(0, 10);
-    }
-    periods.set(key, row);
-  }
+  for (const row of rows) periods.set(temperaturePeriodStart(row.date, timeframe), row);
   return [...periods.values()];
+}
+
+export function backtestDividendTemperature(history, observations, config) {
+  const rows = mergeDividendIndexHistory(history);
+  const byRecordDate = new Map();
+  for (const observation of observations) {
+    const {recordDate, date} = observation;
+    if (!recordDate || !date || date > recordDate || !temperatureFinite(observation.value) || observation.value < 0) continue;
+    const prior = byRecordDate.get(recordDate);
+    if (!prior || date >= prior.date) byRecordDate.set(recordDate, observation);
+  }
+  // Replace the unfinished week/month with today's close. Only past periods are final.
+  const periodCloses = timeframe => {
+    const prices = [];
+    let lastPeriod;
+    return row => {
+      const period = temperaturePeriodStart(row.date, timeframe);
+      if (period === lastPeriod) prices[prices.length - 1] = row.close;
+      else prices.push(row.close);
+      lastPeriod = period;
+      return prices;
+    };
+  };
+  const maHistory = periodCloses(dividendTemperatureTimeframe(config,'maTimeframe'));
+  const rsiHistory = periodCloses(dividendTemperatureTimeframe(config,'rsiTimeframe'));
+  const available = new Set(rows.map(row=>row.date));
+  return rows.map((row,i) => {
+    const maPrices = maHistory(row);
+    const rsiPrices = rsiHistory(row);
+    const window = maPrices.slice(-config.maPeriod);
+    const ma = window.length === config.maPeriod ? window.reduce((sum,v)=>sum+v,0)/window.length : null;
+    const obs = byRecordDate.get(row.date);
+    const bondYield = obs && obs.bondDate === obs.date ? obs.bondYield : null;
+    const {score,rawBand} = dividendTemperatureScore({
+      dividendYield:obs?.value, bondYield, maDeviation:ma === null ? null : (row.close/ma-1)*100,
+      rsi:dividendRsiSeries(rsiPrices, config.rsiPeriod).at(-1),
+    }, config);
+    const gap = i > 0 && cnMissingSessions(rows[i-1].date,row.date,available).missing.length > 0;
+    return {...row,score,band:rawBand,gap};
+  });
 }
 
 export function dividendTemperatureTechnicals(history, config = DIVIDEND_TEMPERATURE_DEFAULTS) {
@@ -137,22 +201,22 @@ export function dividendTemperatureTechnicals(history, config = DIVIDEND_TEMPERA
   const prices = rows.map(row => row.close);
   const count = prices.length;
   const ma = (end, length) => end + 1 < length ? null : prices.slice(end - length + 1, end + 1).reduce((a,b) => a+b,0) / length;
-  const scoringTimeframe = config.scoringTimeframe ?? 'day';
-  const scoringRows = dividendTemperatureScoringRows(rows, scoringTimeframe);
-  const scoringPrices = scoringRows.map(row => row.close);
-  const rsiValues=dividendRsiSeries(scoringPrices,period);
-  // Execution confirmation remains daily, independent of the core scoring timeframe.
-  const trendValues=scoringTimeframe==='day' && period===14 ? rsiValues : dividendRsiSeries(prices,14);
+  const maTimeframe = dividendTemperatureTimeframe(config,'maTimeframe'), rsiTimeframe = dividendTemperatureTimeframe(config,'rsiTimeframe');
+  const maRows = dividendTemperatureScoringRows(rows, maTimeframe), rsiRows = dividendTemperatureScoringRows(rows, rsiTimeframe);
+  const maPrices = maRows.map(row => row.close);
+  const rsiValues=dividendRsiSeries(rsiRows.map(row => row.close),period);
+  // Legacy execution checks remain daily, independently of both scoring indicators.
+  const trendValues=rsiTimeframe==='day' && period===14 ? rsiValues : dividendRsiSeries(prices,14);
   const lookbacks=[...new Set(['buy','sell'].map(direction=>config.execution[direction].rsiLookback).filter(n=>Number.isInteger(n) && n>=1 && n<=250))];
   const rsiTrend={period:14,current:trendValues.at(-1) ?? null,pastByLookback:Object.fromEntries(lookbacks.map(n=>[n,trendValues[count-1-n] ?? null]))};
   const rsi = rsiValues.at(-1) ?? null, previousRsi = rsiValues.at(-2) ?? null;
-  const baseline=scoringPrices.length < config.maPeriod ? null : scoringPrices.slice(-config.maPeriod).reduce((a,b)=>a+b,0)/config.maPeriod;
+  const baseline=maPrices.length < config.maPeriod ? null : maPrices.slice(-config.maPeriod).reduce((a,b)=>a+b,0)/config.maPeriod;
   const maDeviation=baseline!==null ? (prices.at(-1)/baseline-1)*100 : null;
   const buyPeriod=config.execution.buy.maPeriod, sellPeriod=config.execution.sell.maPeriod;
   const buyMa = config.execution.buy.maEnabled && count>=buyPeriod+1 && prices.at(-1)>ma(count-1,buyPeriod) && prices.at(-2)>ma(count-2,buyPeriod);
   const sellMa = config.execution.sell.maEnabled && count>=sellPeriod+1 && prices.at(-1)<ma(count-1,sellPeriod) && prices.at(-2)<ma(count-2,sellPeriod);
   const execution=dividendExecutionChecks({rsiTrend,buyMa,sellMa},config);
-  return { date: rows.at(-1)?.date ?? null, count: scoringRows.length, dailyCount: count, scoringTimeframe, maDeviation, baseline, rsi, previousRsi, rsiTrend, ma5: ma(count-1,5), ma20: ma(count-1,20),
+  return { date: rows.at(-1)?.date ?? null, count: Math.min(maRows.length,rsiRows.length), maCount: maRows.length, rsiCount: rsiRows.length, dailyCount: count, maTimeframe, rsiTimeframe, maDeviation, baseline, rsi, previousRsi, rsiTrend, ma5: ma(count-1,5), ma20: ma(count-1,20),
     buy:execution.buy.confirmed, sell:execution.sell.confirmed, buyRsi:execution.buy.rsiMet, sellRsi:execution.sell.rsiMet, buyMa, sellMa };
 }
 

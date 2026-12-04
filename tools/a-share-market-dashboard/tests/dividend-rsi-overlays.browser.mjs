@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {readFile, mkdir} from 'node:fs/promises';
+import {renderDividendMarketIndicators} from '../src/app.mjs';
+const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+assert.ok(executablePath && !executablePath.includes('/Google Chrome.app/'));
+const root = new URL('../', import.meta.url);
+const etf = JSON.parse(await readFile(new URL('data/红利信号/南方红利低波50ETF.json',root),'utf8'));
+const css = await readFile(new URL('src/styles.css',root),'utf8');
+const html = `<meta charset="utf-8"><style>${css}</style><main style="padding:20px">${renderDividendMarketIndicators(etf.daily,{asOf:new Date('2026-11-23T16:00:00+08:00'),unit:'元',indexName:'南方红利低波50ETF',indexCode:'515450',indexFetchedAt:etf.fetchedAt,monthlyQuoteError:'报价更新失败：HTTP 502'})}</main><script type="module">import {initDividendPriceRsiCharts} from '/src/dividend-price-rsi.mjs';import {initChartReadouts} from '/src/chart-readout.mjs';initDividendPriceRsiCharts(document);initChartReadouts(document);</script>`;
+const browser = await chromium.launch({headless:true,executablePath});
+try {
+ const page = await browser.newPage(); const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.route('**/*',async route=>{
+  const path=new URL(route.request().url()).pathname;
+  if(path==='/')return route.fulfill({contentType:'text/html',body:html});
+  if(/^\/src\/[a-z0-9-]+\.mjs$/.test(path))return route.fulfill({contentType:'text/javascript',body:await readFile(new URL(path.slice(1),root),'utf8')});
+  return route.abort();
+ });
+ await page.goto('http://127.0.0.1:49888/');
+ await page.waitForFunction(()=>document.documentElement.dataset.priceRsiBound);
+ const output = new URL('.impeccable/review/rsi-overlays/',root);await mkdir(output,{recursive:true});
+ for(const width of [1440,390]) {
+  await page.setViewportSize({width,height:1000});
+  await page.locator('[data-price-rsi-range="3"]').click();
+  const svg=page.locator('.price-rsi-svg');
+  assert.equal(await svg.locator('.price-rsi-series').count(),2);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  const before=await svg.locator('.price-rsi-series.is-week').getAttribute('d');
+  await page.locator('[data-price-rsi-zoom="in"]').click();
+  assert.notEqual(await svg.locator('.price-rsi-series.is-week').getAttribute('d'),before);
+  await svg.focus(); await page.keyboard.press('ArrowRight');
+  await page.locator('.chart-readout-tooltip').waitFor({state:'visible'});
+  assert.match(await page.locator('.chart-readout-tooltip').innerText(),/周线 RSI\(6\)/);
+  assert.match(await page.locator('.chart-readout-tooltip').innerText(),/月线 RSI\(6\)/);
+  await page.mouse.move(0,0); await page.locator('[data-price-rsi-range="3"]').click();
+  const week = page.locator('[data-price-rsi-toggle="week"]');
+  const month = page.locator('[data-price-rsi-toggle="month"]');
+  const windowBefore = await page.locator('[data-price-rsi-window]').innerText();
+  await week.click();
+  assert.equal(await week.getAttribute('aria-pressed'),'false');
+  assert.equal(await svg.locator('.price-rsi-series.is-week').count(),0);
+  assert.equal(await svg.locator('.price-rsi-series.is-month').count(),1);
+  assert.equal(await page.locator('[data-price-rsi-window]').innerText(),windowBefore);
+  await page.locator('[data-price-rsi-zoom="in"]').click();
+  assert.equal(await svg.locator('.price-rsi-series.is-week').count(),0);
+  await month.focus();await page.keyboard.press('Space');
+  assert.equal(await month.getAttribute('aria-pressed'),'false');
+  assert.equal(await svg.locator('.price-rsi-series').count(),0);
+  assert.doesNotMatch(await svg.textContent(),/右轴/);
+  await week.click();await month.click();
+  await page.locator('[data-price-rsi-range="3"]').click();
+  assert.equal(await svg.locator('.price-rsi-series').count(),2);
+  const method=page.locator('[data-dividend-disclosure="price-rsi-method"]');
+  assert.equal(await method.evaluate(el=>el.open),false);
+  assert.equal(await page.locator('[data-price-rsi-preview-note]').isVisible(),false);
+  assert.equal(await page.locator('[data-price-rsi-quote-status]').isVisible(),false);
+  assert.ok(await page.locator('[data-price-rsi-updated]').isVisible());
+  await method.locator('summary').click();
+  assert.equal(await page.locator('[data-price-rsi-preview-note]').isVisible(),true);
+  assert.equal(await page.locator('[data-price-rsi-quote-status]').isVisible(),true);
+  await method.locator('summary').click();
+  await page.evaluate(()=>scrollTo(0,0));
+  await page.screenshot({path:new URL(`${width}.png`,output).pathname});
+ }
+ assert.deepEqual(errors,[]);console.log('RSI overlays: desktop/mobile, zoom, readouts and overflow passed');
+} finally {await browser.close();}

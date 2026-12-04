@@ -33,6 +33,7 @@ from scripts.local_proxy import (
     fetch_usd_jpy,
     fetch_us_dollar_index,
     fetch_us_treasury_yield,
+    parse_damodaran_erp,
     fetch_youzhiyouxing_temperature,
     list_review_diaries,
     normalize_nasdaq100_chart,
@@ -186,6 +187,18 @@ class RouteTests(unittest.TestCase):
                     )
 
 class PayloadTests(unittest.TestCase):
+    def test_damodaran_erp_uses_only_current_trailing_cash_yield(self):
+        current = ('<p><strong>Implied ERP on December 1, 2026 </strong>= 4.62%'
+                   ' (Trailing 12 month, with adjusted payout); <span>3.97%</span>'
+                   ' (Trailing 12 month cash yield); 3.58% (Net cash yield)</p>')
+        previous = '<p>Implied ERP in previous month = 3.79% (Trailing 12 month cash yield)</p>'
+        result = parse_damodaran_erp(current + previous)
+        self.assertEqual((result['date'], result['value'], result['basis']),
+                         ('2026-12-01', 3.97, 'trailing-12-month-cash-yield'))
+        with self.assertRaises(UpstreamError):
+            parse_damodaran_erp(current.replace('12 month cash yield', '12 month adjusted yield') + previous)
+
+
     def test_accepts_json_and_unwraps_jsonp(self):
         self.assertEqual(parse_json_payload(b'{"ok": true}'), {"ok": True})
         self.assertEqual(parse_json_payload(b'callback123({"ok": true});'), {"ok": True})
@@ -662,7 +675,10 @@ class ServerTests(unittest.TestCase):
 
     def test_health_and_dashboard_are_served_without_exposing_other_files(self):
         with running_server(self.fake_fetch) as base:
-            self.assertEqual(read_json(f"{base}/health"), {"ok": True})
+            health = read_json(f"{base}/health")
+            self.assertTrue(health["ok"])
+            self.assertEqual(health["service"], "a-share-market-dashboard")
+            self.assertTrue(Path(health["artifact"]).is_absolute())
             self.assertIn("温度计", read_text(f"{base}/"))
             with self.assertRaises(HTTPError) as missing:
                 urlopen(f"{base}/AGENTS.md", timeout=3)

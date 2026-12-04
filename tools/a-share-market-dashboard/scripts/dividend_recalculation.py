@@ -131,7 +131,7 @@ def prepare_recalculation(data, original, previous, strategy, scoring):
         result.update(raw=raw, recordDate=raw["run_date"], strategySnapshot=deepcopy(strategy), recalculatedAt=stamp, fromWorkbook=True)
         records.append(result)
         if dates["index"] and result["input"]["dividendYield"] is not None:
-            yield_history.append({"date": dates["index"], "recordDate": raw["run_date"], "value": result["input"]["dividendYield"], "headline": updates["headline_signal"]})
+            yield_history.append({"date": dates["index"], "recordDate": raw["run_date"], "value": result["input"]["dividendYield"], "bondDate": dates["bond"], "bondYield": result["input"]["bondYield"], "headline": updates["headline_signal"]})
     dated = [record for record in records if record["dates"]["index"]]
     if not dated:
         raise ValueError("当前Excel没有有效的指数估值日期")

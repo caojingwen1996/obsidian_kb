@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calculateDividendTemperature as calc, dividendTemperatureBand as band, dividendTemperatureTechnicals as technical, advanceDividendTemperatureRound as advance, DIVIDEND_TEMPERATURE_DEFAULTS as defaults, validateDividendTemperatureParameters as validate} from '../src/dividend-temperature.mjs';
-import {renderDividendTemperatureCalculator, renderDividendFinalSignal, dividendConfirmationChecks, renderDividendConfirmation, renderDividendTemperatureParameters, dividendTemperatureMarketModel, renderDividendTemperatureMarket} from '../src/dividend-temperature-view.mjs';
+import {backtestDividendTemperature, calculateDividendTemperature as calc, dividendTemperatureBand as band, dividendTemperatureTechnicals as technical, advanceDividendTemperatureRound as advance, DIVIDEND_TEMPERATURE_DEFAULTS as defaults, validateDividendTemperatureParameters as validate} from '../src/dividend-temperature.mjs';
+import {renderDividendTemperaturePage, renderDividendTemperatureCalculator, renderDividendFinalSignal, dividendConfirmationChecks, renderDividendConfirmation, renderDividendTemperatureParameters, dividendTemperatureMarketModel, renderDividendTemperatureMarket} from '../src/dividend-temperature-view.mjs';
 const trend=(current,past,n=1)=>({rsiTrend:{period:14,current,pastByLookback:{[n]:past}}});
 const cold={dividendYield:5.2,bondYield:1.7,maDeviation:-18,rsi:28};
 const hot={dividendYield:3.8,bondYield:1.9,maDeviation:18,rsi:76};
@@ -14,7 +14,7 @@ test('1-5 scores and raw versus confirmed bands',()=>{
 });
 test('all shared boundaries prefer colder side with endpoint priority',()=>{
  for(const [v,s] of [[5,1],[4.5,2],[4.2,3],[4.1,4],[4,5]]) assert.equal(calc({...cold,dividendYield:v}).components[0].score,s);
- for(const [v,s] of [[3.5,1],[2.8,2],[2.4,3],[2.1,4],[2,5]]) assert.equal(calc({...cold,bondYield:5.2-v}).components[1].score,s);
+ for(const [v,s] of [[3.5,1],[2.8,2],[2.4,3],[2.1,4],[2,5]]) assert.equal(calc({...cold,bondYield:cold.dividendYield-v}).components[1].score,s);
  for(const [v,s] of [[-15,1],[-5,2],[5,3],[14,4],[15,5]]) assert.equal(calc({...cold,maDeviation:v}).components[2].score,s);
  for(const [v,s] of [[30,1],[40,2],[60,3],[69,4],[70,5]]) assert.equal(calc({...cold,rsi:v}).components[3].score,s);
 });
@@ -32,7 +32,7 @@ test('parameters reject missing fields, ordering, range and invalid periods',()=
  assert.ok(validate({...defaults,thresholds:{...defaults.thresholds,deviation:[-100,-5,5,15]}}).length);
 });
 test('custom thresholds affect scoring and leave defaults intact',()=>{
- const config=structuredClone(defaults);config.thresholds.dividend=[6,5.5,5.3,5.1];config.maPeriod=120;config.rsiPeriod=21;
+ const config=structuredClone(defaults);config.thresholds.dividend=[6,5.8,5.5,5];config.maPeriod=120;config.rsiPeriod=21;
  const result=calc(cold,{},config);
  assert.equal(result.components[0].score,4);assert.equal(result.score,1.9);
  assert.equal(result.components[2].name,'MA120偏离率');assert.equal(result.components[3].name,'RSI(21)');
@@ -63,7 +63,7 @@ test('5-point pointer spans the entire range and separates raw and final signal'
  assert.match(renderDividendTemperatureCalculator(calc(hot)),/left:100%/);
  const result=calc({...hot,dividendYield:4.1,bondYield:2.2});assert.equal(result.score,4.7);
  const html=renderDividendTemperatureCalculator(result);
- assert.match(html,/4.70/);assert.match(html,/left:92.5%/);assert.match(html,/data-dt-market-temperature>热/);assert.match(html,/最终信号温/);
+ assert.match(html,/4.70/);assert.match(html,/left:92.5%/);assert.match(html,/data-dt-market-temperature>热/);assert.doesNotMatch(html,/最终信号/);
  assert.doesNotMatch(html,/价格位置|综合评分＜0\.8|综合评分≥3\.2|满分4分/);
 });
 test('both directions use MA observation and configurable delta RSI lookbacks',()=>{
@@ -83,18 +83,20 @@ test('missing RSI history and invalid readings do not invent trends',()=>{
  const invalid=dividendConfirmationChecks(calc({...cold,rsi:null}),{buyMa:true,recentHot:true});assert.deepEqual(invalid.buy,[false,false,false]);
 });
 test('parameter form has period inputs, sixteen boundaries and numbered legend',()=>{
- const html=renderDividendTemperatureParameters();assert.equal((html.match(/data-dt-threshold=/g)||[]).length,16);assert.equal((html.match(/data-dt-config=/g)||[]).length,3);
+ const html=renderDividendTemperatureParameters();assert.equal((html.match(/data-dt-threshold=/g)||[]).length,16);assert.equal((html.match(/data-dt-config=/g)||[]).length,4);
  assert.match(html,/1分/);assert.match(html,/5分/);assert.match(html,/保存参数/);assert.match(html,/修改周期不会重算/);
 });
-test('final action retains first-trade protection',()=>{
- assert.match(renderDividendFinalSignal(calc(hot,{sellMa:true}),{sellMa:true},{executed:true}),/等待下一轮/);
+test('thermometer view shows raw temperature without trade actions',()=>{
+ const html=renderDividendFinalSignal(calc(hot));
+ assert.match(html,/data-dt-market-temperature>热/);
+ assert.doesNotMatch(html,/当前操作|当前策略动作|交易执行|等待确认|分批卖出/);
 });
 
 
 test('custom weights affect contributions; zero weights and decimal totals are supported',()=>{
  const config={...defaults,weights:{dividend:100,spread:0,deviation:0,rsi:0}};
- const result=calc({...cold,dividendYield:4.1},{},config);
- assert.equal(result.score,4);assert.deepEqual(result.components.map(row=>row.contribution),[4,0,0,0]);
+ const result=calc({...cold,dividendYield:4.6},{},config);
+ assert.equal(result.score,2);assert.deepEqual(result.components.map(row=>row.contribution),[2,0,0,0]);
  assert.deepEqual(validate({...defaults,weights:{dividend:33.3,spread:33.3,deviation:33.4,rsi:0}}),[]);
  for(const weights of [null,{}, {...defaults.weights,dividend:-1},{...defaults.weights,dividend:31},{...defaults.weights,rsi:NaN}]) {
   assert.ok(validate({...defaults,weights}).some(error=>error.field==='weights'));
@@ -216,13 +218,102 @@ test('AKShare daily model recalculates periods and blocks stale or misaligned co
  assert.equal(model.result.score,1);assert.equal(model.result.blockReason,'');
  assert.equal(model.technical.rsiTrend.current,0);
  assert.equal(model.result.execution.buy.deltaRsi,0);
- assert.match(renderDividendTemperatureMarket(signal,market,direct),/买入确认已完成/);
+ assert.match(renderDividendTemperatureMarket(signal,market,direct),/data-dt-market-temperature>冷/);
  assert.notEqual(dividendTemperatureMarketModel(signal,market,{...direct,maPeriod:120}).technical.maDeviation,model.technical.maDeviation);
  for(const [valuation,prices,request] of [[{...signal,indexDate:'2025-01-01'},market,{}],[signal,{...market,status:'cached'},{}],[signal,market,{loading:true}],[signal,market,{error:'网络异常'}]]){
   const html=renderDividendTemperatureMarket(valuation,prices,direct,request);
-  assert.match(html,/暂不输出交易信号/);assert.match(html,/买入确认暂不输出/);
+  assert.match(html,/仅供参考|网络异常/);assert.doesNotMatch(html,/dt-trade-confirmation/);
   assert.doesNotMatch(html,/买入确认已完成|首笔买入25%/);
  }
  assert.match(renderDividendTemperatureMarket(signal,{...market,data:[]},direct),/数据不足/);
  assert.doesNotMatch(renderDividendTemperatureMarket(null,null,direct),/买入确认已完成/);
+});
+
+
+test('model card is named thermometer model and omits transaction confirmation columns',()=>{
+ const html=renderDividendTemperaturePage();
+ assert.match(html,/id="dt-simulator-title">温度计模型/);
+ assert.match(html,/dt-thermometer/);
+ assert.doesNotMatch(html,/交易信号确认|dt-trade-confirmation|dt-confirmation-columns|dt-execution-parameters|当前策略动作|策略回测结果/);
+});
+
+
+test('model detail shows actual inputs, configured scores, weights and contributions',()=>{
+ const config=structuredClone(defaults);config.weights={dividend:40,spread:20,deviation:20,rsi:20};
+ const market={data:series(Array.from({length:300},(_,i)=>100+i/10)),status:'updated'};
+ const signal={dividendYield2:5.2,bond10yYield:1.7,indexDate:market.data.at(-1).date,bondDate:market.data.at(-1).date};
+ const {result}=dividendTemperatureMarketModel(signal,market,config);
+ const html=renderDividendTemperatureMarket(signal,market,config);
+ assert.equal(result.errors.length,0);
+ for(const component of result.components){
+  const row=html.split(`data-dt-component="${component.key}">`)[1].split('</tr>')[0];
+  assert.ok(row.includes(component.value.toFixed(2)));assert.ok(row.includes(`${component.score} / 5`));
+  assert.ok(row.includes(`${component.weight*100}%`));assert.ok(row.includes(component.contribution.toFixed(2)));
+ }
+ const dateCell=(markup,key)=>markup.split(`data-dt-component="${key}">`)[1].split('</tr>')[0].split('<td>')[2].split('</td>')[0];
+ assert.match(html,/<th scope="col">实际值<\/th><th scope="col">计算日期<\/th>/);
+ for(const key of ['D','B','P','R']) assert.equal(dateCell(html,key),signal.indexDate);
+ const mixed=renderDividendTemperatureMarket({...signal,bondDate:'2020-01-02'},market,config);
+ assert.equal(dateCell(mixed,'B'),`股息率 ${signal.indexDate}<br>国债 2020-01-02`);
+ const missing=renderDividendTemperatureMarket({...signal,indexDate:null},{...market,data:[]},config);
+ assert.equal(dateCell(missing,'D'),'待取得');
+ assert.equal(dateCell(missing,'B'),`股息率 待取得<br>国债 ${signal.bondDate}`);
+ for(const key of ['P','R']) assert.equal(dateCell(missing,key),'—');
+ const [main,details]=html.split('<details class="dt-disclosure" data-dt-model-details>');
+ assert.match(main,/当前综合温度/);
+ assert.ok(main.indexOf('当前综合温度') < main.indexOf('指标实际值与评分'));
+ assert.doesNotMatch(main,/日线读取成功|读取时间|加权分 =|股息率口径|滑动查看/);
+ assert.match(details,/日线读取成功/);
+ assert.match(details,/10年国债收益率 1.70%/);
+ assert.match(html,/中证红利指数股息率（000922）/);
+ assert.match(html,/股息率2/);
+ assert.doesNotMatch(html,/现金分红率|股息率（515450 ETF）/);
+ assert.match(renderDividendTemperaturePage(),/中证红利指数股息率（000922）/);
+ const incomplete=renderDividendTemperatureMarket({...signal,bond10yYield:null},market,config);
+ const spread=incomplete.split('data-dt-component="B">')[1].split('</tr>')[0];
+ assert.match(spread,/<td>—<\/td><td>—<\/td>/);
+ assert.match(incomplete,/数据不足，暂不评分/);
+});
+
+
+test('lower dividend yield is hotter; ascending thresholds migrate without losing other settings',async()=>{
+ const {normalizeDividendTemperatureParameters:normalize}=await import('../src/dividend-temperature.mjs');
+ const scores=[3.9,4,4.1,4.2,4.4,4.5,4.8,5,5.2].map(dividendYield=>calc({...cold,dividendYield}).components[0].score);
+ assert.deepEqual(scores,[5,5,4,3,3,2,2,1,1]);
+ const legacy=structuredClone(defaults);legacy.dividendDirection='ascending';legacy.thresholds.dividend=[4,4.2,4.5,5.5];legacy.rsiPeriod=6;
+ const migrated=normalize(legacy);
+ assert.deepEqual(migrated.thresholds.dividend,[5.5,4.5,4.2,4]);assert.equal(migrated.rsiPeriod,6);
+ assert.deepEqual(migrated.thresholds.spread,legacy.thresholds.spread);assert.deepEqual(validate(migrated),[]);
+ assert.equal(migrated.dividendDirection,'descending');
+ assert.deepEqual(normalize(migrated),migrated);
+ assert.deepEqual(legacy.thresholds.dividend,[4,4.2,4.5,5.5]);
+ const unmarked=structuredClone(migrated);delete unmarked.dividendDirection;
+ assert.deepEqual(normalize(unmarked),migrated);
+ const malformed={...legacy,thresholds:{...legacy.thresholds,dividend:[4,4.5,4.2,5.5]}};
+ assert.ok(validate(normalize(malformed)).length);
+ assert.match(renderDividendTemperatureParameters(migrated),/股息率2 · % · 越低越热/);
+ assert.ok(validate({...defaults,thresholds:{...defaults.thresholds,dividend:[4,4.2,4.5,5]}}).some(x=>x.field==='dividend'));
+});
+
+test('历史回测仅使用截至当日记录的估值，评分与当日模型一致',()=>{
+ const dates=['2026-11-02','2026-11-03','2026-11-04','2026-11-05','2026-11-06'];
+ const history=dates.map((date,i)=>({date,close:[1,1.1,1.05,1.12,1.09][i]}));
+ const config={...defaults,maPeriod:2,rsiPeriod:2};
+ const observed={recordDate:dates[3],date:dates[2],value:5.2,bondDate:dates[2],bondYield:1.7};
+ const result=backtestDividendTemperature(history,[observed,{...observed,recordDate:dates[4],bondDate:dates[1]}],config);
+ const expected=calc({...technical(history.slice(0,4),config),dividendYield:5.2,bondYield:1.7},{},config);
+ assert.equal(typeof expected.score,'number');
+ assert.deepEqual(result.map(p=>p.score),[null,null,null,expected.score,null]);
+ assert.equal(result[3].band,expected.rawBand);
+});
+test('仅技术指标有权重时可在历史估值缺失的日期评分，周线按当日收盘重算',()=>{
+ const days=['2026-11-02','2026-11-06','2026-11-09','2026-11-13','2026-11-16','2026-11-17'];
+ const prices=days.map((date,i)=>({date,close:[8,10,20,15,12,18][i]}));
+ const config={...defaults,weights:{dividend:0,spread:0,deviation:50,rsi:50},maTimeframe:'week',rsiTimeframe:'week',maPeriod:2,rsiPeriod:2};
+ const points=backtestDividendTemperature(prices,[],config);
+ for (const [i,p] of points.entries()) {
+   const expected=calc({...technical(prices.slice(0,i+1),config),dividendYield:5,bondYield:2},{},config);
+   assert.equal(p.score,expected.score);
+ }
+ assert.ok(points.at(-1).score!==null);
 });

@@ -156,3 +156,21 @@ class YahooTests(TestCase):
         with self.assertRaises(UpstreamError) as caught:
             fetch_stock_quote("1.600000", client=client)
         self.assertEqual(caught.exception.source, "yahoo-chart")
+
+
+class QqqHistoryTest(TestCase):
+    def test_completed_us_sessions_and_cached_fallback(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'qqq.json'
+            client = yahoo.YahooChartClient(lambda url: fixture('QQQ'))
+            result = yahoo.qqq_history(client=client, now=NOW, cache_path=path)
+            self.assertEqual(result['status'], 'updated')
+            self.assertEqual(result['currency'], 'USD')
+            self.assertEqual(result['daily'][-1]['date'], '2026-11-05')
+            failed = Mock()
+            failed.chart.side_effect = ValueError('offline')
+            cached = yahoo.qqq_history(client=failed, now=NOW, cache_path=path)
+            self.assertEqual(cached['status'], 'cached')
+            self.assertEqual(cached['daily'], result['daily'])
+            path.unlink()
+            self.assertEqual(yahoo.qqq_history(client=failed, now=NOW, cache_path=path)['status'], 'missing')

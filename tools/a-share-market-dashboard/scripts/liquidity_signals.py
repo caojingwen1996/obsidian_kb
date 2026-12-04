@@ -5,8 +5,10 @@ import math
 
 try:
     from . import liquidity_config as config
+    from .company_cds import COMPANY_SPECS
 except ImportError:
     import liquidity_config as config
+    from company_cds import COMPANY_SPECS
 
 
 def normalize_points(rows, today=None):
@@ -99,6 +101,28 @@ def build_report(series, today=None):
                 'source': ' / '.join(dict.fromkeys(s.get('source', '待获取') for s in inputs)),
                 'sourceUrls': list(dict.fromkeys(s['sourceUrl'] for s in inputs if s.get('sourceUrl'))),
                 'cached': any(s.get('cached') for s in inputs), 'points': points[-260:]}
+        if kind in ('credit', 'company_credit'):
+            company = kind == 'company_credit'
+            item['configuredSource'] = COMPANY_SPECS[sources[0]][0] if company else 'FRED · BAMLH0A0HYM2'
+            item['comparisons'] = [
+                {'observations': n, 'fromDate': points[-n-1]['date'] if len(points) > n else None,
+                 'toDate': current['date'] if current else None,
+                 'changeBp': round((value - points[-n-1]['value']) * (1 if company else 100), 8) if len(points) > n else None}
+                for n in (1, 5, 20)]
+            previous = item['comparisons'][0]['changeBp']
+            if company:
+                raw = inputs[0]
+                item['companyCredit'] = True
+                item['basis'] = raw.get('basis', '')
+                item['maturity'] = raw.get('maturity')
+                item['tradeCount'] = raw.get('tradeCounts', {}).get(current['date']) if current else None
+                item['tapeThrough'] = raw.get('tapeThrough')
+                item['sourceUrls'] = list(dict.fromkeys(item['sourceUrls'] + [raw.get('indexUrl') or COMPANY_SPECS[sources[0]][1]]))
+                reported = raw.get('reportedChangeBp') if current and raw.get('reportedChangeDate') == current['date'] else None
+                item['changeBp'] = reported if reported is not None else previous
+                item['changeLabel'] = '源报日变动' if reported is not None else '较前次观测'
+                previous = item['changeBp']
+            item['direction'] = ('走阔' if previous > 0 else '收窄' if previous < 0 else '持平') if usable and previous is not None else None
         metrics.append(item)
         if usable and key == 'vix' and value > 25: alerts.append('VIX 高于 25：风险偏好收缩')
         if usable and key == 'curve' and value < 0: alerts.append('10Y−2Y 利差倒挂')
@@ -107,6 +131,15 @@ def build_report(series, today=None):
     metric('curve', 'us', '10Y−2Y 利差', '%', '倒挂 −1；正利差且较20个观测日前走阔 +1；其余 0。', ['us_DGS10', 'us_DGS2'], 'curve', 20)
     metric('yield', 'us', '10Y 收益率', '%', '20个观测日变化：下降≥10bp +1；上升≥10bp −1。', ['us_DGS10'], 'bp', 20, 10)
     metric('vix', 'us', 'VIX 波动率', '点', '>25：−2；<20：+1；20至25：0。', ['us_VIX'], 'vix')
+    metric('hy_oas', 'us', '美国高收益债信用利差（OAS）', '%',
+           'ICE BofA 美国高收益公司债期权调整利差，相对美国国债即期曲线；日度收盘、未经季调。走阔表示信用风险补偿上升，收窄表示下降；也受流动性与风险偏好影响，不等同资金净流出或违约概率。仅观察，不计分。变化按前1／5／20个有效观测比较，1个百分点＝100bp；月末可能含周末调整观测。',
+           ['us_HY_OAS'], 'credit', reference=True)
+    metric('softbank_cds', 'us', '软银集团 5Y CDS（日终）', 'bp',
+           '参考主体为日本 SoftBank Group Corp.，不是 SoftBank Corp.。JSCC发布的5年附近合约日终清算利差，原值bp；日变动采用来源报告。日期为估值日，历史从本机采集起积累；不补造缺失日期。与美元成交口径分别观察，不直接比较绝对水平；仅观察，不计分。',
+           ['cds_SOFTBANK'], 'company_credit', reference=True)
+    metric('oracle_cds', 'us', '甲骨文 5Y CDS（成交）', 'bp',
+           'All of These Words整理DTCC SEC公开成交报告：Oracle Corporation、USD、优先级单名CDS、剩余期限4.4至5.6年。只取明确报告利差的成交日中位数；不是日终报价，也不是盘中实时价。排除模型估算，缺失日期不补值；变化比较前次有效成交日，少量成交未必代表整体市场。历史随来源修订；仅观察，不计分。',
+           ['cds_ORACLE'], 'company_credit', reference=True)
     rrp_pending = config.RRP_DECLINE_PERCENT is None
     rrp_rule = '评分规则待定：按用户要求暂留空，仅展示余额和历史，不参与合计。' if rrp_pending else f'20个观测日余额下降≥{config.RRP_DECLINE_PERCENT:g}%：+1；其余 0。'
     metric('rrp', 'us', '隔夜逆回购 RRP', '十亿美元', rrp_rule, ['us_RRP'], 'reference' if rrp_pending else 'rrp',

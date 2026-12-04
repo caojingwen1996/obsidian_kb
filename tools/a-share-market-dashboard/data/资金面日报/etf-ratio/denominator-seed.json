@@ -1,0 +1,12 @@
+{
+  "basis": "lixinger_csi300_ecmc_cny_v1",
+  "points": [{
+    "date": "2026-11-20",
+    "value": 22020000000000,
+    "approximate": true,
+    "source": "理杏仁公开页面 · 22.02万亿元（四舍五入）",
+    "sourceUrl": "https://www.lixinger.com/equity/index/detail/sh/000300/300/fundamental/valuation/pe-ttm",
+    "verifiedOn": "2026-11-23",
+    "method": "读取页面沪深300（000300.sh）自由流通市值与页面最后更新日期；非API精确值。"
+  }]
+}

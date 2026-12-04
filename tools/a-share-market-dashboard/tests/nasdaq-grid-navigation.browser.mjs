@@ -5,7 +5,7 @@ const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 assert.ok(executablePath&&!executablePath.includes('/Google Chrome.app/'));
 const html=await readFile(new URL('../a-share-market-dashboard.html',import.meta.url),'utf8');
 const etfPayload=JSON.parse(await readFile(new URL('../data/市场总览/nasdaq-etf-history.json',import.meta.url),'utf8'));
-const out=new URL('../.impeccable/review/qqq-macd-signals/',import.meta.url);
+const out=new URL('../.impeccable/review/ndx-signals/',import.meta.url);
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,executablePath});
 try {
@@ -15,12 +15,15 @@ try {
  await page.route('**/*',route=>{
   const u=new URL(route.request().url());
   if(u.pathname==='/')return route.fulfill({contentType:'text/html',body:html});
+  if(u.pathname==='/api/damodaran-erp')return route.fulfill({json:{date:'2026-11-01',value:3.79,basis:'trailing-12-month-cash-yield'}});
+  if(u.pathname==='/api/us-treasury-yield')return route.fulfill({json:{rows:[{date:'2026-11-18',y10:4.89},{date:'2026-11-19',y10:4.93}]}});
   if(u.pathname==='/api/eastmoney-kline'&&u.searchParams.get('secid')==='0.159941')return route.fulfill({json:etfPayload});
   return route.fulfill({status:503,json:{error:'offline navigation test'}});
  });
  const enter=async()=>{
   await page.waitForFunction(()=>!document.getElementById('startup-enter').disabled,{}, {timeout:70000});
-  await page.locator('#startup-enter').click();
+  // Cached startup may dismiss the overlay as soon as checks finish.
+  await page.locator('#startup-enter').evaluate(button=>{ if(button.getClientRects().length) button.click(); });
   await page.locator('#startup-screen').waitFor({state:'hidden'});
  };
  const check=async()=>{
@@ -38,95 +41,116 @@ try {
  await page.locator('[data-nasdaq-tab="signals"]').click();
  assert.equal(await page.locator('#nasdaq-signals-panel').isVisible(),true);
  assert.equal(await page.locator('#nasdaq-history-panel').isVisible(),false);
+ const rates=page.locator('#nasdaq-signals-panel #qqq-rate-scenarios');
+ await rates.locator('tbody').waitFor();
+ assert.equal(await rates.locator('tbody tr').count(),8);
+ assert.match(await rates.locator('.qqq-rate-result').first().innerText(),/9.86%/);
+ const beta=rates.getByRole('slider',{name:'Beta系数'}), price=rates.getByLabel('纳斯达克100当前点位');
+ const implied = rates.locator('[data-rate-implied]');
+ const initialBp = await implied.innerText();
+ const premium = rates.getByRole('slider',{name:'股权风险溢价'});
+ assert.equal(await premium.inputValue(),'3.79');
+ assert.match(await rates.locator('#qqq-erp-note').innerText(), /过去12个月现金收益率.*2026-11-01/);
+ await premium.fill('4.25');
+ assert.match(await rates.locator('#qqq-erp-note').innerText(),/手动试算/);
+ assert.notEqual(await implied.innerText(),initialBp);
+ await rates.getByRole('button',{name:'恢复月度值'}).click();
+ assert.equal(await implied.innerText(),initialBp);
+ await beta.press('ArrowRight');
+ assert.notEqual(await implied.innerText(),initialBp);
+ assert.match(await rates.locator('.qqq-rate-result').first().innerText(),/9.89%/);
+ await beta.press('ArrowLeft');
+ const beforePriceEdit = await rates.locator('tbody').innerText();
+ await price.fill('27065.43');
+ assert.equal(await rates.locator('tbody').innerText(),beforePriceEdit);
+ const reference = await implied.locator('../..').innerText();
+ const high = Number(reference.match(/最高收盘 ([\d,.]+) 点/)[1].replaceAll(',',''));
+ assert.equal(await rates.locator('tbody tr').first().locator('td').nth(1).innerText(), high.toLocaleString('en-US',{maximumFractionDigits:0}));
+ assert.equal(await implied.innerText(), ((high / 27065.43 - 1) * 685.7).toFixed(2) + ' BP');
+ assert.match(await rates.locator('.qqq-rate-highlight').innerText(),/-3.52%/);
+ await rates.getByRole('slider',{name:'无风险利率'}).press('Home');
+ await rates.getByRole('slider',{name:'长期增长率'}).press('End');
+ assert.equal(await rates.locator('table').count(),0);
+ assert.equal(await implied.innerText(),'—');
+ await rates.getByRole('slider',{name:'长期增长率'}).fill('3');
+ assert.match(await rates.locator('#qqq-yield-note').innerText(), /手动试算/);
+ await rates.getByRole('button',{name:'恢复日线值'}).click();
+ assert.equal(await rates.getByRole('slider',{name:'无风险利率'}).inputValue(),'4.93');
+ assert.match(await rates.locator('#qqq-yield-note').innerText(), /2026-11-19/);
+ await rates.getByRole('button',{name:'使用最新收盘'}).click();
+ assert.equal(await implied.innerText(),initialBp);
+ for(const width of [1440,320]) {
+  await page.setViewportSize({width,height:1000});
+  assert.ok(await rates.evaluate(el=>el.scrollWidth<=el.clientWidth && el.querySelector('.qqq-rate-bar').clientWidth>0));
+  await rates.screenshot({path:new URL(`rate-scenarios-${width}.png`,out).pathname});
+ }
+ await page.setViewportSize({width:1440,height:1000});
  const card=page.locator('#qqq-weekly-rsi .dividend-market-indicators');
  const chart=card.locator('.price-rsi-svg');
  await chart.waitFor();
- assert.match(await chart.getAttribute('aria-label'),/月线RSI\(6\)动态下穿39.*日收盘确认.*MACD\(6,13,5\)零轴下金叉/);
- assert.match(await page.locator('#qqq-weekly-rsi').innerText(),/159941[\s\S]*近1年/);
- assert.equal(await card.locator('[data-price-rsi-count="down-20"]').count(),0);
- assert.doesNotMatch(await card.innerText(),/周线下穿20/);
- assert.equal(await card.locator('[data-price-rsi-latest-value]').isVisible(),true);
- assert.equal(await card.locator('[data-price-rsi-count="down-39"]').innerText(),'22');
- assert.equal(await card.locator('[data-price-rsi-count="macd-golden"]').innerText(),'11');
- assert.equal(await chart.locator('[data-price-macd-date]').count(),43);
- assert.equal(await card.locator('[data-price-rsi-count="macd-death"]').innerText(),'32');
- assert.equal(await chart.locator('.is-macd-death').first().evaluate(n=>getComputedStyle(n).fill),'rgb(40, 100, 60)');
- assert.match(await card.locator('[data-price-rsi-category="macd-golden"]').innerText(),/周线MACD零轴下金叉/);
- assert.equal(await chart.locator('[data-price-macd-date="2026-03-27"], [data-price-macd-date="2026-04-03"], [data-price-macd-date="2026-08-14"]').count(),0);
- assert.equal(await chart.locator('[data-price-rsi-timeframe="week"]').count(),0);
- assert.equal(await chart.locator('[data-price-rsi-timeframe="month"]').count(),22);
- assert.equal(await chart.locator('.is-down-20').count(),0);
- assert.equal(await chart.locator('.is-down-39').first().evaluate(n=>getComputedStyle(n).fill),'rgb(184, 38, 75)');
- assert.equal(await chart.locator('.is-macd-golden').first().evaluate(n=>getComputedStyle(n).fill),'rgb(255, 219, 114)');
- assert.equal(await card.locator('[data-price-rsi-category]').count(),3);
- await card.locator('[data-price-rsi-category="macd-golden"]').click();
- const macdDates=[];
- for(let i=0;i<2;i++) {
-  macdDates.push(...await card.locator('[data-price-rsi-event-date]').evaluateAll(nodes=>nodes.map(n=>n.dataset.priceRsiEventDate)));
-  assert.ok((await card.locator('[data-price-rsi-detail-rows]').innerText()).includes('DIF'));
-  if(i<1)await card.locator('[data-price-rsi-page="next"]').click();
+ assert.match(await chart.getAttribute('aria-label'),/月线动态下穿39.*达到月线中轨/);
+ assert.match(await card.innerText(),/纳斯达克100指数 · NDX/);
+ assert.doesNotMatch(await card.innerText(),/159941|零轴上死叉/);
+ const segments = chart.locator(':scope > path[class^="dt-segment-"]:not(.dt-segment-missing)');
+ assert.ok(await segments.count()>0);
+ for (const segment of await segments.all()) {
+  const colorClass = await segment.getAttribute('class');
+  assert.equal(await segment.evaluate(el=>getComputedStyle(el).stroke),
+    await card.locator('.ndx-bt-legend i.'+colorClass).evaluate(el=>getComputedStyle(el).backgroundColor));
  }
- assert.equal(macdDates.length,11);assert.equal(new Set(macdDates).size,11);
- assert.equal(macdDates[0],'2026-04-10');assert.equal(macdDates.at(-1),'2016-03-04');
- await card.locator('[data-price-rsi-page="prev"]').click();
- assert.match(await card.locator('[data-price-rsi-event-date="2026-04-10"]').innerText(),/1\.34700/);
- await card.locator('[data-price-rsi-locate="2026-04-10"]').click();
- assert.match(await card.locator('[data-price-rsi-anchor]').innerText(),/2026-04-10/);
- await chart.locator('[data-price-macd-date="2026-04-10"]').hover();
- await page.waitForFunction(()=>document.querySelector('.chart-readout-tooltip')?.textContent.includes('MACD(6,13,5)'));
- assert.match(await page.locator('.chart-readout-tooltip').innerText(),/零轴下金叉[\s\S]*DIF[\s\S]*DEA[\s\S]*柱值 -0\.013177 → 0\.004172/);
+ assert.notEqual(await chart.locator(':scope > .dt-segment-missing').evaluate(el=>getComputedStyle(el).strokeDasharray),'none');
+ const disclosure = card.locator('details[data-dividend-disclosure="qqq-trigger-details"]');
+ const summary = disclosure.locator('summary');
+ const stats = disclosure.locator('.price-rsi-statistics');
+ await stats.waitFor({state:'hidden'});
+ await summary.click();
+ await stats.waitFor({state:'visible'});
+ await summary.press('Space');
+ await stats.waitFor({state:'hidden'});
+ await summary.press('Enter');
+ await stats.waitFor({state:'visible'});
+ const keys = ['down-39','monthly-middle','pullback-82','macd-golden'];
+ const toggles = card.locator('.price-rsi-legend button');
+ assert.equal(await toggles.count(),keys.length);
+ for (const key of keys) {
+  const button = card.locator(`[data-price-rsi-toggle="${key}"]`);
+  await button.focus();
+  await button.press('Space');
+  assert.equal(await button.getAttribute('aria-pressed'),'false');
+  assert.equal(await chart.locator(key === 'macd-golden' ? '.price-macd-ring' : `path.is-${key}`).count(),0);
+ }
+ assert.match(await chart.getAttribute('aria-label'),/仅显示指数/);
+ assert.ok(await chart.locator(':scope > path[class^="dt-segment-"]').count()>0);
+ assert.ok((await chart.evaluate(svg => JSON.parse(svg.dataset.chartReadout))).every(p => p.label.includes('历史高点回撤') && !p.label.includes('日收盘确认')));
+ await card.locator('[data-price-rsi-range="12"]').click();
+ assert.equal(await chart.locator('.price-rsi-marker').count(),0);
  await card.locator('[data-price-rsi-zoom="reset"]').click();
- await card.locator('[data-price-rsi-category="macd-death"]').click();
- const sellDates=[];
- for(let i=0;i<4;i++) {
-  sellDates.push(...await card.locator('[data-price-rsi-event-date]').evaluateAll(nodes=>nodes.map(n=>n.dataset.priceRsiEventDate)));
-  if(i<3)await card.locator('[data-price-rsi-page="next"]').click();
+ for (const key of keys) await card.locator(`[data-price-rsi-toggle="${key}"]`).click();
+ const rings = chart.locator('circle.price-macd-ring');
+ assert.ok(await rings.count() > 0);
+ assert.deepEqual(await rings.first().evaluate(el => [getComputedStyle(el).fill,getComputedStyle(el).stroke]), ['none','rgb(214, 47, 47)']);
+ const highRsiMarkers = await chart.locator('path.is-pullback-82').evaluateAll(paths => paths.map(path => {
+   const [,base,tip] = path.getAttribute('d').match(/M[^,]+,([^ ]+) L[^ ]+ L[^,]+,([^ ]+) Z/);
+   return {pointsUp:Number(tip)<Number(base),label:path.querySelector('title').textContent};
+ }));
+ assert.ok(highRsiMarkers.some(marker=>marker.pointsUp));
+ assert.ok(highRsiMarkers.some(marker=>!marker.pointsUp));
+ for (const {pointsUp,label} of highRsiMarkers) assert.match(label,pointsUp ? /上穿82/ : /峰值.*回落/);
+ for (const [key,label] of [['monthly-middle',/月线中轨/],['pullback-82',/上穿82|峰值回落1点/],['down-39',/RSI/]]) {
+  const count = Number(await card.locator(`[data-price-rsi-count="${key}"]`).innerText());
+  assert.ok(count > 10);
+  assert.equal(await chart.locator(`path.is-${key}`).count(),count);
+  await card.locator(`[data-price-rsi-category="${key}"]`).click();
+  const row = card.locator('[data-price-rsi-event-date]').first();
+  assert.match(await row.innerText(),label);
+  await card.locator('[data-price-rsi-page="next"]').click();
+  const date = await row.getAttribute('data-price-rsi-event-date');
+  await row.locator('button').click();
+  assert.ok((await card.locator('[data-price-rsi-anchor]').innerText()).includes(date));
+  await card.locator('[data-price-rsi-zoom="reset"]').click();
+  await card.locator('[data-price-rsi-clear-filter]').click();
  }
- assert.equal(sellDates.length,32);assert.equal(new Set(sellDates).size,32);
- assert.equal(sellDates[0],'2026-10-23');assert.equal(sellDates.at(-1),'2016-01-08');
- for(let i=0;i<3;i++)await card.locator('[data-price-rsi-page="prev"]').click();
- const june=card.locator('[data-price-rsi-event-date="2026-06-26"]');
- assert.match(await june.innerText(),/1\.60900/);assert.match(await june.innerText(),/零轴上死叉 · 卖出标记/);
- await card.locator('[data-price-rsi-locate="2026-06-26"]').click();
- await card.locator('[data-price-rsi-scope="view"]').click();
- const green=chart.locator('[data-price-macd-date="2026-06-26"].is-macd-death');
- const vertices=(await green.getAttribute('d')).match(/[\d.]+/g).map(Number);
- assert.ok(vertices[5]<vertices[1]);
- await green.hover();
- await page.waitForFunction(()=>document.querySelector('.chart-readout-tooltip')?.textContent.includes('零轴上死叉'));
- assert.match(await page.locator('.chart-readout-tooltip').innerText(),/2026-06-26[\s\S]*1\.60900[\s\S]*卖出标记[\s\S]*DIF 0\.075188 → 0\.063302[\s\S]*柱值 0\.015762 → -0\.005341/);
- await page.mouse.move(0,0);
- for(const width of [1440,390,320]) {
-  await page.setViewportSize({width,height:1000});
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  if(width!==320)await card.screenshot({path:new URL(`sell-${width}.png`,out).pathname});
- }
- await page.setViewportSize({width:1440,height:1000});
- await card.locator('[data-price-rsi-zoom="reset"]').click();await card.locator('[data-price-rsi-clear-filter]').click();
- await card.locator('[data-price-rsi-category="down-39"]').click();
- const redDates=[];
- for(let i=0;i<3;i++) {
-  redDates.push(...await card.locator('[data-price-rsi-event-date]').evaluateAll(nodes=>nodes.map(n=>n.dataset.priceRsiEventDate)));
-  if(i<2)await card.locator('[data-price-rsi-page="next"]').click();
- }
- assert.equal(redDates.length,22);assert.equal(new Set(redDates).size,22);assert.ok(redDates.includes('2025-04-07'));
- await card.locator('[data-price-rsi-page="prev"]').click();await card.locator('[data-price-rsi-page="prev"]').click();
- const april=await card.locator('[data-price-rsi-event-date="2025-04-07"]').innerText();
- assert.match(april,/0\.95900/);assert.match(april,/43\.58 → 30\.52/);assert.match(april,/日收盘确认/);
- await card.locator('[data-price-rsi-locate="2025-04-07"]').click();
- assert.match(await card.locator('[data-price-rsi-anchor]').innerText(),/2025-04-07/);
- await card.locator('[data-price-rsi-zoom="reset"]').click();
- await card.locator('[data-price-rsi-clear-filter]').click();
- await chart.locator('[data-price-rsi-date="2025-04-07"]').hover();
- await page.waitForFunction(()=>document.querySelector('.chart-readout-tooltip')?.textContent.includes('月线 RSI(6)'));
- assert.match(await page.locator('.chart-readout-tooltip').innerText(),/月线 RSI\(6\) 动态值 30\.52.*下穿39[\s\S]*2025-04-03 RSI 43\.58 · 日收盘确认/);
- await page.mouse.move(0,0);
- await page.screenshot({path:new URL('desktop.png',out).pathname,fullPage:true});
  await card.locator('[data-price-rsi-year]').selectOption('2022');
- assert.equal(await card.locator('[data-price-rsi-count="down-20"]').count(),0);
- assert.equal(await card.locator('[data-price-rsi-count="down-39"]').innerText(),'12');
- assert.equal(await card.locator('[data-price-rsi-count="macd-golden"]').innerText(),'3');
- assert.equal(await card.locator('[data-price-rsi-count="macd-death"]').innerText(),'1');
  await card.locator('[data-price-rsi-zoom="in"]').click();
  assert.equal(await chart.evaluate(n=>n.classList.contains('is-zoomed')),true);
  await card.locator('[data-price-rsi-zoom="reset"]').click();
@@ -143,7 +167,8 @@ try {
   assert.equal(await page.locator('.topbar .eyebrow').isVisible(),false);
  }
  assert.equal(await page.locator('#nasdaq-history-panel #nasdaq-grid-unit-amount').count(),0);
- assert.equal(await page.locator('#nasdaq-strategy-panel #nasdaq-grid-unit-amount').count(),1);
+ assert.equal(await page.locator('#nasdaq-strategy-panel #nasdaq-grid-unit-amount').count(),0);
+ assert.deepEqual(await page.locator('#nasdaq-strategy-panel > details > summary').allTextContents(),['613策略','技术面温度计','基本面温度计']);
  await page.locator('#nasdaq-grid-back').click();
  await page.locator('[data-open-nasdaq-grid]').first().click();await check();
  await page.evaluate(()=>localStorage.setItem('a-share-market-dashboard:active-view:v1','thermometer:nasdaq-grid-view'));
@@ -162,13 +187,26 @@ try {
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.setViewportSize({width:320,height:1000});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await summary.click();
+ await stats.waitFor({state:'visible'});
  await card.locator('[data-price-rsi-category="down-39"]').click();
  assert.equal(await card.locator('[data-price-rsi-event-date]').count(),10);
- await card.locator('[data-price-rsi-category="macd-golden"]').click();
+ await card.locator('[data-price-rsi-category="monthly-middle"]').click();
  assert.equal(await card.locator('[data-price-rsi-event-date]').count(),10);
- await card.locator('[data-price-rsi-year]').selectOption('2026');
- await chart.locator('[data-price-macd-date="2026-04-10"]').click();
- assert.match(await card.locator('[data-price-rsi-anchor]').innerText(),/2026-04-10/);
+ // Without a published observation or a real cache, no illustrative rate drives the model.
+ await page.route('**/api/damodaran-erp',route=>route.fulfill({status:503,body:'offline'}));
+ await page.route('**/api/us-treasury-yield',route=>route.fulfill({status:503,body:'offline'}));
+ await page.evaluate(()=>localStorage.clear());
+ await page.reload(); await enter();
+ assert.equal(await rates.locator('[name="riskFree"]').isDisabled(),true);
+ assert.equal(await rates.locator('[data-rate-value="riskFree"]').textContent(),'—');
+ assert.equal(await rates.locator('[data-rate-value="premium"]').textContent(),'—');
+ assert.equal(await rates.locator('tbody').count(),0);
+ // After the December release, an offline copy must disclose its observation date.
+ await page.clock.setFixedTime(new Date('2026-12-02T11:00:00+08:00'));
+ await page.reload(); await enter();
+ assert.equal(await rates.locator('[data-rate-value="premium"]').textContent(),'3.97%');
+ assert.match(await rates.locator('#qqq-erp-note').textContent(),/2026-12-01.*已保存月报/);
  assert.deepEqual(errors,[]);
- console.log('PASS: QQQ 22 dynamic monthly RSI/11 yellow MACD buys/32 green MACD sells; June 26 sell price and values, April 7 price and RSI, filters, pagination, location, tooltips, zoom, navigation, desktop/mobile; no page errors');
+ console.log('PASS: NDX index chart, signal counts, pagination, filters, zoom, desktop/mobile navigation');
 } finally {await browser.close();}

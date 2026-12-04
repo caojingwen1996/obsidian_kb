@@ -14,41 +14,45 @@ import plistlib
 from pathlib import Path
 import re
 import shutil
-import sqlite3
 import signal
+import sqlite3
 import subprocess
 import sys
 from threading import Event, Lock, Thread
 from time import monotonic
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, unquote, urlencode, urlparse
-from urllib.request import Request, build_opener
+from urllib.request import Request, build_opener, ProxyHandler
 import webbrowser
 import zipfile
 import xml.etree.ElementTree as ET
 
 try:
-    from . import reader_quotes
+    from .update_qqq_fundamentals import read_qqq_fundamentals
+    from .vxn_history import VXN_URL, read_vxn_history
     from .etf_rsi_data import etf_rsi_history
     from .akshare_dividend_history import AKShareDividendHistory
     from .lixinger_data import get_nasdaq_valuation
-    from .yahoo_data import YahooChartClient, YahooDataError, stock_quote as yahoo_stock_quote, daily_chart_payload, risk_readings as yahoo_risk_readings
+    from .yahoo_data import YahooChartClient, YahooDataError, qqq_history, stock_quote as yahoo_stock_quote, daily_chart_payload, risk_readings as yahoo_risk_readings
     from .shared_market_data import kline_payload, csi_dividend_payload, TushareClientError
     from .dividend_signal_query import DividendSignalQuery, resolve_code
     from .dividend_index_history import refresh_index_history, index_history_metadata
     from .dividend_recalculation import iso_date, number, save_and_recalculate
     from .dividend_metrics import DividendMetrics
+    from . import reader_quotes, temperature_settings
 except ImportError:
-    import reader_quotes
+    from update_qqq_fundamentals import read_qqq_fundamentals
+    from vxn_history import VXN_URL, read_vxn_history
     from etf_rsi_data import etf_rsi_history
     from akshare_dividend_history import AKShareDividendHistory
     from lixinger_data import get_nasdaq_valuation
-    from yahoo_data import YahooChartClient, YahooDataError, stock_quote as yahoo_stock_quote, daily_chart_payload, risk_readings as yahoo_risk_readings
+    from yahoo_data import YahooChartClient, YahooDataError, qqq_history, stock_quote as yahoo_stock_quote, daily_chart_payload, risk_readings as yahoo_risk_readings
     from shared_market_data import kline_payload, csi_dividend_payload, TushareClientError
     from dividend_signal_query import DividendSignalQuery, resolve_code
     from dividend_index_history import refresh_index_history, index_history_metadata
     from dividend_recalculation import iso_date, number, save_and_recalculate
     from dividend_metrics import DividendMetrics
+    import reader_quotes, temperature_settings
 
 
 VENDOR_PYTHON_PATH = Path(__file__).resolve().parents[1] / "vendor" / "python"
@@ -76,6 +80,7 @@ SOURCE_NAMES = {
     "/api/market": "market",
     "/api/margin": "margin",
     "/api/market-turnover": "market-turnover",
+    "/api/damodaran-erp": "damodaran-erp",
     "/api/us-treasury-yield": "us-treasury-yield",
     "/api/us-dollar-index": "us-dollar-index",
     "/api/usd-jpy": "usd-jpy",
@@ -85,6 +90,8 @@ SOURCE_NAMES = {
     "/api/stock-dividend-yield": "stock-dividend-yield",
     "/api/youzhiyouxing-temperature": "youzhiyouxing-temperature",
     "/api/nasdaq100": "nasdaq100",
+    "/api/qqq-fundamentals": "qqq-fundamentals",
+    "/api/vxn-history": "vxn",
     "/api/fugui-candidate": "fugui-candidate",
     "/api/review-diary": "review-diary",
     "/api/review-diaries": "review-diaries",
@@ -989,10 +996,32 @@ def fetch_upstream(url, source):
         raise UpstreamError(source) from error
 
 
+DAMODARAN_ERP_URL = "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/home.htm"
+
+
+def parse_damodaran_erp(page):
+    # The same label also occurs in the previous-month paragraph.
+    for paragraph in re.findall(r"<p\b[^>]*>(.*?)</p\s*>", page, re.I | re.S):
+        text = " ".join(html.unescape(re.sub(r"<[^>]+>", "", paragraph)).split())
+        heading = re.match(r"Implied ERP on ([A-Za-z]+ \d{1,2}, \d{4})\s*=", text, re.I)
+        if not heading:
+            continue
+        match = re.search(r"([+-]?\d+(?:\.\d+)?)\s*%\s*\(Trailing 12[- ]month cash yield\)", text[heading.end():], re.I)
+        if match:
+            try:
+                published = datetime.strptime(heading[1], "%B %d, %Y").date()
+            except ValueError:
+                break
+            return {"date": published.isoformat(), "value": float(match[1]),
+                    "basis": "trailing-12-month-cash-yield", "sourceUrl": DAMODARAN_ERP_URL}
+        break
+    raise UpstreamError("damodaran-erp")
+
+
 def fetch_upstream_text(url, source):
     """Fetch one allowlisted upstream text response with bounded resources."""
     host = urlparse(url).hostname or ""
-    if host != "youzhiyouxing.cn":
+    if host != "youzhiyouxing.cn" and url not in {DAMODARAN_ERP_URL, VXN_URL}:
         raise RouteError("invalid upstream host")
     write_proxy_log("API_CALL", source=source, url=url)
     request = Request(
@@ -1000,7 +1029,7 @@ def fetch_upstream_text(url, source):
         headers={
             "Accept": "text/html,application/xhtml+xml,text/plain,*/*",
             "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.7",
-            "Referer": "https://youzhiyouxing.cn/",
+            "Referer": f"https://{host}/",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36",
         },
     )
@@ -2562,7 +2591,7 @@ def read_dividend_view_data(vault_root):
         row = dict(zip(headers, values))
         day, value = iso_date(row.get("index_date__index_valuation_date")), number(row.get("akshare_dividend_yield_2"))
         if day and value is not None:
-            history.append({"date": day, "recordDate": iso_date(row.get("run_date__record_date")), "value": value, "headline": row.get("headline_signal") or ""})
+            history.append({"date": day, "recordDate": iso_date(row.get("run_date__record_date")), "value": value, "bondDate": iso_date(row.get("bond_date__china_10y_yield_date")), "bondYield": number(row.get("bond_10y_yield")), "headline": row.get("headline_signal") or ""})
     return {"schemaVersion": 1, "payload": payload, "yieldHistory": history, "indexHistory": data["indexPoints"], "indexHistoryMeta": data["indexHistoryMeta"]}
 
 
@@ -2648,6 +2677,7 @@ def create_server(
     dividend_settings_file = Path(dividend_strategy_path or artifact.parents[2] / dividend_strategy_store().SETTINGS_RELATIVE_PATH).resolve()
     todo_data_file = (artifact.parent / "data" / "需求清单" / "todo.json").resolve()
     vault_root = artifact.parents[2]
+    temperature_file = artifact.parent / "data" / temperature_settings.FILENAME
     metrics_store = dividend_strategy_store()
     dividend_metrics = DividendMetrics(vault_root, metrics_store, importlib.import_module(metrics_store.__package__ + '.scoring'),
                                        read_dividend_backtest_data, loader=dividend_metrics_loader)
@@ -2735,7 +2765,8 @@ def create_server(
                 return self.send_json(403, {'error': '请从本地看板访问金句'})
             try:
                 params = parse_qs(parsed.query, keep_blank_values=True)
-                if set(params) != {'author', 'article'} or any(len(items) != 1 or not items[0] for items in params.values()):
+                required = ({'author'}, {'author', 'article'}) if self.command == 'GET' else ({'author', 'article'},)
+                if set(params) not in required or any(len(items) != 1 or not items[0] for items in params.values()):
                     raise ValueError('请指定作者和文章')
                 operation, payload = 'list', None
                 if self.command != 'GET':
@@ -2747,7 +2778,7 @@ def create_server(
                     if operation == 'add' and (not isinstance(payload, dict) or payload.get('articleId') != params['article'][0]):
                         raise ValueError('所属文章不匹配')
                 result = reader_quotes.query(artifact.parent / '.local' / 'reader-quotes.sqlite3',
-                                             params['author'][0], operation, payload, params['article'][0])
+                                             params['author'][0], operation, payload, params.get('article', [None])[0])
                 return self.send_json(200, result)
             except (ValueError, UnicodeError):
                 return self.send_json(400, {'error': '金句或请求格式无效，请检查原始记录'})
@@ -2755,6 +2786,29 @@ def create_server(
                 return self.send_json(409, {'error': '金句记录冲突，本次写入已撤销'})
             except (RuntimeError, OSError, sqlite3.Error):
                 return self.send_json(503, {'error': '本地金句数据库暂时不可用，请重试'})
+
+        def temperature_config(self, save=False):
+            try:
+                if save:
+                    port = self.server.server_address[1]
+                    origin = self.headers.get('Origin', '')
+                    if origin and origin not in {f'http://127.0.0.1:{port}', f'http://localhost:{port}'}:
+                        return self.send_json(403, {'error': '请从本地面板保存参数'})
+                    if urlparse(self.path).query or self.headers.get_content_type() != 'application/json':
+                        return self.send_json(400, {'error': '配置请求格式无效'})
+                    payload = self.read_todo_item_payload()
+                    if not isinstance(payload, dict) or set(payload) != {'config', 'expectedRevision'}:
+                        raise ValueError('配置请求格式无效')
+                    result = temperature_settings.save(temperature_file, payload['config'], payload['expectedRevision'])
+                else:
+                    result = temperature_settings.read(temperature_file)
+                return self.send_json(200, result)
+            except temperature_settings.Conflict as error:
+                return self.send_json(409, {'error': str(error)})
+            except (ValueError, TypeError, UnicodeDecodeError) as error:
+                return self.send_json(400 if save else 500, {'error': str(error)})
+            except (OSError, subprocess.SubprocessError):
+                return self.send_json(500, {'error': '项目配置读写失败，原文件已保留；请检查本地服务与文件权限'})
 
         def send_dividend_strategy(self):
             try:
@@ -2978,6 +3032,8 @@ def create_server(
             return self._send_bytes(200, body, content_type)
 
         def do_GET(self):
+            if urlparse(self.path).path == "/api/dividend-temperature-settings":
+                return self.temperature_config()
             parsed = urlparse(self.path)
             if parsed.path == '/api/reader-quotes':
                 return self.handle_reader_quotes(parsed)
@@ -3015,6 +3071,33 @@ def create_server(
                     return self.send_json(200, result)
                 except Exception:
                     return self.send_json(503, {"error": "风险行情暂不可读，请稍后重试"})
+            if parsed.path == "/api/liquidity/broad-etf-ratio":
+                query = parse_qs(parsed.query, keep_blank_values=True)
+                if set(query) - {"refresh"} or query.get("refresh", ["0"]) not in (["0"], ["1"]):
+                    return self.send_json(400, {"error": "invalid ratio query"})
+                try:
+                    try:
+                        from .broad_etf_ratio import ratio_snapshot
+                    except ImportError:
+                        from broad_etf_ratio import ratio_snapshot
+                    return self.send_json(200, ratio_snapshot(artifact.parent / "data" / "资金面日报" / "cache",
+                                                              force=query.get("refresh") == ["1"]))
+                except Exception:
+                    return self.send_json(503, {"error": "ETF市值比率暂不可用，请稍后刷新"})
+            if parsed.path == "/api/liquidity/broad-etf":
+                query = parse_qs(parsed.query, keep_blank_values=True)
+                if set(query) - {"refresh"} or query.get("refresh", ["0"]) not in (["0"], ["1"]):
+                    return self.send_json(400, {"error": "invalid ETF query"})
+                try:
+                    try:
+                        from .broad_etf import broad_etf_snapshot
+                    except ImportError:
+                        from broad_etf import broad_etf_snapshot
+                    payload = broad_etf_snapshot(artifact.parent / "data" / "资金面日报" / "cache",
+                                                 force=query.get("refresh") == ["1"])
+                    return self.send_json(200, payload)
+                except Exception:
+                    return self.send_json(503, {"error": "头部宽基ETF数据暂不可用，请稍后刷新"})
             if parsed.path == "/api/liquidity/etf":
                 if parsed.query:
                     return self.send_json(400, {"error": "ETF status is read-only"})
@@ -3034,7 +3117,8 @@ def create_server(
                 except Exception:
                     return self.send_json(503, {"error": "资金面数据暂不可用，请稍后刷新"})
             if parsed.path == "/health":
-                return self.send_json(200, {"ok": True})
+                return self.send_json(200, {"ok": True, "service": "a-share-market-dashboard",
+                                            "artifact": str(artifact)})
             if parsed.path in {"/", "/a-share-market-dashboard.html"}:
                 return self.send_dashboard()
             if parsed.path == "/api/dividend-strategy":
@@ -3130,6 +3214,9 @@ def create_server(
                     payload = fetch_market_turnover()
                 elif parsed.path == "/api/margin":
                     payload = fetch_market_margin(query)
+                elif parsed.path == "/api/damodaran-erp":
+                    reader = fetch_upstream_text if fetcher is fetch_upstream else fetcher
+                    payload = parse_damodaran_erp(reader(DAMODARAN_ERP_URL, "damodaran-erp"))
                 elif parsed.path == "/api/us-treasury-yield":
                     payload = fetch_us_treasury_yield(query)
                 elif parsed.path == "/api/us-dollar-index":
@@ -3140,6 +3227,12 @@ def create_server(
                     payload = fetch_youzhiyouxing_temperature(
                         fetch_upstream_text if fetcher is fetch_upstream else fetcher
                     )
+                elif parsed.path == "/api/qqq-history":
+                    payload = qqq_history()
+                elif parsed.path == "/api/qqq-fundamentals":
+                    payload = read_qqq_fundamentals()
+                elif parsed.path == "/api/vxn-history":
+                    payload = read_vxn_history(fetch_upstream_text if fetcher is fetch_upstream else fetcher)
                 elif parsed.path == "/api/nasdaq100":
                     payload = fetch_nasdaq100_snapshot(fetcher)
                 elif parsed.path == "/api/fugui-candidate":
@@ -3187,6 +3280,8 @@ def create_server(
             return self.save_portfolio()
 
         def do_POST(self):
+            if urlparse(self.path).path == "/api/dividend-temperature-settings":
+                return self.temperature_config(save=True)
             parsed = urlparse(self.path)
             if parsed.path in ('/api/reader-quotes', '/api/reader-quotes/import'):
                 return self.handle_reader_quotes(parsed)
@@ -3402,17 +3497,51 @@ def serve_dashboard(server, todo_action_server):
     return exit_code
 
 
+def existing_dashboard_matches(port, dashboard_path=None):
+    """Reuse only this artifact's service, including pre-identity server versions."""
+    artifact = Path(dashboard_path or Path(__file__).resolve().parents[1] / "a-share-market-dashboard.html").resolve()
+    base = f"http://127.0.0.1:{port}"
+    opener = build_opener(ProxyHandler({}))
+    try:
+        with opener.open(base + "/health", timeout=2) as response:
+            if response.geturl() != base + "/health":
+                return False
+            health = json.loads(response.read(4096))
+        if not isinstance(health, dict) or health.get("ok") is not True:
+            return False
+        if "service" in health or "artifact" in health:
+            return (health.get("service") == "a-share-market-dashboard"
+                    and health.get("artifact") == str(artifact))
+        # Older servers report only {ok: true}; verify the actual local artifact.
+        expected = artifact.read_bytes()
+        if not expected:
+            return False
+        with opener.open(base + "/a-share-market-dashboard.html", timeout=2) as response:
+            return (response.geturl() == base + "/a-share-market-dashboard.html"
+                    and response.read(len(expected) + 1) == expected)
+    except (OSError, ValueError, HTTPError, URLError, RemoteDisconnected):
+        return False
+
+
 def main():
     try:
         server = create_server()
         todo_action_server = create_server(port=TODO_ACTION_PORT)
     except OSError as error:
-        print(f"本地端口 {DEFAULT_PORT} / {TODO_ACTION_PORT} 启动失败：{error}")
-        print("请关闭旧的大盘面板启动窗口，或结束占用这些端口的本地程序后重试。")
         try:
             server.server_close()
         except (NameError, OSError):
             pass
+        if (existing_dashboard_matches(DEFAULT_PORT)
+                and existing_dashboard_matches(TODO_ACTION_PORT)):
+            url = f"http://127.0.0.1:{DEFAULT_PORT}/?launch={os.urandom(12).hex()}"
+            print("检测到本项目的面板服务已在运行，复用服务并打开最新构建的页面。")
+            print("本次启动窗口可以关闭；请保持原服务窗口或后台进程运行。")
+            write_proxy_log("SERVICE_REUSED", port=DEFAULT_PORT, todo_port=TODO_ACTION_PORT)
+            open_dashboard_browser(url)
+            return 0
+        print(f"本地端口 {DEFAULT_PORT} / {TODO_ACTION_PORT} 启动失败：{error}")
+        print("占用端口的服务未通过本项目面板校验；请检查占用程序或旧服务状态后重试。")
         return 1
     host, port = server.server_address
     url = f"http://{host}:{port}/"

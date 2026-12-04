@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateDividendWeeklyBollinger } from '../src/dividend-bollinger.mjs';
 import { cnTradingDay } from '../src/cn-trading-calendar.mjs';
-import { groupDividendPriceRsiEvents, yearDividendPriceRsiView, summarizeDividendPriceRsi, focusDividendPriceRsiView, calculateDividendPriceRsi, clampDividendPriceRsiView, zoomDividendPriceRsiView, presetDividendPriceRsiView, resizeDividendPriceRsiView, renderDividendPriceRsiChart, renderDividendPriceRsiSvg } from '../src/dividend-price-rsi.mjs';
+import { renderRotationComparison, renderInvestmentOverview, qqqInvestmentReturns, renderTemperatureHistory, summarizeColdTemperature, groupDividendPriceRsiEvents, yearDividendPriceRsiView, summarizeDividendPriceRsi, focusDividendPriceRsiView, calculateDividendPriceRsi, clampDividendPriceRsiView, zoomDividendPriceRsiView, presetDividendPriceRsiView, resizeDividendPriceRsiView, renderDividendPriceRsiChart, renderDividendPriceRsiSvg } from '../src/dividend-price-rsi.mjs';
 
 const weekDates = ['2026-03-06','2026-03-13','2026-03-20','2026-03-27','2026-04-03','2026-04-10','2026-04-17','2026-04-24','2026-04-30','2026-05-08','2026-05-15'];
 const weekly = prices => prices.map((close, i) => ({ date: weekDates[i], close }));
@@ -476,6 +476,10 @@ test('quick ranges anchor to the latest date and clamp month-end dates and short
   assert.equal(new Date(presetDividendPriceRsiView(points,12).start).toISOString().slice(0,10),'2025-05-31');
   assert.equal(presetDividendPriceRsiView(points,6).end,zoomStamp('2026-05-31'));
   assert.deepEqual(presetDividendPriceRsiView(zoomPoints,36),clampDividendPriceRsiView(zoomPoints));
+  assert.equal(presetDividendPriceRsiView(points,60).start,zoomStamp('2021-05-31'));
+  assert.deepEqual(presetDividendPriceRsiView(points,120),clampDividendPriceRsiView(points));
+  const longHistory = [{date:'2010-01-01',close:1}, ...points];
+  assert.equal(presetDividendPriceRsiView(longHistory,120).start,zoomStamp('2016-05-31'));
   assert.deepEqual(presetDividendPriceRsiView(points,0),clampDividendPriceRsiView(points));
 });
 
@@ -530,7 +534,7 @@ test('wheel zoom supports small smooth steps and the overview exposes keyboard-o
   assert.equal(zoomed.end,full.end);
   assert.ok(Math.abs((zoomed.end-zoomed.start)/(full.end-full.start)-.98)<1e-10);
   const html=renderDividendPriceRsiChart(weekly(seed),{asOf});
-  for(const months of [3,6,12,36]) assert.match(html,new RegExp(`data-price-rsi-range="${months}"`));
+  for(const months of [3,6,12,36,60,120]) assert.match(html,new RegExp(`data-price-rsi-range="${months}"`));
   for(const edge of ['start','end','move']) assert.match(html,new RegExp(`data-price-rsi-brush="${edge}"[^>]*role="slider"`));
   assert.match(html,/全历史预览/);
   assert.match(html,/双击复原/);
@@ -559,4 +563,392 @@ test('weekly up84 stays removed while the monthly candidate display has watch an
   assert.doesNotMatch(html,/up-84|上穿84/);
   assert.match(html,/候选规则预览/);
   assert.equal(summarizeDividendPriceRsi(data).categories.length,6);
+});
+
+
+test('RSI overlays retain full-history period values when zoomed, label dates and keep QQQ unchanged', () => {
+  const data = calculateDividendPriceRsi(dailyFromMonthly(monthly([...seed,120,90,130,100])), {asOf});
+  assert.equal(data.monthlyRsiSeries[6].rsi, 50);
+  assert.equal(data.weeklyRsiSeries.at(-1).rsi, data.latestWeeklyRsi.value);
+  const svg = renderDividendPriceRsiSvg(data, {width:390, view:presetDividendPriceRsiView(data.points,3)});
+  assert.match(svg,/price-rsi-series is-week/);
+  assert.match(svg,/price-rsi-series is-month/);
+  assert.match(svg,/RSI\(6\) \/ 右轴/);
+  assert.match(svg,/月线 RSI\(6\).*已收盘/);
+  assert.doesNotMatch(svg,/NaN|Infinity/);
+  const qqq = renderDividendPriceRsiSvg({...data, signalProfile:'qqq'});
+  assert.doesNotMatch(qqq,/price-rsi-series is-/);
+});
+
+test('RSI overlays preserve zero and break at unverified period closes', () => {
+  const data = calculateDividendPriceRsi(weekly([...seed,40,35,30]), {asOf});
+  data.monthlyRsiSeries = [];
+  data.weeklyRsiSeries = [
+    {date:weekDates[0],rsi:0,confirmed:true},
+    {date:weekDates[1],rsi:70,confirmed:false,closeStatus:'missing'},
+    {date:weekDates[2],rsi:50,confirmed:true},
+  ];
+  const svg = renderDividendPriceRsiSvg(data);
+  const path = svg.match(/class="price-rsi-series is-week" d="([^"]*)"/)[1];
+  assert.equal((path.match(/M/g)||[]).length,2);
+  assert.doesNotMatch(path,/L/);
+  assert.match(svg,/周线 RSI\(6\) 0.00/);
+});
+
+
+test('RSI visibility independently hides series and removes the right axis when both are off', () => {
+  const data = calculateDividendPriceRsi(dailyFromMonthly(monthly([...seed,120,90,130,100])), {asOf});
+  for (const hidden of ['week','month']) {
+    const svg = renderDividendPriceRsiSvg(data, {rsiVisibility:{[hidden]:false}});
+    assert.doesNotMatch(svg,new RegExp(`price-rsi-series is-${hidden}`));
+    assert.match(svg,new RegExp(`price-rsi-series is-${hidden === 'week' ? 'month' : 'week'}`));
+    assert.match(svg,/RSI\(6\) \/ 右轴/);
+  }
+  const svg = renderDividendPriceRsiSvg(data, {rsiVisibility:{week:false,month:false}});
+  assert.doesNotMatch(svg,/price-rsi-series is-|RSI\(6\) \/ 右轴/);
+  assert.match(svg,/class="price-rsi-line"/);
+});
+
+test('RSI daily change compares the previous trading close across week and month boundaries', () => {
+  const history=dailyFromMonthly([...monthly(seed),{date:'2025-08-29',close:120},{date:'2025-09-01',close:90}]);
+  for(const date of ['2025-08-28','2025-08-29','2025-09-01']) {
+    const rows=history.filter(row=>row.date<=date);
+    const previous=rows.at(-2);
+    const prior=calculateDividendPriceRsi(rows.slice(0,-1),{asOf:new Date(`${previous.date}T16:00:00+08:00`)});
+    const current=calculateDividendPriceRsi(rows,{asOf:new Date(`${date}T16:00:00+08:00`)});
+    for(const [key,field] of [['week','latestWeeklyRsi'],['month','latestMonthlyRsi']]) {
+      assert.equal(current.dailyRsiChanges[key].previousDate,previous.date);
+      assert.equal(current.dailyRsiChanges[key].previousValue,prior[field].value);
+      assert.equal(current.dailyRsiChanges[key].value,current[field].value-prior[field].value);
+    }
+  }
+  const options={asOf:new Date('2025-09-01T16:00:00+08:00')};
+  const missing=calculateDividendPriceRsi(history.filter(row=>row.date!=='2025-08-29'),options);
+  assert.deepEqual(missing.dailyRsiChanges,{week:null,month:null});
+  assert.deepEqual(calculateDividendPriceRsi(history.slice(0,2),options).dailyRsiChanges,{week:null,month:null});
+});
+
+test('quoted RSI changes use the last trading close without altering formal signals', () => {
+  const closed=calculateDividendPriceRsi(quoteHistory,{asOf:quoteAsOf});
+  const live=calculateDividendPriceRsi(quoteHistory,quoteOptions);
+  for(const [key,field] of [['week','latestWeeklyRsi'],['month','latestMonthlyRsi']]) {
+    assert.equal(live.dailyRsiChanges[key].previousDate,'2025-08-28');
+    assert.equal(live.dailyRsiChanges[key].previousValue,closed[field].value);
+    assert.equal(live.dailyRsiChanges[key].value,live[field].value-closed[field].value);
+  }
+  assert.deepEqual(live.signals,closed.signals);
+});
+
+test('温区色带与收盘折线同步换色，缺数及行情断档留空', () => {
+  const points = [0,0,1,null,4,4].map((band,i) => ({
+    date:`2026-03-0${i+1}`, close:100+i, score:band===null ? null : band+1, band, gap:i===4,
+  }));
+  const svg = renderDividendPriceRsiSvg({points, signals:[], signalProfile:'temperature', showBandStrip:true}, {width:568});
+  // With 54px left and 14px right margins each successive date is exactly 100px apart.
+  const runs = [...svg.matchAll(/<rect class="dt-segment-(\w+)" x="([^"]+)" y="[^"]+" width="([^"]+)"/g)];
+  assert.deepEqual(runs.map(([,color,x,width])=>[color,Number(x),Number(width)]), [
+    ['cold',54,100], ['cool',154,100], ['hot',454,100],
+  ]);
+});
+
+test('cold ranges group observed trading days within the viewport and split at gaps or missing scores', () => {
+  const points = [
+    ['05',0], ['06',0], ['09',0], ['10',null], ['11',0], ['13',0,true], ['16',1]
+  ].map(([day,band,gap]) => ({date:'2026-11-' + day, band, gap}));
+  const {ranges, years} = summarizeColdTemperature(points,'2026-11-06','2026-11-16');
+  assert.deepEqual(ranges.map(({start,end,days}) => [start,end,days]), [
+    ['2026-11-13','2026-11-13',1], ['2026-11-11','2026-11-11',1], ['2026-11-06','2026-11-09',2]
+  ]);
+  assert.deepEqual(years,[{year:'2026',cold:4,investmentUnits:14,scored:5,total:6}]);
+});
+
+test('one cold run spanning New Year counts trading days in each calendar year', () => {
+  const points = ['2022-12-29','2022-12-30','2023-01-03','2023-01-04','2024-01-02','2025-01-02']
+    .map((date,i) => ({date, band:[0,0,0,0,2,null][i]}));
+  const {years,ranges} = summarizeColdTemperature(points,'2022-12-30','2025-01-02');
+  assert.deepEqual(years.map(y=>[y.year,y.cold,y.scored]), [
+    ['2025',0,0],['2024',0,1],['2023',2,2],['2022',1,1]
+  ]);
+  assert.deepEqual(ranges,[{start:'2022-12-30',end:'2023-01-04',days:3}]);
+});
+
+test('年度定投按五档份额逐日累计，跨年分开汇总并保留半份', () => {
+  const points = [null,0,1,1,2,3,4].map((band,i) => ({
+    date:['2024-12-30','2024-12-31','2025-01-02','2025-01-03','2025-01-06','2025-01-07','2025-01-08'][i], band
+  }));
+  const {years} = summarizeColdTemperature(points,points[0].date,points.at(-1).date);
+  assert.deepEqual(years.map(y => [y.year,y.investmentUnits,y.scored]), [['2025',14.5,5],['2024',3,1]]);
+});
+
+test('年均按有评分年份计算，计入零份额年份和未完年份，排除整年缺评分', () => {
+  const points = [null,0,4,4].map((band,i) => ({
+    date:['2023-12-29','2024-12-31','2026-01-02','2026-01-05'][i],band,score:band === null ? null : band + 1,close:100+i
+  }));
+  const options = {title:'回测',key:'average-test',showAnnualInvestments:true,investmentUnits:{冷:0,凉:2,平:1,温:0.5,热:5.25}};
+  assert.match(renderTemperatureHistory(points,options),/年均定投份额 <strong>5.25 份<\/strong> · 2 个有评分年份/);
+  assert.match(renderTemperatureHistory(points.map(p=>({...p,band:null,score:null})),options),/年均定投份额 —（无可评分年份）/);
+});
+
+test('定投收益使用前日温区在次日收盘买入，按真实天数算年化', () => {
+  const points = [
+    {date:'2023-12-29', close:20, band:0},
+    {date:'2024-01-02', close:100, band:null},
+    {date:'2024-07-02', close:90, band:4},
+    {date:'2025-01-01', close:110, band:2},
+  ];
+  const result = qqqInvestmentReturns(points);
+  assert.equal(result.full.temperature.invested,12);
+  // Only the first 3 units have any holding period: 365 days at +10%.
+  assert.ok(Math.abs(result.full.temperature.rate - 0.10) < 1e-10);
+  assert.equal(result.full.fixed.invested,3);
+  assert.ok(result.full.fixed.rate > result.full.temperature.rate);
+  assert.equal(result.annual[0].temperature.rate,null);
+  assert.ok(result.annual[1].temperature.rate < 0);
+  assert.equal(result.annual[2].fixed.rate,null);
+  const gap = qqqInvestmentReturns(points.map((p,i)=>({...p,gap:i===1})));
+  assert.equal(gap.full.temperature.invested,9);
+  assert.equal(gap.full.temperature.rate,null);
+  assert.equal(gap.full.fixed.invested,3);
+});
+
+test('恒价两种定投收益均为零，全零配置无可计量收益；同额投入完全一致', () => {
+  const points = ['2025-01-02','2025-02-03','2025-04-01','2025-12-31']
+    .map((date,i)=>({date,close:100,band:i}));
+  const flat = qqqInvestmentReturns(points);
+  assert.equal(flat.full.temperature.rate,0);
+  assert.equal(flat.full.fixed.rate,0);
+  const noPurchases = qqqInvestmentReturns(points,{冷:0,凉:0,平:0,温:0,热:0});
+  assert.equal(noPurchases.full.temperature.rate,null);
+  const equal = qqqInvestmentReturns(points.map((p,i)=>({...p,close:100+i})),{冷:1,凉:1,平:1,温:1,热:1});
+  assert.deepEqual(equal.full.temperature,equal.full.fixed);
+});
+
+test('负份额减仓以持仓为限，卖出现金参与账户估值并优先用于后续买入', () => {
+  const points = [
+    ['2021-12-30',100,4], ['2021-12-31',100,0], // Empty account receives a sell signal.
+    ['2022-01-01',100,1], ['2023-01-01',150,4], // Buy 2, then sell 1.5 of the 3 available.
+    ['2024-01-01',300,0], ['2024-01-02',400,null], ['2024-12-31',800,null],
+  ].map(([date,close,band]) => ({date,close,band,score:band === null ? null : band+1}));
+  const units = {冷:2,凉:-1.5,平:0,温:0,热:-10};
+  const result = qqqInvestmentReturns(points,units);
+  const near = (actual,expected) => assert.ok(Math.abs(actual-expected)<1e-10, String(actual));
+  near(result.full.temperature.invested,2);
+  const annualFunding = result.annualAccounts.map(row=>[row.date.slice(0,4),row.bought,row.sold,row.deposits]);
+  assert.deepEqual(annualFunding,[
+    ['2024',{temperature:2,fixed:3},{temperature:3,fixed:0},{temperature:0,fixed:3}],
+    ['2023',{temperature:0,fixed:1},{temperature:1.5,fixed:0},{temperature:0,fixed:1}],
+    ['2022',{temperature:2,fixed:1},{temperature:0,fixed:0},{temperature:2,fixed:1}],
+    ['2021',{temperature:0,fixed:1},{temperature:0,fixed:0},{temperature:0,fixed:1}]
+  ]);
+  assert.equal(result.daily[1].cumulative.temperature,null);
+  near(result.daily[3].annualized.temperature,0.5);
+  near(result.daily[4].cumulative.temperature,1.25); // 4.5 cash after liquidation.
+  near(result.daily.at(-1).cumulative.temperature,2.25); // 2.5 cash + 4 in the index.
+  near(result.full.temperature.rate,result.daily.at(-1).annualized.temperature);
+  assert.deepEqual(result.annual.map(row=>row.netTemperatureTrade),[-1,-1.5,2,0]);
+  const {years} = summarizeColdTemperature(points,'2021-01-01','2024-12-31',units);
+  assert.equal(years.find(row=>row.year==='2023').investmentUnits,-10);
+  const html = renderTemperatureHistory(points,{key:'signed',showAnnualInvestments:true,investmentUnits:units});
+  assert.doesNotMatch(html,/height="-|width:-|NaN|Infinity/);
+  assert.match(html,/净买入/);
+});
+
+test('年度新增本金跨年结转卖出现金，按实际补款计入当年', () => {
+  const points = [
+    ['2024-12-27',0],['2024-12-30',4],['2024-12-31',0],['2025-01-02',0],['2025-01-03',0]
+  ].map(([date,band])=>({date,close:100,band}));
+  const {annualAccounts} = qqqInvestmentReturns(points,{冷:2.5,凉:0,平:0,温:0,热:-5});
+  const [current,prior] = annualAccounts;
+  assert.deepEqual([prior.bought.temperature,prior.sold.temperature,prior.deposits.temperature],[2.5,2.5,2.5]);
+  assert.deepEqual([current.bought.temperature,current.sold.temperature,current.deposits.temperature],[5,0,2.5]);
+  assert.deepEqual([current.bought.fixed,current.sold.fixed,current.deposits.fixed],[2,0,2]);
+});
+
+test('对比表使用各方案的外部投入和期末估值，切换方案不改变同一行的收益', () => {
+  const points = [
+    ['2021-12-30',100,0],['2021-12-31',100,4],['2022-12-31',150,1],
+    ['2023-12-31',100,0],['2024-12-31',200,0]
+  ].map(([date,close,band])=>({date,close,band,score:band+1}));
+  const profiles = [
+    {name:'等额',units:{冷:1,凉:1,平:1,温:1,热:1}},
+    {name:'减仓',units:{冷:2,凉:1,平:0,温:0,热:-1.5}}
+  ];
+  for (const selected of profiles) {
+    const html = renderTemperatureHistory(points,{key:'profiles',showAnnualInvestments:true,
+      investmentName:selected.name,investmentUnits:selected.units,profiles});
+    for (const {name,units} of profiles) {
+      const last = qqqInvestmentReturns(points,units).annualAccounts[0];
+      const values = [last.cumulative.temperature,last.annualized.temperature].map(r=>(r*100).toFixed(2)+'%');
+      assert.ok(html.includes('>'+name+'</button></th><td>'+values.join('</td><td>')+'</td>'));
+    }
+  }
+});
+
+test('累计走势图为当前、每个已存方案和基准使用同一交易日历，逐点与独立回测一致', () => {
+  const points = [100,105,93,110,120,98,101,130].map((close,i) => ({
+    date:'2024-01-0'+(i+1), close, band:[0,4,1,null,0,2,4,1][i], gap:i === 5
+  }));
+  const plans = [
+    {name:'',units:{冷:1,凉:1,平:1,温:0,热:0}},
+    {name:'买入与减仓',units:{冷:2,凉:0.3,平:0,温:0,热:-1.5}},
+    {name:'无投入',units:{冷:0,凉:0,平:0,温:0,热:-1}},
+  ];
+  const html = renderInvestmentOverview(points,plans,'test');
+  const payload = JSON.parse(html.match(/data-dividend-price-rsi="([^"]+)"/)[1].replaceAll('&quot;','"'));
+  const {series,points:plotted} = payload.data;
+  assert.deepEqual(series.map(s=>s.label),['当前日定投','买入与减仓','无投入','每日 1 份']);
+  assert.deepEqual(plotted.map(p=>p.date),points.map(p=>p.date));
+  assert.equal(plotted[5].gap,true);
+  for (const [i,plan] of plans.entries()) {
+    const reference = qqqInvestmentReturns(points,plan.units).daily;
+    assert.deepEqual(plotted.map(p=>p[series[i].key]),reference.map(p=>p.cumulative.temperature));
+    assert.deepEqual(plotted.map(p=>p.fixed),reference.map(p=>p.cumulative.fixed));
+  }
+});
+test('年度倍数共用每日一份基线，五倍投入且相同收益率显示为 5× 和 1×', () => {
+  const plan = {name:'五倍',units:{冷:5,凉:5,平:5,温:5,热:5}};
+  const chart = closes => {
+    const points = closes.map((close,i)=>({date:'2024-01-0'+(i+1),close,band:0}));
+    return renderInvestmentOverview(points,[plan],'chart').split('class="qqq-return-chart investment-ratios"')[1];
+  };
+  const rising = chart([100,100,105,110]);
+  assert.match(rising,/--ratio-base:20%/);
+  assert.match(rising,/ratio-funding" style="left:0%;width:100%"/);
+  assert.match(rising,/ratio-return" style="left:0%;width:20%"/);
+  assert.match(rising,/<strong>5×<\/strong>/);
+  assert.match(rising,/<strong>1×<\/strong>/);
+  const flat = chart([100,100,100,100]);
+  assert.match(flat,/收益率倍数无法计算/);
+  assert.match(flat,/<strong>—<\/strong>/);
+  assert.doesNotMatch(flat,/NaN|Infinity/);
+  assert.match(chart([100,100,90,80]),/基线当年亏损/);
+});
+
+test('倍数图的资金占用仅使用外部新增本金，跨年卖出款再投资不重复计入', () => {
+  const points = [['2023-12-27',0],['2023-12-28',4],['2023-12-29',0],['2024-01-02',1],['2024-01-03',0]]
+    .map(([date,band])=>({date,close:100,band}));
+  const plan = {name:'现金再投资',units:{冷:2,凉:0,平:0,温:0,热:-2}};
+  const chart = renderInvestmentOverview(points,[plan],'cash').split('class="qqq-return-chart investment-ratios"')[1];
+  assert.match(chart,/截至 2024-01-03/);
+  assert.match(chart,/<strong>0×<\/strong><small>0 份/);
+});
+
+test('年度对比图逐年匹配各方案的账户收益和成交净额，基准独立绘线', () => {
+  const points = [
+    ['2021-12-29',100,0],['2021-12-30',100,0],['2021-12-31',110,4],
+    ['2022-01-03',120,4],['2022-12-30',99,1],['2023-12-29',103,1]
+  ].map(([date,close,band])=>({date,close,band}));
+  const plans = [{name:'持有',units:{冷:1,凉:1,平:1,温:1,热:1}},
+    {name:'减仓',units:{冷:2.5,凉:0,平:0,温:0,热:-4}}];
+  const html = renderInvestmentOverview(points,plans,'annual').split('class="annual-bars-scroll"')[1];
+  const labels = JSON.parse(html.match(/data-chart-readout="([^"]+)"/)[1].replaceAll('&quot;','"')).map(p=>p.label.split('\n'));
+  for (const {name,units} of plans) {
+    const expected = qqqInvestmentReturns(points,units);
+    for (const [i,row] of expected.annualAccounts.entries()) {
+      const lines = labels.find(lines=>lines[0]===row.date);
+      const rate = row.period.temperature;
+      const percent = rate === null ? '—' : (rate*100).toFixed(2)+'%';
+      const net = expected.annual[i].netTemperatureTrade.toLocaleString('zh-CN',{maximumFractionDigits:2});
+      assert.ok(lines.includes(name+' '+percent+' · 净买入 '+net+' 份'));
+    }
+  }
+  assert.equal(html.match(/class="annual-benchmark fixed"/g).length,2);
+  assert.doesNotMatch(html,/class="fixed (return|units)-bar"/);
+});
+
+test('区间份额按成交日累计，包含现金再投资，并将减仓限制在当日持仓市值内', () => {
+  const points = [0,4,0,4,0].map((band,i) => ({date:'2024-01-0'+(i+1),close:100,band}));
+  const html = renderInvestmentOverview(points,[{name:'',units:{冷:1.25,凉:0,平:0,温:0,热:-5}}],'trades');
+  const {data} = JSON.parse(html.match(/data-dividend-price-rsi="([^"]+)"/)[1].replaceAll('&quot;','"'));
+  assert.deepEqual(data.tradeTotals.temperature, {bought:[0,0,1.25,1.25,2.5,2.5],sold:[0,0,0,1.25,1.25,2.5]});
+  assert.deepEqual(data.tradeTotals.fixed, {bought:[0,0,1,2,3,4],sold:[0,0,0,0,0,0]});
+  assert.match(html, /<td data-units-bought>2.5<\/td><td data-units-sold>2.5<\/td>/);
+});
+
+test('逐日收益率仅使用当年截至收盘的投入，跨年重新累计，年末与年度表一致', () => {
+  const dates = ['2023-12-29','2024-01-02','2024-07-02','2024-12-31','2025-01-02','2025-01-03'];
+  const points = dates.map((date,i) => ({date,close:[100,100,95,110,100,101][i],band:0}));
+  const returns = qqqInvestmentReturns(points);
+  assert.deepEqual(returns.daily.map(p => p.date),dates);
+  assert.equal(returns.daily[1].temperature,null);
+  assert.ok(returns.daily[2].temperature < 0);
+  assert.equal(returns.daily[2].temperature,qqqInvestmentReturns(points.slice(0,3)).full.temperature.rate);
+  assert.equal(returns.daily[3].temperature,returns.annual[1].temperature.rate);
+  assert.ok(Math.abs(returns.daily[3].fixed - returns.annual[1].fixed.rate) < 1e-12);
+  assert.equal(returns.daily[4].fixed,null);
+  assert.equal(returns.daily[4].gap,true);
+  assert.ok(Math.abs(returns.daily[5].fixed - (1.01**365 - 1)) < 1e-8);
+  const noTemperature = qqqInvestmentReturns(points,{冷:0,凉:0,平:0,温:0,热:0});
+  assert.ok(noTemperature.daily.every(p => p.temperature === null));
+  const svg = renderDividendPriceRsiSvg({points:returns.daily.map(p => ({date:p.date,...p.cumulative})),signalProfile:'investment-returns'});
+  assert.match(svg, /class="return-line fixed" d="M[^"]*LM?/);
+  assert.doesNotMatch(svg, /NaN|Infinity/);
+});
+
+test('全账户累计收益、资金加权年化及当年收益计入结转持仓和实际投入日期', () => {
+  // Fixed deposits at 100, 110, 121 exactly 365 days apart; each held lot earns 10% a year.
+  const points = ['2021-12-30','2021-12-31','2022-12-31','2023-12-31','2024-03-31']
+    .map((date,i) => ({date,close:[100,100,110,121,121][i],band:0}));
+  const {daily,annualAccounts,full} = qqqInvestmentReturns(points,{冷:0,凉:0,平:0,温:0,热:0});
+  const at = date => annualAccounts.find(row => row.date === date);
+  assert.equal(daily[0].cumulative.fixed,null);
+  assert.equal(daily[1].cumulative.fixed,0);
+  assert.equal(daily[1].annualized.fixed,null);
+  assert.ok(Math.abs(at('2023-12-31').period.fixed - .1) < 1e-10);
+  assert.ok(Math.abs(at('2023-12-31').cumulative.fixed - .31 / 3) < 1e-10);
+  assert.ok(Math.abs(at('2023-12-31').annualized.fixed - .1) < 1e-10);
+  assert.equal(at('2024-03-31').period.fixed,0);
+  assert.ok(Math.abs(daily.at(-1).cumulative.fixed - .31 / 4) < 1e-10);
+  assert.ok(Math.abs(daily.at(-1).annualized.fixed - full.fixed.rate) < 1e-10);
+  assert.ok(annualAccounts.every(row => [row.period,row.cumulative,row.annualized].every(metric => metric.temperature === null)));
+});
+
+test('跨年后仅有旧仓的策略仍计入当年涨跌，未满一年按实际期间展示', () => {
+  const points = [
+    {date:'2023-12-28',close:100,band:0}, {date:'2023-12-29',close:100,band:null},
+    {date:'2024-01-15',close:80,band:null}, {date:'2024-06-28',close:90,band:null},
+  ];
+  const r = qqqInvestmentReturns(points);
+  assert.equal(r.annual[0].temperature.rate,null);
+  assert.ok(Math.abs(r.annualAccounts[0].period.temperature + .1) < 1e-10);
+  assert.ok(Math.abs(r.daily.at(-1).cumulative.temperature + .1) < 1e-10);
+});
+
+test('累计收益率在可见区间使用等距刻度，超过 1000% 也按实际值取整', () => {
+  const points = [1,6.5,10.1].map((fixed,i) => ({date:['2020-01-02','2025-12-03','2026-12-03'][i],fixed,temperature:fixed+.1}));
+  const svg = renderDividendPriceRsiSvg({points,signalProfile:'investment-returns'},
+    {view:{start:Date.parse(points[1].date),end:Date.parse(points[2].date)}});
+  const ticks = [...svg.matchAll(/text-anchor="end">([0-9.-]+)%<\/text>/g)].map(m => Number(m[1]));
+  assert.deepEqual(ticks,[600,700,800,900,1000,1100]);
+});
+
+test('双指数走势从区间首个共同收盘日归零，休市和缺行情日期不补值', () => {
+  const rows = pairs => pairs.map(([date,close]) => ({date,close}));
+  const etf = rows([['2019-12-31',1],['2020-02-25',9],['2020-02-26',10],['2020-02-28',12],
+    ['2020-03-02',11],['2020-10-01',15],['2026-11-26',14],['2026-12-03',15],['2027-01-04',18]]);
+  const ndx = rows([['2019-12-31',100],['2020-02-26',200],['2020-02-27',205],['2020-02-28',180],
+    ['2020-03-02',190],['2020-10-01',210],['2026-11-26',260],['2026-12-03',250],['2027-01-04',270]]);
+  const html = renderRotationComparison(etf,ndx);
+  const payload = JSON.parse(html.match(/data-dividend-price-rsi="([^"]+)"/)[1].replaceAll('&quot;','"'));
+  assert.deepEqual(payload.data.points.map(p=>p.date),['2020-02-26','2020-02-28','2020-03-02','2026-12-03']);
+  assert.equal(payload.data.points[0].dividendEtf,0);
+  assert.equal(payload.data.points[0].nasdaq100,0);
+  assert.equal(payload.data.points[1].gap,true);
+  assert.equal(payload.data.points[2].gap,false);
+  assert.equal(payload.data.points.at(-1).dividendEtf,.5);
+  assert.equal(payload.data.points.at(-1).nasdaq100,.25);
+  const readouts = view => {
+    const svg = renderDividendPriceRsiSvg(payload.data,{view});
+    const json = svg.match(/data-chart-readout="([^"]+)"/)?.[1];
+    return json ? JSON.parse(json.replaceAll('&quot;','"')).map(p => p.label) : [];
+  };
+  const window = (start,end) => ({start:Date.parse(start),end:Date.parse(end)});
+  const zoomed = readouts(window('2020-02-27','2020-03-15'));
+  assert.deepEqual(zoomed,[
+    '2020-02-28\n南方红利低波50ETF 0.00%\n纳斯达克100指数 0.00%',
+    '2020-03-02\n南方红利低波50ETF -8.33%\n纳斯达克100指数 5.56%',
+  ]);
+  assert.deepEqual(readouts(window('2020-05-01','2020-05-20')),[]);
+  assert.match(readouts().at(-1),/50\.00%\n纳斯达克100指数 25\.00%$/);
+  assert.match(renderRotationComparison([],ndx),/共同收盘记录不足/);
 });

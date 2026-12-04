@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "runDate": "2026-11-29",
+  "startedAt": "2026-11-29T09:14:32+08:00",
+  "status": "skipped",
+  "source": "execution",
+  "stage": "非交易日跳过",
+  "schedule": "09:00 Asia/Shanghai",
+  "steps": {},
+  "error": "",
+  "endedAt": "2026-11-29T09:14:32+08:00",
+  "durationSeconds": 0.1
+}

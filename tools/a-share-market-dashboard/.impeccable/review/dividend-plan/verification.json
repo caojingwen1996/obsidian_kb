@@ -1,0 +1,38 @@
+{
+  "separateReadOnlyRulesAndKeyboardDisclosure": true,
+  "emptyAndManualConfirmation": true,
+  "layout1500": {
+    "width": 1174,
+    "scroll": 1174,
+    "cols": 4,
+    "opacity": "0.3"
+  },
+  "layout768": {
+    "width": 531.78125,
+    "scroll": 532,
+    "cols": 4,
+    "opacity": "0.3"
+  },
+  "layout390": {
+    "width": 360,
+    "scroll": 360,
+    "cols": 2,
+    "opacity": "0.3"
+  },
+  "layout320": {
+    "width": 290,
+    "scroll": 290,
+    "cols": 2,
+    "opacity": "0.3"
+  },
+  "skipReopenOverQuota": true,
+  "noExcessSellOne": true,
+  "sellExcessAndExecutionYear": true,
+  "reloadPersists": true,
+  "backupRoundtrip": true,
+  "completedQueueStaysEmptyAfterReload": true,
+  "writeFailureDoesNotCount": true,
+  "sourceFailureRetainsLedger": true,
+  "corruptStorageBlocksWrites": true,
+  "pageErrors": []
+}

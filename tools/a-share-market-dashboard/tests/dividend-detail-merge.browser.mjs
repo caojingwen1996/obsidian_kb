@@ -12,6 +12,10 @@ const etf = JSON.parse(await readFile(new URL('../data/红利信号/南方红利
 const payload = JSON.parse(await readFile(new URL('../../../sources/automations/中证红利信号/评分记录.json', import.meta.url), 'utf8'));
 const view = { schemaVersion: 1, payload, yieldHistory: [], indexHistory: [], indexHistoryMeta: {} };
 const asOf = new Date('2026-11-20T11:00:00+08:00');
+// Replay only prices available on the morning of the test clock.
+for (const key of ['daily', 'unadjustedDaily']) etf[key] = etf[key].filter(row => row.date <= '2026-11-19');
+etf.lastPoint = { ...etf.lastPoint, ...etf.unadjustedDaily.at(-1) };
+etf.valuation = null;
 const summary = summarizeDividendPriceRsi(calculateDividendPriceRsi(etf.daily, { asOf }));
 const expected = groupDividendPriceRsiEvents(summary.events);
 const targetDate = '2026-06-26';
@@ -155,7 +159,9 @@ try {
     await page.setViewportSize({width,height:1100});
     await page.clock.runFor(250);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert.ok(await card.locator('[data-price-rsi-preview-note]').isVisible());
+    const method = card.locator('[data-dividend-disclosure="price-rsi-method"]');
+    if (await method.getAttribute('open') === null) await method.locator('summary').press('Enter');
+    await card.locator('[data-price-rsi-preview-note]').waitFor({state:'visible'});
     if(width!==320) await card.screenshot({path:`${output}/exit-preview-${width}.png`});
   }
   results.monthlyExitPreview = {count:4, first:'2023-05-16', rsi:'81.64 → 78.46', scope:'chart-only', zoom:true};
@@ -165,9 +171,9 @@ try {
   await page.waitForFunction(() => document.querySelector('[data-dp-refresh]')?.textContent === '刷新信号');
   assert.match(await plan.innerText(), /动态上穿80/);
   await plan.locator('[data-dp-year]').selectOption('2023');
-  const sells = plan.locator('[data-dp-signal] option[value*="515450:sell:"]');
+  const sells = plan.locator('[data-dp-signal][value*="515450:sell:"]');
   assert.equal(await sells.count(), 4);
-  await plan.locator('[data-dp-signal]').selectOption('515450:sell:2023-04-17');
+  await plan.locator('[data-dp-signal][value="515450:sell:2023-04-17"]').check();
   assert.match(await plan.innerText(), /2023-04-17/);
   assert.equal(await plan.locator('[data-dp-sold]').innerText(), '0份');
   results.strategyShowsDynamicDatesWithoutExecutions = true;
