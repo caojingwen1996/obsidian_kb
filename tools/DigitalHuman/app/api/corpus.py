@@ -64,6 +64,11 @@ class DocumentSummary(BaseModel):
     published_date: str | None = None
     index_status: str | None = None
     published_document_version: int | None = None
+    index_version: str | None = None
+    is_searchable: bool = False
+    stale: bool = False
+    published_chunk_count: int = 0
+    error_code: str | None = None
 
 
 class Document(DocumentSummary):
@@ -128,8 +133,32 @@ def import_corpus(payload: ScanRequest, request: Request, repo: Repo):
     return {"request_id": request.state.request_id, **batch}
 
 
+def _add_index_status(request: Request, documents: list[dict]):
+    state = request.app.state
+    if not documents:
+        return
+    try:
+        if state.index is None:
+            raise CorpusError("INDEX_STORAGE_ERROR")
+        statuses = state.index.get_document_index_statuses([doc["document_id"] for doc in documents])
+        active = state.index.get_active_index()
+        available = active is not None and state.index_builder.collection_available(active)
+    except CorpusError as exc:
+        if exc.code != "INDEX_STORAGE_ERROR":
+            raise
+        for document in documents:
+            document.update(index_status="unknown", error_code=exc.code, is_searchable=False)
+        return
+    for document in documents:
+        status = statuses.get(document["document_id"])
+        if status:
+            document.update(status)
+            document["is_searchable"] = (available and status["index_version"] == active["index_version"]
+                                         and status["is_searchable"])
+
+
 @router.get("/documents", response_model=DocumentPage)
-def list_documents(repo: Repo, doc_type: DocType | None = None, source: str | None = None,
+def list_documents(request: Request, repo: Repo, doc_type: DocType | None = None, source: str | None = None,
                    published_before: date | None = None, published_after: date | None = None,
                    is_active: Literal["true", "false", "all"] = "true",
                    limit: Annotated[int, Query(ge=1, le=200)] = 50,
@@ -140,12 +169,18 @@ def list_documents(repo: Repo, doc_type: DocType | None = None, source: str | No
                "published_before": published_before and published_before.isoformat(),
                "published_after": published_after and published_after.isoformat(),
                "is_active": {"true": True, "false": False, "all": None}[is_active]}
-    return repo.list_documents(filters, limit=limit, offset=offset)
+    with repo.lock:
+        page = repo.list_documents(filters, limit=limit, offset=offset)
+        _add_index_status(request, page["items"])
+    return page
 
 
 @router.get("/documents/{document_id}", response_model=Document)
-def get_document(repo: Repo, document_id: str, version: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None):
-    return repo.get_document(document_id, version)
+def get_document(request: Request, repo: Repo, document_id: str, version: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None):
+    with repo.lock:
+        document = repo.get_document(document_id, version)
+        _add_index_status(request, [document])
+    return document
 
 
 @router.get("/documents/{document_id}/versions", response_model=Versions)

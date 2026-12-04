@@ -70,7 +70,7 @@ class CorpusRepository:
         self.archive = archive
         self.persona_id = persona_id
         self.author = author
-        self._lock = RLock()
+        self.lock = RLock()
 
     @contextmanager
     def _transaction(self, *, write=False):
@@ -85,7 +85,7 @@ class CorpusRepository:
 
     def initialize(self):
         ddl = Path(__file__).with_name("corpus_schema.sql").read_text(encoding="utf-8")
-        with self._lock, self._transaction(write=True) as db:
+        with self.lock, self._transaction(write=True) as db:
             self.archive.mkdir(parents=True, exist_ok=True)
             if self.archive.is_symlink():
                 raise CorpusError("PATH_NOT_ALLOWED")
@@ -202,7 +202,7 @@ class CorpusRepository:
         corrupt = []
         registered = set()
         unregistered = []
-        with self._lock, self._transaction() as db:
+        with self.lock, self._transaction() as db:
             # The archive and database form one backup set, possibly spanning personas.
             for row in db.execute(_SELECT + " ORDER BY d.document_id,v.version"):
                 doc_id, version = row["document_id"], row["version"]
@@ -233,7 +233,7 @@ class CorpusRepository:
 
     def import_document(self, parsed: Parsed, expected_version: int | None = None) -> dict:
         content_hash = _digest(parsed.body.encode())
-        with self._lock:
+        with self.lock:
             written = None
             try:
                 with self._transaction(write=True) as db:
@@ -320,7 +320,7 @@ class CorpusRepository:
                 ORDER BY v.version DESC""", (self.persona_id, document_id))]
 
     def set_active(self, document_id, is_active):
-        with self._lock, self._transaction(write=True) as db:
+        with self.lock, self._transaction(write=True) as db:
             row = self._find(db, document_id)
             if bool(row["is_active"]) != is_active:
                 db.execute("UPDATE documents SET is_active=?, updated_at=? WHERE document_id=?",

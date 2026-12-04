@@ -29,12 +29,46 @@ vector_store:
   provider: qdrant
   mode: local
   path: ./data/qdrant
+  collection: author_corpus_v1
+  distance: cosine
 
 embedding:
   provider: siliconflow
   base_url: https://api.siliconflow.cn/v1
   api_key_env: SILICONFLOW_API_KEY
   model: BAAI/bge-m3
+  model_revision: operator-baseline-v1
+  dimension: 1024
+  document_input_template: document_title_body_v1
+  query_input_template: query_raw_v1
+  normalize: true
+  encoding_format: float
+  batch_size: 16
+  timeout_seconds: 60
+  max_retries: 3
+  retry_base_seconds: 1
+  retry_max_wait_seconds: 30
+
+chunking:
+  strategy: paragraph
+  target_chars: 800
+  max_chars: 1200
+  overlap_chars: 150
+  min_boundary_chars: 400
+  version: v1
+
+indexing:
+  max_incremental_documents: 200
+  write_batch_size: 16
+  verify_batch_size: 16
+  reuse_existing_vectors: true
+  allow_stale_published_version: true
+  cleanup_superseded_points: true
+  auto_retry_on_startup: false
+
+tasks:
+  max_concurrent: 1
+  recover_interrupted: true
 
 llm:
   provider: deepseek

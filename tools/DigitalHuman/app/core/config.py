@@ -1,5 +1,6 @@
 import os
 from dataclasses import dataclass
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -11,8 +12,10 @@ from pydantic import (
     ConfigDict,
     Field,
     HttpUrl,
+    SecretStr,
     StringConstraints,
     ValidationError,
+    model_validator,
 )
 
 
@@ -32,7 +35,7 @@ EnvName = Annotated[str, StringConstraints(pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")]
 
 
 class _Section(BaseModel):
-    model_config = ConfigDict(strict=True, extra="forbid")
+    model_config = ConfigDict(strict=True, extra="forbid", frozen=True)
 
 
 class _App(_Section):
@@ -66,10 +69,46 @@ class _Corpus(_Section):
     max_batch_files: Annotated[int, Field(gt=0)] = 200
 
 
+Positive = Annotated[int, Field(gt=0)]
+PositiveSeconds = Annotated[float, Field(gt=0, allow_inf_nan=False)]
+
+
+class Chunking(_Section):
+    strategy: Literal["paragraph"] = "paragraph"
+    version: Literal["v1"] = "v1"
+    target_chars: Positive = 800
+    max_chars: Positive = 1200
+    overlap_chars: Annotated[int, Field(ge=0)] = 150
+    min_boundary_chars: Positive = 400
+
+    @model_validator(mode="after")
+    def validate_windows(self):
+        if not self.overlap_chars < self.min_boundary_chars <= self.target_chars <= self.max_chars:
+            raise ValueError("Invalid chunk boundaries")
+        return self
+
+
+class Indexing(_Section):
+    max_incremental_documents: Positive = 200
+    write_batch_size: Positive = 16
+    verify_batch_size: Positive = 16
+    reuse_existing_vectors: bool = True
+    allow_stale_published_version: Enabled = True
+    cleanup_superseded_points: bool = True
+    auto_retry_on_startup: Literal[False] = False
+
+
+class _Tasks(_Section):
+    max_concurrent: Annotated[int, Field(ge=1, le=1)] = 1
+    recover_interrupted: Enabled = True
+
+
 class _VectorStore(_Section):
     provider: Literal["qdrant"]
     mode: Literal["local"]
     path: NonEmpty
+    collection: Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,100}$")] = "author_corpus_v1"
+    distance: Literal["cosine"] = "cosine"
 
 
 class _Model(_Section):
@@ -80,6 +119,32 @@ class _Model(_Section):
 class _Embedding(_Model):
     provider: Literal["siliconflow"]
     model: NonEmpty
+    model_revision: NonEmpty = "operator-baseline-v1"
+    dimension: Positive = 1024
+    document_input_template: Literal["document_title_body_v1"] = "document_title_body_v1"
+    query_input_template: Literal["query_raw_v1"] = "query_raw_v1"
+    normalize: Enabled = True
+    encoding_format: Literal["float"] = "float"
+    batch_size: Positive = 16
+    timeout_seconds: PositiveSeconds = 60
+    max_retries: Annotated[int, Field(ge=0, le=10)] = 3
+    retry_base_seconds: PositiveSeconds = 1
+    retry_max_wait_seconds: PositiveSeconds = 30
+
+    @model_validator(mode="after")
+    def validate_endpoint(self):
+        url = self.base_url
+        if url.scheme != "https":
+            host = (url.host or "").strip("[]")
+            try:
+                local = ip_address(host).is_loopback
+            except ValueError:
+                local = host == "localhost"
+            if not local:
+                raise ValueError("Remote embeddings require HTTPS")
+        if url.username or url.password or url.query or url.fragment:
+            raise ValueError("Endpoint must not contain credentials, query or fragment")
+        return self
 
 
 class _LLM(_Model):
@@ -90,6 +155,9 @@ class _LLM(_Model):
 class _Config(_Section):
     app: _App
     server: _Server
+    tasks: _Tasks = Field(default_factory=_Tasks)
+    chunking: Chunking = Field(default_factory=Chunking)
+    indexing: Indexing = Field(default_factory=Indexing)
     corpus: _Corpus = Field(default_factory=_Corpus)
     storage: _Storage
     vector_store: _VectorStore
@@ -109,6 +177,12 @@ class Settings:
     allowed_extensions: frozenset[str]
     max_file_bytes: int
     max_batch_files: int
+    chunking: Chunking
+    indexing: Indexing
+    collection: str
+    distance: str
+    embedding: _Embedding
+    embedding_key: SecretStr
     embedding_configured: bool
     llm_configured: bool
 
@@ -142,8 +216,10 @@ def load_settings(path: Path) -> Settings:
     except (ValueError, OSError, RuntimeError, yaml.YAMLError):
         raise ConfigurationError("Unable to read local configuration") from None
 
-    def provided(name: str) -> bool:
-        return bool((os.environ.get(name, local_env.get(name)) or "").strip())
+    def configured_value(name: str) -> str:
+        return (os.environ.get(name, local_env.get(name)) or "").strip()
+
+    embedding_key = configured_value(config.embedding.api_key_env)
 
     return Settings(
         sqlite_path=sqlite_path,
@@ -156,6 +232,10 @@ def load_settings(path: Path) -> Settings:
         allowed_extensions=frozenset("." + ext for ext in config.corpus.allowed_extensions),
         max_file_bytes=config.corpus.max_file_bytes,
         max_batch_files=config.corpus.max_batch_files,
-        embedding_configured=provided(config.embedding.api_key_env),
-        llm_configured=provided(config.llm.api_key_env) and provided(config.llm.model_env),
+        chunking=config.chunking, indexing=config.indexing,
+        collection=config.vector_store.collection, distance=config.vector_store.distance,
+        embedding=config.embedding,
+        embedding_key=SecretStr(embedding_key),
+        embedding_configured=bool(embedding_key),
+        llm_configured=bool(configured_value(config.llm.api_key_env) and configured_value(config.llm.model_env)),
     )

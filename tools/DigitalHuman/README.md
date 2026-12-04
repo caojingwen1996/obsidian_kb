@@ -55,3 +55,35 @@ curl -s "$BASE/documents/$DOC_ID?version=1"
 详情的 `body` 保留段落、空白和标点，采用 LF 换行。原始字节单独保存在不可变版本目录。默认列表只显示启用文档，管理端可以通过 `is_active=all` 查看停用记录。备份请先停止服务，同时保存 `data/app.db` 和整个 `corpus/` 目录。
 
 如需避免旧请求覆盖更新，可在待导入文件头写入整数 `expected_version`。它需与当前版本相同；若该文件一直留在 inbox，成功追加版本后应清理该输入或更新预期版本。停止服务后，在项目目录运行 `uv run --locked python -m scripts.check_corpus` 可校验全部已登记版本的文件、哈希和未登记目录；命令仅输出检查结果。
+
+## M01 · F02 语料索引
+
+先用 F01 导入语料，再在启动服务的环境中配置 `SILICONFLOW_API_KEY`。构建会把标题和对应原文片段发送到配置的向量服务，默认使用 BAAI/bge-m3。索引查询、完整性检查和应用重启均可离线执行。
+
+```sh
+ADMIN='http://127.0.0.1:8000/api/v1/admin'
+curl -sS -H 'Content-Type: application/json' -d '{"mode":"incremental"}' "$ADMIN/index/build"
+```
+
+也可以用 `uv run --locked python scripts/build_index.py` 提交增量任务并等待终态。追加 `--mode rebuild` 可全量重建，追加 `--check` 可检查已发布索引。
+
+构建接口返回 HTTP 202。复制响应中的 `task_id`，查询进度、逐文结果和索引覆盖情况。
+
+```sh
+TASK_ID='替换为返回的任务编号'
+curl -sS "$ADMIN/tasks/$TASK_ID"
+curl -sS "$ADMIN/index/status"
+curl -sS "$ADMIN/index/versions"
+```
+
+重复增量构建会校验已发布片段，完整时跳过向量调用。F01 新版本尚未发布时，索引继续指向已发布的原文版本，文档详情会标记 `stale`。停用文档后立即退出可检索范围，恢复启用后需再次提交构建。
+
+修改模型、维度或切分参数后，使用 `{"mode":"rebuild"}` 提交完整重建。成功后一次切换代际。可用 `POST /api/v1/admin/index/check` 核验当前索引，按返回的任务编号查询结果。
+
+进程重启会把遗留任务标记为 `interrupted`。用 `curl -sS -X POST "$ADMIN/tasks/$TASK_ID/retry"` 显式恢复原计划。若语料或代际已变化，重新提交构建。向量请求已发出、结果尚未写入时发生中断，重试可能再次计费。备份索引时先停止服务，再一同保存 `corpus/`、SQLite、Qdrant 目录与配置。
+
+若需验证实际账户的模型权限和输出维度，在已配置环境变量的终端运行以下命令。它会向向量服务发送两句固定示例文本，可能产生费用。常规测试默认跳过此项。
+
+```sh
+DH_LIVE_EMBEDDING=1 uv run --locked pytest -q tests/test_embedding_live.py
+```

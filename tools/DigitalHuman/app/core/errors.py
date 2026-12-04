@@ -76,6 +76,8 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request, exc):
+        if request.url.path == "/api/v1/admin/index/build":
+            return error_response(request, 422, "INVALID_INDEX_REQUEST", "索引请求参数无效")
         return error_response(request, 422, "VALIDATION_ERROR", "请求参数无效")
 
     @app.exception_handler(HTTPException)
