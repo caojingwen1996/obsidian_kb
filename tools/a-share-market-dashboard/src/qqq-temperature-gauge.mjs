@@ -22,16 +22,18 @@ export function renderQqqGaugeDial(position, startLabel, endLabel) {
 }
 
 // Each color occupies one fifth of the dial, including when the user edits the cutoffs.
+export function qqqTemperaturePosition(score, bandIndex, cuts) {
+  if (!Number.isFinite(score) || !DIVIDEND_TEMPERATURE_BANDS[bandIndex]) return null;
+  const edges = [1, ...cuts, 5];
+  const span = edges[bandIndex + 1] - edges[bandIndex];
+  const within = span > 0 ? (score - edges[bandIndex]) / span : 1;
+  return (bandIndex + Math.max(0, Math.min(1, within))) / 5;
+}
+
 export function renderQqqTemperatureGauge(score, bandIndex, cuts) {
+  const position = qqqTemperaturePosition(score, bandIndex, cuts);
+  const ready = position !== null;
   const band = DIVIDEND_TEMPERATURE_BANDS[bandIndex];
-  const ready = Number.isFinite(score) && band;
-  let position = null;
-  if (ready) {
-    const edges = [1, ...cuts, 5];
-    const span = edges[bandIndex + 1] - edges[bandIndex];
-    const within = span > 0 ? (score - edges[bandIndex]) / span : 1;
-    position = (bandIndex + Math.max(0, Math.min(1, within))) / 5;
-  }
   const reading = ready ? score.toFixed(2) + ' · ' + band.name : '数据待齐';
   return `${renderQqqGaugeDial(position, '1', '5')}
     <strong class="qqq-gauge-value${ready ? ' qqq-gauge-' + band.color : ''}">${reading}</strong>`;

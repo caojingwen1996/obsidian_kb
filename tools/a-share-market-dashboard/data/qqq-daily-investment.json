@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "initialized": false,
+  "defaults": {
+    "units": {
+      "冷": 3,
+      "凉": 2,
+      "平": 1,
+      "温": 0.5,
+      "热": 9
+    },
+    "amounts": {
+      "reserveYuan": 100000,
+      "unitYuan": 100
+    },
+    "allocationWeights": [
+      6,
+      1,
+      3
+    ]
+  },
+  "rules": {
+    "coldBudgetUnits": 5,
+    "rebalanceDay": "12-01",
+    "profitShare": 0.3,
+    "triggers": {
+      "positiveProfit": true,
+      "lowCashReserve": false,
+      "cashReserveThreshold": 0.1
+    }
+  },
+  "active": {
+    "name": "",
+    "units": null,
+    "useBaseline": false
+  },
+  "profiles": [],
+  "rebalanceNames": [],
+  "backtestRange": {
+    "start": "2006-01-01",
+    "end": "2026-12-31"
+  },
+  "funding": "equal",
+  "amounts": null,
+  "holdings": null
+}

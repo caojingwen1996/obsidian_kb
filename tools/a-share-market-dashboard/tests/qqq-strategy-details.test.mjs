@@ -4,7 +4,7 @@ import { readQqqStrategyDetails } from '../src/qqq-strategy-details.mjs';
 
 test('a new QQQ strategy starts blank and independent', () => {
   const draft = readQqqStrategyDetails(null);
-  assert.deepEqual(draft, {buy:[], sell:[], annualUnits:null, planNote:''});
+  assert.deepEqual(draft, {buy:[], sell:[]});
   draft.buy.push({});
   assert.equal(readQqqStrategyDetails(null).buy.length, 0);
 });
@@ -17,7 +17,7 @@ test('round trips independent rules, zero and negative thresholds and optional u
 test('rejects malformed saved data and invalid quantities', () => {
   const valid = {condition:'条件',threshold:0,unit:'%',units:1};
   const make = patch => JSON.stringify({...readQqqStrategyDetails(null),...patch});
-  for (const patch of [{annualUnits:-1},{buy:{}},{buy:[{...valid,units:.5}]},{sell:[{...valid,condition:' '}]},
+  for (const patch of [{buy:{}},{buy:[{...valid,units:.5}]},{sell:[{...valid,condition:' '}]},
     {sell:[{...valid,threshold:null}]},{buy:[{...valid,threshold:'20'}]}]) assert.throws(() => readQqqStrategyDetails(make(patch)));
   assert.throws(() => readQqqStrategyDetails('invalid'));
 });
@@ -32,4 +32,16 @@ test('reads saved buy thresholds from before and after the temperature selector'
   assert.deepEqual(readQqqStrategyDetails(JSON.stringify(plan)), plan);
   plan.buyThresholds.temperatureBand = '未知';
   assert.throws(() => readQqqStrategyDetails(JSON.stringify(plan)));
+});
+
+test('增强方案分别保存仓位、买入门槛和可选的结构化卖出条件', () => {
+  const base = readQqqStrategyDetails(null);
+  const profile = {name:'回撤加仓',buyUnits:2.5,
+    buyThresholds:{maPeriod:200,rsiCrossBelow:35,drawdownCold:30,temperatureBand:'冷'},
+    sell:[{condition:'止盈',trigger:'gain',threshold:25,unit:'%',units:2}]};
+  const plan = {...base,enhancementProfiles:[profile]};
+  assert.deepEqual(readQqqStrategyDetails(JSON.stringify(plan)),plan);
+  for (const patch of [{buyUnits:-1},{buyThresholds:{}},{sell:[{...profile.sell[0],trigger:'unexpected'}]}]) {
+    assert.throws(()=>readQqqStrategyDetails(JSON.stringify({...base,enhancementProfiles:[{...profile,...patch}]})));
+  }
 });

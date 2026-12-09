@@ -36,6 +36,27 @@ try {
  await page.goto('http://127.0.0.1:49888/');await enter();
  await page.locator('[data-tree-domain="strategy"]').click();
  await page.locator('#tree-strategy [data-view="nasdaq-grid-view"]').click();await check();
+ const header = page.locator('.topbar');
+ const tabs = header.getByRole('navigation',{name:'QQQ策略页面'});
+ for (const width of [1440,390,320]) {
+  await page.setViewportSize({width,height:900});
+  for (const y of [1600,900]) {
+   await page.evaluate(y=>window.scrollTo(0,y),y);
+   const rect = await header.boundingBox();
+   const tabRect = await tabs.boundingBox();
+   assert.equal(await page.evaluate(()=>window.scrollY),y);
+   assert.equal(rect.y,0);
+   assert.ok(tabRect.y >= rect.y && tabRect.y + tabRect.height <= rect.y + rect.height + 1);
+   assert.ok(await header.locator('#refresh-data').evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }));
+  }
+  await tabs.getByRole('button',{name:'历史数据'}).click();
+  assert.equal(await page.evaluate(()=>window.scrollY),0);
+  await tabs.getByRole('button',{name:'指标与信号'}).click();
+ }
+ await page.setViewportSize({width:1440,height:1000});
  assert.deepEqual(await page.locator('[data-nasdaq-tab]').allTextContents(),['指标与信号','历史数据','QQQ策略','任务监控']);
  assert.equal(await page.locator('#nasdaq-signals-panel').isVisible(),true);
  await page.locator('[data-nasdaq-tab="signals"]').click();
@@ -170,6 +191,8 @@ try {
  assert.equal(await page.locator('#nasdaq-strategy-panel #nasdaq-grid-unit-amount').count(),0);
  assert.deepEqual(await page.locator('#nasdaq-strategy-panel > details > summary').allTextContents(),['613策略','技术面温度计','基本面温度计']);
  await page.locator('#nasdaq-grid-back').click();
+ assert.equal(await tabs.isVisible(),false);
+ assert.equal(await header.evaluate(el=>getComputedStyle(el).position),'static');
  await page.locator('[data-open-nasdaq-grid]').first().click();await check();
  await page.evaluate(()=>localStorage.setItem('a-share-market-dashboard:active-view:v1','thermometer:nasdaq-grid-view'));
  await page.evaluate(()=>localStorage.setItem('a-share-market-dashboard:nasdaq-tab:v1','view'));

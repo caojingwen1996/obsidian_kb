@@ -1,10 +1,11 @@
+import { investmentConfig, qqqDefaultAmounts, editInvestmentFile, reloadInvestmentFile } from './qqq-investment-config.mjs';
 import { qqqPreviousUpswing, qqqDeclineFromHigh } from './qqq-fibonacci.mjs';
 import { initQqqBandSliders } from './qqq-temperature-bands.mjs';
-import { renderInvestmentOverview, renderInvestmentDetail, renderTemperatureHistory, summarizeColdTemperature, ndxMonthlyRsiCrossings } from './dividend-price-rsi.mjs';
+import { pendingInvestmentJournals, coldFiveNextBuyLimit, completeRebalanceRuns, usesColdFiveBudget, buildInvestmentOverview, renderInvestmentDetail, renderTemperatureHistory, summarizeColdTemperature, ndxMonthlyRsiCrossings } from './dividend-price-rsi.mjs';
 import { percentileRank } from './core.mjs';
 import { DIVIDEND_TEMPERATURE_BANDS, dividendRsiSeries, dividendTemperatureBand, dividendTemperatureScoringRows, temperaturePeriodStart } from './dividend-temperature.mjs';
-import { renderQqqGaugeDial, renderQqqTemperatureGauge } from './qqq-temperature-gauge.mjs';
-import { renderTemperatureScoreLegend, temperatureTimeframeLabel, temperaturePeriodUnit } from './dividend-temperature-view.mjs';
+import { qqqTemperaturePosition, renderQqqGaugeDial, renderQqqTemperatureGauge } from './qqq-temperature-gauge.mjs';
+import { renderTemperatureTrack, renderTemperatureScoreLegend, temperatureTimeframeLabel, temperaturePeriodUnit } from './dividend-temperature-view.mjs';
 import { nasdaqTradingDay } from './nasdaq-trading-calendar.mjs';
 
 const ndxTemperatureMetrics = [
@@ -289,8 +290,39 @@ export function backtestNdxTemperature(rows, config = NDX_TEMPERATURE_DEFAULTS, 
 
 export const ndxDefaultTradeMaPeriod = 250;
 
+export const ndxMonthlyBandRule = Object.freeze({type:'monthly-bollinger'});
+
+function markMonthlyBandBuys(points) {
+  const monthly = ndxPeriodHistory('month');
+  let previous;
+  for (const point of points) {
+    const closes = monthly(point).slice(-20);
+    if (closes.length < 20) {
+      previous = null;
+      continue;
+    }
+    const middle = closes.reduce((sum,close) => sum + close,0) / closes.length;
+    const variance = closes.reduce((sum,close) => sum + (close-middle)**2,0) / closes.length;
+    const lower = middle - 2 * Math.sqrt(variance);
+    const levels = [middle,lower*1.05,lower,lower*0.95];
+    const labels = ['月线中轨','月线下轨 +5%','月线下轨','月线下轨 −5%'];
+    if (previous && !point.gap) {
+      const buys = [];
+      levels.forEach((level,i) => {
+        const crossed = i === 0
+          ? previous.close >= previous.levels[i] && point.close < level
+          : previous.close > previous.levels[i] && point.close <= level;
+        if (crossed) buys.push({label:labels[i],level});
+      });
+      if (buys.length) point.tradeSignal = {buys};
+    }
+    previous = {close:point.close,levels};
+  }
+}
+
 export function markNdxTradeDays(points, rules, vxnCloses) {
   if (!points.length) return;
+  if (rules.type === ndxMonthlyBandRule.type) return markMonthlyBandBuys(points);
   const maPeriod = rules.maPeriod ?? ndxDefaultTradeMaPeriod;
   const crossings = ndxMonthlyRsiCrossings(points, rules.rsiCrossBelow);
   const band = DIVIDEND_TEMPERATURE_BANDS.findIndex(item => item.name === rules.temperatureBand);
@@ -320,7 +352,7 @@ export function ndxTemperatureHistory(rows, config = NDX_TEMPERATURE_DEFAULTS, v
 }
 
 export function ndxTemperatureReplay(rows, config, vxnRanks, trade, vxnCloses) {
-  const start = '2006-01-01', end = '2026-12-31';
+  const {start,end} = investmentConfig.backtestRange;
   const history = ndxTemperatureHistory(rows.filter(row => row.date <= end), config, vxnRanks);
   if (trade) markNdxTradeDays(history.points, trade, vxnCloses);
   const points = history.points.filter(point => point.date >= start);
@@ -335,8 +367,14 @@ export function migrateNdxTemperatureConfig(stored) {
     vxnPercentile:currentWeights.vxnPercentile ?? oldWeight ?? ndxCompositeDefaults.weights.vxnPercentile}};
 }
 
-export function initNdxTemperature(root, onBandChange, readStrategyRules) {
+export function initNdxTemperature(root, onBandChange, readStrategyRules, investmentFileError = '') {
   const win = root.ownerDocument.defaultView;
+  const dailySignals = root.ownerDocument.querySelectorAll('.qqq-daily-signal');
+  const signalFields = root.querySelector('#ndx-daily-signal-fields').content;
+  const strategySignal = root.querySelector('.qqq-daily-signal');
+  strategySignal.append(signalFields.cloneNode(true));
+  const overviewTrack = root.ownerDocument.querySelector('[data-overview-temperature-track]');
+  let lastOverviewTrack;
   const output = root.querySelector('[data-ndx-output]');
   const form = root.ownerDocument.querySelector('#ndx-temperature-parameters form');
   const feedback = form.querySelector('[role="status"]');
@@ -349,42 +387,201 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules) {
   const profileSelect = replayCard.querySelector('[data-ndx-profile]');
   const returnsBody = replayCard.querySelector('[data-ndx-returns-body]');
   const returnsStatus = replayCard.querySelector('[data-ndx-returns-status]');
+  const returnsButton = replayCard.querySelector('[data-ndx-returns-backtest]');
+  const fundingSelect = replayCard.querySelector('[data-ndx-funding]');
+  const reserveInput = replayCard.querySelector('[data-ndx-reserve-yuan]');
+  const unitInput = replayCard.querySelector('[data-ndx-unit-yuan]');
+  const allocation = root.ownerDocument.querySelector('.qqq-allocation');
+  const allocationForm = allocation.querySelector('form');
+  const allocationStatus = allocationForm.querySelector('[role="status"]');
+  let holdings = investmentConfig.holdings;
+  let amounts = investmentConfig.amounts ?? qqqDefaultAmounts;
+  reserveInput.value = amounts.reserveYuan;
+  unitInput.value = amounts.unitYuan;
+  const allocationBar = allocation.querySelector('.qqq-allocation-bar');
+  const allocationKeys = [...allocation.querySelectorAll('dt b')];
+  const yuan = value => value.toLocaleString('zh-CN', {maximumFractionDigits:2}) + ' 元';
+  function renderAllocation() {
+    const values = holdings ? [holdings.coreYuan, amounts.reserveYuan, holdings.livingYuan] : investmentConfig.defaults.allocationWeights;
+    const total = values.reduce((sum,value) => sum + value, 0);
+    allocation.querySelector('header span').textContent = holdings
+      ? (total ? '初始总额 ' + yuan(total) : '初始总额 0 元，暂无占比') : '目标配置';
+    allocationBar.hidden = !total;
+    allocationBar.style.gridTemplateColumns = values.map(value => (total ? value / total * 100 : 0) + '%').join(' ');
+    values.forEach((value,i) => {
+      const share = total ? value / total : 0;
+      const percentage = total ? share.toLocaleString('zh-CN',{style:'percent',maximumFractionDigits:2}) : '—';
+      allocationBar.children[i].firstElementChild.textContent = percentage;
+      allocationKeys[i].textContent = holdings ? yuan(value) + ' · ' + percentage : values[i]+'/'+total;
+    });
+    for (const [name,value] of Object.entries({...amounts,coreYuan:0,livingYuan:0,...holdings})) {
+      allocationForm.elements.namedItem(name).value = value;
+    }
+  }
+  async function saveAmounts(nextAmounts, nextHoldings, status) {
+    try {
+      await editInvestmentFile(config => {
+        config.amounts = nextAmounts === qqqDefaultAmounts ? null : nextAmounts;
+        config.holdings = nextHoldings;
+      });
+    } catch (error) {
+      status.textContent = error.message;
+      return false;
+    }
+    amounts = nextAmounts;
+    holdings = nextHoldings;
+    reserveInput.value = amounts.reserveYuan;
+    unitInput.value = amounts.unitYuan;
+    renderAllocation();
+    paint();
+    return true;
+  }
+  allocationForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const field = name => allocationForm.elements.namedItem(name).valueAsNumber;
+    if (await saveAmounts({reserveYuan:field('reserveYuan'),unitYuan:field('unitYuan')},
+      {coreYuan:field('coreYuan'),livingYuan:field('livingYuan')}, allocationStatus)) {
+      allocationStatus.textContent = '已保存';
+      syncReturnReplay();
+    }
+  });
+  allocationForm.querySelector('[data-reset-allocation]').addEventListener('click', async () => {
+    if (await saveAmounts(qqqDefaultAmounts,null,allocationStatus)) {
+      allocationStatus.textContent = '已恢复默认金额和目标配置';
+      syncReturnReplay();
+    }
+  });
+  allocationForm.addEventListener('input', () => { allocationStatus.textContent = '金额尚未保存'; });
+  renderAllocation();
+  fundingSelect.value = investmentConfig.funding;
+  const shareInput = root.ownerDocument.querySelector('[data-investment-profit-share]');
+  const shareForm = shareInput.form;
+  const shareSave = shareForm.querySelector('button');
+  const shareStatus = shareForm.querySelector('[role="status"]');
+  function showFileRules() {
+    const {rebalanceDay,profitShare,coldBudgetUnits,triggers} = investmentConfig.rules;
+    const [month,day] = rebalanceDay.split('-').map(Number);
+    root.ownerDocument.querySelector('[data-investment-rebalance-day]').textContent = month + ' 月 ' + day + ' 日';
+    shareForm.elements.positiveProfit.checked = triggers.positiveProfit;
+    shareForm.elements.lowCashReserve.checked = triggers.lowCashReserve;
+    shareForm.querySelector('[data-reserve-threshold]').textContent = Number((triggers.cashReserveThreshold * 100).toPrecision(15)) + '%';
+    shareInput.value = Number((profitShare * 100).toPrecision(15));
+    shareStatus.textContent = '';
+    root.ownerDocument.getElementById('qqq-full-position').textContent = '满仓为 ' + coldBudgetUnits + ' 份。';
+  }
+  showFileRules();
+  shareForm.addEventListener('input', () => { shareStatus.textContent = '尚未保存'; });
+  shareForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!shareForm.reportValidity() || shareSave.disabled) return;
+    const share = shareInput.valueAsNumber / 100;
+    const {positiveProfit,lowCashReserve} = shareForm.elements;
+    const selection = {positiveProfit:positiveProfit.checked,lowCashReserve:lowCashReserve.checked};
+    shareSave.disabled = shareInput.disabled = positiveProfit.disabled = lowCashReserve.disabled = true;
+    try {
+      await editInvestmentFile(settings => {
+        settings.rules.profitShare = share;
+        Object.assign(settings.rules.triggers,selection);
+      });
+    } catch (error) {
+      shareStatus.textContent = error.message;
+      return;
+    } finally {
+      shareSave.disabled = shareInput.disabled = positiveProfit.disabled = lowCashReserve.disabled = false;
+    }
+    showFileRules();
+    shareStatus.textContent = '已保存';
+    paint();
+    syncReturnReplay();
+  });
+  root.ownerDocument.addEventListener('qqq-investment-file-loaded', () => {
+    amounts = investmentConfig.amounts ?? qqqDefaultAmounts;
+    holdings = investmentConfig.holdings;
+    reserveInput.value = amounts.reserveYuan;
+    unitInput.value = amounts.unitYuan;
+    fundingSelect.value = investmentConfig.funding;
+    showFileRules();
+    renderAllocation();
+    renderedParameters = temperatureInputs = renderedReturns = overviewKey = detailKey = undefined;
+    annualSignalHistory = undefined;
+    paint();
+  });
+  let pendingReturnProfile, cycleStops, hasHistoryGap;
   const overview = returnsBody.querySelector('[data-ndx-returns-overview]');
   const detail = returnsBody.querySelector('#ndx-annual-detail');
-  let returnsPoints, returnProfiles = [], overviewKey, detailKey;
+  let returnsPoints, returnProfiles = [], overviewKey, detailKey, detailWindow, fullAnnual;
+  const detailPeriod = returnsBody.querySelector('[data-annual-window]');
+  const baselineToggle = returnsBody.querySelector('[data-annual-baseline]');
+  function syncBaselineRows() {
+    for (const row of detail.querySelectorAll('tr[data-annual-series="fixed"]')) {
+      row.hidden = !baselineToggle.checked;
+      row.parentElement.querySelector('th[scope="rowgroup"]').rowSpan = baselineToggle.checked ? 2 : 1;
+    }
+  }
+  baselineToggle.addEventListener('change',syncBaselineRows);
   function selectDetail() {
-    const profile = returnProfiles.find(p => p.name === profileSelect.value);
-    if (!profile || !returnsPoints?.length) { detail.replaceChildren(); detailKey = undefined; return; }
-    const nextKey = JSON.stringify([profile.name,profile.label,profile.units]);
+    const profile = returnProfiles.find(p => p.key === profileSelect.value);
+    if (!profile || !returnsPoints?.length) {
+      detail.replaceChildren();
+      detailPeriod.textContent = '';
+      detailKey = undefined;
+      return;
+    }
+    const {first,last,label} = detailWindow ?? {first:returnsPoints[0].date,last:returnsPoints.at(-1).date};
+    detailPeriod.textContent = label ?? `${first} — ${last}`;
+    const nextKey = JSON.stringify([profile.key,profile.label,profile.units,fundingSelect.value,amounts,first,last,detailWindow?.cycles]);
     if (nextKey !== detailKey) {
-      detail.innerHTML = renderInvestmentDetail(returnsPoints,profile.units,profile.label);
+      const sessions = returnsPoints.filter(p=>p.date >= first && p.date <= last);
+      detail.innerHTML = sessions.length < 2 ? '<p>所选区间不足两个交易日。</p>'
+        : renderInvestmentDetail(sessions,profile.units,profile.label,fundingSelect.value === 'equal',profile.rebalance,profile.capped,amounts,(detailWindow?.annualByProfile ?? fullAnnual)[profile.key]);
+      syncBaselineRows();
       detailKey = nextKey;
     }
     replayCard.querySelector('[data-profile-amounts]').textContent =
       DIVIDEND_TEMPERATURE_BANDS.map(({name}) => name + ' ' + profile.units[name]).join(' · ') + ' 份';
     for (const button of overview.querySelectorAll('[data-show-investment-profile]'))
-      button.setAttribute('aria-pressed',String(button.dataset.showInvestmentProfile === profile.name));
+      button.setAttribute('aria-pressed',String(button.dataset.showInvestmentProfile === profile.key));
   }
-  function syncReturns({profiles,investmentUnits,activeProfile},preferred = profileSelect.value) {
+  function syncReturns({profiles,investmentUnits,activeProfile,useBaseline,isRebalanceEnabled},preferred = profileSelect.value,traces) {
     const active = profiles.find(p => p.name === activeProfile && DIVIDEND_TEMPERATURE_BANDS.every(({name}) => p.units[name] === investmentUnits?.[name]));
-    const plans = profiles.filter(p => p !== active).map(p => ({...p,label:p.name}));
-    if (investmentUnits) plans.unshift({name:'',units:investmentUnits,label:active ? active.name + '（当前使用）' : '当前日定投'});
+    const strategies = profiles.filter(p => p !== active).map(p => ({...p,label:p.name}));
+    if (investmentUnits) strategies.unshift({name:'',units:investmentUnits,label:active ? active.name + (useBaseline ? '' : '（当前使用）') : useBaseline ? '日定投方案' : '当前日定投'});
+    const plans = strategies.flatMap(strategy => {
+      const original = {...strategy,key:'base:' + strategy.name,rebalance:false,capped:usesColdFiveBudget(strategy.units)};
+      if (!isRebalanceEnabled(strategy.name || active?.name || '')) return [original];
+      return [original, {...original,key:'rebalance:' + strategy.name,rebalance:true,label:strategy.label + ' · 年再平衡'}];
+    });
     returnProfiles = plans;
-    const nextKey = JSON.stringify(plans);
-    if (nextKey !== overviewKey) {
-      profileSelect.replaceChildren(...plans.map(p => new win.Option(p.label,p.name)));
-      const ratioYear = overview.querySelector('[data-ratio-year]')?.value;
-      overview.innerHTML = renderInvestmentOverview(returnsPoints,plans,'ndx-temperature-backtest',ratioYear);
+    const nextKey = JSON.stringify([plans,fundingSelect.value,amounts,investmentConfig.rules]);
+    if (nextKey !== overviewKey || traces) {
+      profileSelect.replaceChildren(...plans.map(p => new win.Option(p.label,p.key)));
+      const result = buildInvestmentOverview(returnsPoints,plans,'ndx-temperature-backtest',fundingSelect.value === 'equal',amounts,cycleStops,traces);
+      fullAnnual = result.annualByProfile;
+      detailWindow = detailKey = undefined;
+      overview.innerHTML = result.html;
+      if (traces) pendingInvestmentJournals.set(overview.querySelector('[data-dividend-price-rsi]'),traces);
       overviewKey = nextKey;
       profileSelect.parentElement.hidden = plans.length < 2;
     }
-    profileSelect.value = plans.some(p => p.name === preferred) ? preferred : plans[0]?.name ?? '';
+    const selected = plans.find(p => p.key === preferred) ?? plans.find(p => p.key === preferred.replace(/^rebalance:/, 'base:'));
+    profileSelect.value = selected?.key ?? plans[0]?.key ?? '';
     selectDetail();
     returnsBody.hidden = false;
-    returnsStatus.textContent = investmentUnits ? '' : '当前日定投份额无法读取。';
   }
   root.ownerDocument.addEventListener('qqq-investment-profiles-changed', event => {
-    syncReturnReplay(false,event.detail ?? profileSelect.value);
+    syncReturnReplay(false,typeof event.detail === 'string' ? 'base:' + event.detail : profileSelect.value);
+  });
+  root.ownerDocument.addEventListener('qqq-rebalance-changed', () => { paint(); returnsButton.click(); });
+  fundingSelect.addEventListener('change', async () => {
+    const funding = fundingSelect.value;
+    try { await editInvestmentFile(config => { config.funding = funding; }); }
+    catch (error) { fundingSelect.value = investmentConfig.funding; returnsStatus.textContent = error.message; return; }
+    paint();
+    returnsButton.click();
+  });
+  overview.addEventListener('qqq-investment-window-changed',event => {
+    detailWindow = event.detail;
+    selectDetail();
   });
   profileSelect.addEventListener('change',selectDetail);
   overview.addEventListener('click', event => {
@@ -406,6 +603,8 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules) {
       ...ndxTemperatureMetrics.map(({key}) => [next[key], next.weights[key]])];
   }
   function parameterKey(next, {trade}) {
+    if (trade?.type === ndxMonthlyBandRule.type) return JSON.stringify([...temperatureParameters(next),trade.type]);
+    if (!trade) return JSON.stringify([...temperatureParameters(next),null]);
     return JSON.stringify([...temperatureParameters(next),
       trade.rsiCrossBelow, trade.drawdownCold, trade.maPeriod, trade.temperatureBand,
       ...(trade.vxnMin === undefined ? [] : [trade.vxnMin])]);
@@ -490,7 +689,7 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules) {
   }
   let lastScale, lastDailyDial;
   let annualSignalHistory;
-  function annualSignalLabel(units) {
+  function annualSignalLabel(units,useBaseline) {
     const date = current?.date;
     if (!date || !units || !nasdaqTradingDay(date)) return '本年累计已触发 —';
     const start = date.slice(0,4) + '-01-01';
@@ -501,41 +700,64 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules) {
       const points = history.points.filter(p => p.date >= start && p.date <= date);
       let expected = 0;
       for (let session = date; session && session >= start; session = ndxPreviousSession(session)) expected++;
-      annualSignalHistory = {technical,date,points,expected};
+      annualSignalHistory = {technical,date,points,expected,history:history.points.filter(p=>p.date >= investmentConfig.backtestRange.start && p.date <= date)};
     }
     const {points,expected} = annualSignalHistory;
+    if (useBaseline) {
+      const missing = expected - points.length;
+      return '本年累计已触发 ' + points.length + ' 份' + (missing ? ' · ' + missing + ' 个交易日未计入' : '');
+    }
     const [year] = summarizeColdTemperature(points,start,date,units).years;
     const missing = expected - (year?.scored ?? 0);
     const amount = year?.scored ? Number(year.investmentUnits.toPrecision(14)) + ' 份' : '—';
     return '本年累计已触发 ' + amount + (missing ? ' · ' + missing + ' 个交易日未计入' : '');
   }
   function paintDailySignal(result, missing) {
-    const units = readStrategyRules().investmentUnits;
+    const rules = readStrategyRules();
+    const units = rules.investmentUnits;
+    const baseline = rules.useBaseline;
+    const annual = annualSignalLabel(units,baseline);
     const band = current && DIVIDEND_TEMPERATURE_BANDS[result.rawBand];
-    const amount = units?.[band?.name];
+    const signalUnits = baseline ? 1 : units?.[band?.name];
+    let amount = signalUnits;
+    const capped = !baseline && usesColdFiveBudget(units) && signalUnits > 0;
+    if (capped) {
+      const history = annualSignalHistory;
+      if (history && history.date === current?.date && history.history.at(-1)?.date === current.date) {
+        const equalFunding = fundingSelect.value === 'equal';
+        const rebalance = rules.isRebalanceEnabled(rules.activeProfile);
+        const key = JSON.stringify([units,equalFunding,rebalance,amounts,investmentConfig.rules]);
+        if (history.limitKey !== key) {
+          history.nextLimit = coldFiveNextBuyLimit(history.history,units,equalFunding,rebalance,amounts);
+          history.limitKey = key;
+        }
+        amount = history.nextLimit == null ? null : Math.min(signalUnits,history.nextLimit);
+      } else amount = null;
+    }
     const prefix = historical ? '历史试算 · ' : status ? '参考份额 ' : '';
     const action = amount < 0 ? '减仓 ' : prefix ? '' : '定投 ';
-    const verdict = !units ? '定投配置待核对' : !band ? '暂无法判定'
+    const verdict = units === null ? '未设置当前策略' : !units ? '定投配置待核对' : (!band && !baseline || !current) ? '暂无法判定'
+      : amount === null ? '年度额度待核对' : capped && amount === 0 ? '年度额度已用完'
       : prefix + action + Math.abs(amount) + ' 份';
-    const basis = !units ? '请在 QQQ 策略页检查已保存的日定投份额。'
-      : !band ? missing.join('；') || '等待有效收盘数据。'
-      : '技术面 ' + band.name + '区';
+    const basis = units === null ? '可在策略列表将方案设为当前。' : !units ? '请在 QQQ 策略页检查已保存的日定投份额。'
+      : baseline ? '基线策略 · 每个交易日 1 份' : !band ? missing.join('；') || '等待有效收盘数据。'
+      : '技术面 ' + band.name + '区' + (capped ? ' · 年度额度按回测成交估算' : '');
     const dial = renderQqqGaugeDial(units && band ? (result.rawBand + .5) / DIVIDEND_TEMPERATURE_BANDS.length : null, '冷', '热');
-    if (dial !== lastDailyDial) {
-      root.querySelector('[data-qqq-daily-dial]').innerHTML = dial;
-      lastDailyDial = dial;
-    }
-    const reading = root.querySelector('[data-qqq-daily-verdict]');
-    reading.className = 'qqq-gauge-value' + (units && band ? ' qqq-gauge-' + band.color : '');
-    reading.textContent = verdict;
-    root.querySelector('[data-qqq-year-triggered]').textContent = annualSignalLabel(units);
-    root.querySelector('[data-qqq-daily-basis]').textContent = basis;
     const scale = DIVIDEND_TEMPERATURE_BANDS.map(({name,color}) =>
-      `<div class="qqq-gauge-${color}"${name === band?.name ? ' aria-current="true"' : ''}><dt>${name}区</dt><dd>${units ? units[name] + ' 份' : '—'}</dd></div>`).join('');
-    if (scale !== lastScale) {
-      root.querySelector('[data-qqq-daily-scale]').innerHTML = scale;
-      lastScale = scale;
+      `<div class="qqq-gauge-${color}"${name === band?.name ? ' aria-current="true"' : ''}><dt>${name}区</dt><dd>${baseline ? '1 份' : units ? units[name] + ' 份' : '—'}</dd></div>`).join('');
+    if (dial !== lastDailyDial) strategySignal.querySelector('[data-qqq-daily-dial]').innerHTML = dial;
+    if (scale !== lastScale) strategySignal.querySelector('[data-qqq-daily-scale]').innerHTML = scale;
+    strategySignal.querySelector('[data-ndx-date]').textContent = current ? '收盘 ' + current.date : '收盘数据待取得';
+    for (const signal of dailySignals) {
+      const reading = signal.querySelector('[data-qqq-daily-verdict]');
+      if (signal === strategySignal) reading.className = 'qqq-gauge-value' + (units && band ? ' qqq-gauge-' + band.color : '');
+      reading.textContent = verdict;
+      signal.querySelector('[data-qqq-year-triggered]').textContent = annual;
+      signal.querySelector('[data-qqq-daily-basis]').textContent = signal !== strategySignal && !baseline && units && band ? '' : basis;
+      signal.querySelector('[data-ndx-status]').textContent = status || '';
     }
+    lastDailyDial = dial;
+    lastScale = scale;
   }
   function paint() {
     if (!technical) return;
@@ -552,6 +774,19 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules) {
     const gauge = renderQqqTemperatureGauge(result.score, result.rawBand, config.bands);
     const technicalGauge = root.querySelector('[data-qqq-technical-gauge]');
     if (gauge !== lastGauge) { technicalGauge.innerHTML = gauge; lastGauge = gauge; }
+    if (overviewTrack) {
+      const position = qqqTemperaturePosition(result.score, result.rawBand, config.bands);
+      const bandName = DIVIDEND_TEMPERATURE_BANDS[result.rawBand]?.name ?? '—';
+      const score = position === null ? '—' : result.score.toFixed(2);
+      const track = renderTemperatureTrack(position === null ? null : position * 100,
+        position === null ? '技术面温度数据待齐' : `技术面温度 ${score} 分，${bandName}区`);
+      if (track !== lastOverviewTrack) {
+        overviewTrack.innerHTML = track;
+        overviewTrack.parentElement.querySelector('[data-overview-temperature-score]').textContent = score;
+        overviewTrack.parentElement.querySelector('[data-overview-band]').textContent = bandName;
+        lastOverviewTrack = track;
+      }
+    }
     root.querySelector('[data-qqq-technical-note]').textContent = missing.length ? missing.join('；') : status ? '参考基础温度' : '';
     const metricRows = result.components.map(({key, label, value, unit, score, weight, contribution}) => {
       const actual = Number.isFinite(value) ? ndxTempNumber(value) + unit
@@ -570,8 +805,6 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules) {
       output.innerHTML = html;
       lastOutput = html;
     }
-    root.querySelector('[data-ndx-date]').textContent = current ? '收盘 ' + current.date : '收盘数据待取得';
-    root.querySelector('[data-ndx-status]').textContent = status || '';
     root.querySelector('[data-ndx-basis]').textContent = technical.peak ? `自 ${rows[0].date} 起，最高收盘为 ${ndxTempNumber(technical.peak.close)} 点（${technical.peak.date}）。` : '';
     if (technical.threeYearPeak) root.querySelector('[data-ndx-basis]').textContent +=
       ` 近3年最高收盘为 ${ndxTempNumber(technical.threeYearPeak.close)} 点（${technical.threeYearPeak.date}）。`;
@@ -659,7 +892,7 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules) {
       const {points, limited, componentMetrics} = ndxTemperatureReplay(rows,next,vxnRanks,rules.trade,vxnCloses);
       temperaturePoints = points;
       temperatureInputs = JSON.stringify(temperatureParameters(next));
-      backtest.innerHTML = renderTemperatureHistory(points,{title:'2006–2026 年温度回测',key:'ndx-temperature-backtest',showBandStrip:true,showTradeDays:true,componentMetrics,
+      backtest.innerHTML = renderTemperatureHistory(points,{title:`${investmentConfig.backtestRange.start.slice(0,4)}–${investmentConfig.backtestRange.end.slice(0,4)} 年温度回测`,key:'ndx-temperature-backtest',showBandStrip:true,showTradeDays:true,componentMetrics,
         coverage:limited ? '起始行情不完整，仅显示已载入区间' : ''});
       renderedParameters = parameters;
     }
@@ -678,6 +911,16 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules) {
     replayStatus.textContent = '已按当前参数完成回测试算。';
   }
   function syncReturnReplay(manual = false, preferred) {
+    if (investmentFileError) {
+      returnsButton.disabled = true;
+      returnsStatus.textContent = investmentFileError;
+      returnsBody.hidden = true;
+      return;
+    }
+    if (!manual && returnsButton.disabled) {
+      if (preferred !== undefined) pendingReturnProfile = preferred;
+      return;
+    }
     const next = readForm();
     const parameters = JSON.stringify(temperatureParameters(next));
     let message;
@@ -688,17 +931,24 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules) {
     if (message) {
       returnsBody.hidden = true;
       returnsStatus.textContent = message;
+      overviewKey = undefined;
       return;
     }
     if (!manual && !replayCard.getClientRects().length) return;
     if (manual || renderedReturns !== parameters) {
-      returnsPoints = temperatureInputs === parameters ? temperaturePoints : ndxTemperatureReplay(rows,next,vxnRanks).points;
+      const history = temperatureInputs === parameters ? temperaturePoints : ndxTemperatureReplay(rows,next,vxnRanks).points;
+      const runs = completeRebalanceRuns(history);
+      hasHistoryGap = runs.length > 1;
+      cycleStops = runs.reduce((best,run) => run.length >= best.length ? run : best,[]);
+      const first = new Date(cycleStops[0] ?? 0).toISOString().slice(0,10);
+      const last = new Date(cycleStops.at(-1) ?? 0).toISOString().slice(0,10);
+      returnsPoints = history.filter(point => point.date >= first && point.date <= last);
       renderedReturns = parameters;
       overviewKey = detailKey = undefined;
     }
     if (returnsPoints.length < 2) {
       returnsBody.hidden = true;
-      returnsStatus.textContent = '回测数据不足。';
+      returnsStatus.textContent = '行情不足一个完整再平衡周期。';
       return;
     }
     if (parameters !== acceptedReturns) {
@@ -708,10 +958,84 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules) {
         previewReturns = null;
       } else previewReturns = parameters;
     }
-    syncReturns(readStrategyRules(),preferred);
+    const rules = readStrategyRules();
+    const traces = manual ? [] : undefined;
+    syncReturns(rules,preferred,traces);
+    if (rules.investmentUnits === undefined) returnsStatus.textContent = '当前日定投份额无法读取。';
+    else if (hasHistoryGap) returnsStatus.textContent = '历史行情有缺口，已选取最长的连续完整再平衡区间。';
+    else if (manual) returnsStatus.textContent = '收益率回测已完成 · ' + new Date().toLocaleTimeString('zh-CN', {hour12:false});
+    else returnsStatus.textContent = '';
+    if (traces) return {settings:{开始日期:returnsPoints[0].date,结束日期:returnsPoints.at(-1).date,
+      入金方式:fundingSelect.selectedOptions[0].textContent,'初始现金储备（元）':amounts.reserveYuan,
+      '基线每份金额（元）':amounts.unitYuan,温度计参数:next,再平衡规则:investmentConfig.rules},strategies:traces};
   }
   replayCard.querySelector('[data-ndx-backtest]').addEventListener('click', () => syncReplay(true));
-  replayCard.querySelector('[data-ndx-returns-backtest]').addEventListener('click', () => syncReturnReplay(true));
+  for (const input of [reserveInput,unitInput]) {
+    input.addEventListener('input', () => { returnsStatus.textContent = '金额已修改，点击「收益率回测」应用。'; });
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); returnsButton.click(); }
+    });
+  }
+  returnsButton.addEventListener('click', async () => {
+    if (returnsButton.disabled) return;
+    if (!reserveInput.reportValidity() || !unitInput.reportValidity()) {
+      returnsStatus.textContent = '初始现金储备须大于等于 0 元，基线每份金额须大于等于 0.01 元，最多两位小数。';
+      return;
+    }
+    const nextAmounts = {reserveYuan:reserveInput.valueAsNumber,unitYuan:unitInput.valueAsNumber};
+    returnsButton.disabled = true;
+    if (nextAmounts.reserveYuan !== amounts.reserveYuan || nextAmounts.unitYuan !== amounts.unitYuan) {
+      if (!await saveAmounts(nextAmounts,holdings,returnsStatus)) { returnsButton.disabled = false; return; }
+      allocationStatus.textContent = '';
+    }
+    returnsButton.textContent = '计算中…';
+    returnsStatus.textContent = '正在计算收益率…';
+    returnsBody.setAttribute('aria-busy','true');
+    try {
+      if (await reloadInvestmentFile()) root.ownerDocument.dispatchEvent(new win.Event('qqq-investment-file-loaded'));
+    } catch (error) {
+      returnsStatus.textContent = '未能读取最新日定投配置。' + error.message;
+      returnsButton.textContent = '收益率回测';
+      returnsBody.removeAttribute('aria-busy');
+      returnsButton.disabled = false;
+      returnsBody.hidden = true;
+      return;
+    }
+    // Give the browser a paint between the click and the synchronous backtest.
+    win.requestAnimationFrame(() => win.requestAnimationFrame(async () => {
+      try {
+        const run = syncReturnReplay(true,pendingReturnProfile);
+        if (run) {
+          const message = returnsStatus.textContent;
+          try {
+            // The chart's mutation observer restores the selected interval before archiving.
+            await Promise.resolve();
+            pendingInvestmentJournals.delete(overview.querySelector('[data-dividend-price-rsi]'));
+            const days = run.strategies[0].days;
+            run.settings.开始日期 = days[0][0];
+            run.settings.结束日期 = days.at(-1)[0];
+            if (win.location.protocol === 'file:') throw new Error('请通过「启动面板」打开本地服务。');
+            const response = await win.fetch('/api/qqq-backtest-records',{method:'POST',
+              headers:{'Content-Type':'application/json'},body:JSON.stringify(run)});
+            if (!response.ok) throw new Error((await response.json()).error || '本地服务写入失败');
+            const saved = await response.json();
+            returnsStatus.textContent = message + ' · 已保存 ' + saved.count + ' 份计算记录至 ' + saved.directory;
+          } catch (error) {
+            returnsStatus.textContent = message + ' · 计算记录未保存。' + error.message;
+          }
+        }
+      } catch (error) {
+        console.error('收益率回测失败',error);
+        returnsBody.hidden = true;
+        returnsStatus.textContent = '收益率回测失败，请重试。';
+      } finally {
+        pendingReturnProfile = undefined;
+        returnsBody.removeAttribute('aria-busy');
+        returnsButton.textContent = '收益率回测';
+        returnsButton.disabled = false;
+      }
+    }));
+  });
   let panelVisible = false;
   new win.ResizeObserver(([entry]) => {
     const visible = entry.contentRect.width > 0;

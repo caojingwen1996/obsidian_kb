@@ -100,32 +100,34 @@
 .dcs-temperature-link:focus-visible{outline:2px solid var(--dcs-action);outline-offset:8px}
 .dcs-temperature h3 .dcs-temperature-entry{font-size:12px;color:#2464bf;font-weight:500}
 
-.dcs-overview {
+.dcs-overview { border-left: 4px solid var(--green); }
+.overview-card {
   --dcs-ink: var(--ink);
   --dcs-muted: var(--muted);
-  border-left: 4px solid var(--green);
   font-variant-numeric: tabular-nums;
 }
-.dcs-overview .dcs-temperature { max-width: none; }
-.dcs-overview .dcs-temperature-reading { margin: 0 0 12px; }
-.dcs-overview .dcs-temperature-reading strong { font-size: 38px; font-weight: 700; }
-.dcs-overview .dcs-temperature-reading small { color: var(--muted); font-size: 13px; font-weight: 400; }
-.dcs-overview .dt-market-reading strong { font-size: 22px; }
-#dividend-signal-card .dt-temperature-segments { height: 12px; border-radius: 6px; overflow: hidden; }
-#dividend-signal-card .dt-temperature-pointer { top: -4px; bottom: -4px; width: 5px; border: 1px solid white; border-radius: 3px; background: var(--ink); }
-#dividend-signal-card .dt-temperature-pointer::before { content: none; }
-#dividend-signal-card .dt-temperature-labels { margin-top: 6px; font-size: 11px; color: var(--muted); }
-.dcs-overview .dcs-temperature-note { margin: 0 0 12px; font-size: 11px; line-height: 1.65; }
-.dcs-overview .dcs-actions { width: 100%; gap: 8px; margin: auto 0 0; padding: 0; border: 0; }
-.dcs-overview .dcs-actions > div { padding: 12px; border-radius: 9px; background: #f5f7f8; }
-.dcs-overview .dcs-actions dt { color: var(--muted); font-size: 11px; }
-.dcs-overview .dcs-actions dd { margin: 0; font-size: 18px; }
-.dcs-overview .dcs-actions small { font-size: 11px; font-weight: 400; }
-.dcs-overview .dcs-rule-hint p { margin: 4px 0 0; font-size: 11px; font-weight: 400; overflow-wrap: anywhere; }
+.overview-card .dcs-temperature { max-width: none; }
+.overview-card .dcs-temperature-reading { margin: 0 0 12px; }
+.overview-card .dcs-temperature-reading strong { font-size: 38px; font-weight: 700; }
+.overview-card .dcs-temperature-reading small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.overview-card .dt-market-reading strong { font-size: 22px; }
+:is(#dividend-signal-card, #nasdaq100-card) .dt-temperature-segments { height: 12px; border-radius: 6px; overflow: hidden; }
+:is(#dividend-signal-card, #nasdaq100-card) .dt-temperature-pointer { top: -4px; bottom: -4px; width: 5px; border: 1px solid white; border-radius: 3px; background: var(--ink); }
+:is(#dividend-signal-card, #nasdaq100-card) .dt-temperature-pointer::before { content: none; }
+:is(#dividend-signal-card, #nasdaq100-card) .dt-temperature-labels { margin-top: 6px; font-size: 11px; color: var(--muted); }
+.overview-card .dcs-temperature-note { margin: 0 0 12px; font-size: 11px; line-height: 1.65; }
+.overview-card .dcs-actions { width: 100%; gap: 8px; margin: auto 0 0; padding: 0; border: 0; }
+.overview-card .dcs-actions > div { padding: 12px; border-radius: 9px; background: #f5f7f8; }
+.overview-card .dcs-actions dt { color: var(--muted); font-size: 11px; }
+.overview-card .dcs-actions dd { margin: 0; font-size: 18px; }
+.overview-card .dcs-actions small { font-size: 11px; font-weight: 400; }
+.overview-card .dcs-actions .nasdaq-caption { font-size: 11px; font-weight: 400; }
+.overview-card .market-temperature-bands { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.overview-card .dcs-rule-hint p { margin: 4px 0 0; font-size: 11px; font-weight: 400; overflow-wrap: anywhere; }
 @media (max-width: 430px) {
-  .dcs-overview .overview-card-head { margin-bottom: 12px; }
-  .dcs-overview .dt-thermometer { margin-bottom: 10px; }
-  .dcs-overview .dcs-actions > div { padding: 10px; }
+  .overview-card .overview-card-head { margin-bottom: 12px; }
+  .overview-card .dt-thermometer { margin-bottom: 10px; }
+  .overview-card .dcs-actions > div { padding: 10px; }
 }
 
 /* Direct navigation must expose the model before moving keyboard focus. */

@@ -14,9 +14,10 @@ const sourceDir = join(root, 'src');
 const dataDir = join(root, 'data');
 const marketOverviewDataDir = join(dataDir, '市场总览');
 const outputPath = join(root, 'a-share-market-dashboard.html');
-const moduleOrder = ['motion.mjs', 'chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'nasdaq-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'broad-etf.mjs', 'broad-etf-ratio.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-months.mjs', 'reader-quote-store.mjs', 'featured-reader.mjs', 'featured-sync.mjs', 'qqq-temperature-bands.mjs', 'qqq-temperature-gauge.mjs', 'qqq-fundamentals.mjs', 'qqq-temperature.mjs', 'qqq-fibonacci.mjs', 'qqq-strategy-details.mjs', 'app.mjs'];
+const moduleOrder = ['motion.mjs', 'chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'nasdaq-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'qqq-investment-config.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'broad-etf.mjs', 'broad-etf-ratio.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-months.mjs', 'reader-quote-store.mjs', 'featured-reader.mjs', 'featured-sync.mjs', 'qqq-temperature-bands.mjs', 'qqq-temperature-gauge.mjs', 'qqq-fundamentals.mjs', 'qqq-temperature.mjs', 'qqq-fibonacci.mjs', 'qqq-strategy-details.mjs', 'app.mjs'];
 const automationsDir = join(repoRoot, 'sources', 'automations');
 const topicsDir = join(repoRoot, 'wiki', 'topics');
+const investmentSnapshot = JSON.parse(await readFile(join(dataDir,'qqq-daily-investment.json'),'utf8'));
 const dividendStrategy = JSON.parse(await readFile(join(repoRoot, '.agents', 'skills', 'zzhl-dividend-signal', 'strategy-v2.json'), 'utf8'));
 const dividendScorePath = join(automationsDir, '中证红利信号', '评分记录.json');
 const dividendSignalPath = join(automationsDir, '中证红利信号', '最新信号.md');
@@ -861,7 +862,7 @@ ${items}
 
 function stripModuleSyntax(source, filename) {
   const withoutImports = source.replace(/^\s*import\s*\{[\s\S]*?\}\s*from\s*['"][^'"]+['"];\s*/gm, '');
-  const withoutExports = withoutImports.replace(/\bexport\s+(?=(?:async\s+)?function|const|class)/g, '');
+  const withoutExports = withoutImports.replace(/^export \{[^}\n]+\};$/gm, '').replace(/\bexport\s+(?=(?:async\s+)?function|const|let|class)/g, '');
   if (/\b(?:import|export)\s/.test(withoutExports)) {
     throw new Error(`Unsupported module syntax remains in ${filename}`);
   }
@@ -954,6 +955,8 @@ const bundle = modules
       ? source.replace('  // SP_DIVIDEND_BOOTSTRAP', JSON.stringify(spDividendBootstrap, null, 2))
       : moduleOrder[index] === 'five-year-plan.mjs'
       ? source.replace('  // PLAN_POLICY_EVENTS\n  []', JSON.stringify(policyEvents.events))
+      : moduleOrder[index] === 'qqq-investment-config.mjs'
+      ? source.replace(/^import.*investmentFileSnapshot.*$/m, () => `const investmentFileSnapshot = ${JSON.stringify(investmentSnapshot).replaceAll('<','\\u003c')};`)
       : moduleOrder[index] === 'dividend-scoring.mjs'
       ? source.replace(/^import.*dividendDefaults.*$/m, `const dividendDefaults = ${JSON.stringify(dividendStrategy)};`)
       : moduleOrder[index] === 'app.mjs'

@@ -56,7 +56,7 @@ test('RSI chart displays a calendar year without restarting smoothing', () => {
 test('fixed ETF chart omits repeated identity and never substitutes CSI data when ETF data is missing', () => {
   const options = {asOf, namespace:'spdividend', indexName:'南方红利低波50ETF', indexCode:'515450', unit:'元', decimals:3};
   const empty = renderDividendMarketIndicators([], options);
-  assert.match(empty,/价格走势与 RSI 信号/);
+  assert.match(empty,/<h3 id="spdividend-market-indicators-heading">动量信号<\/h3>/);
   assert.doesNotMatch(empty,/南方红利低波50ETF · 515450/);
   assert.match(empty,/data-status="missing"/);
   assert.doesNotMatch(empty,/信号2|中证红利|<svg/);

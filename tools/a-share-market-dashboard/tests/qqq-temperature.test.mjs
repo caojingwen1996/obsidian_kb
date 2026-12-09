@@ -266,3 +266,24 @@ test('2006–2026 回测保留 2006 年前的指标历史并排除 2027 年行�
   assert.deepEqual(first.componentValues, reference.componentValues);
   assert.ok(Number.isFinite(first.score));
 });
+
+test('monthly Bollinger buys count independent closing crosses and rearm after recovery', () => {
+  const history = [];
+  for (let stamp = Date.UTC(2020,0,1); stamp < Date.UTC(2022,0,1); stamp += 86400000) {
+    const date = new Date(stamp).toISOString().slice(0,10);
+    if (nasdaqTradingDay(date)) history.push({date,close:100});
+  }
+  const final = history.slice(-5);
+  [120,70,70,120,70].forEach((close,i) => final[i].close = close);
+  markNdxTradeDays(history,{type:'monthly-bollinger'});
+  assert.ok(history.slice(0,-5).every(p=>!p.tradeSignal));
+  assert.deepEqual(final[1].tradeSignal.buys.map(b=>b.label),['月线中轨','月线下轨 +5%','月线下轨','月线下轨 −5%']);
+  assert.ok(!final[2].tradeSignal && !final[3].tradeSignal);
+  assert.deepEqual(final[4].tradeSignal,final[1].tradeSignal);
+  const middle = (19*100+70)/20;
+  const lower = middle - 2*Math.sqrt((19*(100-middle)**2+(70-middle)**2)/20);
+  assert.deepEqual(final[1].tradeSignal.buys.map(b=>b.level),[middle,lower*1.05,lower,lower*.95]);
+  const partial = final.map(({date,close})=>({date,close}));
+  markNdxTradeDays(partial,{type:'monthly-bollinger'});
+  assert.ok(partial.every(p=>!p.tradeSignal));
+});

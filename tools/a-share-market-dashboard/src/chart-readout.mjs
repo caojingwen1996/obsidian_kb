@@ -38,7 +38,21 @@ export function initChartReadouts(document) {
     for(const [k,v] of Object.entries({x1:point.x,x2:point.x,y1:svg.dataset.readoutTop,y2:svg.dataset.readoutBottom}))line.setAttribute(k,v);
     const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',point.x);dot.setAttribute('cy',point.y);dot.setAttribute('r','3');
     overlay.append(line,dot);svg.append(overlay);
-    tooltip.textContent=point.label;tooltip.hidden=false;
+    tooltip.textContent=point.label;
+    if (svg.dataset.readoutSeries) {
+      const entry=cache.get(svg);
+      entry.colors ??= svg.dataset.readoutSeries.split(' ').map(key =>
+        win.getComputedStyle(svg.querySelector('path.return-line.' + key)).stroke);
+      const [date,...rows]=point.label.split('\n');
+      tooltip.textContent=date;
+      rows.forEach((text,i)=>{
+        const row=document.createElement('span');
+        row.style.color=entry.colors[point.seriesOrder?.[i] ?? i];
+        row.textContent=text;
+        tooltip.append('\n',row);
+      });
+    }
+    tooltip.hidden=false;
     const ctm=svg.getScreenCTM();if(!ctm){hide();return;}
     const anchor=new win.DOMPoint(point.x,point.y).matrixTransform(ctm);
     const bounds=tooltip.getBoundingClientRect();

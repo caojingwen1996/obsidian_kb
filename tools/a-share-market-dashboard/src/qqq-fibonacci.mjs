@@ -1,3 +1,4 @@
+import { loadInvestmentFile } from './qqq-investment-config.mjs';
 import { initNdxTemperature } from './qqq-temperature.mjs';
 import { initQqqStrategyDetails } from './qqq-strategy-details.mjs';
 
@@ -296,10 +297,29 @@ function initQqqWavePlan(root, dialog) {
   const lowInput = form.elements.namedItem('low');
   const errorText = form.querySelector('[role="alert"]');
   const calculator = doc.getElementById('ndx-temperature');
-  const readStrategyRules = initQqqStrategyDetails(doc.getElementById('qqq-strategy-details'));
-  const updateTemperature = calculator && initNdxTemperature(calculator, undefined, readStrategyRules);
+  let updateTemperature;
   const manual = {};
   let wave, sourceStatus, envelope, ndx, lastHtml, direction;
+  const dailyPanel = doc.getElementById('qqq-daily-investment');
+  const returnsPanel = doc.getElementById('ndx-returns-card');
+  dailyPanel.inert = returnsPanel.inert = true;
+  function startStrategyPanels(fileError = '') {
+    const readRules = initQqqStrategyDetails(doc.getElementById('qqq-strategy-details'));
+    updateTemperature = calculator && initNdxTemperature(calculator, undefined, readRules, fileError);
+    dailyPanel.inert = returnsPanel.inert = false;
+    if (fileError) {
+      dailyPanel.querySelector('form').inert = true;
+      dailyPanel.querySelector('ul').inert = true;
+      dailyPanel.querySelector('[data-qqq-list-feedback]').textContent = fileError;
+      doc.querySelector('.qqq-allocation form').inert = true;
+      returnsPanel.querySelector('.qqq-funding-controls').inert = true;
+    }
+    if (wave) updateTemperature?.(wave,sourceStatus);
+  }
+  loadInvestmentFile(view).then(() => startStrategyPanels(view.location.protocol === 'file:'
+    ? '请通过「启动面板」打开本地服务，读取策略文件后编辑或回测。' : ''),
+    error => startStrategyPanels('日定投配置读取失败，请检查本地服务和 JSON 后刷新。' + error.message));
+
 
   function readSaved(side) {
     try {

@@ -39,7 +39,7 @@ try:
     from .dividend_index_history import refresh_index_history, index_history_metadata
     from .dividend_recalculation import iso_date, number, save_and_recalculate
     from .dividend_metrics import DividendMetrics
-    from . import reader_quotes, temperature_settings
+    from . import reader_quotes, temperature_settings, qqq_backtest_records
 except ImportError:
     from update_qqq_fundamentals import read_qqq_fundamentals
     from vxn_history import VXN_URL, read_vxn_history
@@ -52,7 +52,7 @@ except ImportError:
     from dividend_index_history import refresh_index_history, index_history_metadata
     from dividend_recalculation import iso_date, number, save_and_recalculate
     from dividend_metrics import DividendMetrics
-    import reader_quotes, temperature_settings
+    import reader_quotes, temperature_settings, qqq_backtest_records
 
 
 VENDOR_PYTHON_PATH = Path(__file__).resolve().parents[1] / "vendor" / "python"
@@ -2787,6 +2787,49 @@ def create_server(
             except (RuntimeError, OSError, sqlite3.Error):
                 return self.send_json(503, {'error': '本地金句数据库暂时不可用，请重试'})
 
+        def save_backtest_records(self):
+            hosts = {f'{host}:{self.server.server_address[1]}' for host in ('localhost', '127.0.0.1')}
+            origin = self.headers.get('Origin')
+            if self.headers.get('Host') not in hosts or (origin and origin not in {'http://' + host for host in hosts}):
+                return self.send_json(403, {'error': '请从本地看板保存回测记录'})
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if self.headers.get_content_type() != 'application/json' or not 0 < size <= 64 * 1024 * 1024:
+                    raise ValueError('回测记录请求格式或大小无效')
+                result = qqq_backtest_records.save(artifact.parent / 'data' / '日定投回测记录',
+                                                  json.loads(self.rfile.read(size)))
+            except (ValueError, TypeError, RecursionError) as error:
+                return self.send_json(400, {'error': str(error)})
+            except OSError:
+                return self.send_json(503, {'error': '回测记录写入失败，请检查本地目录权限和磁盘空间'})
+            return self.send_json(201, result)
+
+        def daily_investment_config(self, save=False):
+            try:
+                from . import qqq_investment_config as store
+            except ImportError:
+                import qqq_investment_config as store
+            allowed = {f'{host}:{self.server.server_address[1]}' for host in ('localhost', '127.0.0.1')}
+            origin = self.headers.get('Origin')
+            if self.headers.get('Host') not in allowed or (origin and origin not in {'http://' + h for h in allowed}):
+                return self.send_json(403, {'error': '请从本地看板访问策略文件'})
+            path = artifact.parent / 'data' / 'qqq-daily-investment.json'
+            try:
+                if save:
+                    length = int(self.headers.get('Content-Length', '0'))
+                    if self.headers.get_content_type() != 'application/json' or not 0 < length <= 1024 * 1024:
+                        raise ValueError('策略配置请求格式或大小无效')
+                    result = store.save(path, json.loads(self.rfile.read(length)))
+                else:
+                    result = store.read(path)
+                return self.send_json(200, result)
+            except FileExistsError as error:
+                return self.send_json(409, {'error': str(error)})
+            except (ValueError, TypeError, OverflowError) as error:
+                return self.send_json(400, {'error': str(error)})
+            except OSError:
+                return self.send_json(503, {'error': '无法读写日定投策略 JSON 文件'})
+
         def temperature_config(self, save=False):
             try:
                 if save:
@@ -3032,6 +3075,8 @@ def create_server(
             return self._send_bytes(200, body, content_type)
 
         def do_GET(self):
+            if self.path == "/api/qqq-daily-investment":
+                return self.daily_investment_config()
             if urlparse(self.path).path == "/api/dividend-temperature-settings":
                 return self.temperature_config()
             parsed = urlparse(self.path)
@@ -3280,6 +3325,10 @@ def create_server(
             return self.save_portfolio()
 
         def do_POST(self):
+            if self.path == "/api/qqq-backtest-records":
+                return self.save_backtest_records()
+            if self.path == "/api/qqq-daily-investment":
+                return self.daily_investment_config(save=True)
             if urlparse(self.path).path == "/api/dividend-temperature-settings":
                 return self.temperature_config(save=True)
             parsed = urlparse(self.path)

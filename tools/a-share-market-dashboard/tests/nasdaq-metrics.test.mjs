@@ -1,17 +1,21 @@
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderNasdaq100Card, renderNasdaqSourceDetails } from '../src/app.mjs';
+import { renderNasdaqOverviewChanges, renderQqqWeeklyIndicator, renderNasdaqSourceDetails } from '../src/app.mjs';
 
-test('Nasdaq card shows calendar returns and valuation gaps without fabricated zeros', () => {
-  const html = renderNasdaq100Card({ status: 'latest', data: {
+test('Nasdaq overview shows returns and the signal panel shows valuation with missing values explicit', () => {
+  const envelope = { status: 'latest', data: {
     currentPoint: 110, highPoint: 120, drawdownPercent: -8.33,
     dayChangePercent: 0, weekChangePercent: -2, monthChangePercent: 3,
     ma200: 100, ma200DeviationPercent: 10, yearDrawdownPercent: -5,
     marketDate: '2026-09-10', updatedText: '2026-09-11 04:00',
-  } });
-  for (const expected of ['当日涨跌', '0.00%', '-2.00%', '+3.00%', 'PE-TTM：待验证',
-    '近10年分位：待验证', '200日均线：100点', '2026年内当前回撤：-5.00%', 'data-open-nasdaq-grid']) {
+  } };
+  const overview = renderNasdaqOverviewChanges(envelope);
+  assert.doesNotMatch(overview, /估值与位置|PE-TTM|2026-09-11 04:00|行情数据/);
+  const html = renderQqqWeeklyIndicator(envelope, {closeHistory:[]});
+  for (const value of ['当日涨跌', '0.00%', '-2.00%', '+3.00%']) assert.ok(overview.includes(value));
+  for (const expected of ['PE-TTM：待验证',
+    '近10年分位：待验证', '200日均线：100点', '2026年内当前回撤：<b class="nasdaq-loss">-5.00%</b>']) {
     assert.ok(html.includes(expected), expected);
   }
 });
@@ -21,14 +25,14 @@ test('overview keeps core metrics while detail sources retain calculation and av
     currentPoint: 110, valuationNote: '未配置理杏仁 LIXINGER_TOKEN，估值尚未取数。',
     dailyMetricsNote: '报价可能延迟；涨跌幅及MA200含当前参考报价。',
   } };
-  const card = renderNasdaq100Card(envelope);
+  const card = renderNasdaqOverviewChanges(envelope);
   const sources = renderNasdaqSourceDetails(envelope);
   for (const note of ['周/月自上周末/上月末收盘计算', envelope.data.valuationNote, envelope.data.dailyMetricsNote]) {
     assert.ok(!card.includes(note));
     assert.ok(sources.includes(note));
   }
-  assert.match(card, /当前点位/);
-  assert.match(card, /PE-TTM：待验证/);
+  assert.doesNotMatch(card, /当前点位/);
+  assert.doesNotMatch(card, /PE-TTM/);
   assert.match(renderNasdaqSourceDetails(null), /指数估值数据待验证/);
   assert.ok(!renderNasdaqSourceDetails({ data: { dailyMetricsNote: '<script>' } }).includes('<script>'));
 });

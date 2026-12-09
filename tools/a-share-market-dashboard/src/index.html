@@ -84,6 +84,12 @@
           </label>
           <button class="button-secondary" id="refresh-data" type="button">刷新数据</button>
         </div>
+        <nav class="dividend-page-nav qqq-page-tabs" aria-label="QQQ策略页面">
+          <button type="button" data-nasdaq-tab="signals" aria-controls="nasdaq-signals-panel" aria-current="page">指标与信号</button>
+          <button type="button" data-nasdaq-tab="history" aria-controls="nasdaq-history-panel">历史数据</button>
+          <button type="button" data-nasdaq-tab="strategy" aria-controls="nasdaq-strategy-panel">QQQ策略</button>
+          <button type="button" data-nasdaq-tab="monitor" aria-controls="nasdaq-monitor-panel">任务监控</button>
+        </nav>
       </header>
 
       <div id="market-refresh-default-slot">
@@ -129,7 +135,29 @@
         <div class="overview-grid" aria-label="市场总览三块">
           <div id="youzhiyouxing-temperature-card" data-motion-content></div>
           <div id="dividend-signal-card" data-motion-content aria-label="红利实时温度计与加减仓提示"></div>
-          <div id="nasdaq100-card" data-motion-content aria-label="纳斯达克100指数"></div>
+          <div id="nasdaq100-card" data-motion-content>
+            <article class="overview-card nasdaq-card qqq-daily-signal" aria-labelledby="nasdaq-overview-title">
+              <header class="overview-card-head" id="nasdaq-overview-title"><span>纳斯达克100指数</span><strong>指数温度计</strong></header>
+              <div class="dcs-temperature">
+                <div class="dcs-temperature-reading">
+                  <div><span>技术面温度</span><strong><span data-overview-temperature-score>—</span> <small>/ 5.00</small></strong></div>
+                  <div class="dt-market-reading"><span>当前市场温度</span><strong data-overview-band>—</strong></div>
+                </div>
+                <div data-overview-temperature-track></div>
+              </div>
+              <div id="nasdaq-overview-changes"></div>
+              <p class="nasdaq-notice" data-qqq-daily-basis></p>
+              <p class="nasdaq-notice" data-ndx-status role="status"></p>
+              <p class="nasdaq-notice" data-ndx-vxn-status role="status"></p>
+              <dl class="dcs-actions">
+                <div><dt>日定投信号</dt><dd data-qqq-daily-verdict>等待收盘数据</dd>
+                  <dd class="nasdaq-caption" data-qqq-year-triggered>本年累计已触发 —</dd>
+                </div>
+                <div id="nasdaq-overview-drawdown"></div>
+              </dl>
+              <button type="button" class="source-link" data-open-nasdaq-grid aria-label="查看QQQ策略指标与信号">查看指标与信号 →</button>
+            </article>
+          </div>
         </div>
 
         <div class="summary-shortcut-grid" aria-label="市场总览快捷卡片">
@@ -234,18 +262,13 @@
       </section>
 
       <section class="view" id="nasdaq-grid-view" data-shell-content="strategy" aria-label="QQQ策略">
-        <nav class="dividend-page-nav" aria-label="QQQ策略页面">
-          <button type="button" data-nasdaq-tab="signals" aria-controls="nasdaq-signals-panel" aria-current="page">指标与信号</button>
-          <button type="button" data-nasdaq-tab="history" aria-controls="nasdaq-history-panel">历史数据</button>
-          <button type="button" data-nasdaq-tab="strategy" aria-controls="nasdaq-strategy-panel">QQQ策略</button>
-          <button type="button" data-nasdaq-tab="monitor" aria-controls="nasdaq-monitor-panel">任务监控</button>
-        </nav>
         <div id="nasdaq-signals-panel" data-nasdaq-panel="signals">
           <section class="qqq-fib-card ndx-temperature" id="ndx-temperature" aria-labelledby="ndx-temp-title">
             <header class="qqq-fib-card-head"><div><h3 id="ndx-temp-title">今日温度</h3><p>纳斯达克100指数</p></div><button class="button-secondary" type="button" data-ndx-refresh>刷新数据</button></header>
             <div class="qqq-temperature-gauges">
               <section class="qqq-gauge-card qqq-daily-signal" aria-labelledby="qqq-daily-signal-title">
                 <h4 id="qqq-daily-signal-title">日定投信号</h4>
+                <template id="ndx-daily-signal-fields">
                 <div data-qqq-daily-dial></div>
                 <strong class="qqq-gauge-value" data-qqq-daily-verdict>等待收盘数据</strong>
                 <p class="qqq-year-triggered" data-qqq-year-triggered>本年累计已触发 —</p>
@@ -255,6 +278,7 @@
                 <details><summary>查看各温区份额</summary>
                   <dl aria-label="各技术面温区的日定投份额" data-qqq-daily-scale></dl>
                 </details>
+                </template>
               </section>
               <section class="qqq-gauge-card"><h4>技术面温度计</h4><div data-qqq-technical-gauge></div><p data-qqq-technical-note></p></section>
               <section class="qqq-gauge-card"><h4>基本面温度计</h4><div data-qqq-fundamental-gauge></div><p data-qqq-fundamental-note></p></section>
@@ -311,13 +335,27 @@
           <section class="qqq-fib-card qqq-allocation" aria-labelledby="qqq-allocation-title">
             <header><h3 id="qqq-allocation-title">仓位管理</h3><span>目标配置</span></header>
             <div class="qqq-allocation-bar" aria-hidden="true">
-              <span>60%</span><span>10%</span><span>30%</span>
+              <span><b></b></span><span><b></b></span><span><b></b></span>
             </div>
             <dl class="qqq-allocation-key">
-              <div><dt>核心仓位 <b>6/10</b></dt><dd>按温度定投，长期积累</dd></div>
-              <div><dt>增强仓位 <b>1/10</b></dt><dd>按交易信号加减仓</dd></div>
-              <div><dt>安全储备 <b>3/10</b></dt><dd>独立留存，预备资金</dd></div>
+              <div><dt>核心仓位 <b></b></dt><dd>按温度定投，长期积累</dd></div>
+              <div><dt>增强仓位 <b></b></dt><dd>按交易信号加减仓</dd></div>
+              <div><dt>生活费仓位 <b></b></dt><dd>独立留存，预备生活开支</dd></div>
             </dl>
+            <details class="qqq-allocation-settings">
+              <summary>初始化金额设置</summary>
+              <form>
+                <div class="qqq-allocation-fields">
+                  <label>核心仓位已投入金额（元）<input name="coreYuan" type="number" min="0" step="0.01" required></label>
+                  <label>核心仓位 · 基线每份金额（元）<input name="unitYuan" type="number" min="0.01" step="0.01" required></label>
+                  <label>增强仓位 · 初始现金储备（元）<input name="reserveYuan" type="number" min="0" step="0.01" required></label>
+                  <label>生活费仓位（元）<input name="livingYuan" type="number" min="0" step="0.01" required></label>
+                </div>
+                <button type="submit" class="button-secondary">保存金额</button>
+                <button type="button" data-reset-allocation class="button-secondary">重置金额</button>
+                <span role="status"></span>
+              </form>
+            </details>
           </section>
           <details class="strategy-disclosure" open>
             <summary>613策略</summary>
@@ -327,27 +365,44 @@
               </header>
               <p>最高指导原则是：<strong>「只处理极端，忽略微波」</strong>。</p>
               <p class="qqq-details-caption">交易条件用于历史回测。策略参数保存在当前浏览器。</p>
-              <form novalidate>
-                <div class="qqq-details-columns">
-                  <section aria-labelledby="qqq-buy-rules-title"><h4 id="qqq-buy-rules-title">交易规则</h4>
-                    <table class="qqq-buy-indicators" aria-label="交易指标"><thead><tr><th scope="col">指标</th><th scope="col">门槛</th></tr></thead>
-                      <tbody>
-                        <tr><th scope="row"><label for="qqq-buy-rsi">动态月线 RSI(6)</label></th><td><div class="qqq-buy-threshold"><span>下穿</span><input id="qqq-buy-rsi" name="rsiCrossBelow" aria-label="动态月线 RSI(6) 下穿门槛" type="number" step="any" min="0" required></div></td></tr>
-                        <tr><th scope="row"><label for="qqq-buy-drawdown">距波段高点跌幅</label></th><td><div class="qqq-buy-threshold"><span aria-hidden="true">≥</span><input id="qqq-buy-drawdown" name="drawdownCold" aria-label="距波段高点跌幅门槛（%）" type="number" step="any" required><span aria-hidden="true">%</span></div></td></tr>
-                        <tr><th scope="row"><label for="qqq-trade-ma-period">纳指收盘价</label></th><td><div class="qqq-buy-threshold"><span>严格低于 MA</span><input id="qqq-trade-ma-period" name="maPeriod" aria-label="收盘价均线周期（交易日）" type="number" min="1" step="1" required><span>日</span></div></td></tr>
-                        <tr><th scope="row"><label for="qqq-buy-vxn">纳指恐慌指数（VXN）</label></th><td><div class="qqq-buy-threshold"><span aria-hidden="true">≥</span><input id="qqq-buy-vxn" name="vxnMin" aria-label="VXN 收盘点位下限" type="number" min="0" step="any" placeholder="不限"><span>点</span></div></td></tr>
-                        <tr><th scope="row"><label for="qqq-buy-temperature-band">市场温度</label></th><td><div class="qqq-buy-threshold"><span aria-hidden="true">=</span><select id="qqq-buy-temperature-band" name="temperatureBand" aria-label="市场温度门槛"></select></div></td></tr></tbody>
-                    </table>
-                    <details class="qqq-fib-notes"><summary>指标计算说明</summary>
-                      <p>动态月线 RSI(6) 按纳指每日收盘确认。前一交易日高于门槛、当日降至门槛或以下时触发，连续低于门槛只计首次。距波段高点跌幅为高点与收盘的差除以高点，收盘达到或超过高点时记为 0%。市场温度取自纳指100温度计，以选定温区为门槛。VXN 门槛可留空。填写后，当日 VXN 收盘点位须达到门槛，缺少同日读数则跳过该信号。所有已启用条件同时满足时，回测在当日收盘价标红色空心圆。历史跌幅按当时最近一年内已确认的上涨波段高点计算。</p>
-                    </details>
-                  </section>
-                  <section><h4>卖出规则</h4><div data-qqq-rules="sell"></div></section>
-                </div>
-                <section class="qqq-details-plan"><h4>加仓计划</h4><div data-qqq-rules="plan"></div></section>
-                <div class="qqq-details-actions"><button class="button-primary" type="submit">保存参数</button><button class="button-secondary" type="button" data-qqq-cancel-rules>取消</button></div>
-                <p id="qqq-strategy-feedback" role="status" data-qqq-rules-status></p>
-              </form>
+              <div class="qqq-enhancement-layout">
+                <section aria-labelledby="qqq-enhancement-list-title">
+                  <div class="qqq-fib-card-head"><h4 class="qqq-list-heading" id="qqq-enhancement-list-title">增强策略列表</h4>
+                    <button type="button" class="button-secondary" data-enhancement-new>新建策略</button></div>
+                  <ul class="qqq-investment-list" data-enhancement-list aria-label="增强策略列表"></ul>
+                </section>
+                <form novalidate aria-label="增强策略详情">
+                  <div class="qqq-profile-tools"><label>增强方案名称<input name="enhancementName" maxlength="40" placeholder="输入新名称可另存方案"></label></div>
+                  <div class="qqq-details-columns">
+                    <section aria-labelledby="qqq-buy-rules-title"><h4 id="qqq-buy-rules-title">交易规则</h4>
+                      <div data-monthly-buy-rules>
+                        <table class="qqq-buy-indicators" aria-label="月线布林带买入规则"><thead><tr><th>日收盘触发条件</th><th>买入</th></tr></thead>
+                          <tbody><tr><th scope="row">跌破月线中轨</th><td>1 笔</td></tr>
+                            <tr><th scope="row">跌至下轨 × 1.05</th><td>1 笔</td></tr>
+                            <tr><th scope="row">跌至下轨</th><td>1 笔</td></tr>
+                            <tr><th scope="row">跌至下轨 × 0.95</th><td>1 笔</td></tr></tbody></table>
+                        <details class="qqq-fib-notes"><summary>触发口径</summary><p>中轨取最近 20 个月收盘的均值，下轨为中轨减去 2 倍总体标准差。当月以当日收盘计算。各档独立触发，同日跨过多档分别计数；持续在档位下方期间只计首次。</p></details>
+                      </div>
+                      <div data-legacy-buy-rules hidden>
+                      <table class="qqq-buy-indicators" aria-label="交易指标"><thead><tr><th scope="col">指标</th><th scope="col">门槛</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row"><label for="qqq-buy-rsi">动态月线 RSI(6)</label></th><td><div class="qqq-buy-threshold"><span>下穿</span><input id="qqq-buy-rsi" name="rsiCrossBelow" aria-label="动态月线 RSI(6) 下穿门槛" type="number" step="any" min="0" required></div></td></tr>
+                          <tr><th scope="row"><label for="qqq-buy-drawdown">距波段高点跌幅</label></th><td><div class="qqq-buy-threshold"><span aria-hidden="true">≥</span><input id="qqq-buy-drawdown" name="drawdownCold" aria-label="距波段高点跌幅门槛（%）" type="number" step="any" required><span aria-hidden="true">%</span></div></td></tr>
+                          <tr><th scope="row"><label for="qqq-trade-ma-period">纳指收盘价</label></th><td><div class="qqq-buy-threshold"><span>严格低于 MA</span><input id="qqq-trade-ma-period" name="maPeriod" aria-label="收盘价均线周期（交易日）" type="number" min="1" step="1" required><span>日</span></div></td></tr>
+                          <tr><th scope="row"><label for="qqq-buy-vxn">纳指恐慌指数（VXN）</label></th><td><div class="qqq-buy-threshold"><span aria-hidden="true">≥</span><input id="qqq-buy-vxn" name="vxnMin" aria-label="VXN 收盘点位下限" type="number" min="0" step="any" placeholder="不限"><span>点</span></div></td></tr>
+                          <tr><th scope="row"><label for="qqq-buy-temperature-band">市场温度</label></th><td><div class="qqq-buy-threshold"><span aria-hidden="true">=</span><select id="qqq-buy-temperature-band" name="temperatureBand" aria-label="市场温度门槛"></select></div></td></tr></tbody>
+                      </table>
+                      <details class="qqq-fib-notes"><summary>指标计算说明</summary>
+                        <p>动态月线 RSI(6) 按纳指每日收盘确认。前一交易日高于门槛、当日降至门槛或以下时触发，连续低于门槛只计首次。距波段高点跌幅为高点与收盘的差除以高点，收盘达到或超过高点时记为 0%。市场温度取自纳指100温度计，以选定温区为门槛。VXN 门槛可留空。填写后，当日 VXN 收盘点位须达到门槛，缺少同日读数则跳过该信号。所有已启用条件同时满足时，回测在当日收盘价标红色空心圆。历史跌幅按当时最近一年内已确认的上涨波段高点计算。</p>
+                      </details>
+                      </div>
+                    </section>
+                    <section><h4>卖出规则</h4><div data-qqq-rules="sell"></div></section>
+                  </div>
+                  <div class="qqq-details-actions"><button class="button-primary" type="submit">保存参数</button><button class="button-secondary" type="button" data-qqq-cancel-rules>取消</button></div>
+                  <p id="qqq-strategy-feedback" role="status" data-qqq-rules-status></p>
+                </form>
+              </div>
             </section>
             <section class="qqq-fib-card qqq-strategy-details" id="qqq-daily-investment" aria-labelledby="qqq-investment-title">
               <header class="qqq-fib-card-head"><h3 id="qqq-investment-title">日定投策略</h3></header>
@@ -359,7 +414,7 @@
                 </section>
                 <section aria-labelledby="qqq-profile-editor-title">
                   <h4 id="qqq-profile-editor-title" class="qqq-list-heading" data-qqq-edit-title>编辑份额</h4>
-                  <p class="qqq-details-caption"><strong id="qqq-full-position">满仓为 5 份。</strong>正数买入，负数减仓，0 跳过。份额可填小数，按交易日收盘温区计入年度净额。</p>
+                  <p class="qqq-details-caption"><strong id="qqq-full-position"></strong>正数买入，负数减仓，0 跳过。份额可填小数，按交易日收盘温区计入年度净额。</p>
                   <form novalidate>
                     <table class="qqq-buy-indicators" aria-label="定投指标"><thead><tr><th scope="col">收盘温区</th><th scope="col">每日定投份额</th></tr></thead>
                       <tbody data-qqq-investment-units></tbody>
@@ -368,14 +423,38 @@
                       <label>回测方案名称（选填）<input name="profileName" maxlength="40" autocomplete="off" placeholder="例如：高温减仓" aria-describedby="qqq-save-target qqq-investment-feedback"></label>
                       <p class="qqq-details-caption" id="qqq-save-target">填写新名称可另存回测方案。</p>
                     </div>
-                    <div class="qqq-details-actions"><button class="button-primary" type="submit">保存</button><button class="button-secondary" type="button" data-qqq-cancel-units>取消</button><a href="#ndx-returns-card" data-view-qqq-profiles hidden>查看收益对比</a></div>
+                    <div class="qqq-details-actions"><button class="button-primary" type="submit">保存</button><button class="button-secondary" type="button" data-copy-investment hidden>另存为新方案</button><button class="button-secondary" type="button" data-qqq-cancel-units>取消</button><a href="#ndx-returns-card" data-view-qqq-profiles hidden>查看收益对比</a></div>
                     <p id="qqq-investment-feedback" role="status"></p>
                   </form>
                 </section>
               </div>
             </section>
-            <section class="qqq-fib-card" id="qqq-annual-rebalance" aria-labelledby="qqq-annual-rebalance-title">
-              <header class="qqq-fib-card-head"><h3 id="qqq-annual-rebalance-title">年再平衡策略</h3></header>
+            <section class="qqq-fib-card" id="qqq-annual-rebalance" aria-labelledby="qqq-rebalance-title">
+              <header class="qqq-fib-card-head"><h3 id="qqq-rebalance-title">再平衡策略</h3></header>
+              <form id="qqq-rebalance-settings">
+              <dl class="qqq-rebalance-rules">
+                <div>
+                  <dt>再平衡日期</dt>
+                  <dd>每年 <strong data-investment-rebalance-day></strong>收盘核算（休市顺延至下一交易日）。</dd>
+                </div>
+                <div>
+                  <dt id="qqq-rebalance-conditions">减仓触发规则</dt>
+                  <dd><div class="qqq-rebalance-checks" role="group" aria-labelledby="qqq-rebalance-conditions">
+                    <label><input type="checkbox" name="positiveProfit">本年纯利润大于 0</label>
+                    <label><input type="checkbox" name="lowCashReserve">现金储备仓位占比低于 <span data-reserve-threshold></span></label>
+                  </div><small>勾选的条件须同时满足，全部取消时不减仓。</small></dd>
+                </div>
+                <div>
+                  <dt>减仓金额</dt>
+                  <dd class="qqq-rebalance-formula"><div class="qqq-rebalance-rate-form">
+                    <span>（执行日账户总值 − 上年末账户总值 − 本年截至执行日新增的外部本金）</span>
+                    <span class="qqq-rebalance-factor">× <input type="number" min="0" max="100" step="any" required aria-label="提取比例（%）" data-investment-profit-share> %</span>
+                    <button type="submit" class="button-secondary" aria-label="保存再平衡设置">保存</button>
+                    <small role="status"></small>
+                  </div></dd>
+                </div>
+              </dl>
+              </form>
             </section>
           </details>
           <details class="strategy-disclosure">
@@ -439,12 +518,23 @@
             <section class="qqq-fib-card" id="ndx-returns-card" aria-labelledby="ndx-returns-title">
               <header class="qqq-fib-card-head">
                 <h3 id="ndx-returns-title">日定投收益率</h3>
+                <div class="qqq-funding-controls">
+                  <label class="qqq-replay-profile">初始现金储备（元）<input type="number" data-ndx-reserve-yuan min="0" step="0.01" required></label>
+                  <label class="qqq-replay-profile">基线每份金额（元）<input type="number" data-ndx-unit-yuan min="0.01" step="0.01" required></label>
+                  <label class="qqq-replay-profile">回测入金方式<select data-ndx-funding><option value="equal">每日等额入金</option><option value="needed">按需追加本金</option></select></label>
+                </div>
                 <button type="button" class="button-secondary" data-ndx-returns-backtest aria-controls="ndx-returns-result">收益率回测</button>
               </header>
               <p data-ndx-returns-status role="status"></p>
               <div id="ndx-returns-result" data-ndx-returns-body hidden>
                 <div data-ndx-returns-overview></div>
-                <label class="qqq-replay-profile" hidden>年度明细方案<select data-ndx-profile aria-controls="ndx-annual-detail"></select><span data-profile-amounts></span></label>
+                <header class="qqq-annual-detail-head">
+                  <h4>年度回测明细 <small data-annual-window></small></h4>
+                  <div class="qqq-annual-controls">
+                    <label class="qqq-replay-profile" hidden>年度明细方案<select data-ndx-profile aria-controls="ndx-annual-detail"></select><span data-profile-amounts></span></label>
+                    <label class="qqq-baseline-toggle"><input type="checkbox" data-annual-baseline aria-controls="ndx-annual-detail">显示基线策略</label>
+                  </div>
+                </header>
                 <div id="ndx-annual-detail"></div>
               </div>
             </section>

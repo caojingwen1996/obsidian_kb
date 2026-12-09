@@ -74,13 +74,45 @@ try {
     assert.ok(await overview.locator('a').evaluate(el => el.scrollHeight <= el.clientHeight));
     assert.equal(styles.length, 3);
     assert.deepEqual(styles[1], styles[0]);
-    assert.deepEqual(styles[1], styles[2]);
+    const nasdaq = page.locator('#nasdaq100-card');
+    const boxes = await page.locator('.overview-grid > div > .overview-card').evaluateAll(cards =>
+      cards.map(card => card.getBoundingClientRect().toJSON()));
+    for (const box of boxes) {
+      assert.equal(box.height, 412);
+      assert.ok(Math.abs(box.width - boxes[0].width) < 1);
+    }
+    if (width === 1500) assert.ok(boxes.every(box => box.y === boxes[0].y));
+    else assert.ok(boxes[2].top >= boxes[1].bottom);
+    assert.deepEqual(styles[2], styles[1]);
+    const headlineStyles = await page.locator('.overview-grid .overview-card-head strong').evaluateAll(headlines =>
+      headlines.map(el => [getComputedStyle(el).fontSize, getComputedStyle(el).fontWeight]));
+    assert.deepEqual(headlineStyles, Array(3).fill(headlineStyles[1]));
+    const track = nasdaq.locator('.dt-temperature-segments');
+    assert.equal(await track.locator('span').count(), 5);
+    const referenceTrack = overview.locator('.dt-temperature-segments');
+    assert.equal((await track.boundingBox()).height, (await referenceTrack.boundingBox()).height);
+    assert.ok(await nasdaq.evaluate(el => el.scrollWidth <= el.clientWidth));
+    const signal = nasdaq.locator('[data-qqq-daily-verdict]');
+    assert.equal(await signal.textContent(), await page.locator('#ndx-temperature [data-qqq-daily-verdict]').textContent());
+    assert.equal(await nasdaq.getByText('查看各温区份额', {exact:true}).count(), 0);
+    assert.equal(await nasdaq.getByText('估值与位置', {exact:true}).count(), 0);
     if (width === 1500) await page.locator('.overview-grid').screenshot({ path: `${output}/overview-row.png` });
     await overview.screenshot({ path: `${output}/overview-temperature-${width}.png` });
   }
   await page.setViewportSize({ width: 1500, height: 1100 });
   const nasdaqEntry = page.locator('#nasdaq100-card [data-open-nasdaq-grid]');
   await nasdaqEntry.click();
+  const scaleToggle = page.locator('#ndx-temperature').getByText('查看各温区份额', {exact:true});
+  await scaleToggle.press('Enter');
+  assert.equal(await page.locator('#ndx-temperature details[open] [data-qqq-daily-scale] dd').count(), 5);
+  await scaleToggle.press('Space');
+  const valuation = page.locator('#qqq-weekly-rsi .dividend-buy-decision-heading + .nasdaq-signal-valuation');
+  await valuation.waitFor({state:'visible'});
+  assert.match(await valuation.innerText(), /PE-TTM.*近10年分位/s);
+  assert.match(await valuation.innerText(), /200日均线.*年内当前回撤/s);
+  await page.setViewportSize({width:390,height:1000});
+  assert.ok(await valuation.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await page.setViewportSize({width:1500,height:1100});
   await page.locator('[data-nasdaq-tab="history"]').click();
   await page.locator('#nasdaq-grid-back').click();
   await nasdaqEntry.press('Enter');

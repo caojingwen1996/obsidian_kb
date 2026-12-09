@@ -1630,7 +1630,7 @@ export function renderDividendAnnualPerformance(history, options = {}) {
       <div class="monthly-index-row"><div class="monthly-index-calendar">
       ${drawdownPending ? `<p class="dividend-calendar-empty" role="status">${monthlyState?.status === 'error' ? `月度回撤读取失败：${escapeHtml(monthlyState.error)} <button type="button" class="button-secondary" data-dividend-calendar-retry>重新读取</button>` : '正在读取所选年份日线并计算月度回撤…'}</p>` : months ? `<div class="dividend-monthly-grid" aria-label="${selected.year}年${metric === 'year-start-low' ? '月初至最低点' : metric === 'drawdown' ? '月度最大回撤' : '月收益率'}">${renderDividendMonthlyCards(months, { metric, interactive: true, points: chartPoints })}</div>` : '<p class="dividend-calendar-empty" role="status">该年份的月度数据缺失或校验未通过，请切回“年”查看年度结果；也可点击该年份重新读取月度数据。</p>'}
       ${namespace === 'nasdaq' ? '' : '<p class="monthly-index-help">点击月份高亮对应走势，再次点击取消。</p>'}</div>
-      ${renderMonthlyIndexChart(selected, { namespace, points: chartPoints, benchmark: namespace === 'nasdaq' ? undefined : CSI500_HISTORY, growthBenchmark: namespace === 'nasdaq' ? undefined : CHINEXT_HISTORY, months, status: monthlyState?.status, error: monthlyState?.error })}</div>
+      ${renderMonthlyIndexChart(selected, { namespace, points: chartPoints, benchmark: namespace === 'dividend' ? CSI500_HISTORY : undefined, growthBenchmark: namespace === 'dividend' ? CHINEXT_HISTORY : undefined, months, status: monthlyState?.status, error: monthlyState?.error })}</div>
       ${calendarNote('月度统计口径', `<p class="monthly-index-note">纵轴：${namespace === 'nasdaq' ? '指数点位（非零起点）' : '累计涨幅（%）；价格模式为原价格／点位'}；横轴：交易日期。聚焦时横纵轴随可见区间调整${namespace === 'nasdaq' ? '' : '，累计涨幅按所选区间共同首日归零'}，${namespace === 'nasdaq' ? '超过7天的日线间隔断开显示' : '正常休市前后连线，缺少交易日或交易日历未覆盖的区间断开'}，不补造日线数据。月收益使用上月末基准，高亮范围与卡片起止日期一致。</p>
       <p class="dividend-calendar-note">${metric === 'year-start-low' ? '月初至最低点＝（当月最低收盘价÷当月首个交易日收盘价－1）×100%。最低点含起始日，未跌破起点为0%；相同低点取首次日期，成立或样本首月以样本起点计算。少于两个有效交易日显示“—”；当月截至当前数据日期，盘中读数为暂估。' : metric === 'drawdown' ? '月度最大回撤按当月日收盘价相对当月此前最高收盘价计算，每月重新起算；少于两个有效交易日显示“—”。当前月份统计截至最新可用交易日。' : namespace === 'spdividend' ? 'ETF前复权月末收盘价相对上月末计算；首月沿用年度首日基准，未结束月份为月内累计。' : '月末收盘价相对上月末计算；首个统计月沿用年度首个交易日基准。价格收益不含分红再投资，未结束月份为月内累计。'}</p>`)}
     </div>` : `<div class="dividend-calendar-years dividend-calendar-grid"><div class="monthly-index-row annual-index-row"><div class="monthly-index-calendar">
@@ -1662,7 +1662,7 @@ export function renderDividendAnnualPerformance(history, options = {}) {
           <small>${value === null ? '数据不足' : escapeHtml(row.status || '完整年度')}${row.isIntraday ? ' · 盘中动态' : ''}<span class="dividend-card-range">${dates}</span></small>
         </button>`;
       }).join('')}</div>${calendarNote('年度统计口径', `<p class="monthly-index-help">${isAnnualGain ? (metric === 'max-gain' ? '年度最大涨幅＝年内先出现的低点至后续高点的最大收盘价涨幅，不将高点之前的上涨与之后的低点倒序组合。无上涨为0%。' : '年初至最高点＝（年内最高收盘价÷年初首个交易日收盘价－1）×100%。最高点含起始日，未突破起点为0%；非完整年度以样本起点计算。') + '相同幅度取首次区间；不足两个有效交易日显示“—”。当年截至当前数据日期，盘中读数为暂估。' : metric === 'year-start-low' ? '年初至最低点＝（年内最低收盘价÷年初首个交易日收盘价－1）×100%。最低点含起始日，未跌破起点为0%；同价取首次日期，非完整年度以样本起点计算。当年统计截至当前数据日期，盘中读数为暂估。' : metric === 'drawdown' ? '卡片日期为最大回撤的高点与后续低点；相同幅度取首次发生的区间。' : ''}点击年份高亮对应走势，再次点击取消。可通过图表按钮查看该年月度。</p>`)}</div>
-      ${renderMonthlyIndexChart(annualRange, { namespace, points: annualPoints, period: 'year', benchmark: namespace === 'nasdaq' ? undefined : CSI500_HISTORY, growthBenchmark: namespace === 'nasdaq' ? undefined : CHINEXT_HISTORY, rows: rows.map(({year, annualReturn, maxDrawdown}) => ({year, annualReturn, maxDrawdown})) })}</div>
+      ${renderMonthlyIndexChart(annualRange, { namespace, points: annualPoints, period: 'year', benchmark: namespace === 'dividend' ? CSI500_HISTORY : undefined, growthBenchmark: namespace === 'dividend' ? CHINEXT_HISTORY : undefined, rows: rows.map(({year, annualReturn, maxDrawdown}) => ({year, annualReturn, maxDrawdown})) })}</div>
       ${options.annualError ? `<p role="status" class="dividend-calendar-empty">${escapeHtml(options.annualError)} <button type="button" class="button-secondary" data-annual-history-retry>重新读取历史日线</button></p>` : ''}
       ${namespace === 'nasdaq' ? `<p>日线覆盖 ${annualRows.filter(r => r.chartPoints.length >= 2).length} / ${rows.length} 个年度</p>` : `<p class="monthly-index-note">已核验日线覆盖${annualRows.filter(r => r.chartPoints.length >= 2).length}/${rows.length}个年度；无日线的年份不可高亮。累计涨幅以所显示曲线的共同起点为0%，价格模式显示原始价格或点位；横轴为交易日期。高亮与卡片日期一致，聚焦时横纵轴随可见区间调整${namespace === 'nasdaq' ? '' : '，累计涨幅按所选区间共同首日归零'}；${namespace === 'nasdaq' ? '超过7天的间隔断开显示' : '正常休市前后连线，缺少交易日或交易日历未覆盖的区间断开'}。</p>`}
     </div>`}
@@ -1767,7 +1767,7 @@ export function renderQqqWeeklyIndicator(envelope = {}, options = {}) {
   const live = history?.rows?.flatMap(year => year.daily ?? []) ?? [];
   const points = options.closeHistory ?? (live.length ? live : NDX_DAILY_SNAPSHOT.daily ?? []);
   return renderDividendMarketIndicators(points, { ...options, namespace: 'nasdaq100-signals',
-    signalProfile: 'qqq', unit: '点', indexCode: 'NDX', indexName: '纳斯达克100指数',
+    signalProfile: 'qqq', unit: '点', indexCode: 'NDX', indexName: '纳斯达克100指数', nasdaqQuote: envelope,
     indexStatus: envelope.error ? 'error' : envelope.status,
     snapshotDate: live.length ? null : points.at(-1)?.date,
     temperatureHistory: daily => ndxTemperatureHistory(daily, options.temperatureConfig, options.vxnRanks),
@@ -1856,7 +1856,8 @@ export function renderDividendMarketIndicators(indexHistory = [], options = {}) 
   const cutoff = dividendClosedDailyRows(indexHistory, options).rows.at(-1)?.date;
   const updateLabel = updatedAt ? `数据更新 ${updatedAt}` : `数据截至 ${cutoff ?? '暂无数据'}`;
   return `<section class="panel dividend-market-indicators" aria-labelledby="${headingId}">
-    <div class="dividend-buy-decision-heading"><h3 id="${headingId}">${options.signalProfile === 'qqq' ? '价格走势与信号' : '价格走势与 RSI 信号'}</h3><div class="price-rsi-heading-meta">${options.indexCode === '515450' ? '' : `<p>${escapeHtml(options.indexName ?? '中证红利')} · ${escapeHtml(options.indexCode ?? '000922')}</p>`}${options.signalProfile === 'qqq' ? '' : `<p class="price-rsi-updated" data-price-rsi-updated>${escapeHtml(updateLabel)}</p>`}</div></div>
+    <div class="dividend-buy-decision-heading"><h3 id="${headingId}">动量信号</h3><div class="price-rsi-heading-meta">${options.indexCode === '515450' ? '' : `<p>${escapeHtml(options.indexName ?? '中证红利')} · ${escapeHtml(options.indexCode ?? '000922')}</p>`}${options.signalProfile === 'qqq' ? '' : `<p class="price-rsi-updated" data-price-rsi-updated>${escapeHtml(updateLabel)}</p>`}</div></div>
+    ${options.signalProfile === 'qqq' ? renderNasdaqSignalValuation(options.nasdaqQuote) : ''}
     ${renderDividendPriceRsiChart(indexHistory, options)}
   </section>`;
 }
@@ -2437,75 +2438,63 @@ function renderYouzhiyouxingTemperatureCard(envelope) {
   if (status === 'latest' && data && Number.isFinite(data.temperature)) {
     const probabilities = data.probabilities ?? {};
     return `<a class="overview-card market-thermometer-card is-clickable-card" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="打开有知有行市场温度计源数据">
-      <div class="overview-card-head"><span>市场温度计</span><strong>有知有行</strong></div>
-      <div class="market-thermometer-main">
-        <div class="market-temperature-value"><strong>${formatNumber(data.temperature, 0)}°</strong><span>${escapeHtml(data.band ?? '待确认')}</span></div>
-        <div class="market-temperature-copy">
-          <p>${escapeHtml(data.trend || '温度方向待确认')}</p>
-          <small>${escapeHtml(data.updatedText || '更新时间待确认')}</small>
-        </div>
+      <div class="overview-card-head"><span>有知有行</span><strong>市场温度计</strong></div>
+      <div class="dcs-temperature-reading">
+        <div><span>当前市场温度</span><strong>${formatNumber(data.temperature, 0)}°</strong></div>
+        <div class="dt-market-reading"><span>估值区间</span><strong>${escapeHtml(data.band ?? '待确认')}</strong></div>
       </div>
       <div class="market-temperature-scale" aria-label="有知有行全市场温度 ${formatNumber(data.temperature, 0)}°"><span style="--position:${clamp(data.temperature)}%"></span></div>
-      <div class="market-temperature-bands">
-        <div><small>低估</small><strong>${formatNumber(probabilities.low, 0)}%</strong></div>
-        <div><small>中估</small><strong>${formatNumber(probabilities.mid, 0)}%</strong></div>
-        <div><small>高估</small><strong>${formatNumber(probabilities.high, 0)}%</strong></div>
-      </div>
-      <span class="source-link">打开官方温度计</span>
+      <p class="market-temperature-note">${escapeHtml(data.trend || '温度方向待确认')} · ${escapeHtml(data.updatedText || '更新时间待确认')}</p>
+      <dl class="dcs-actions market-temperature-bands">
+        ${[['低估','low'], ['中估','mid'], ['高估','high']].map(([label,key]) =>
+          `<div><dt>${label}</dt><dd>${formatNumber(probabilities[key], 0)}%</dd></div>`).join('')}
+      </dl>
+      <span class="source-link">打开官方温度计 →</span>
     </a>`;
   }
   const copy = status === 'loading'
     ? '正在通过本地代理读取有知有行官方温度计。'
     : envelope?.error || '启动本地代理后读取有知有行官方温度计。';
   return `<a class="overview-card market-thermometer-card is-pending is-clickable-card" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="打开有知有行市场温度计源数据">
-    <div class="overview-card-head"><span>市场温度计</span><strong>${status === 'loading' ? '读取中' : '待连接'}</strong></div>
+    <div class="overview-card-head"><span>有知有行</span><strong>市场温度计</strong></div>
     <p class="market-temperature-empty">${escapeHtml(copy)}</p>
-    <span class="source-link">打开有知有行温度计</span>
+    <span class="source-link">打开官方温度计 →</span>
   </a>`;
 }
 
-export function renderNasdaq100Card(envelope) {
+function nasdaqPercent(value) {
+  return Number.isFinite(value) ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : '待验证';
+}
+
+export function renderNasdaqOverviewChanges(envelope) {
   const data = envelope?.data;
-  if (envelope?.status === 'latest' && data && Number.isFinite(data.currentPoint)) {
-    const drawdown = Number.isFinite(data.drawdownPercent) ? data.drawdownPercent : null;
-    const drawdownText = drawdown === null ? '待验证' : `${drawdown.toFixed(2)}%`;
-    const updatedText = data.updatedText || formatTime(data.updatedAt);
-    const percent = value => Number.isFinite(value) ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : '待验证';
-    const metric = (label, value) => `<div><small>${label}</small><strong>${value}</strong></div>`;
-    return `<button class="overview-card nasdaq-card is-clickable-card" type="button" data-open-nasdaq-grid aria-label="查看QQQ策略指标与信号">
-      <div class="overview-card-head"><span>纳斯达克100指数</span><strong>NASDAQ 100</strong></div>
-      <div class="nasdaq-main">
-        <small>当前点位</small>
-        <strong>${formatNumber(data.currentPoint, 2)}</strong>
-        <span>${escapeHtml(updatedText)} · ${escapeHtml(envelope?.proxySource || data.quoteNote || '行情数据')}</span>
-      </div>
-      <div class="nasdaq-metrics">
-        ${metric('当日涨跌', percent(data.dayChangePercent))}
-        ${metric('当周涨跌', percent(data.weekChangePercent))}
-        ${metric('当月涨跌', percent(data.monthChangePercent))}
-        <div class="nasdaq-drawdown ${drawdown !== null && drawdown <= -10 ? 'is-deep' : ''}">
-          <small>距离${escapeHtml(data.highPointLabel || '历史最高点')}跌幅</small>
-          <strong>${drawdownText}</strong>
-          <span>最高点 ${formatNumber(data.highPoint, 2)}</span>
-        </div>
-      </div>
-      <div class="nasdaq-valuation">
-        <strong>估值与位置</strong>
-        <span>PE-TTM：${Number.isFinite(data.peTtm) ? `${data.peTtm.toFixed(1)}倍` : '待验证'} · 近10年分位：${Number.isFinite(data.pePercentile10y) ? `${data.pePercentile10y.toFixed(0)}%` : '待验证'}</span>
-        <span>200日均线：${Number.isFinite(data.ma200) ? `${formatNumber(data.ma200, 2)}点` : '待验证'} · 偏离 ${percent(data.ma200DeviationPercent)}</span>
-        <span>${escapeHtml(data.marketDate?.slice(0, 4) || '本年')}年内当前回撤：${percent(data.yearDrawdownPercent)}</span>
-      </div>
-      <span class="source-link">查看指标与信号 →</span>
-    </button>`;
+  if (envelope?.status !== 'latest' || !Number.isFinite(data?.currentPoint)) {
+    const notice = envelope?.status === 'loading' ? '正在读取纳斯达克100指数行情。'
+      : envelope?.error || '启动本地代理后读取纳斯达克100指数。';
+    return `<p class="nasdaq-empty" role="status">${escapeHtml(notice)}</p>`;
   }
-  const copy = envelope?.status === 'loading'
-    ? '正在读取纳斯达克100指数行情。'
-    : envelope?.error || '启动本地代理后读取纳斯达克100指数。';
-  return `<button class="overview-card nasdaq-card is-pending is-clickable-card" type="button" data-open-nasdaq-grid aria-label="查看QQQ策略指标与信号">
-    <div class="overview-card-head"><span>纳斯达克100指数</span><strong>待连接</strong></div>
-    <p class="nasdaq-empty">${escapeHtml(copy)}</p>
-    <span class="source-link">查看指标与信号 →</span>
-  </button>`;
+  const metric = (label, value) => `<div><dt>${label}</dt><dd>${nasdaqPercent(value)}</dd></div>`;
+  return `<dl class="nasdaq-metrics">
+      ${metric('当日涨跌', data.dayChangePercent)}
+      ${metric('当周涨跌', data.weekChangePercent)}
+      ${metric('当月涨跌', data.monthChangePercent)}
+    </dl>`;
+}
+
+function renderNasdaqOverviewDrawdown(envelope) {
+  const data = envelope?.status === 'latest' ? envelope.data : null;
+  return `<dt>距样本高点回撤</dt><dd class="${data?.drawdownPercent < 0 ? 'nasdaq-loss' : ''}">${nasdaqPercent(data?.drawdownPercent)}</dd>
+    <dd class="nasdaq-caption" title="${escapeHtml(data?.highPointLabel || '历史最高点')}">最高点 ${formatNumber(data?.highPoint, 2)}</dd>`;
+}
+
+function renderNasdaqSignalValuation(envelope) {
+  const data = envelope?.status === 'latest' ? envelope.data ?? {} : {};
+  return `<section class="nasdaq-signal-valuation" aria-label="估值与位置">
+    <h4>估值与位置</h4>
+    <span>PE-TTM：${Number.isFinite(data.peTtm) ? data.peTtm.toFixed(1) + '倍' : '待验证'} · 近10年分位：${Number.isFinite(data.pePercentile10y) ? data.pePercentile10y.toFixed(0) + '%' : '待验证'}</span>
+    <span>200日均线：${Number.isFinite(data.ma200) ? formatNumber(data.ma200, 2) + '点' : '待验证'} · 偏离 ${nasdaqPercent(data.ma200DeviationPercent)}</span>
+    <span>${escapeHtml(data.marketDate?.slice(0, 4) || '本')}年内当前回撤：<b class="${data.yearDrawdownPercent < 0 ? 'nasdaq-loss' : ''}">${nasdaqPercent(data.yearDrawdownPercent)}</b></span>
+  </section>`;
 }
 
 export function renderNasdaqSourceDetails(envelope) {
@@ -2839,7 +2828,8 @@ function renderDerived(derived, officialTemperature = { status: 'loading' }, nas
       liveState: dividendTrialOptions.calendarLiveState, daily: dividendTrialOptions.indexHistory,
     }) : '';
   }
-  byId('nasdaq100-card').innerHTML = renderNasdaq100Card(nasdaq100);
+  byId('nasdaq-overview-changes').innerHTML = renderNasdaqOverviewChanges(nasdaq100);
+  byId('nasdaq-overview-drawdown').innerHTML = renderNasdaqOverviewDrawdown(nasdaq100);
   byId('nasdaq-source-content').innerHTML = renderNasdaqSourceDetails(nasdaq100);
   const nasdaqCalendar = byId('nasdaq-annual-detail');
   if (!nasdaqCalendar.contains(document.activeElement)) {
@@ -5100,13 +5090,13 @@ function startApp() {
   let vxnPending, vxnLastAttempt = -Infinity;
   const fetchVxnHistory = async () => {
     if (!isLocalProxyLocation()) return;
-    const status = document.querySelector('[data-ndx-vxn-status]');
+    const setVxnStatus = message => document.querySelectorAll('[data-ndx-vxn-status]').forEach(node => { node.textContent = message; });
     try {
       const response = await fetch('/api/vxn-history', {cache:'no-store', signal:AbortSignal.timeout(30_000)});
       if (!response.ok) throw new Error('VXN HTTP ' + response.status);
       const data = await response.json();
       if (data.symbol !== 'VXN' || !data.daily?.length) throw new Error('VXN 收盘数据缺失');
-      status.textContent = data.warning || '';
+      setVxnStatus(data.warning || '');
       if (loadedVxnDaily.length === data.daily.length && data.daily.every(([date, close], i) =>
         loadedVxnDaily[i][0] === date && loadedVxnDaily[i][1] === close)) return;
       vxnCloses = new Map(data.daily);
@@ -5114,7 +5104,7 @@ function startApp() {
       loadedVxnDaily = data.daily;
       render();
     } catch {
-      status.textContent = 'VXN 更新失败，使用最近已载入的同日历史读数。';
+      setVxnStatus('VXN 更新失败，使用最近已载入的同日历史读数。');
     }
   };
   const refreshVxnHistory = () => {
@@ -6225,7 +6215,11 @@ function startApp() {
   });
   selectNasdaqTab(storage.getItem(nasdaqTabStorageKey));
   document.querySelectorAll('[data-nasdaq-tab]').forEach(button => {
-    button.addEventListener('click', () => selectNasdaqTab(button.dataset.nasdaqTab));
+    button.addEventListener('click', () => {
+      const changed = button.getAttribute('aria-current') !== 'page';
+      selectNasdaqTab(button.dataset.nasdaqTab);
+      if (changed) window.scrollTo({top:0});
+    });
   });
   document.getElementById('nasdaq-grid-back')?.addEventListener('click', () => {
     setShell('thermometer', 'market-summary');

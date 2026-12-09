@@ -47,12 +47,24 @@ try {
    await c.locator(`[data-${namespace}-calendar-mode="${period}"]`).click();
    // A complete year isolates navigation from independently refreshed latest-day snapshots.
    if(period==='month')await c.locator(`[data-${namespace}-calendar-year]`).selectOption('2025');
-   await c.locator('.monthly-index-growth-benchmark').waitFor();
-   assert.equal(await c.locator('.monthly-index-benchmark').count(),1);
-   assert.match(await c.locator('.monthly-index-benchmark-note').innerText(),/创业板指数（399006）/);
+   if(namespace==='spdividend') {
+    await c.locator('.monthly-index-line').waitFor();
+    assert.equal(await c.locator('.monthly-index-benchmark,.monthly-index-growth-benchmark').count(),0);
+    assert.doesNotMatch(await c.locator('.monthly-index-benchmark-note').innerText(),/中证500|创业板/);
+    await c.locator('[data-index-metric="price"]').click();
+    assert.match(await c.locator('.monthly-index-benchmark-note').innerText(),/前复权/);
+    await c.locator('[data-index-metric="return"]').click();
+    await c.locator('[data-index-zero]').waitFor({state:'attached'});
+   } else {
+    await c.locator('.monthly-index-growth-benchmark').waitFor();
+    assert.equal(await c.locator('.monthly-index-benchmark').count(),1);
+    assert.match(await c.locator('.monthly-index-benchmark-note').innerText(),/创业板指数（399006）/);
+   }
    if(period==='month')await c.locator('[data-index-month="2"]').click();
    const svg=c.locator('.monthly-index-svg');await svg.focus();await page.keyboard.press('ArrowRight');
-   assert.match(await c.locator('.monthly-index-readout').innerText(),/中证500 .*创业板/);
+   const reading=await c.locator('.monthly-index-readout').innerText();
+   if(namespace==='spdividend')assert.match(reading,/^\d{4}-\d{2}-\d{2} · 红利低波ETF -?[\d.]+%$/);
+   else assert.match(reading,/中证500 .*创业板/);
    for(const width of [1440,390]) {
     await page.setViewportSize({width,height:1100});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -61,7 +73,7 @@ try {
   }
  }
  assert.ok(requests.includes('000905')&&requests.includes('399006'));
- assert.match(await view.locator('[data-dividend-alternate-content="view"] .monthly-index-benchmark-note').innerText(),/创业板刷新失败，保留已保存日线/);
+ assert.doesNotMatch(await view.locator('[data-dividend-alternate-content="view"] .monthly-index-benchmark-note').innerText(),/创业板刷新失败，保留已保存日线/);
  assert.deepEqual(errors,[]);
- console.log('PASS: built dashboard switches both instruments and year/month views, three curves/readouts, independent refresh failure retains ChiNext, desktop/mobile');
+ console.log('PASS: built dashboard switches both instruments and year/month views, ETF-only returns and price, dividend benchmark curves/readouts, desktop/mobile');
 }finally{await browser.close();}

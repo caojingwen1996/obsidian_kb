@@ -16,6 +16,14 @@ test('build tolerates absent Nasdaq snapshots but rejects corrupt data', async t
   const data = join(dashboard, 'data', '市场总览');
   const statistics = join(temporaryRoot, 'sources', 'assets', '2026-09-11-index-day-distribution');
   await mkdir(data, { recursive: true });
+  await cp(new URL('../data/qqq-daily-investment.json',import.meta.url),join(dashboard,'data','qqq-daily-investment.json'));
+  const archive = join(temporaryRoot, 'sources', 'automations', '中证红利信号', '历史归档', '历史分位来源-2026-10-15');
+  await mkdir(archive, { recursive: true });
+  await writeFile(join(archive, '000922.json'), JSON.stringify({ data: [] }));
+  for (const filename of ['csi500-history.json', 'chinext-history.json']) {
+    await writeFile(join(data, filename), JSON.stringify({ daily: [] }));
+  }
+  await writeFile(join(data, 'five-year-policy-events.json'), JSON.stringify({ events: [] }));
   const events = [{ date: '2026-09-23', type: '复核', title: '测试事件' }];
   await writeFile(join(data, 'event-calendar.json'), JSON.stringify(events));
   await mkdir(statistics, { recursive: true });

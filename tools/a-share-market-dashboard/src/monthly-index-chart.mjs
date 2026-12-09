@@ -37,6 +37,17 @@ export function commonBaseReturns(points, benchmark, growthBenchmark, baseRange)
   return {baseDate:first.date,points:primary,benchmark:secondary,growthBenchmark:includeGrowth ? convert(clean(growthBenchmark),growthByDate.get(first.date)) : []};
 }
 
+function chartReturns(data, range) {
+  if (data.benchmark) return commonBaseReturns(data.points, data.benchmark, data.growthBenchmark, range);
+  if (!data.etf || data.points.length < 2) return null;
+  const base = range ? data.points.find(p => p.date >= range[0] && p.date <= range[1]) : data.points[0];
+  if (!base) return null;
+  return {
+    baseDate: base.date,
+    points: data.points.map(p => ({ date: p.date, close: (p.close / base.close - 1) * 100, price: p.close })),
+  };
+}
+
 // Clamp without shrinking the window when panning against either history boundary.
 export function clampIndexChartView(start, end, first, last) {
   const span = Math.min(last - first, Math.max(Math.min(86400000, last - first), end - start));
@@ -68,7 +79,7 @@ export function renderMonthlyIndexChart(annual, { namespace, points = [], months
   const payload = { etf, year: period === 'year' ? 'all' : annual.year, namespace, points, months: months ?? [], period, rows, benchmark, growthBenchmark };
   const message = status === 'loading' ? '正在读取所选年份指数日线…' : error ? `日线读取失败：${error}` : '可用指数日线不足或与日历区间不一致，请刷新数据后重试。';
   return `<section class="monthly-index-chart" data-index-chart="${chartEscape(JSON.stringify(payload))}" aria-label="${names[namespace]}走势">
-    ${benchmark ? `<div class="monthly-index-controls" role="group" aria-label="走势统计口径"><button type="button" data-index-metric="return" aria-pressed="true">累计涨幅</button><button type="button" data-index-metric="price" aria-pressed="false">价格</button></div><p class="monthly-index-benchmark-note"></p>` : ''}
+    ${benchmark || etf ? `<div class="monthly-index-controls" role="group" aria-label="走势统计口径"><button type="button" data-index-metric="return" aria-pressed="true">累计涨幅</button><button type="button" data-index-metric="price" aria-pressed="false">价格</button></div><p class="monthly-index-benchmark-note"></p>` : ''}
     ${points.length >= 2 ? `<div class="monthly-index-controls" role="group" aria-label="走势图操作"><button type="button" data-index-clear disabled>取消高亮</button><button type="button" data-index-zoom="in">放大</button><button type="button" data-index-zoom="out">缩小</button><button type="button" data-index-zoom="selection" disabled>聚焦所选</button><button type="button" data-index-zoom="reset" disabled>恢复全貌</button>${period === 'year' ? '<button type="button" data-index-month-detail hidden>查看月度</button>' : ''}</div><svg class="monthly-index-svg" tabindex="0" role="img" aria-label="${etf ? 'ETF前复权日收盘价格' : '指数日收盘走势'}；左右方向键查看，+或-缩放，Esc恢复"></svg><div class="monthly-index-readout" aria-live="polite"></div>` : `<p class="monthly-index-empty" role="status">${chartEscape(message)}</p>${namespace === 'dividend' && status !== 'loading' ? '<button type="button" data-dividend-calendar-retry>重新读取日线</button>' : ''}`}
   </section>`;
 }
@@ -81,7 +92,7 @@ export function initMonthlyIndexCharts(root = document) {
     if (!payloads.has(el)) {
       const data=JSON.parse(el.dataset.indexChart);
       for (const field of ['benchmark','growthBenchmark']) if(data[field]) data[field]=[...new Map([...data[field],...indexBenchmarkLatest[field]].map(p=>[p.date,p])).values()].sort((a,b)=>a.date.localeCompare(b.date));
-      data.comparison=commonBaseReturns(data.points,data.benchmark,data.growthBenchmark);
+      data.comparison=chartReturns(data);
       payloads.set(el,data);
     }
     return payloads.get(el);
@@ -106,7 +117,7 @@ export function initMonthlyIndexCharts(root = document) {
   const draw = el => {
     if (!el.isConnected) return;
     const data = payloadFor(el), svg = el.querySelector('svg');
-    const returnMode = Boolean(data.benchmark) && indexChartMetrics.get(viewKey(data)) !== 'price';
+    const returnMode = (data.etf || Boolean(data.benchmark)) && indexChartMetrics.get(viewKey(data)) !== 'price';
     const annualMode = data.period === 'year';
     const field = annualMode ? 'indexYear' : 'indexMonth';
     const valueFor = p => Number(annualMode ? p.date.slice(0, 4) : p.date.slice(5, 7));
@@ -114,13 +125,15 @@ export function initMonthlyIndexCharts(root = document) {
     if (selected !== null && data.points.filter(p => valueFor(p) === selected).length < 2) selected = null;
     const range = rangeFor(el, data, selected);
     const focusRange = indexChartFocus.has(viewKey(data)) ? range : null;
-    const comparison = returnMode ? (focusRange ? commonBaseReturns(data.points,data.benchmark,data.growthBenchmark,focusRange) : data.comparison) : null;
+    const comparison = returnMode ? (focusRange ? chartReturns(data,focusRange) : data.comparison) : null;
     const points = comparison?.points ?? data.points, benchmark = comparison?.benchmark ?? [], growthBenchmark = comparison?.growthBenchmark ?? [];
     const note=el.querySelector('.monthly-index-benchmark-note');
     if(note) {
       el.querySelectorAll('[data-index-metric]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.indexMetric==='return')===returnMode));
-      note.textContent=returnMode ? comparison ? `蓝线：${data.etf?'红利低波ETF':'中证红利'} · 紫线：中证500指数（000905）${growthBenchmark.length?' · 橙线：创业板指数（399006）':''}；${focusRange?'所选区间共同起点':'共同起点'} ${comparison.baseDate} = 0%。中证500截至 ${benchmark.at(-1).date}${growthBenchmark.length?`，创业板截至 ${growthBenchmark.at(-1).date}`:''} · Tushare日线。${focusRange?'已按所选区间归零；放大、缩小不改变基准。':'聚焦所选可按区间归零。'}${data.growthBenchmark&&!growthBenchmark.length?' 所选区间创业板日线不足，暂不显示。':''}` : '对比指数日线不足，暂显示原价格走势。' : '价格模式：原价格／指数点位；切换累计涨幅查看指数对比。';
-      if(returnMode && indexBenchmarkErrors.size)note.textContent+=` ${[...indexBenchmarkErrors].join('、')}刷新失败，保留已保存日线。`;
+      if (data.etf && !data.benchmark) {
+        note.textContent = returnMode && comparison ? `红利低波ETF · 基准日 ${comparison.baseDate} = 0%` : returnMode ? 'ETF 日线不足，无法计算累计涨幅。' : '红利低波ETF · 前复权收盘价（元）';
+      } else note.textContent=returnMode ? comparison ? `蓝线：${data.etf?'红利低波ETF':'中证红利'} · 紫线：中证500指数（000905）${growthBenchmark.length?' · 橙线：创业板指数（399006）':''}；${focusRange?'所选区间共同起点':'共同起点'} ${comparison.baseDate} = 0%。中证500截至 ${benchmark.at(-1).date}${growthBenchmark.length?`，创业板截至 ${growthBenchmark.at(-1).date}`:''} · Tushare日线。${focusRange?'已按所选区间归零；放大、缩小不改变基准。':'聚焦所选可按区间归零。'}${data.growthBenchmark&&!growthBenchmark.length?' 所选区间创业板日线不足，暂不显示。':''}` : '对比指数日线不足，暂显示原价格走势。' : '价格模式：原价格／指数点位；切换累计涨幅查看指数对比。';
+      if(returnMode && data.benchmark && indexBenchmarkErrors.size)note.textContent+=` ${[...indexBenchmarkErrors].join('、')}刷新失败，保留已保存日线。`;
     }
     if (!svg || !points.length || el.clientWidth === 0) return;
     const monthPoints = range ? points.filter(p => p.date >= range[0] && p.date <= range[1]) : [];
@@ -175,8 +188,8 @@ export function initMonthlyIndexCharts(root = document) {
     const y = close => top + (high - close) / (high - low) * (height - top - bottom);
     // Exchange closures connect; missing or unverified sessions break every layer alike.
     const path = list => list.map((p, i) => `${!i || indexChartGap(list[i - 1].date, p.date, data.namespace) ? 'M' : 'L'}${x(p.date).toFixed(2)},${y(p.close).toFixed(2)}`).join(' ');
-    svg.setAttribute('aria-label', comparison ? '累计涨幅：红利标的与中证500、创业板；左右键查看，+或-缩放，Esc恢复' : `${data.etf ? 'ETF前复权价格' : '指数日收盘'}走势；左右键查看，+或-缩放，Esc恢复`);
-    let content = `<title>${comparison ? '红利标的与指数累计涨幅对比' : data.etf ? 'ETF前复权价格走势' : '指数日收盘走势'}</title>`;
+    svg.setAttribute('aria-label', comparison ? `${benchmark.length ? '红利标的与指数对比' : '红利低波ETF'}累计涨幅；左右键查看，+或-缩放，Esc恢复` : `${data.etf ? 'ETF前复权价格' : '指数日收盘'}走势；左右键查看，+或-缩放，Esc恢复`);
+    let content = `<title>${comparison ? (benchmark.length ? '红利标的与指数累计涨幅对比' : '红利低波ETF累计涨幅') : data.etf ? 'ETF前复权价格走势' : '指数日收盘走势'}</title>`;
     if (range) {
       const a = Math.max(start, Date.parse(range[0])), b = Math.min(end, Date.parse(range[1]));
       if (b > a) content += `<rect x="${x(new Date(a).toISOString())}" y="${top}" width="${Math.max(0, x(new Date(b).toISOString()) - x(new Date(a).toISOString()))}" height="${height-top-bottom}" fill="#eaf1fb"/>`;
@@ -232,7 +245,7 @@ export function initMonthlyIndexCharts(root = document) {
           for(const el of registered) {
             const data=payloadFor(el);if(!data[field])continue;
             data[field]=[...new Map([...data[field],...points].map(p=>[p.date,p])).values()].sort((a,b)=>a.date.localeCompare(b.date));
-            data.comparison=commonBaseReturns(data.points,data.benchmark,data.growthBenchmark);
+            data.comparison=chartReturns(data);
           }
         } catch { indexBenchmarkErrors.add(name); }
       }));
@@ -315,7 +328,7 @@ export function initMonthlyIndexCharts(root = document) {
     const primaryLine=p.date>=el.querySelector('.monthly-index-svg').dataset.selectedStart && p.date<=el.querySelector('.monthly-index-svg').dataset.selectedEnd ? '.monthly-index-highlight' : '.monthly-index-line';
     if(g.comparison) {
       addReading('primary',primaryLine,`${data.etf?'红利低波ETF':'中证红利'} ${p.close.toFixed(2)}%`);
-      addReading('benchmark','.monthly-index-benchmark',`中证500 ${reference?reference.close.toFixed(2)+'%':'当日数据缺失'}`);
+      if(g.benchmark.length)addReading('benchmark','.monthly-index-benchmark',`中证500 ${reference?reference.close.toFixed(2)+'%':'当日数据缺失'}`);
       if(g.growthBenchmark.length)addReading('growthBenchmark','.monthly-index-growth-benchmark',`创业板 ${growth?growth.close.toFixed(2)+'%':'当日数据缺失'}`);
     } else addReading('primary',primaryLine,`收盘 ${p.close.toLocaleString('zh-CN',{minimumFractionDigits:data.etf ? 3 : 2,maximumFractionDigits:data.etf ? 3 : 2})} ${data.etf ? '元（前复权）' : '点'}`);
   };

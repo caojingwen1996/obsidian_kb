@@ -84,8 +84,12 @@ export function renderDividendTemperatureReading(result, {summary=false, ndx=fal
   const position = Math.min(100, Math.max(0, (index+(result.score-edges[index])/(edges[index+1]-edges[index]))*20));
   const temperatureName = ndx ? '基础温度' : '综合温度';
   return `<div class="${summary ? 'dcs-temperature-reading' : 'dt-calculator-reading'}"><div><span>${result.blockReason ? '参考' : '当前'}${temperatureName}</span><strong>${result.score.toFixed(2)} <small>/ 5.00</small></strong></div><div class="dt-market-reading"><span>当前市场温度</span><strong ${ndx ? 'data-ndx-temperature-band' : summary ? 'data-dcs-temperature-band' : 'data-dt-market-temperature'}>${market.name}</strong></div></div>
-    <div class="dt-thermometer" role="img" aria-label="${temperatureName}${result.score.toFixed(2)}分，市场温度${market.name}，满分5分">
-      <div class="dt-thermometer-track"><div class="dt-temperature-segments" aria-hidden="true">${DIVIDEND_TEMPERATURE_BANDS.map(item => `<span class="dt-segment-${item.color}"></span>`).join('')}</div><span class="dt-temperature-pointer" style="left:${position}%" aria-hidden="true"></span></div>
+    ${renderTemperatureTrack(position, `${temperatureName}${result.score.toFixed(2)}分，市场温度${market.name}，满分5分`)}`;
+}
+
+export function renderTemperatureTrack(position, label) {
+  return `<div class="dt-thermometer" role="img" aria-label="${temperatureEscape(label)}">
+      <div class="dt-thermometer-track"><div class="dt-temperature-segments" aria-hidden="true">${DIVIDEND_TEMPERATURE_BANDS.map(item => `<span class="dt-segment-${item.color}"></span>`).join('')}</div>${Number.isFinite(position) ? `<span class="dt-temperature-pointer" style="left:${position}%" aria-hidden="true"></span>` : ''}</div>
       <div class="dt-temperature-labels" aria-hidden="true">${DIVIDEND_TEMPERATURE_BANDS.map(item => `<span>${item.name}</span>`).join('')}</div>
     </div>`;
 }
