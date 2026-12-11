@@ -26,6 +26,7 @@ import {
   readDividendTrial, saveDividendTrial, normalizeDividendStrategy, shouldSyncDividendTrial, resolveDividendManagementStrategy, DIVIDEND_TRIAL_STORAGE_KEY,
 } from './dividend-scoring.mjs';
 import { initRiskSourceScreen, updateRiskSourceScreen, refreshWindRiskIndicators } from './risk-screen.mjs';
+import { initPortfolioAllocation } from './portfolio-allocation.mjs';
 import { dividendWorkbookPayload, runDividendBacktest, backtestDate, dividendEntryDate } from './dividend-backtest.mjs';
 import { calculateDividendWeeklyBollinger, loadDividendBollingerHistory, mergeDividendIndexHistory } from './dividend-bollinger.mjs';
 import { renderDividendTaskMonitor, renderDividendTaskSummary, dividendValuationFreshness } from './dividend-task-monitor.mjs';
@@ -5893,6 +5894,7 @@ function startApp() {
     }
     if (viewId === 'review-diary-view' && !reviewDiariesLoaded) refreshReviewDiaries();
     if (viewId === 'position-manager') refreshTodoList();
+    if (viewId === 'portfolio-allocation') initPortfolioAllocation(document.getElementById('portfolio-allocation-host'));
     if (viewId === 'featured-digest') void featuredSync.load();
     if (!startingUp) refreshActiveDividendData();
     if (viewId.startsWith('industry-')) hydrateIndustryReportRows(document.getElementById(viewId));

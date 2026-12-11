@@ -14,7 +14,7 @@ const sourceDir = join(root, 'src');
 const dataDir = join(root, 'data');
 const marketOverviewDataDir = join(dataDir, '市场总览');
 const outputPath = join(root, 'a-share-market-dashboard.html');
-const moduleOrder = ['motion.mjs', 'chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'nasdaq-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'qqq-investment-config.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'broad-etf.mjs', 'broad-etf-ratio.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-months.mjs', 'reader-quote-store.mjs', 'featured-reader.mjs', 'featured-sync.mjs', 'qqq-temperature-bands.mjs', 'qqq-temperature-gauge.mjs', 'qqq-fundamentals.mjs', 'qqq-temperature.mjs', 'qqq-fibonacci.mjs', 'qqq-strategy-details.mjs', 'app.mjs'];
+const moduleOrder = ['motion.mjs', 'chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'nasdaq-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'qqq-investment-config.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'broad-etf.mjs', 'broad-etf-ratio.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-months.mjs', 'reader-quote-store.mjs', 'featured-reader.mjs', 'featured-sync.mjs', 'qqq-temperature-bands.mjs', 'qqq-temperature-gauge.mjs', 'qqq-fundamentals.mjs', 'qqq-temperature.mjs', 'qqq-fibonacci.mjs', 'qqq-strategy-details.mjs', 'portfolio-allocation.mjs', 'app.mjs'];
 const automationsDir = join(repoRoot, 'sources', 'automations');
 const topicsDir = join(repoRoot, 'wiki', 'topics');
 const investmentSnapshot = JSON.parse(await readFile(join(dataDir,'qqq-daily-investment.json'),'utf8'));
@@ -988,7 +988,8 @@ const bundle = modules
 // Parse the generated runtime before writing it. The function is not executed.
 new Function(bundle);
 
-let renderedTemplate = template;
+const allocationTemplate = await readFile(join(sourceDir, 'portfolio-allocation.html'), 'utf8');
+let renderedTemplate = template.replace('<!-- PORTFOLIO_ALLOCATION -->', () => allocationTemplate);
 for (const industry of industries) {
   renderedTemplate = renderedTemplate
     .replace(`            <!-- ${industry.key}_FILTER_TABS -->`, renderFilterTabs(industry))

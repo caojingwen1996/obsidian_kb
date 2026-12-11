@@ -1527,7 +1527,7 @@ export function renderTemperatureHistory(points, {title, key, unit, decimals, co
   }
   const gaps = points.slice(1).some(p => p.gap);
   return `<h4>${title}</h4><p>${first} 至 ${last} · ${points.length} 个交易日${coverage ? ' · ' + coverage : ''}${gaps ? ' · 缺失交易日处断线' : ''}</p>
-    <div class="ndx-bt-legend">${temperatureLegend()}${showTradeDays ? `<span class="ndx-trade-key">${priceRsiSymbol({shape:'ring'})}交易规则触发</span>` : ''}${missing ? '<span>虚线 · 温度样本不足 ' + missing + ' 天</span>' : ''}</div>
+    <div class="ndx-bt-legend">${temperatureLegend()}${showTradeDays ? `<label class="ndx-trade-key"><input type="checkbox" checked>${priceRsiSymbol({shape:'ring'})}交易规则触发</label>` : ''}${missing ? '<span>虚线 · 温度样本不足 ' + missing + ' 天</span>' : ''}</div>
     <div class="dividend-price-rsi is-qqq">${renderPriceHistoryViewport({points, signals:[], signalProfile:'temperature', showBandStrip, showTradeDays, componentMetrics},
       {key, unit, decimals, compact:true})}</div>
       ${investmentHtml}`;

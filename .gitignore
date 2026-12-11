@@ -8,6 +8,7 @@
 **/.xueqiu-automation-profile/
 .codex/skills/cjw-xueqiu-daily-monitor/scripts/.xueqiu-chrome-profile/
 tools/a-share-market-dashboard/data/portfolio.json
+tools/a-share-market-dashboard/data/portfolio-allocation.json
 tools/a-share-market-dashboard/data/proxy.log
 sources/automations/中证红利信号/策略参数.lock
 sources/automations/中证红利信号/策略参数.json.tmp

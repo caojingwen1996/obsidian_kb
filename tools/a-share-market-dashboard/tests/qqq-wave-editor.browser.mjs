@@ -683,6 +683,12 @@ try {
   assert.ok(marked.every(p => p.label.includes('· MA200 ')));
   assert.deepEqual(await rings.evaluateAll(items => items.map(el => [el.dataset.tradeDate, +el.getAttribute('cx'), +el.getAttribute('cy')])),
     marked.map(point => [point.label.slice(0,10),point.x,point.y]));
+  const tradeToggle = result.getByRole('checkbox',{name:'交易规则触发'});
+  assert.ok(await tradeToggle.isChecked());
+  await tradeToggle.uncheck();
+  assert.equal(await rings.filter({visible:true}).count(),0);
+  await tradeToggle.press('Space');
+  assert.equal(await rings.filter({visible:true}).count(),marked.length);
   const strip = chart.locator('.temperature-band-strip');
   assert.deepEqual(await strip.locator('rect').evaluateAll(rects=>[...new Set(rects.map(r=>r.getAttribute('class')))].sort()),
     await chart.locator(':scope > path:not(.dt-segment-missing)').evaluateAll(paths=>paths.map(p=>p.getAttribute('class')).sort()));

@@ -1,0 +1,1178 @@
+<style>
+  :host {
+    display: block;
+    container-type: inline-size;
+    --accent: var(--blue);
+    --ok: #267c65;
+    --warn: #995c12;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #a5bce6;
+    outline-offset: 2px;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .btn {
+    border: 1px solid #d7dfea;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    background: #eef3fa;
+  }
+  .btn.primary {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+  }
+  .btn.primary:hover {
+    background: #385687;
+  }
+  .btn.small {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .demo {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .nav {
+    display: flex;
+    gap: 5px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 22px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .nav a {
+    padding: 12px 16px;
+    color: var(--muted);
+    font-size: 13px;
+    border-bottom: 2px solid transparent;
+  }
+  .nav a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .section {
+    scroll-margin-top: 16px;
+    margin-top: 20px;
+  }
+  .section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+  .section-heading h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+  .section-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: var(--shadow);
+    padding: 22px;
+    min-width: 0;
+  }
+  .panel h3 {
+    font-size: 14px;
+    margin: 0 0 6px;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .allocation-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .allocation-chart-grid figure { min-width: 0; margin: 0; display: flex; flex-direction: column; }
+  .allocation-chart-grid figcaption { font-size: 14px; font-weight: 600; }
+  .allocation-chart-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: clamp(126px, 10vw, 164px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(16px, 2vw, 32px);
+    margin-top: 12px;
+  }
+  .allocation-ring {
+    align-self: center;
+    width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .allocation-ring-center {
+    width: 77%;
+    aspect-ratio: 1;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 3px;
+    border-radius: 50%;
+    background: var(--card);
+  }
+  .allocation-ring-center small { color: var(--muted); font-size: 12px; }
+  .allocation-ring-center strong {
+    font-size: clamp(18px, 1.5vw, 24px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .allocation-ring-center .long-amount {
+    max-width: 95%;
+    font-size: 14px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .allocation-legend { min-width: 0; font-variant-numeric: tabular-nums; }
+  .allocation-legend thead th {
+    padding: 0 0 8px; font-size: 12px; color: var(--muted);
+    font-weight: 500; border-bottom: 1px solid var(--line);
+  }
+  .allocation-legend th:first-child { text-align: left; }
+  .allocation-legend th:not(:first-child), .allocation-legend td { text-align: right; }
+  .allocation-legend tbody :is(th,td) {
+    padding: 9px 0; border: 0; border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  .allocation-legend tbody th { font-weight: 500; color: var(--ink); white-space: normal; }
+  .allocation-legend tbody th span { display: flex; align-items: center; gap: 7px; }
+  .allocation-legend .dot { border-radius: 50%; }
+  .allocation-legend td { white-space: nowrap; font-weight: 600; }
+  .allocation-legend td:last-child { padding-left: 10px; font-weight: 500; }
+  .allocation-legend tbody tr:last-child :is(th,td) { border-bottom: 0; }
+  @container (max-width:1000px) {
+    .allocation-chart-grid { grid-template-columns: 1fr; }
+  }
+  @container (max-width:520px) {
+    .allocation-chart-body { grid-template-columns: minmax(0,1fr); gap: 16px; }
+    .allocation-ring { width: 128px; justify-self: center; }
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    flex: none;
+    background: var(--c);
+  }
+  .stack {
+    display: flex;
+    overflow: hidden;
+    gap: 2px;
+    border-radius: 7px;
+    height: 30px;
+    background: #e7ebf1;
+  }
+  .stack > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    overflow: hidden;
+    color: white;
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .stack.slim {
+    height: 9px;
+    gap: 1px;
+    border-radius: 5px;
+  }
+  .stack .cash-seg {
+    color: #354256;
+  }
+  .note {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #f6f8fb;
+    border: 1px solid #e9edf3;
+    color: #627188;
+    font-size: 12px;
+    line-height: 1.65;
+    margin-top: 19px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+  }
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  td {
+    padding: 15px 8px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  tr:last-child td {
+    border-bottom: 0;
+  }
+  th:last-child,
+  td:last-child {
+    text-align: right;
+  }
+  .numcol {
+    text-align: right;
+  }
+  input[type='number'],
+  select {
+    background: #fff;
+    border: 1px solid #d9e0ea;
+    border-radius: 7px;
+    padding: 8px 10px;
+    color: var(--ink);
+    min-width: 0;
+  }
+  input[type='number']:invalid {
+    border-color: #c44d4d;
+  }
+  input.target {
+    width: 78px;
+    text-align: right;
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: #5579bd;
+    cursor: pointer;
+  }
+  .tiny-bars {
+    display: grid;
+    gap: 5px;
+    min-width: 145px;
+    max-width: 240px;
+  }
+  .tiny-line {
+    height: 8px;
+    background: #edf0f5;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .tiny-line i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+  }
+  .status {
+    font-weight: 650;
+    font-size: 12px;
+  }
+  .status.warn {
+    color: var(--warn);
+  }
+  .status.ok {
+    color: var(--ok);
+  }
+  .status.low {
+    color: #3d6db0;
+  }
+  .status.actual-share {
+    font-size: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .actual-share.warn { color: #aa461d; }
+  .tablefoot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    padding-top: 13px;
+    margin-top: 8px;
+  }
+  .err {
+    color: #ba3b3b;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .valid {
+    color: var(--ok);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .account {
+    padding: 20px;
+    border-top: 3px solid var(--c);
+  }
+  .account-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .account-top, .account-heading {
+    flex-wrap: wrap;
+  }
+  .account-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .account-style {
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .account-top h3 {
+    margin: 0;
+    font-size: 15px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .account-top span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .account .amount {
+    font-size: 27px;
+    font-weight: 700;
+    margin: 14px 0 18px;
+    letter-spacing: -0.035em;
+  }
+  .pair {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .pair div:last-child {
+    text-align: right;
+  }
+  .pair b {
+    display: block;
+    font-size: 16px;
+    margin: 5px 0;
+  }
+  .account .stack {
+    margin-top: 11px;
+  }
+  .account .pair.labels {
+    margin-top: 8px;
+  }
+  .account .pair.labels span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .account-holdings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .account-holdings button, #holdingDialog .btn {
+    min-height: 44px;
+  }
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.85fr) minmax(350px, 1.15fr);
+    gap: 20px;
+  }
+  .sim-settings {
+    background: #f7f9fc;
+    border: 1px solid var(--line);
+    padding: 18px;
+    border-radius: 10px;
+  }
+  .tabs {
+    display: flex;
+    gap: 3px;
+    padding: 4px;
+    background: #eef2f7;
+    border-radius: 9px;
+    width: max-content;
+    max-width: 100%;
+    margin-bottom: 18px;
+  }
+  .tab {
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 14px;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: #fff;
+    color: var(--accent);
+    box-shadow: 0 1px 4px #17233812;
+  }
+  .field {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .field label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .field input[type='number'],
+  .field select {
+    width: 100%;
+  }
+  .field strong {
+    font-size: 23px;
+    letter-spacing: -0.025em;
+  }
+  .mix-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+  .tabs { flex-wrap: wrap; }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .result-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .result-title h3 {
+    margin: 0;
+  }
+  .result-title b {
+    font-size: 17px;
+  }
+  .result-summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 13px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .result-summary strong {
+    color: var(--ink);
+  }
+  .preview-table td {
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+  .preview-table th {
+    padding: 10px 6px;
+  }
+  .amount-in {
+    color: #267c65;
+    font-weight: 650;
+  }
+  .amount-out {
+    color: #a35d28;
+    font-weight: 650;
+  }
+  .sim-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .panel .section-heading {
+    margin-bottom: 15px;
+  }
+  .modal {
+    background: white;
+    border-radius: 15px;
+    max-width: 730px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 20px 70px #17233840;
+    max-height: 90vh;
+    overflow: auto;
+  }
+  .modal h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal table input {
+    width: 118px;
+    text-align: right;
+  }
+  .modal table td,
+  .modal table th {
+    padding: 10px 5px;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  #holdingDialog {
+    max-width: 780px;
+    width: calc(100% - 24px);
+    overflow: hidden;
+  }
+  #holdingForm {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(90dvh - 50px);
+  }
+  .holding-content {
+    min-height: 0;
+    overflow: auto;
+    padding: 3px;
+    margin: -3px;
+  }
+  #holdingForm .modal-head, #holdingForm .modal-actions {
+    flex-shrink: 0;
+  }
+  #holdingForm .modal-actions {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+  .holding-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f5f8fb;
+  }
+  .holding-summary strong, .strategy-total strong {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .holding-summary strong { font-size: 17px; }
+  .holding-summary.is-flat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .holding-heading-actions, .strategy-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .strategy-toggle { cursor: pointer; white-space: nowrap; font-size: 13px; }
+  .strategy-toggle input {
+    appearance: none;
+    position: relative;
+    width: 38px;
+    height: 22px;
+    flex: none;
+    margin: 0;
+    border-radius: 14px;
+    background: #718394;
+    cursor: pointer;
+  }
+  .strategy-toggle input::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .strategy-toggle input:checked { background: #3168b3; }
+  .strategy-toggle input:checked::after { left: 19px; }
+  .strategy-toggle input:focus-visible { outline: 2px solid #3168b3; outline-offset: 3px; }
+  .holding-flat {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .holding-flat .strategy-table thead { background: #f5f8fb; }
+  .flat-source { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .holding-flat .flat-sources td { background: #f5f8fb; padding-inline: 10px; }
+  .strategy-toolbar, .strategy-toolbar-actions, .strategy-actions, .strategy-edit-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .strategy-toolbar { justify-content: space-between; margin-bottom: 10px; }
+  .strategy-toolbar h3 { margin: 0; font-size: 16px; }
+  .holding-strategy {
+    --strategy-accent: #315a92;
+    --strategy-wash: #edf3fa;
+    margin-top: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .holding-strategy:nth-child(even) {
+    --strategy-accent: #265a50;
+    --strategy-wash: #edf5f2;
+  }
+  .holding-strategy summary {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: var(--strategy-wash);
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .holding-strategy summary::-webkit-details-marker { display: none; }
+  .strategy-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .strategy-name::before {
+    content: "";
+    flex: 0 0 6px;
+    height: 6px;
+    border-right: 2px solid var(--strategy-accent);
+    border-bottom: 2px solid var(--strategy-accent);
+    transform: rotate(-45deg);
+  }
+  .holding-strategy[open] .strategy-name::before { transform: rotate(45deg); }
+  .strategy-total .muted, .holding-summary .muted { font-size: 12px; }
+  .strategy-total:last-child strong { color: var(--strategy-accent); }
+  .strategy-body { padding: 4px 12px 8px 23px; }
+  .strategy-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .strategy-table th:first-child { width: 40%; text-align: left; }
+  .strategy-table th:last-child { width: 46px; }
+  .strategy-table td:first-child { text-align: left; }
+  .strategy-table td:first-child, .strategy-table td:nth-child(2) { overflow-wrap: anywhere; }
+  .strategy-table td small { display: block; }
+  .strategy-table th, .strategy-table td { text-align: right; }
+  #holdingDialog [hidden], #strategyEditor [hidden] { display: none; }
+  .strategy-action {
+    min-height: 38px;
+    padding: 3px 5px;
+    border: 0;
+    background: transparent;
+    color: #285d9c;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  #strategyEditor { width: min(460px, calc(100% - 24px)); }
+  #strategyEditor label { display: grid; gap: 4px; margin-top: 9px; }
+  #strategyEditor input, #strategyEditor select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .strategy-edit-actions { justify-content: flex-end; margin-top: 12px; }
+  #removeStrategyHolding { margin-right: auto; color: #a13530; }
+  .strategy-action[data-action="delete"] { margin-left: auto; color: #a13530; }
+  .strategy-action[data-action="clear-unlisted"] { color: #a13530; }
+  #confirmStrategyEdit.danger { color: #fff; background: #a13530; border-color: #a13530; margin-right: 0; }
+  @media (max-width: 600px) {
+    #holdingTitle { font-size: 15px; }
+    #holdingForm .modal-head { flex-wrap: wrap; gap: 6px; }
+    .holding-heading-actions { margin-left: auto; gap: 6px; }
+    .holding-summary { gap: 6px; padding: 8px; }
+    .holding-summary strong { font-size: 14px; }
+    .holding-strategy summary { padding: 9px 7px; gap: 5px; font-size: 13px; }
+    .strategy-body { padding: 4px 6px 8px; }
+    .strategy-table th, .strategy-table td { padding: 6px 2px !important; font-size: 12px; }
+    .strategy-table th:first-child { width: 35%; }
+    .strategy-table th:last-child { width: 32px; }
+    #holdingDialog [hidden], #strategyEditor [hidden] { display: none; }
+  .strategy-action { padding-inline: 2px; }
+  }
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #243955;
+    color: white;
+    padding: 11px 20px;
+    border-radius: 9px;
+    box-shadow: var(--shadow);
+    font-size: 13px;
+    z-index: 50;
+    display: none;
+    max-width: 90vw;
+  }
+  .toast.show {
+    display: block;
+  }
+  .hide {
+    display: none !important;
+  }
+  .green {
+    color: var(--ok);
+  }
+  .warn {
+    color: var(--warn);
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  @container (max-width:1000px) {
+    .cards {
+      grid-template-columns: 1fr 1fr;
+    }
+    .sim-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @container (max-width:600px) {
+    .nav a {
+      padding: 11px 10px;
+    }
+    .panel {
+      padding: 15px;
+    }
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    .section-heading {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .modal {
+      padding: 17px;
+    }
+    .modal table input {
+      width: 96px;
+    }
+    .sim-grid {
+      display: block;
+    }
+    .sim-settings {
+      margin-bottom: 18px;
+    }
+    .tab {
+      padding: 8px 10px;
+    }
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+  .modal {
+    border: 1px solid var(--line);
+    color: var(--ink);
+    width: min(730px, calc(100% - 24px));
+  }
+  .modal::backdrop {
+    background: #17233855;
+  }
+  .modal input:disabled {
+    opacity: 0.55;
+  }
+  .storage-state {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .sim-grid > div,
+  .cards > div {
+    min-width: 0;
+  }
+  .table-wrap {
+    max-width: 100%;
+  }
+  .rebalance-log { padding-block: 0; }
+  .rebalance-log details + details { border-top: 1px solid var(--line); }
+  .rebalance-log summary { cursor: pointer; padding: 14px 0; }
+  .rebalance-log summary:focus-visible { outline: 2px solid var(--accent); }
+  .rebalance-log time { color: var(--muted); font-size: 12px; margin-right: 12px; }
+  .rebalance-log summary strong { font-size: 14px; }
+  .rebalance-log summary span { margin-left: 10px; font-variant-numeric: tabular-nums; }
+  .rebalance-log .table-wrap { margin-bottom: 16px; }
+  .rebalance-log .muted { padding-block: 16px; margin: 0; }
+  @container (max-width:600px) {
+    .rebalance-log time { display: inline-block; width: calc(100% - 30px); margin-bottom: 5px; }
+    .rebalance-log summary strong { display: inline-block; }
+  }
+</style>
+<div class="shell">
+  <p class="storage-state" id="storageState" role="status">原型示例数据</p>
+  <nav class="nav" aria-label="页面导航">
+    <a href="#allocation">资产分布</a><a href="#targets">目标配置</a><a href="#accounts">账户管理</a
+    ><a href="#rebalance">再平衡测算</a><a href="#rebalanceHistory">再平衡记录</a>
+  </nav>
+  <section id="allocation" class="section allocation-chart" aria-labelledby="allocation-chart-title">
+    <div class="section-heading">
+      <h2 id="allocation-chart-title">金融账户资产分布</h2>
+    </div>
+    <div class="allocation-chart-grid">
+      <figure class="panel" id="accountAllocationChart">
+        <figcaption>按功能分布</figcaption>
+        <div class="allocation-chart-body">
+          <div class="allocation-ring" aria-hidden="true">
+            <div class="allocation-ring-center"><small>金融资产合计</small><strong></strong></div>
+          </div>
+          <table class="allocation-legend" aria-label="按功能账户的金融账户资产金额与占比">
+            <thead><tr><th scope="col">功能账户</th><th scope="col">金额</th><th scope="col">占比</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="panel" id="riskAllocationChart">
+        <figcaption>按风险分布</figcaption>
+        <div class="allocation-chart-body">
+          <div class="allocation-ring" aria-hidden="true">
+            <div class="allocation-ring-center"><small>金融资产合计</small><strong></strong></div>
+          </div>
+          <table class="allocation-legend" aria-label="按风险标签的金融账户资产金额与占比">
+            <thead><tr><th scope="col">风险标签</th><th scope="col">金额</th><th scope="col">占比</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="targets" class="section">
+    <div class="section-heading">
+      <h2>实际仓位与目标仓位</h2>
+      <p>直接编辑目标比例，自动计算差额</p>
+    </div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>账户</th>
+              <th class="numcol">当前资产</th>
+              <th>实际 / 目标分布</th>
+              <th class="numcol">实际比例</th>
+              <th class="numcol">目标比例</th>
+              <th class="numcol">偏离</th>
+              <th class="numcol">目标调整金额</th>
+            </tr>
+          </thead>
+          <tbody id="targetBody"></tbody>
+        </table>
+      </div>
+      <div class="tablefoot">
+        <div class="muted">
+          <span
+            style="
+              display: inline-block;
+              background: #5579bd;
+              width: 9px;
+              height: 9px;
+              border-radius: 2px;
+            "
+          ></span>
+          实际比例 &nbsp;
+          <span
+            style="
+              display: inline-block;
+              background: #a9afb9;
+              width: 9px;
+              height: 9px;
+              border-radius: 2px;
+            "
+          ></span>
+          目标比例 &nbsp; · &nbsp; pp = 百分点
+        </div>
+        <div id="targetTotal" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <section id="accounts" class="section">
+    <div class="section-heading">
+      <div><h2>账户资产</h2><p>二级仓位 · 投资市值与现金储备</p></div>
+      <button class="btn small" type="button" id="edit" aria-haspopup="dialog">编辑资产</button>
+    </div>
+    <div class="cards" id="accountCards"></div>
+  </section>
+  <section id="rebalance" class="section">
+    <div class="section-heading">
+      <h2>再平衡测算</h2>
+    </div>
+    <div class="panel">
+      <div class="tabs" role="tablist">
+        <button
+          id="transferTab"
+          class="tab active"
+          role="tab"
+          aria-selected="true"
+        >
+          账户间划转</button
+        ><button id="mixTab" class="tab" role="tab" aria-selected="false">账户内调仓</button
+        ><button id="incrementTab" class="tab" role="tab" aria-selected="false">
+          增量入账
+        </button>
+      </div>
+      <div class="sim-grid">
+        <div class="sim-settings">
+          <div id="transferControls">
+            <div class="field-row">
+              <div class="field">
+                <label for="from">资金调出账户</label
+                ><select id="from"></select>
+                <span class="muted" id="transferLimit"></span>
+              </div>
+              <div class="field">
+                <label for="to">资金调入账户</label
+                ><select id="to"></select>
+                <span class="muted" id="receivingCash"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="transferAmount">划转现金（万元）</label
+              ><input
+                type="number"
+                id="transferAmount"
+                min="0"
+                step="0.0001"
+                value="0"
+              /><input
+                type="range"
+                id="transferRange"
+                min="0"
+                step="0.0001"
+                value="0"
+                aria-label="划转现金（万元）"
+              />
+            </div>
+            <button class="btn small" id="targetTransfer">
+              按目标差额测算
+            </button>
+          </div>
+          <div id="mixControls" class="hide">
+            <div class="field">
+              <label for="mixAccount">调仓账户</label>
+              <select id="mixAccount"></select>
+            </div>
+            <div class="field">
+              <label for="mixRange">调整后投资仓位</label>
+              <strong id="mixPercent"></strong>
+              <input type="range" id="mixRange" min="0" max="100" step="0.1">
+              <div class="mix-scale"><span>全现金</span><span>全投资</span></div>
+            </div>
+            <div class="field">
+              <label for="mixAmount">调整后投资市值（万元）</label>
+              <input type="number" id="mixAmount" min="0" step="0.0001">
+            </div>
+          </div>
+          <div id="incrementControls" class="hide">
+            <div class="field">
+              <label for="depositAccount">入账账户</label>
+              <select id="depositAccount" required>
+                <option value="" selected disabled>请选择金融账户</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="addedAmount">存入现金储备（万元）</label
+              ><input
+                id="addedAmount"
+                type="number"
+                min="0"
+                max="10000000"
+                step="0.0001"
+                value="20"
+              /><input
+                id="addedRange"
+                type="range"
+                min="0"
+                max="50"
+                step="0.0001"
+                value="20"
+                aria-label="存入现金储备（万元）"
+              />
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="result-title">
+            <h3 id="previewTitle">调整后仓位预览</h3>
+            <b id="previewTotal"></b>
+          </div>
+          <div id="preview"></div>
+          <div class="sim-actions">
+            <button class="btn primary" id="apply">应用到本地账户</button
+            ><span id="simError" class="err" aria-live="polite"></span>
+          </div>
+          <div class="muted" style="margin-top: 10px">
+            确认后将更新本地账户余额并保存再平衡记录。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="rebalanceHistory" class="section" aria-labelledby="historyTitle">
+    <div class="section-heading"><h2 id="historyTitle">再平衡记录</h2></div>
+    <div class="panel rebalance-log" id="historyList">
+      <p id="historyEmpty" class="muted">暂无记录。应用一次再平衡后，可在这里查看仓位变化。</p>
+    </div>
+  </section>
+</div>
+<dialog id="modal" class="modal" aria-labelledby="modalTitle">
+  <div class="modal-head">
+    <h2 id="modalTitle">编辑账户资产</h2>
+    <button class="btn small" id="close" aria-label="关闭">✕</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>账户</th>
+          <th>风格标签</th>
+          <th>投资市值（万元）</th>
+          <th>待归属现金（万元）</th>
+        </tr>
+      </thead>
+      <tbody id="editBody"></tbody>
+    </table>
+  </div>
+  <div id="editError" class="err" aria-live="polite"></div>
+  <div class="modal-actions">
+    <button class="btn" id="cancel">取消</button
+    ><button class="btn primary" id="save">保存资产</button>
+  </div>
+</dialog>
+<dialog id="holdingDialog" class="modal" aria-labelledby="holdingTitle">
+  <form id="holdingForm" novalidate>
+    <header class="modal-head">
+      <h2 id="holdingTitle">编辑持仓</h2>
+      <div class="holding-heading-actions">
+        <label class="strategy-toggle"><span>启用策略</span><input type="checkbox" role="switch" id="holdingStrategyMode" aria-controls="holdingStrategies holdingFlat"></label>
+        <button class="btn small" type="button" id="closeHoldings" aria-label="关闭">✕</button>
+      </div>
+    </header>
+    <div class="holding-content">
+      <div class="holding-summary" id="holdingSummary">
+        <div><span class="muted">投资市值合计</span><strong id="holdingTotal"></strong></div>
+        <div><span class="muted">账户现金储备</span><strong id="holdingCash"></strong></div>
+        <div id="unassignedCashMetric"><span class="muted">待归属现金</span><strong id="unassignedCash"></strong></div>
+      </div>
+      <div class="strategy-toolbar">
+        <h3 id="holdingViewTitle">策略与持仓</h3>
+        <div class="strategy-toolbar-actions">
+          <button class="btn small" type="button" id="addStrategy">＋ 添加策略</button>
+          <button class="btn small" type="button" id="addStrategyHolding">＋ 添加标的</button>
+        </div>
+      </div>
+      <div id="holdingStrategies"></div>
+      <div class="holding-flat" id="holdingFlat" hidden>
+        <table class="strategy-table" aria-label="账户持仓明细">
+          <thead><tr><th scope="col">标的</th><th scope="col">市值（万元）</th><th scope="col">账户内占比</th><th scope="col" aria-label="操作"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted" id="emptyFlatHoldings" hidden>暂无标的</p>
+        <p class="muted" id="flatUnlisted" hidden>
+          <span id="flatUnlistedAmount"></span>
+          <button type="button" class="strategy-action" data-action="clear-unlisted" data-strategy-index="0" aria-label="清除未细分市值">清除</button>
+        </p>
+        <div class="strategy-actions">
+          <button type="button" class="strategy-action" data-action="cash" data-strategy-index="0">调整现金储备</button>
+        </div>
+      </div>
+    </div>
+    <div id="holdingError" class="err" role="status"></div>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="cancelHoldings">取消</button>
+      <button class="btn primary" type="submit" id="saveHoldings">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="strategyEditor" class="modal" aria-labelledby="strategyEditTitle">
+  <form id="strategyEditForm">
+    <h2 id="strategyEditTitle"></h2>
+    <p id="strategyEditHint" class="muted"></p>
+    <div id="strategyEditFields"></div>
+    <div id="strategyEditError" class="err" role="status"></div>
+    <div class="strategy-edit-actions">
+      <button class="strategy-action" id="removeStrategyHolding" type="button" hidden>移除标的</button>
+      <button class="btn" type="button" id="cancelStrategyEdit">取消</button>
+      <button class="btn primary" type="submit" id="confirmStrategyEdit">确认</button>
+    </div>
+  </form>
+</dialog>
+<template id="strategyGroup">
+  <details class="holding-strategy">
+    <summary>
+      <span class="strategy-name"></span>
+      <span class="strategy-total"><span class="muted">持仓市值</span><strong data-strategy-value></strong></span>
+      <span class="strategy-total"><span class="muted">现金储备</span><strong data-strategy-cash></strong></span>
+    </summary>
+    <div class="strategy-body">
+      <table class="strategy-table"><thead><tr><th scope="col">标的</th><th scope="col">市值（万元）</th><th scope="col">策略内占比</th><th scope="col"><span aria-label="操作"></span></th></tr></thead><tbody></tbody></table>
+      <p data-unlisted class="muted" hidden>
+        <span data-unlisted-amount></span>
+        <button type="button" class="strategy-action" data-action="clear-unlisted" aria-label="清除未细分市值">清除</button>
+      </p>
+      <p data-empty class="muted" hidden>暂无标的</p>
+      <div class="strategy-actions">
+        <button type="button" class="strategy-action" data-action="cash">调整现金储备</button>
+        <button type="button" class="strategy-action" data-action="transfer">策略间划转</button>
+        <button type="button" class="strategy-action" data-action="buy">模拟买入</button>
+        <button type="button" class="strategy-action" data-action="delete">删除策略</button>
+      </div>
+    </div>
+  </details>
+</template>
+<div id="toast" class="toast" role="status"></div>

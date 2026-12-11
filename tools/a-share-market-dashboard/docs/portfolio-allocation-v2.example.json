@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "accounts": [
+    {
+      "name": "投资账户",
+      "style": "进取",
+      "target": 30,
+      "strategyEnabled": true,
+      "strategies": [
+        {"name": "待归属", "cash": 400, "unlistedInvestment": 0, "holdings": []},
+        {
+          "name": "基线定投",
+          "cash": 600,
+          "holdings": [
+            {"name": "蚂蚁纳指", "code": "", "amount": 20000},
+            {"name": "广发纳指", "code": "", "amount": 40000}
+          ]
+        },
+        {
+          "name": "温度计定投",
+          "cash": 1000,
+          "holdings": [
+            {"name": "蚂蚁纳指", "code": "", "amount": 13000},
+            {"name": "南方纳指", "code": "", "amount": 40000}
+          ]
+        }
+      ]
+    },
+    {"name": "现金流账户", "style": "稳健", "target": 35, "strategyEnabled": false, "strategies": [
+      {"name": "待归属", "cash": 0, "unlistedInvestment": 0, "holdings": []}
+    ]},
+    {"name": "现金储备账户", "style": "防守", "target": 20, "strategyEnabled": false, "strategies": [
+      {"name": "待归属", "cash": 0, "unlistedInvestment": 0, "holdings": []}
+    ]},
+    {"name": "交易账户", "style": "进取", "target": 0, "strategyEnabled": false, "strategies": [
+      {"name": "待归属", "cash": 0, "unlistedInvestment": 0, "holdings": []}
+    ]},
+    {"name": "生活账户", "style": null, "target": 15, "cash": 0}
+  ],
+  "tolerance": 3,
+  "history": []
+}

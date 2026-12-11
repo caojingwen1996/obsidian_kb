@@ -2842,7 +2842,9 @@ h3 { font-size: 15px; }
 .price-rsi-marker.is-up-80 { fill:var(--rsi-up-80); }
 .price-rsi-marker.is-watch-80 { fill:var(--card); stroke:var(--rsi-up-80); stroke-width:1.8; }
 .price-rsi-marker.is-exit-80 { fill:var(--rsi-up-80); }
-.ndx-trade-key { display:inline-flex; align-items:center; gap:4px; }
+.ndx-trade-key { display:inline-flex; align-items:center; gap:4px; cursor:pointer; }
+.ndx-trade-key input { margin:0; }
+.ndx-bt-legend:has(.ndx-trade-key input:not(:checked)) + .dividend-price-rsi .ndx-trade-ring { display:none; }
 .ndx-trade-ring, .price-macd-ring, .price-rsi-lower-touch { fill:none; stroke:#d62f2f; stroke-width:1.8; pointer-events:all; }
 .price-rsi-svg .price-macd-ring { cursor:pointer; }
 .dividend-price-rsi.is-qqq .price-macd-leader:has(+ .price-macd-ring), .price-rsi-lower-leader { stroke:#d62f2f; stroke-width:1; pointer-events:none; }
@@ -4527,6 +4529,7 @@ footer p { margin-top: 8px; line-height: 1.8; }
             <button class="nav-item" type="button" data-view="position-manager"><span>01</span>需求清单</button>
             <button class="nav-item" type="button" data-view="holding-tracker"><span>02</span>持仓跟踪</button>
             <button class="nav-item" type="button" data-view="review-diary-view"><span>03</span>复盘日记</button>
+            <button class="nav-item" type="button" data-view="portfolio-allocation"><span>04</span>仓位管理</button>
             </div>
           </section>
           <button class="tree-root tree-leaf" type="button" data-tree-domain="changelog" data-view="changelog-view"><span>更新日志</span></button>
@@ -6434,6 +6437,1188 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
             </div>
           </section>
         </div>
+      </section>
+
+      <section class="view" id="portfolio-allocation" data-shell-content="personal" aria-label="仓位管理">
+        <div id="portfolio-allocation-host"><template><style>
+  :host {
+    display: block;
+    container-type: inline-size;
+    --accent: var(--blue);
+    --ok: #267c65;
+    --warn: #995c12;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #a5bce6;
+    outline-offset: 2px;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .btn {
+    border: 1px solid #d7dfea;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    background: #eef3fa;
+  }
+  .btn.primary {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+  }
+  .btn.primary:hover {
+    background: #385687;
+  }
+  .btn.small {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .demo {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .nav {
+    display: flex;
+    gap: 5px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 22px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .nav a {
+    padding: 12px 16px;
+    color: var(--muted);
+    font-size: 13px;
+    border-bottom: 2px solid transparent;
+  }
+  .nav a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .section {
+    scroll-margin-top: 16px;
+    margin-top: 20px;
+  }
+  .section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 12px;
+  }
+  .section-heading h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+  .section-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: var(--shadow);
+    padding: 22px;
+    min-width: 0;
+  }
+  .panel h3 {
+    font-size: 14px;
+    margin: 0 0 6px;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .allocation-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .allocation-chart-grid figure { min-width: 0; margin: 0; display: flex; flex-direction: column; }
+  .allocation-chart-grid figcaption { font-size: 14px; font-weight: 600; }
+  .allocation-chart-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: clamp(126px, 10vw, 164px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(16px, 2vw, 32px);
+    margin-top: 12px;
+  }
+  .allocation-ring {
+    align-self: center;
+    width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .allocation-ring-center {
+    width: 77%;
+    aspect-ratio: 1;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 3px;
+    border-radius: 50%;
+    background: var(--card);
+  }
+  .allocation-ring-center small { color: var(--muted); font-size: 12px; }
+  .allocation-ring-center strong {
+    font-size: clamp(18px, 1.5vw, 24px);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .allocation-ring-center .long-amount {
+    max-width: 95%;
+    font-size: 14px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .allocation-legend { min-width: 0; font-variant-numeric: tabular-nums; }
+  .allocation-legend thead th {
+    padding: 0 0 8px; font-size: 12px; color: var(--muted);
+    font-weight: 500; border-bottom: 1px solid var(--line);
+  }
+  .allocation-legend th:first-child { text-align: left; }
+  .allocation-legend th:not(:first-child), .allocation-legend td { text-align: right; }
+  .allocation-legend tbody :is(th,td) {
+    padding: 9px 0; border: 0; border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  .allocation-legend tbody th { font-weight: 500; color: var(--ink); white-space: normal; }
+  .allocation-legend tbody th span { display: flex; align-items: center; gap: 7px; }
+  .allocation-legend .dot { border-radius: 50%; }
+  .allocation-legend td { white-space: nowrap; font-weight: 600; }
+  .allocation-legend td:last-child { padding-left: 10px; font-weight: 500; }
+  .allocation-legend tbody tr:last-child :is(th,td) { border-bottom: 0; }
+  @container (max-width:1000px) {
+    .allocation-chart-grid { grid-template-columns: 1fr; }
+  }
+  @container (max-width:520px) {
+    .allocation-chart-body { grid-template-columns: minmax(0,1fr); gap: 16px; }
+    .allocation-ring { width: 128px; justify-self: center; }
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    flex: none;
+    background: var(--c);
+  }
+  .stack {
+    display: flex;
+    overflow: hidden;
+    gap: 2px;
+    border-radius: 7px;
+    height: 30px;
+    background: #e7ebf1;
+  }
+  .stack > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    overflow: hidden;
+    color: white;
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .stack.slim {
+    height: 9px;
+    gap: 1px;
+    border-radius: 5px;
+  }
+  .stack .cash-seg {
+    color: #354256;
+  }
+  .note {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #f6f8fb;
+    border: 1px solid #e9edf3;
+    color: #627188;
+    font-size: 12px;
+    line-height: 1.65;
+    margin-top: 19px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+  }
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  td {
+    padding: 15px 8px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  tr:last-child td {
+    border-bottom: 0;
+  }
+  th:last-child,
+  td:last-child {
+    text-align: right;
+  }
+  .numcol {
+    text-align: right;
+  }
+  input[type='number'],
+  select {
+    background: #fff;
+    border: 1px solid #d9e0ea;
+    border-radius: 7px;
+    padding: 8px 10px;
+    color: var(--ink);
+    min-width: 0;
+  }
+  input[type='number']:invalid {
+    border-color: #c44d4d;
+  }
+  input.target {
+    width: 78px;
+    text-align: right;
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: #5579bd;
+    cursor: pointer;
+  }
+  .tiny-bars {
+    display: grid;
+    gap: 5px;
+    min-width: 145px;
+    max-width: 240px;
+  }
+  .tiny-line {
+    height: 8px;
+    background: #edf0f5;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .tiny-line i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+  }
+  .status {
+    font-weight: 650;
+    font-size: 12px;
+  }
+  .status.warn {
+    color: var(--warn);
+  }
+  .status.ok {
+    color: var(--ok);
+  }
+  .status.low {
+    color: #3d6db0;
+  }
+  .status.actual-share {
+    font-size: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .actual-share.warn { color: #aa461d; }
+  .tablefoot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    padding-top: 13px;
+    margin-top: 8px;
+  }
+  .err {
+    color: #ba3b3b;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .valid {
+    color: var(--ok);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .account {
+    padding: 20px;
+    border-top: 3px solid var(--c);
+  }
+  .account-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .account-top, .account-heading {
+    flex-wrap: wrap;
+  }
+  .account-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .account-style {
+    padding: 2px 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .account-top h3 {
+    margin: 0;
+    font-size: 15px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .account-top span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .account .amount {
+    font-size: 27px;
+    font-weight: 700;
+    margin: 14px 0 18px;
+    letter-spacing: -0.035em;
+  }
+  .pair {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .pair div:last-child {
+    text-align: right;
+  }
+  .pair b {
+    display: block;
+    font-size: 16px;
+    margin: 5px 0;
+  }
+  .account .stack {
+    margin-top: 11px;
+  }
+  .account .pair.labels {
+    margin-top: 8px;
+  }
+  .account .pair.labels span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .account-holdings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .account-holdings button, #holdingDialog .btn {
+    min-height: 44px;
+  }
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.85fr) minmax(350px, 1.15fr);
+    gap: 20px;
+  }
+  .sim-settings {
+    background: #f7f9fc;
+    border: 1px solid var(--line);
+    padding: 18px;
+    border-radius: 10px;
+  }
+  .tabs {
+    display: flex;
+    gap: 3px;
+    padding: 4px;
+    background: #eef2f7;
+    border-radius: 9px;
+    width: max-content;
+    max-width: 100%;
+    margin-bottom: 18px;
+  }
+  .tab {
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 14px;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: #fff;
+    color: var(--accent);
+    box-shadow: 0 1px 4px #17233812;
+  }
+  .field {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .field label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .field input[type='number'],
+  .field select {
+    width: 100%;
+  }
+  .field strong {
+    font-size: 23px;
+    letter-spacing: -0.025em;
+  }
+  .mix-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+  .tabs { flex-wrap: wrap; }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .result-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .result-title h3 {
+    margin: 0;
+  }
+  .result-title b {
+    font-size: 17px;
+  }
+  .result-summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 13px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .result-summary strong {
+    color: var(--ink);
+  }
+  .preview-table td {
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+  .preview-table th {
+    padding: 10px 6px;
+  }
+  .amount-in {
+    color: #267c65;
+    font-weight: 650;
+  }
+  .amount-out {
+    color: #a35d28;
+    font-weight: 650;
+  }
+  .sim-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .panel .section-heading {
+    margin-bottom: 15px;
+  }
+  .modal {
+    background: white;
+    border-radius: 15px;
+    max-width: 730px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 20px 70px #17233840;
+    max-height: 90vh;
+    overflow: auto;
+  }
+  .modal h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal table input {
+    width: 118px;
+    text-align: right;
+  }
+  .modal table td,
+  .modal table th {
+    padding: 10px 5px;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  #holdingDialog {
+    max-width: 780px;
+    width: calc(100% - 24px);
+    overflow: hidden;
+  }
+  #holdingForm {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(90dvh - 50px);
+  }
+  .holding-content {
+    min-height: 0;
+    overflow: auto;
+    padding: 3px;
+    margin: -3px;
+  }
+  #holdingForm .modal-head, #holdingForm .modal-actions {
+    flex-shrink: 0;
+  }
+  #holdingForm .modal-actions {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+  .holding-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f5f8fb;
+  }
+  .holding-summary strong, .strategy-total strong {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .holding-summary strong { font-size: 17px; }
+  .holding-summary.is-flat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .holding-heading-actions, .strategy-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .strategy-toggle { cursor: pointer; white-space: nowrap; font-size: 13px; }
+  .strategy-toggle input {
+    appearance: none;
+    position: relative;
+    width: 38px;
+    height: 22px;
+    flex: none;
+    margin: 0;
+    border-radius: 14px;
+    background: #718394;
+    cursor: pointer;
+  }
+  .strategy-toggle input::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .strategy-toggle input:checked { background: #3168b3; }
+  .strategy-toggle input:checked::after { left: 19px; }
+  .strategy-toggle input:focus-visible { outline: 2px solid #3168b3; outline-offset: 3px; }
+  .holding-flat {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .holding-flat .strategy-table thead { background: #f5f8fb; }
+  .flat-source { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .holding-flat .flat-sources td { background: #f5f8fb; padding-inline: 10px; }
+  .strategy-toolbar, .strategy-toolbar-actions, .strategy-actions, .strategy-edit-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .strategy-toolbar { justify-content: space-between; margin-bottom: 10px; }
+  .strategy-toolbar h3 { margin: 0; font-size: 16px; }
+  .holding-strategy {
+    --strategy-accent: #315a92;
+    --strategy-wash: #edf3fa;
+    margin-top: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .holding-strategy:nth-child(even) {
+    --strategy-accent: #265a50;
+    --strategy-wash: #edf5f2;
+  }
+  .holding-strategy summary {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: var(--strategy-wash);
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .holding-strategy summary::-webkit-details-marker { display: none; }
+  .strategy-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .strategy-name::before {
+    content: "";
+    flex: 0 0 6px;
+    height: 6px;
+    border-right: 2px solid var(--strategy-accent);
+    border-bottom: 2px solid var(--strategy-accent);
+    transform: rotate(-45deg);
+  }
+  .holding-strategy[open] .strategy-name::before { transform: rotate(45deg); }
+  .strategy-total .muted, .holding-summary .muted { font-size: 12px; }
+  .strategy-total:last-child strong { color: var(--strategy-accent); }
+  .strategy-body { padding: 4px 12px 8px 23px; }
+  .strategy-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .strategy-table th:first-child { width: 40%; text-align: left; }
+  .strategy-table th:last-child { width: 46px; }
+  .strategy-table td:first-child { text-align: left; }
+  .strategy-table td:first-child, .strategy-table td:nth-child(2) { overflow-wrap: anywhere; }
+  .strategy-table td small { display: block; }
+  .strategy-table th, .strategy-table td { text-align: right; }
+  #holdingDialog [hidden], #strategyEditor [hidden] { display: none; }
+  .strategy-action {
+    min-height: 38px;
+    padding: 3px 5px;
+    border: 0;
+    background: transparent;
+    color: #285d9c;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  #strategyEditor { width: min(460px, calc(100% - 24px)); }
+  #strategyEditor label { display: grid; gap: 4px; margin-top: 9px; }
+  #strategyEditor input, #strategyEditor select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .strategy-edit-actions { justify-content: flex-end; margin-top: 12px; }
+  #removeStrategyHolding { margin-right: auto; color: #a13530; }
+  .strategy-action[data-action="delete"] { margin-left: auto; color: #a13530; }
+  .strategy-action[data-action="clear-unlisted"] { color: #a13530; }
+  #confirmStrategyEdit.danger { color: #fff; background: #a13530; border-color: #a13530; margin-right: 0; }
+  @media (max-width: 600px) {
+    #holdingTitle { font-size: 15px; }
+    #holdingForm .modal-head { flex-wrap: wrap; gap: 6px; }
+    .holding-heading-actions { margin-left: auto; gap: 6px; }
+    .holding-summary { gap: 6px; padding: 8px; }
+    .holding-summary strong { font-size: 14px; }
+    .holding-strategy summary { padding: 9px 7px; gap: 5px; font-size: 13px; }
+    .strategy-body { padding: 4px 6px 8px; }
+    .strategy-table th, .strategy-table td { padding: 6px 2px !important; font-size: 12px; }
+    .strategy-table th:first-child { width: 35%; }
+    .strategy-table th:last-child { width: 32px; }
+    #holdingDialog [hidden], #strategyEditor [hidden] { display: none; }
+  .strategy-action { padding-inline: 2px; }
+  }
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #243955;
+    color: white;
+    padding: 11px 20px;
+    border-radius: 9px;
+    box-shadow: var(--shadow);
+    font-size: 13px;
+    z-index: 50;
+    display: none;
+    max-width: 90vw;
+  }
+  .toast.show {
+    display: block;
+  }
+  .hide {
+    display: none !important;
+  }
+  .green {
+    color: var(--ok);
+  }
+  .warn {
+    color: var(--warn);
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  @container (max-width:1000px) {
+    .cards {
+      grid-template-columns: 1fr 1fr;
+    }
+    .sim-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @container (max-width:600px) {
+    .nav a {
+      padding: 11px 10px;
+    }
+    .panel {
+      padding: 15px;
+    }
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    .section-heading {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .modal {
+      padding: 17px;
+    }
+    .modal table input {
+      width: 96px;
+    }
+    .sim-grid {
+      display: block;
+    }
+    .sim-settings {
+      margin-bottom: 18px;
+    }
+    .tab {
+      padding: 8px 10px;
+    }
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+  .modal {
+    border: 1px solid var(--line);
+    color: var(--ink);
+    width: min(730px, calc(100% - 24px));
+  }
+  .modal::backdrop {
+    background: #17233855;
+  }
+  .modal input:disabled {
+    opacity: 0.55;
+  }
+  .storage-state {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .sim-grid > div,
+  .cards > div {
+    min-width: 0;
+  }
+  .table-wrap {
+    max-width: 100%;
+  }
+  .rebalance-log { padding-block: 0; }
+  .rebalance-log details + details { border-top: 1px solid var(--line); }
+  .rebalance-log summary { cursor: pointer; padding: 14px 0; }
+  .rebalance-log summary:focus-visible { outline: 2px solid var(--accent); }
+  .rebalance-log time { color: var(--muted); font-size: 12px; margin-right: 12px; }
+  .rebalance-log summary strong { font-size: 14px; }
+  .rebalance-log summary span { margin-left: 10px; font-variant-numeric: tabular-nums; }
+  .rebalance-log .table-wrap { margin-bottom: 16px; }
+  .rebalance-log .muted { padding-block: 16px; margin: 0; }
+  @container (max-width:600px) {
+    .rebalance-log time { display: inline-block; width: calc(100% - 30px); margin-bottom: 5px; }
+    .rebalance-log summary strong { display: inline-block; }
+  }
+</style>
+<div class="shell">
+  <p class="storage-state" id="storageState" role="status">原型示例数据</p>
+  <nav class="nav" aria-label="页面导航">
+    <a href="#allocation">资产分布</a><a href="#targets">目标配置</a><a href="#accounts">账户管理</a
+    ><a href="#rebalance">再平衡测算</a><a href="#rebalanceHistory">再平衡记录</a>
+  </nav>
+  <section id="allocation" class="section allocation-chart" aria-labelledby="allocation-chart-title">
+    <div class="section-heading">
+      <h2 id="allocation-chart-title">金融账户资产分布</h2>
+    </div>
+    <div class="allocation-chart-grid">
+      <figure class="panel" id="accountAllocationChart">
+        <figcaption>按功能分布</figcaption>
+        <div class="allocation-chart-body">
+          <div class="allocation-ring" aria-hidden="true">
+            <div class="allocation-ring-center"><small>金融资产合计</small><strong></strong></div>
+          </div>
+          <table class="allocation-legend" aria-label="按功能账户的金融账户资产金额与占比">
+            <thead><tr><th scope="col">功能账户</th><th scope="col">金额</th><th scope="col">占比</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </figure>
+      <figure class="panel" id="riskAllocationChart">
+        <figcaption>按风险分布</figcaption>
+        <div class="allocation-chart-body">
+          <div class="allocation-ring" aria-hidden="true">
+            <div class="allocation-ring-center"><small>金融资产合计</small><strong></strong></div>
+          </div>
+          <table class="allocation-legend" aria-label="按风险标签的金融账户资产金额与占比">
+            <thead><tr><th scope="col">风险标签</th><th scope="col">金额</th><th scope="col">占比</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="targets" class="section">
+    <div class="section-heading">
+      <h2>实际仓位与目标仓位</h2>
+      <p>直接编辑目标比例，自动计算差额</p>
+    </div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>账户</th>
+              <th class="numcol">当前资产</th>
+              <th>实际 / 目标分布</th>
+              <th class="numcol">实际比例</th>
+              <th class="numcol">目标比例</th>
+              <th class="numcol">偏离</th>
+              <th class="numcol">目标调整金额</th>
+            </tr>
+          </thead>
+          <tbody id="targetBody"></tbody>
+        </table>
+      </div>
+      <div class="tablefoot">
+        <div class="muted">
+          <span
+            style="
+              display: inline-block;
+              background: #5579bd;
+              width: 9px;
+              height: 9px;
+              border-radius: 2px;
+            "
+          ></span>
+          实际比例 &nbsp;
+          <span
+            style="
+              display: inline-block;
+              background: #a9afb9;
+              width: 9px;
+              height: 9px;
+              border-radius: 2px;
+            "
+          ></span>
+          目标比例 &nbsp; · &nbsp; pp = 百分点
+        </div>
+        <div id="targetTotal" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <section id="accounts" class="section">
+    <div class="section-heading">
+      <div><h2>账户资产</h2><p>二级仓位 · 投资市值与现金储备</p></div>
+      <button class="btn small" type="button" id="edit" aria-haspopup="dialog">编辑资产</button>
+    </div>
+    <div class="cards" id="accountCards"></div>
+  </section>
+  <section id="rebalance" class="section">
+    <div class="section-heading">
+      <h2>再平衡测算</h2>
+    </div>
+    <div class="panel">
+      <div class="tabs" role="tablist">
+        <button
+          id="transferTab"
+          class="tab active"
+          role="tab"
+          aria-selected="true"
+        >
+          账户间划转</button
+        ><button id="mixTab" class="tab" role="tab" aria-selected="false">账户内调仓</button
+        ><button id="incrementTab" class="tab" role="tab" aria-selected="false">
+          增量入账
+        </button>
+      </div>
+      <div class="sim-grid">
+        <div class="sim-settings">
+          <div id="transferControls">
+            <div class="field-row">
+              <div class="field">
+                <label for="from">资金调出账户</label
+                ><select id="from"></select>
+                <span class="muted" id="transferLimit"></span>
+              </div>
+              <div class="field">
+                <label for="to">资金调入账户</label
+                ><select id="to"></select>
+                <span class="muted" id="receivingCash"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="transferAmount">划转现金（万元）</label
+              ><input
+                type="number"
+                id="transferAmount"
+                min="0"
+                step="0.0001"
+                value="0"
+              /><input
+                type="range"
+                id="transferRange"
+                min="0"
+                step="0.0001"
+                value="0"
+                aria-label="划转现金（万元）"
+              />
+            </div>
+            <button class="btn small" id="targetTransfer">
+              按目标差额测算
+            </button>
+          </div>
+          <div id="mixControls" class="hide">
+            <div class="field">
+              <label for="mixAccount">调仓账户</label>
+              <select id="mixAccount"></select>
+            </div>
+            <div class="field">
+              <label for="mixRange">调整后投资仓位</label>
+              <strong id="mixPercent"></strong>
+              <input type="range" id="mixRange" min="0" max="100" step="0.1">
+              <div class="mix-scale"><span>全现金</span><span>全投资</span></div>
+            </div>
+            <div class="field">
+              <label for="mixAmount">调整后投资市值（万元）</label>
+              <input type="number" id="mixAmount" min="0" step="0.0001">
+            </div>
+          </div>
+          <div id="incrementControls" class="hide">
+            <div class="field">
+              <label for="depositAccount">入账账户</label>
+              <select id="depositAccount" required>
+                <option value="" selected disabled>请选择金融账户</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="addedAmount">存入现金储备（万元）</label
+              ><input
+                id="addedAmount"
+                type="number"
+                min="0"
+                max="10000000"
+                step="0.0001"
+                value="20"
+              /><input
+                id="addedRange"
+                type="range"
+                min="0"
+                max="50"
+                step="0.0001"
+                value="20"
+                aria-label="存入现金储备（万元）"
+              />
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="result-title">
+            <h3 id="previewTitle">调整后仓位预览</h3>
+            <b id="previewTotal"></b>
+          </div>
+          <div id="preview"></div>
+          <div class="sim-actions">
+            <button class="btn primary" id="apply">应用到本地账户</button
+            ><span id="simError" class="err" aria-live="polite"></span>
+          </div>
+          <div class="muted" style="margin-top: 10px">
+            确认后将更新本地账户余额并保存再平衡记录。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="rebalanceHistory" class="section" aria-labelledby="historyTitle">
+    <div class="section-heading"><h2 id="historyTitle">再平衡记录</h2></div>
+    <div class="panel rebalance-log" id="historyList">
+      <p id="historyEmpty" class="muted">暂无记录。应用一次再平衡后，可在这里查看仓位变化。</p>
+    </div>
+  </section>
+</div>
+<dialog id="modal" class="modal" aria-labelledby="modalTitle">
+  <div class="modal-head">
+    <h2 id="modalTitle">编辑账户资产</h2>
+    <button class="btn small" id="close" aria-label="关闭">✕</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>账户</th>
+          <th>风格标签</th>
+          <th>投资市值（万元）</th>
+          <th>待归属现金（万元）</th>
+        </tr>
+      </thead>
+      <tbody id="editBody"></tbody>
+    </table>
+  </div>
+  <div id="editError" class="err" aria-live="polite"></div>
+  <div class="modal-actions">
+    <button class="btn" id="cancel">取消</button
+    ><button class="btn primary" id="save">保存资产</button>
+  </div>
+</dialog>
+<dialog id="holdingDialog" class="modal" aria-labelledby="holdingTitle">
+  <form id="holdingForm" novalidate>
+    <header class="modal-head">
+      <h2 id="holdingTitle">编辑持仓</h2>
+      <div class="holding-heading-actions">
+        <label class="strategy-toggle"><span>启用策略</span><input type="checkbox" role="switch" id="holdingStrategyMode" aria-controls="holdingStrategies holdingFlat"></label>
+        <button class="btn small" type="button" id="closeHoldings" aria-label="关闭">✕</button>
+      </div>
+    </header>
+    <div class="holding-content">
+      <div class="holding-summary" id="holdingSummary">
+        <div><span class="muted">投资市值合计</span><strong id="holdingTotal"></strong></div>
+        <div><span class="muted">账户现金储备</span><strong id="holdingCash"></strong></div>
+        <div id="unassignedCashMetric"><span class="muted">待归属现金</span><strong id="unassignedCash"></strong></div>
+      </div>
+      <div class="strategy-toolbar">
+        <h3 id="holdingViewTitle">策略与持仓</h3>
+        <div class="strategy-toolbar-actions">
+          <button class="btn small" type="button" id="addStrategy">＋ 添加策略</button>
+          <button class="btn small" type="button" id="addStrategyHolding">＋ 添加标的</button>
+        </div>
+      </div>
+      <div id="holdingStrategies"></div>
+      <div class="holding-flat" id="holdingFlat" hidden>
+        <table class="strategy-table" aria-label="账户持仓明细">
+          <thead><tr><th scope="col">标的</th><th scope="col">市值（万元）</th><th scope="col">账户内占比</th><th scope="col" aria-label="操作"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted" id="emptyFlatHoldings" hidden>暂无标的</p>
+        <p class="muted" id="flatUnlisted" hidden>
+          <span id="flatUnlistedAmount"></span>
+          <button type="button" class="strategy-action" data-action="clear-unlisted" data-strategy-index="0" aria-label="清除未细分市值">清除</button>
+        </p>
+        <div class="strategy-actions">
+          <button type="button" class="strategy-action" data-action="cash" data-strategy-index="0">调整现金储备</button>
+        </div>
+      </div>
+    </div>
+    <div id="holdingError" class="err" role="status"></div>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="cancelHoldings">取消</button>
+      <button class="btn primary" type="submit" id="saveHoldings">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="strategyEditor" class="modal" aria-labelledby="strategyEditTitle">
+  <form id="strategyEditForm">
+    <h2 id="strategyEditTitle"></h2>
+    <p id="strategyEditHint" class="muted"></p>
+    <div id="strategyEditFields"></div>
+    <div id="strategyEditError" class="err" role="status"></div>
+    <div class="strategy-edit-actions">
+      <button class="strategy-action" id="removeStrategyHolding" type="button" hidden>移除标的</button>
+      <button class="btn" type="button" id="cancelStrategyEdit">取消</button>
+      <button class="btn primary" type="submit" id="confirmStrategyEdit">确认</button>
+    </div>
+  </form>
+</dialog>
+<template id="strategyGroup">
+  <details class="holding-strategy">
+    <summary>
+      <span class="strategy-name"></span>
+      <span class="strategy-total"><span class="muted">持仓市值</span><strong data-strategy-value></strong></span>
+      <span class="strategy-total"><span class="muted">现金储备</span><strong data-strategy-cash></strong></span>
+    </summary>
+    <div class="strategy-body">
+      <table class="strategy-table"><thead><tr><th scope="col">标的</th><th scope="col">市值（万元）</th><th scope="col">策略内占比</th><th scope="col"><span aria-label="操作"></span></th></tr></thead><tbody></tbody></table>
+      <p data-unlisted class="muted" hidden>
+        <span data-unlisted-amount></span>
+        <button type="button" class="strategy-action" data-action="clear-unlisted" aria-label="清除未细分市值">清除</button>
+      </p>
+      <p data-empty class="muted" hidden>暂无标的</p>
+      <div class="strategy-actions">
+        <button type="button" class="strategy-action" data-action="cash">调整现金储备</button>
+        <button type="button" class="strategy-action" data-action="transfer">策略间划转</button>
+        <button type="button" class="strategy-action" data-action="buy">模拟买入</button>
+        <button type="button" class="strategy-action" data-action="delete">删除策略</button>
+      </div>
+    </div>
+  </details>
+</template>
+<div id="toast" class="toast" role="status"></div>
+</template></div>
       </section>
 
       <section class="view" id="holding-tracker" data-shell-content="personal" aria-labelledby="holding-tracker-heading">
@@ -44032,7 +45217,7 @@ function renderTemperatureHistory(points, {title, key, unit, decimals, coverage,
   }
   const gaps = points.slice(1).some(p => p.gap);
   return `<h4>${title}</h4><p>${first} 至 ${last} · ${points.length} 个交易日${coverage ? ' · ' + coverage : ''}${gaps ? ' · 缺失交易日处断线' : ''}</p>
-    <div class="ndx-bt-legend">${temperatureLegend()}${showTradeDays ? `<span class="ndx-trade-key">${priceRsiSymbol({shape:'ring'})}交易规则触发</span>` : ''}${missing ? '<span>虚线 · 温度样本不足 ' + missing + ' 天</span>' : ''}</div>
+    <div class="ndx-bt-legend">${temperatureLegend()}${showTradeDays ? `<label class="ndx-trade-key"><input type="checkbox" checked>${priceRsiSymbol({shape:'ring'})}交易规则触发</label>` : ''}${missing ? '<span>虚线 · 温度样本不足 ' + missing + ' 天</span>' : ''}</div>
     <div class="dividend-price-rsi is-qqq">${renderPriceHistoryViewport({points, signals:[], signalProfile:'temperature', showBandStrip, showTradeDays, componentMetrics},
       {key, unit, decimals, compact:true})}</div>
       ${investmentHtml}`;
@@ -50695,6 +51880,1139 @@ function initQqqStrategyDetails(root) {
     return {trade:plan.enhancementActive === false ? null : trade, ...investment,
       tradeEdited:!editingMonthlyRule && editingCurrent && tradeEdited};
   };
+}
+
+// ---- portfolio-allocation.mjs ----
+async function initPortfolioAllocation(host) {
+  if (host.shadowRoot) return;
+  const root = host.attachShadow({ mode: 'open' });
+  root.append(host.querySelector('template').content.cloneNode(true));
+
+  const styles = ['进取', '稳健', '防守'];
+  const $ = (id) => root.getElementById(id),
+    defaultAccounts = () => [
+      {
+        name: '投资账户',
+        style: '进取',
+        investment: 280000,
+        cash: 70000,
+        target: 30,
+        color: '#5579bd',
+      },
+      {
+        name: '现金流账户',
+        style: '稳健',
+        investment: 210000,
+        cash: 90000,
+        target: 35,
+        color: '#3d9b91',
+      },
+      {
+        name: '现金储备账户',
+        style: '防守',
+        investment: 120000,
+        cash: 80000,
+        target: 20,
+        color: '#9a8bc2',
+      },
+      {
+        name: '交易账户',
+        style: '进取',
+        investment: 0,
+        cash: 0,
+        target: 0,
+        color: '#ab6a32',
+      },
+      {
+        name: '生活账户',
+        cashPool: true,
+        style: null,
+        investment: 0,
+        cash: 150000,
+        target: 15,
+        color: '#b5bbc5',
+      },
+    ];
+  let accounts,
+    tolerance = 3,
+    mode = 'transfer',
+    from = 0,
+    to = 1,
+    transfer = 0,
+    mixEdited = false,
+    added = 200000,
+    lastPreview = null,
+    toastTimer;
+  const yuanPerWan = 10_000;
+  const maxAsset = 100_000_000_000;
+  const holdingsValue = (holdings = []) => holdings.reduce((total, item) => total + item.amount, 0);
+  const strategyValue = strategy => holdingsValue(strategy.holdings) + (strategy.unlistedInvestment ?? 0);
+  const strategyCash = strategies => strategies.reduce((sum, strategy) => sum + strategy.cash, 0);
+  const cashAvailable = account => account.cashPool ? account.cash : account.strategies[0].cash;
+  function withStrategies(account, strategies) {
+    return {
+      ...account, strategies,
+      strategyEnabled: account.strategyEnabled ?? (account.name === '投资账户'),
+      cash: strategyCash(strategies),
+      investment: strategies.reduce((sum, strategy) => sum + strategyValue(strategy), 0),
+    };
+  }
+  function withUnassigned(account, cash, investment = account.investment) {
+    if (account.cashPool) return { ...account, cash };
+    const [unassigned, ...strategies] = account.strategies;
+    return withStrategies(account, [{
+      ...unassigned,
+      cash: cash - (account.cash - unassigned.cash),
+      unlistedInvestment: unassigned.unlistedInvestment + investment - account.investment,
+    }, ...strategies]);
+  }
+  function fromLegacy(account, holdings = []) {
+    if (account.cashPool) return account;
+    return withStrategies(account, [{
+      name: '待归属', cash: account.cash,
+      unlistedInvestment: account.investment - holdingsValue(holdings), holdings,
+    }]);
+  }
+  accounts = defaultAccounts().map(account => fromLegacy(account));
+  const hasDuplicateCodes = holdings => {
+    const codes = holdings.map(item => item.code.toUpperCase()).filter(Boolean);
+    return new Set(codes).size !== codes.length;
+  };
+  const toYuan = wan => Math.round(Number(wan) * yuanPerWan);
+  const wanFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 4 });
+  const money = yuan => wanFormat.format(yuan / yuanPerWan) + '万元',
+    pct = (n) => n.toFixed(1) + '%',
+    pp = (n) => (n > 0 ? '+' : '') + n.toFixed(1) + ' pp',
+    signed = (n) => (n === 0 ? '—' : (n > 0 ? '+' : '−') + money(Math.abs(n))),
+    amt = (a) => a.investment + a.cash,
+    totalOf = (as) => as.reduce((s, a) => s + amt(a), 0),
+    actual = (a, t) => (t ? (amt(a) / t) * 100 : 0),
+    sumTarget = () => accounts.reduce((s, a) => s + a.target, 0),
+    validTarget = () => Math.abs(sumTarget() - 100) < 1e-7,
+    clamp = (n, min, max) => Math.max(min, Math.min(max, n)),
+    num = (v, min = 0, max = 1e11) =>
+      clamp(Number.isFinite(Number(v)) ? Number(v) : 0, min, max),
+    dot = (a) => `<i class="dot" style="--c:${a.color}"></i>`;
+  function showToast(msg) {
+    $('toast').textContent = msg;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2300);
+  }
+  function stateFor(d) {
+    return Math.abs(d) <= tolerance + 1e-8
+      ? ['正常', 'ok']
+      : d > 0
+        ? ['超配', 'warn']
+        : ['低配', 'low'];
+  }
+  function stacked(values, labels = true) {
+    let total = values.reduce((s, x) => s + x, 0);
+    return `<div class="stack${labels ? '' : ' slim'}">${values
+      .map((v, i) => {
+        let p = total ? (100 * v) / total : 0;
+        return p > 0
+          ? `<div class="${accounts[i].cashPool ? 'cash-seg' : ''}" style="width:${p}%;background:${accounts[i].color}" title="${accounts[i].name} ${pct(p)}">${labels && p >= 9 ? pct(p) : ''}</div>`
+          : '';
+      })
+      .join('')}</div>`;
+  }
+  function renderAllocationCharts(financialAccounts, total) {
+    const byAccount = financialAccounts.map(account => ({
+      name: account.name, color: account.color, amount: amt(account),
+    }));
+    const colors = ['#5579bd', '#3d9b91', '#9a8bc2'];
+    const byRisk = styles.map((style, index) => ({
+      name: style,
+      color: colors[index],
+      amount: totalOf(financialAccounts.filter(account => account.style === style)),
+    }));
+    renderAllocationChart($('accountAllocationChart'), byAccount, total);
+    renderAllocationChart($('riskAllocationChart'), byRisk, total);
+  }
+  function renderAllocationChart(figure, groups, total) {
+    let offset = 0;
+    const stops = [];
+    for (const group of groups) {
+      if (!group.amount) continue;
+      const start = offset;
+      offset += group.amount;
+      stops.push(`${group.color} ${100 * start / total}% ${100 * offset / total}%`);
+    }
+    const ring = figure.querySelector('.allocation-ring');
+    ring.style.background = stops.length ? `conic-gradient(${stops.join(', ')})` : 'var(--line)';
+    const ringAmount = ring.querySelector('strong');
+    const formattedTotal = wanFormat.format(total / yuanPerWan);
+    ringAmount.classList.toggle('long-amount', formattedTotal.length > 5);
+    ringAmount.replaceChildren(formattedTotal, document.createElement('wbr'), '万元');
+    ring.title = '金融资产合计 ' + money(total);
+    figure.querySelector('tbody').innerHTML = groups.map(group =>
+      `<tr><th scope="row"><span>${dot(group)}${group.name}</span></th><td>${money(group.amount)}</td><td>${total ? pct(100 * group.amount / total) : '—'}</td></tr>`
+    ).join('');
+  }
+
+  function buildTargets() {
+    $('targetBody').innerHTML = accounts
+      .map(
+        (a, i) => a.cashPool ? '' :
+          `<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${dot(a)}<strong>${a.name}</strong></span></td><td class="numcol" id="cur${i}"></td><td id="bars${i}"></td><td class="numcol" id="act${i}"></td><td class="numcol"><input class="target" type="number" min="0" max="100" step="0.1" value="${a.target}" data-target="${i}" aria-label="${a.name}目标比例"> %</td><td class="numcol" id="dev${i}"></td><td class="numcol" id="adj${i}"></td></tr>`,
+      )
+      .join('');
+    root.querySelectorAll('[data-target]').forEach((el) => {
+      const i = Number(el.dataset.target);
+      let committed = accounts[i].target;
+      el.addEventListener('input', () => {
+        accounts[i].target = num(el.value, 0, 100);
+        renderAll();
+      });
+      el.addEventListener('change', async () => {
+        const target = accounts[i].target;
+        el.value = target;
+        if (target === committed) return;
+        if (await persist()) {
+          committed = target;
+          return;
+        }
+        accounts[i].target = committed;
+        el.value = committed;
+        renderAll();
+        $('targetTotal').textContent = storageState.textContent;
+      });
+    });
+  }
+  function renderTargets() {
+    let t = totalOf(accounts);
+    accounts.forEach((a, i) => {
+      if (a.cashPool) return;
+      let p = actual(a, t),
+        d = p - a.target;
+      let s = stateFor(d);
+      $('cur' + i).textContent = money(amt(a));
+      $('bars' + i).innerHTML =
+        `<div class="tiny-bars" title="实际 ${pct(p)} / 目标 ${pct(a.target)}"><div class="tiny-line"><i style="width:${p}%;background:${a.color}"></i></div><div class="tiny-line"><i style="width:${a.target}%;background:#a9afb9"></i></div></div>`;
+      $('act' + i).innerHTML = t
+        ? `<span class="status actual-share ${s[1]}">${s[0]} · ${Number(p.toFixed(1))}%</span>`
+        : '—';
+      $('dev' + i).innerHTML = t
+        ? `<span class="status ${s[1]}">${pp(d)}</span>`
+        : '—';
+      $('adj' + i).textContent =
+        validTarget() && t
+          ? signed(Math.round((t * a.target) / 100) - amt(a))
+          : '—';
+    });
+    const livingTarget = accounts.find(account => account.cashPool).target;
+    const totalLabel = `全部账户目标比例 ${pct(sumTarget())}（含生活账户 ${pct(livingTarget)}）`;
+    $('targetTotal').innerHTML = validTarget()
+      ? `<span class="valid">${totalLabel}</span>`
+      : `<span class="err">${totalLabel}，需等于 100%</span>`;
+  }
+  function renderCards() {
+    let t = totalOf(accounts);
+    $('accountCards').innerHTML = accounts
+      .map((a, i) => {
+        if (a.cashPool) return '';
+        let v = amt(a),
+          c = v ? (a.cash / v) * 100 : 0,
+          p = v ? (a.investment / v) * 100 : 0;
+        const count = a.strategies.reduce((sum, strategy) => sum + strategy.holdings.length, 0);
+        return `<div class="panel account" style="--c:${a.color}"><div class="account-top"><div class="account-heading"><h3>${dot(a)}${a.name}</h3><span class="account-style">${a.style}</span></div><span>总资产占比 ${pct(actual(a, t))}</span></div><div class="amount">${money(v)}</div><div class="pair"><div><span class="muted">投资市值</span><b>${money(a.investment)}</b></div><div><span class="muted">现金储备</span><b>${money(a.cash)}</b></div></div><div class="stack slim"><div style="width:${p}%;background:${a.color}"></div><div style="width:${c}%;background:#b5bbc5"></div></div><div class="pair labels"><span>投资仓位 ${pct(p)}</span><span>现金比例 ${pct(c)}</span></div>
+          <div class="account-holdings"><span class="muted">${count ? count + ' 个标的' : '暂无持仓明细'}</span><button class="btn small" type="button" id="holdings${i}" data-edit-holdings="${i}" aria-haspopup="dialog" aria-label="编辑持仓 · ${a.name}">编辑持仓</button></div></div>`;
+      })
+      .join('');
+  }
+  function setupSelects() {
+    for (let id of ['from', 'to'])
+      $(id).innerHTML = accounts
+        .map((a, i) => `<option value="${i}">${a.name}</option>`)
+        .join('');
+    accounts.forEach((account, i) => {
+      if (!account.cashPool) {
+        for (const id of ['depositAccount', 'mixAccount']) $(id).add(new Option(account.name, String(i)));
+      }
+    });
+    $('from').value = from;
+    $('to').value = to;
+  }
+  function syncTransfer() {
+    let max = from === to ? 0 : cashAvailable(accounts[from]);
+
+    $('transferRange').max = max / yuanPerWan;
+    $('transferRange').value = transfer / yuanPerWan;
+    $('transferAmount').max = max / yuanPerWan;
+
+    $('transferLimit').textContent = '可用现金 ' + money(max);
+    $('receivingCash').textContent = '当前现金 ' + money(accounts[to].cash);
+    $('targetTransfer').disabled = !validTarget() || from === to || !max;
+  }
+  function mixRows(current, next) {
+    return [
+      { name: '投资市值', before: current.investment, after: next.investment },
+      { name: '现金储备', before: current.cash, after: next.cash },
+    ];
+  }
+  function mixTable(rows) {
+    const table = document.createElement('table');
+    table.className = 'preview-table';
+    table.innerHTML = '<thead><tr><th>资产</th><th class="numcol">当前</th><th class="numcol">调整后</th><th class="numcol">变动</th></tr></thead><tbody></tbody>';
+    for (const row of rows) {
+      const tr = table.tBodies[0].insertRow();
+      tr.insertCell().textContent = row.name;
+      for (const value of [row.before, row.after]) {
+        const cell = tr.insertCell();
+        cell.className = 'numcol';
+        cell.textContent = money(value);
+      }
+      const delta = row.after - row.before;
+      const change = tr.insertCell();
+      change.className = 'numcol ' + (delta > 0 ? 'amount-in' : delta < 0 ? 'amount-out' : '');
+      change.textContent = signed(delta);
+    }
+    return table;
+  }
+  function renderMix() {
+    const index = Number($('mixAccount').value);
+    const account = accounts[index];
+    const total = amt(account);
+    const input = $('mixAmount');
+    input.max = total / yuanPerWan;
+    if (!mixEdited) input.value = account.investment / yuanPerWan;
+    const investment = toYuan(input.valueAsNumber);
+    const listed = account.investment - account.strategies[0].unlistedInvestment;
+    const maxInvestment = account.investment + cashAvailable(account);
+    const valid = input.value !== '' && input.validity.valid &&
+      investment >= listed && investment <= maxInvestment && Math.max(investment, total - investment) <= maxAsset;
+    const next = valid ? withUnassigned(account, total - investment, investment) : account;
+    const percent = total ? 100 * next.investment / total : 0;
+    $('mixRange').value = percent;
+    $('mixRange').disabled = input.disabled = !total;
+    $('mixPercent').textContent = valid && total ? pct(percent) : '—';
+    $('previewTitle').textContent = account.name + ' · 调仓预览';
+    $('previewTotal').textContent = money(total);
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    wrap.append(mixTable(mixRows(account, next)));
+    const change = next.investment - account.investment;
+    const caption = document.createElement('p');
+    caption.className = 'muted';
+    caption.textContent = change ? (change > 0 ? '现金转入投资 ' : '投资转回现金 ') + money(Math.abs(change))
+      : '当前投资市值与现金储备';
+    $('preview').replaceChildren(caption, wrap);
+    $('simError').textContent = !total ? '账户暂无资产，可先转入现金。'
+      : valid ? '' : '请输入账户资产范围内的金额，最多 4 位小数。';
+    if (input.validity.valid && investment < listed)
+      $('simError').textContent = `已登记标的市值为 ${money(listed)}，可在账户持仓中调整标的市值。`;
+    else if (input.validity.valid && investment > maxInvestment)
+      $('simError').textContent = '可用于账户内调仓的待归属现金为 ' + money(cashAvailable(account)) + '。';
+    else if (input.validity.valid && Math.max(investment, total - investment) > maxAsset)
+      $('simError').textContent = '调整后单项资产超过金额上限。';
+    lastPreview = valid && investment !== account.investment
+      ? accounts.map((a, i) => i === index ? next : a) : null;
+    $('apply').disabled = !lastPreview;
+  }
+  function renderSimulation() {
+    if (mode === 'mix') {
+      renderMix();
+      return;
+    }
+    $('previewTitle').textContent = '调整后仓位预览';
+    syncTransfer();
+    let t = totalOf(accounts),
+      error = '',
+      deltas = accounts.map(() => 0);
+    const depositAccount = $('depositAccount').value;
+    if (mode === 'transfer') {
+      if (from === to) error = '请选择不同的调出与调入账户。';
+      else {
+        deltas[from] = -transfer;
+        deltas[to] = transfer;
+      }
+    } else if (depositAccount === '' || !accounts[depositAccount] || accounts[depositAccount].cashPool) {
+      error = '请选择增量资金的入账账户。';
+    } else {
+      deltas[depositAccount] = added;
+    }
+    const amountInput = $(
+      mode === 'transfer' ? 'transferAmount' : 'addedAmount',
+    );
+    if (!error && ((mode !== 'transfer' && !amountInput.value) || !amountInput.validity.valid)) {
+      error =
+        mode === 'transfer'
+          ? `可用现金为 ${money(cashAvailable(accounts[from]))}，划转金额最多 4 位小数。`
+          : '请输入有效的非负金额（万元），最多 4 位小数。';
+    }
+    let next = accounts.map((a, i) => deltas[i] ? withUnassigned(a, a.cash + deltas[i]) : a),
+      nt = totalOf(next),
+      before = accounts.reduce(
+        (s, a) => s + Math.abs(actual(a, t) - a.target),
+        0,
+      ),
+      after = next.reduce((s, a) => s + Math.abs(actual(a, nt) - a.target), 0);
+    if (!error && next.some(a => cashAvailable(a) < 0))
+      error = '划转金额超过调出账户的待归属现金。';
+    if (!error && next.some((a) => a.cash > maxAsset))
+      error = '调整后单个账户现金超过金额上限。';
+    lastPreview = error ? null : next;
+    $('previewTotal').textContent = money(error ? t : nt);
+    if (error) $('previewTitle').textContent = '当前账户仓位';
+    $('simError').textContent = error;
+    $('apply').disabled = !!error || !deltas.some((x) => x !== 0);
+    $('preview').innerHTML = error
+      ? stacked(accounts.map(amt))
+      : `${stacked(next.map(amt))}<div class="result-summary"><span>配置前 <strong>${money(t)}</strong></span><span>配置后 <strong>${money(nt)}</strong></span></div><div class="table-wrap"><table class="preview-table"><thead><tr><th>账户</th><th class="numcol">资金变动</th><th class="numcol">调整前</th><th class="numcol">调整后</th><th>目标</th></tr></thead><tbody>${next.map((a, i) => `<tr><td>${dot(a)} ${a.name}</td><td class="numcol ${deltas[i] > 0 ? 'amount-in' : deltas[i] < 0 ? 'amount-out' : ''}">${signed(deltas[i])}</td><td class="numcol">${pct(actual(accounts[i], t))}</td><td class="numcol"><strong>${pct(actual(a, nt))}</strong></td><td>${pct(a.target)}</td></tr>`).join('')}</tbody></table></div><div class="note">整体绝对偏离度：<strong>${t && validTarget() ? before.toFixed(2) + ' pp' : '—'}</strong> → <strong class="${nt && t && after < before ? 'green' : ''}">${nt && validTarget() ? after.toFixed(2) + ' pp' : '—'}</strong>。${mode === 'increment' ? `增量资金全额存入${accounts[depositAccount].name}的待归属现金储备。` : '划转不改变总资产及投资市值。'}</div>`;
+  }
+  function renderAll() {
+    const financialAccounts = accounts.filter(account => !account.cashPool);
+    renderAllocationCharts(financialAccounts, totalOf(financialAccounts));
+    renderTargets();
+    renderCards();
+    renderSimulation();
+  }
+  $('from').addEventListener('change', (e) => {
+    from = +e.target.value;
+    renderSimulation();
+  });
+  $('to').addEventListener('change', (e) => {
+    to = +e.target.value;
+    renderSimulation();
+  });
+  $('transferAmount').addEventListener('input', (e) => {
+    transfer = num(toYuan(e.target.value));
+    renderSimulation();
+  });
+  $('transferAmount').addEventListener('change', (e) => {
+    renderSimulation();
+  });
+  $('transferRange').addEventListener('input', (e) => {
+    transfer = toYuan(e.target.value);
+    $('transferAmount').value = transfer / yuanPerWan;
+    renderSimulation();
+  });
+  $('targetTransfer').addEventListener('click', () => {
+    let t = totalOf(accounts),
+      excess = Math.max(
+        0,
+        amt(accounts[from]) - (t * accounts[from].target) / 100,
+      ),
+      gap = Math.max(0, (t * accounts[to].target) / 100 - amt(accounts[to]));
+    transfer = Math.round(Math.min(excess, gap, cashAvailable(accounts[from])));
+    $('transferAmount').value = transfer / yuanPerWan;
+    renderSimulation();
+    if (!transfer) showToast('所选账户当前没有可匹配的目标资金差额');
+  });
+  function setAdded(wan, updateInput = true) {
+    added = num(toYuan(wan));
+    if (updateInput) $('addedAmount').value = added / yuanPerWan;
+    $('addedRange').max = Math.max(50, Math.ceil(added / yuanPerWan / 10) * 10);
+    $('addedRange').value = added / yuanPerWan;
+    renderSimulation();
+  }
+  $('mixAccount').addEventListener('change', () => {
+    mixEdited = false;
+    renderSimulation();
+  });
+  $('mixAmount').addEventListener('input', () => {
+    mixEdited = true;
+    renderSimulation();
+  });
+  $('mixRange').addEventListener('input', () => {
+    const total = amt(accounts[Number($('mixAccount').value)]);
+    mixEdited = true;
+    const investment = Math.round(total * $('mixRange').valueAsNumber / 100);
+    $('mixAmount').value = investment / yuanPerWan;
+    renderSimulation();
+  });
+  $('depositAccount').addEventListener('change', renderSimulation);
+  $('addedAmount').addEventListener('input', (e) =>
+    setAdded(e.target.value, false),
+  );
+  $('addedAmount').addEventListener('change', () => {
+    renderSimulation();
+  });
+  $('addedRange').addEventListener('input', (e) => setAdded(e.target.value));
+  function switchMode(m) {
+    mode = m;
+    for (let [id, active] of [
+      ['transferTab', m === 'transfer'],
+      ['incrementTab', m === 'increment'],
+      ['mixTab', m === 'mix'],
+    ]) {
+      $(id).classList.toggle('active', active);
+      $(id).setAttribute('aria-selected', String(active));
+    }
+    $('mixControls').classList.toggle('hide', m !== 'mix');
+    $('transferControls').classList.toggle('hide', m !== 'transfer');
+    $('incrementControls').classList.toggle('hide', m !== 'increment');
+    renderSimulation();
+  }
+  $('transferTab').addEventListener('click', () => switchMode('transfer'));
+  $('mixTab').addEventListener('click', () => switchMode('mix'));
+  $('incrementTab').addEventListener('click', () => switchMode('increment'));
+  $('apply').addEventListener('click', async () => {
+    if (!lastPreview || $('apply').disabled) return;
+    const next = lastPreview;
+    const entry = makeHistoryEntry(next);
+    const nextHistory = [entry, ...history];
+    if (!await persist(next, nextHistory)) {
+      $('simError').textContent = storageState.textContent;
+      return;
+    }
+    accounts = next;
+    mixEdited = false;
+    history = nextHistory;
+    $('historyEmpty').hidden = true;
+    $('historyList').prepend(historyItem(entry));
+    if (mode === 'transfer') {
+      transfer = 0;
+      $('transferAmount').value = 0;
+    } else if (mode === 'increment') {
+      added = 0;
+      $('addedAmount').value = 0;
+      $('addedRange').value = 0;
+    }
+    renderAll();
+    showToast('已更新余额并记录再平衡');
+  });
+  const historyDate = new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    second: '2-digit', hour12: false, timeZone: 'Asia/Shanghai',
+  });
+  function makeHistoryEntry(next) {
+    if (mode === 'mix') {
+      const index = Number($('mixAccount').value);
+      return { appliedAt: Date.now(), mode, account: accounts[index].name,
+        rows: mixRows(accounts[index], next[index]) };
+    }
+    return {
+      appliedAt: Date.now(),
+      mode,
+      rows: accounts.map((account, i) => ({
+        name: account.name,
+        before: amt(account),
+        after: amt(next[i]),
+        target: account.target,
+      })),
+    };
+  }
+  function historyItem(entry) {
+    const item = document.createElement('details');
+    const summary = document.createElement('summary');
+    const time = document.createElement('time');
+    time.dateTime = new Date(entry.appliedAt).toISOString();
+    time.textContent = historyDate.format(entry.appliedAt);
+    const title = document.createElement('strong');
+    const outgoing = entry.rows.find(row => row.after < row.before);
+    const incoming = entry.rows.filter(row => row.after > row.before);
+    if (entry.mode === 'mix') {
+      title.textContent = entry.account + (entry.rows[0].after > entry.rows[0].before ? ' · 现金转投资' : ' · 投资转现金');
+      const amount = document.createElement('span');
+      amount.textContent = money(Math.abs(entry.rows[0].after - entry.rows[0].before));
+      summary.append(time, title, amount);
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      wrap.append(mixTable(entry.rows));
+      item.append(summary, wrap);
+      return item;
+    }
+    title.textContent = entry.mode === 'transfer'
+      ? outgoing.name + ' → ' + incoming[0].name
+      : incoming.length === 1 ? '增量入账 → ' + incoming[0].name : '增量资金配置';
+    const before = entry.rows.reduce((sum, row) => sum + row.before, 0);
+    const after = entry.rows.reduce((sum, row) => sum + row.after, 0);
+    const amount = document.createElement('span');
+    amount.textContent = money(outgoing ? outgoing.before - outgoing.after : after - before);
+    summary.append(time, title, amount);
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    wrap.innerHTML = '<table class="preview-table" aria-label="本次再平衡明细"><thead><tr><th>账户</th><th class="numcol">资金变动</th><th class="numcol">调整前仓位</th><th class="numcol">调整后仓位</th><th class="numcol">当时目标</th></tr></thead><tbody></tbody></table>';
+    const tbody = wrap.querySelector('tbody');
+    for (const row of entry.rows) {
+      const tr = tbody.insertRow();
+      tr.insertCell().textContent = row.name;
+      const delta = row.after - row.before;
+      const change = tr.insertCell();
+      change.className = 'numcol ' + (delta > 0 ? 'amount-in' : delta < 0 ? 'amount-out' : '');
+      change.textContent = signed(delta);
+      for (const text of [before ? pct(100 * row.before / before) : '—',
+        after ? pct(100 * row.after / after) : '—', pct(row.target)]) {
+        const cell = tr.insertCell();
+        cell.className = 'numcol';
+        cell.textContent = text;
+      }
+    }
+    item.append(summary, wrap);
+    return item;
+  }
+  function styleSelector(account, index) {
+    const options = styles.map(style =>
+      `<option${style === account.style ? ' selected' : ''}>${style}</option>`
+    ).join('');
+    return `<select id="style${index}" aria-label="${account.name}风格标签">${options}</select>`;
+  }
+  function openModal() {
+    $('editError').textContent = '';
+    $('editBody').innerHTML = accounts
+      .map((a, i) => {
+        if (a.cashPool) return '';
+        return `<tr><td>${dot(a)} ${a.name}</td><td>${styleSelector(a, i)}</td><td><input id="inv${i}" aria-label="${a.name}投资市值（万元）" type="number" min="0" max="10000000" step="0.0001" value="${a.investment / yuanPerWan}"></td><td><input id="cash${i}" aria-label="${a.name}待归属现金（万元）" type="number" min="0" max="10000000" step="0.0001" value="${cashAvailable(a) / yuanPerWan}"></td></tr>`;
+      })
+      .join('');
+    $('modal').showModal();
+    $('inv0').focus();
+  }
+  function closeModal() {
+    $('modal').close();
+    $('edit').focus();
+  }
+  $('edit').addEventListener('click', openModal);
+  $('close').addEventListener('click', closeModal);
+  $('cancel').addEventListener('click', closeModal);
+  $('modal').addEventListener('click', (e) => {
+    if (
+      e.target === $('modal') &&
+      (e.clientX < e.target.getBoundingClientRect().left ||
+        e.clientX > e.target.getBoundingClientRect().right ||
+        e.clientY < e.target.getBoundingClientRect().top ||
+        e.clientY > e.target.getBoundingClientRect().bottom)
+    )
+      closeModal();
+  });
+  $('save').addEventListener('click', async () => {
+    let inputs = [...$('editBody').querySelectorAll('input:not(:disabled)')];
+    if (inputs.some((i) => i.value.trim() === '' || !i.checkValidity())) {
+      $('editError').textContent =
+        '请输入 0 至 10,000,000 万元之间的金额，最多保留 4 位小数。';
+      return;
+    }
+    const edited = accounts.map((account, i) => {
+      if (account.cashPool) return account;
+      const investment = toYuan($('inv' + i).valueAsNumber);
+      const cash = account.cash - cashAvailable(account) + toYuan($('cash' + i).valueAsNumber);
+      return withUnassigned({ ...account, style: $('style' + i).value }, cash, investment);
+    });
+    const belowHoldings = edited.find(a => !a.cashPool && a.strategies[0].unlistedInvestment < 0);
+    if (belowHoldings) {
+      const listed = belowHoldings.investment - belowHoldings.strategies[0].unlistedInvestment;
+      $('editError').textContent = `${belowHoldings.name}已登记标的市值为 ${money(listed)}，可在账户持仓中调整标的市值。`;
+      return;
+    }
+    if (edited.some(account => account.cash > maxAsset)) {
+      $('editError').textContent = '账户现金储备合计超过金额上限。';
+      return;
+    }
+    if (!await persist(edited)) {
+      $('editError').textContent = storageState.textContent;
+      return;
+    }
+    accounts = edited;
+    mixEdited = false;
+    closeModal();
+    renderAll();
+    showToast('账户资产已保存');
+  });
+
+  const holdingDialog = $('holdingDialog');
+  const strategyEditor = $('strategyEditor');
+  const strategyGroups = $('holdingStrategies');
+  const strategyMode = $('holdingStrategyMode');
+  const flatHoldings = $('holdingFlat');
+  let holdingAccountIndex, strategyDraft, expanded, editing;
+
+  function holdingRow(table, holding, total) {
+    const row = table.insertRow();
+    const name = row.insertCell();
+    name.textContent = holding.name;
+    if (holding.code) {
+      const code = document.createElement('small');
+      code.className = 'muted';
+      code.textContent = holding.code;
+      name.append(code);
+    }
+    row.insertCell().textContent = wanFormat.format(holding.amount / yuanPerWan);
+    row.insertCell().textContent = total ? pct(holding.amount / total * 100) : '—';
+    return row.insertCell();
+  }
+
+  function holdingEditButton(i, j, name) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'strategy-action';
+    button.textContent = '编辑';
+    button.dataset.action = 'edit';
+    button.dataset.strategyIndex = i;
+    button.dataset.holding = j;
+    button.setAttribute('aria-label', '编辑' + strategyDraft[i].name + '的' + name);
+    return button;
+  }
+
+  function renderFlatHoldings(total) {
+    const grouped = new Map();
+    strategyDraft.forEach((strategy, i) => strategy.holdings.forEach((holding, j) => {
+      const key = holding.code ? 'code:' + holding.code.toUpperCase() : 'name:' + holding.name;
+      if (!grouped.has(key)) grouped.set(key, { ...holding, amount: 0, sources: [] });
+      const entry = grouped.get(key);
+      entry.amount += holding.amount;
+      entry.sources.push({ i, j, holding });
+    }));
+    const table = flatHoldings.querySelector('table');
+    const body = table.tBodies[0];
+    body.replaceChildren();
+    table.hidden = !grouped.size;
+    const unlisted = strategyDraft[0].unlistedInvestment;
+    $('emptyFlatHoldings').hidden = Boolean(grouped.size || unlisted);
+    $('flatUnlisted').hidden = !unlisted;
+    $('flatUnlistedAmount').textContent = '未细分市值 ' + money(unlisted);
+    for (const entry of grouped.values()) {
+      const cell = holdingRow(body, entry, total);
+      const [first] = entry.sources;
+      if (entry.sources.length === 1) {
+        cell.append(holdingEditButton(first.i, first.j, first.holding.name));
+        continue;
+      }
+      const details = body.insertRow();
+      details.className = 'flat-sources';
+      details.hidden = true;
+      const sources = details.insertCell();
+      sources.colSpan = 4;
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'strategy-action';
+      toggle.textContent = '编辑';
+      toggle.setAttribute('aria-label', '编辑' + entry.name + '的分策略持仓');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.addEventListener('click', () => {
+        details.hidden = !details.hidden;
+        toggle.setAttribute('aria-expanded', String(!details.hidden));
+      });
+      cell.append(toggle);
+      for (const { i, j, holding } of entry.sources) {
+        const row = document.createElement('div');
+        row.className = 'flat-source';
+        row.append(strategyDraft[i].name + ' · ' + money(holding.amount), holdingEditButton(i, j, holding.name));
+        sources.append(row);
+      }
+    }
+  }
+
+  function renderHoldingDraft() {
+    const total = strategyDraft.reduce((sum, strategy) => sum + strategyValue(strategy), 0);
+    $('holdingTotal').textContent = money(total);
+    $('holdingCash').textContent = money(strategyCash(strategyDraft));
+    $('unassignedCash').textContent = money(strategyDraft[0].cash);
+    const account = accounts[holdingAccountIndex];
+    const byStrategy = strategyMode.checked;
+    $('saveHoldings').disabled = byStrategy === account.strategyEnabled &&
+      JSON.stringify(strategyDraft) === JSON.stringify(account.strategies);
+    $('holdingViewTitle').textContent = byStrategy ? '策略与持仓' : '持仓明细';
+    $('holdingSummary').classList.toggle('is-flat', !byStrategy);
+    $('addStrategy').hidden = $('unassignedCashMetric').hidden = strategyGroups.hidden = !byStrategy;
+    flatHoldings.hidden = byStrategy;
+    if (!byStrategy) {
+      renderFlatHoldings(total);
+      return;
+    }
+    strategyGroups.replaceChildren();
+    strategyDraft.forEach((strategy, i) => {
+      const group = $('strategyGroup').content.firstElementChild.cloneNode(true);
+      const total = strategyValue(strategy);
+      group.dataset.strategy = i;
+      group.open = expanded.has(i);
+      group.addEventListener('toggle', () => {
+        if (!group.isConnected) return;
+        if (group.open) expanded.add(i);
+        else expanded.delete(i);
+      });
+      group.querySelector('.strategy-name').textContent = strategy.name;
+      group.querySelector('[data-strategy-value]').textContent = money(total);
+      group.querySelector('[data-strategy-cash]').textContent = money(strategy.cash);
+      group.querySelector('[data-empty]').hidden = strategy.holdings.length > 0 || strategy.unlistedInvestment > 0;
+      const unlisted = group.querySelector('[data-unlisted]');
+      unlisted.hidden = !strategy.unlistedInvestment;
+      unlisted.querySelector('[data-unlisted-amount]').textContent =
+        strategy.unlistedInvestment ? '未细分市值 ' + money(strategy.unlistedInvestment) : '';
+      group.querySelector('[data-action="buy"]').hidden = !strategy.holdings.length;
+      group.querySelector('[data-action="transfer"]').hidden = strategyDraft.length < 2;
+      group.querySelector('[data-action="delete"]').hidden = i === 0;
+      const table = group.querySelector('table');
+      table.setAttribute('aria-label', strategy.name + '持仓');
+      table.hidden = !strategy.holdings.length;
+      strategy.holdings.forEach((holding, j) =>
+        holdingRow(table.tBodies[0], holding, total).append(holdingEditButton(i, j, holding.name)));
+      strategyGroups.append(group);
+    });
+  }
+
+  function strategyField(label, key, type, value, options = []) {
+    const field = document.createElement('label');
+    field.textContent = label;
+    const input = document.createElement(type === 'select' ? 'select' : 'input');
+    input.name = key;
+    if (type === 'select') {
+      for (const [id, name] of options) input.add(new Option(name, id));
+    } else {
+      input.type = type;
+      input.required = key !== 'code';
+      if (type === 'number') {
+        input.min = key === 'amount' || key === 'cash' ? 0 : 1 / yuanPerWan;
+        input.step = 1 / yuanPerWan;
+        input.max = maxAsset / yuanPerWan;
+      } else {
+        input.maxLength = key === 'code' ? 24 : 60;
+      }
+    }
+    input.value = value ?? '';
+    field.append(input);
+    $('strategyEditFields').append(field);
+  }
+
+  function openStrategyEditor(action, i, j) {
+    const strategy = strategyDraft[i];
+    const holding = strategy?.holdings[j];
+    const panels = {
+      plan: '添加策略', add: '添加标的', edit: '编辑标的', cash: '调整现金储备',
+      buy: '模拟买入', transfer: '策略间划转', delete: '删除策略', 'clear-unlisted': '清除未细分市值',
+    };
+    editing = { action, i, j };
+    $('strategyEditTitle').textContent = panels[action];
+    $('strategyEditHint').textContent = strategy?.name ?? accounts[holdingAccountIndex].name;
+    $('strategyEditError').textContent = '';
+    $('strategyEditFields').replaceChildren();
+    $('removeStrategyHolding').hidden = action !== 'edit';
+    const deleting = action === 'delete';
+    const clearing = action === 'clear-unlisted';
+    const confirm = $('confirmStrategyEdit');
+    confirm.textContent = deleting ? '确认删除' : clearing ? '确认清除' : '确认';
+    confirm.classList.toggle('danger', deleting || clearing);
+    if (deleting) {
+      $('strategyEditHint').textContent = `删除「${strategy.name}」后，其标的和现金储备会转入「待归属」。点击账户的「保存」后生效。`;
+    }
+    if (clearing) {
+      $('strategyEditHint').textContent = `清除后，账户投资市值将扣除 ${money(strategy.unlistedInvestment)}。点击账户的「保存」后生效。`;
+    }
+
+    if (action === 'plan') {
+      strategyField('策略名称', 'name', 'text');
+      strategyField('现金储备（万元）', 'cash', 'number', 0);
+    }
+    if (action === 'add' || action === 'edit') {
+      strategyField('标的名称', 'name', 'text', holding?.name);
+      strategyField('代码（选填）', 'code', 'text', holding?.code);
+      strategyField('市值（万元）', 'amount', 'number', (holding?.amount ?? 0) / yuanPerWan);
+      if (strategyMode.checked) {
+        strategyField('归属策略', 'strategy', 'select', i ?? 0,
+          strategyDraft.map((item, k) => [k, k === 0 ? item.name + '（默认）' : item.name]));
+      }
+    }
+    if (action === 'cash') strategyField('现金储备（万元）', 'cash', 'number', strategy.cash / yuanPerWan);
+    if (action === 'buy') {
+      $('strategyEditHint').textContent += ' · 试算结果计入本次编辑，保存后生效。';
+      strategyField('买入标的', 'holding', 'select', 0, strategy.holdings.map((item, k) => [k, item.name]));
+    }
+    if (action === 'transfer') {
+      const recipients = strategyDraft.map((item, k) => [k, item.name]).filter(([k]) => k !== i);
+      strategyField('转入策略', 'recipient', 'select', recipients[0][0], recipients);
+    }
+    if (action === 'buy' || action === 'transfer') {
+      strategyField(action === 'buy' ? '买入金额（万元）' : '划转金额（万元）', 'moveCash', 'number');
+    }
+    strategyEditor.showModal();
+    ($('strategyEditFields').querySelector('input, select') ?? $('cancelStrategyEdit')).focus();
+  }
+
+  function finishStrategyEdit(groupIndex) {
+    expanded.add(groupIndex);
+    strategyEditor.close();
+    $('holdingError').textContent = '';
+    renderHoldingDraft();
+    const focus = strategyMode.checked
+      ? strategyGroups.querySelector(`[data-strategy="${groupIndex}"] summary`)
+      : $('addStrategyHolding');
+    focus?.focus();
+  }
+
+  function deleteStrategy(index) {
+    const unassigned = strategyDraft[0];
+    const [removed] = strategyDraft.splice(index, 1);
+    unassigned.cash += removed.cash;
+    for (const holding of removed.holdings) {
+      const existing = unassigned.holdings.find(item => holding.code
+        ? item.code.toUpperCase() === holding.code.toUpperCase()
+        : !item.code && item.name === holding.name);
+      if (existing) existing.amount += holding.amount;
+      else unassigned.holdings.push(holding);
+    }
+    expanded = new Set([...expanded].filter(i => i !== index).map(i => i > index ? i - 1 : i));
+    finishStrategyEdit(0);
+  }
+
+  $('strategyEditForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const { action, i, j } = editing;
+    if (action === 'delete') {
+      if (i > 0) deleteStrategy(i);
+      return;
+    }
+    if (action === 'clear-unlisted') {
+      if (i === 0) {
+        strategyDraft[i].unlistedInvestment = 0;
+        finishStrategyEdit(i);
+      }
+      return;
+    }
+    const strategy = strategyDraft[i];
+    const fields = new FormData(event.target);
+    const name = fields.get('name')?.trim();
+    const cash = toYuan(fields.get('cash'));
+    const fail = message => { $('strategyEditError').textContent = message; };
+    if (fields.has('name') && !name) return fail('请输入名称。');
+
+    if (action === 'plan' || action === 'cash') {
+      if (strategyCash(strategyDraft) - (strategy?.cash ?? 0) + cash > maxAsset)
+        return fail('账户现金储备合计超过金额上限。');
+      if (action === 'cash') {
+        strategy.cash = cash;
+      } else {
+        if (strategyDraft.some(item => item.name === name)) return fail('策略名称已存在。');
+        strategyDraft.push({ name, cash, holdings: [] });
+      }
+    } else if (action === 'add' || action === 'edit') {
+      const destination = Number(fields.get('strategy') || (i ?? 0));
+      const holdings = strategyDraft[destination].holdings;
+      const code = fields.get('code').trim();
+      const amount = toYuan(fields.get('amount'));
+      const existing = action === 'edit' && destination === i ? j : -1;
+      if (holdings.some((item, k) => k !== existing &&
+        (code && item.code ? item.code.toUpperCase() === code.toUpperCase() : item.name === name))) {
+        return fail('该策略已包含此标的，可编辑原有记录。');
+      }
+      const accountValue = strategyDraft.reduce((sum, item) => sum + strategyValue(item), 0);
+      const previousAmount = action === 'edit' ? strategy.holdings[j].amount : 0;
+      if (accountValue + amount - previousAmount > maxAsset)
+        return fail('账户市值合计超过金额上限。');
+      const next = { name, code, amount };
+      if (existing >= 0) {
+        holdings[existing] = next;
+      } else {
+        if (action === 'edit') strategy.holdings.splice(j, 1);
+        holdings.push(next);
+      }
+      finishStrategyEdit(destination);
+      return;
+    } else if (action === 'buy' || action === 'transfer') {
+      const amount = toYuan(fields.get('moveCash'));
+      if (amount > strategy.cash) return fail('金额超过该策略的现金储备。');
+      if (action === 'buy') {
+        const accountValue = strategyDraft.reduce((sum, item) => sum + strategyValue(item), 0);
+        if (accountValue + amount > maxAsset) return fail('账户市值合计超过金额上限。');
+        strategy.holdings[Number(fields.get('holding'))].amount += amount;
+      } else {
+        strategyDraft[Number(fields.get('recipient'))].cash += amount;
+      }
+      strategy.cash -= amount;
+    }
+    finishStrategyEdit(i ?? strategyDraft.length - 1);
+  });
+  $('removeStrategyHolding').addEventListener('click', () => {
+    strategyDraft[editing.i].holdings.splice(editing.j, 1);
+    finishStrategyEdit(editing.i);
+  });
+  $('cancelStrategyEdit').addEventListener('click', () => strategyEditor.close());
+  $('addStrategy').addEventListener('click', () => openStrategyEditor('plan'));
+  $('addStrategyHolding').addEventListener('click', () => openStrategyEditor('add'));
+  strategyMode.addEventListener('change', renderHoldingDraft);
+  holdingDialog.addEventListener('click', event => {
+    const button = event.target.closest('[data-action]');
+    if (!button) return;
+    const index = button.dataset.strategyIndex ?? button.closest('[data-strategy]').dataset.strategy;
+    openStrategyEditor(button.dataset.action, Number(index),
+      button.hasAttribute('data-holding') ? Number(button.dataset.holding) : undefined);
+  });
+  $('accountCards').addEventListener('click', event => {
+    const trigger = event.target.closest('[data-edit-holdings]');
+    if (!trigger) return;
+    holdingAccountIndex = Number(trigger.dataset.editHoldings);
+    const { name, strategies, strategyEnabled } = accounts[holdingAccountIndex];
+    strategyDraft = structuredClone(strategies);
+    strategyMode.checked = strategyEnabled;
+    expanded = new Set(strategyDraft.map((_, i) => i));
+    $('holdingTitle').textContent = name + ' · 编辑持仓';
+    $('holdingError').textContent = '';
+    renderHoldingDraft();
+    holdingDialog.showModal();
+    $('addStrategy').focus();
+  });
+  holdingDialog.addEventListener('close', () => $('holdings' + holdingAccountIndex)?.focus());
+  $('closeHoldings').addEventListener('click', () => holdingDialog.close());
+  $('cancelHoldings').addEventListener('click', () => holdingDialog.close());
+  $('holdingForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if ($('saveHoldings').disabled) return;
+    const edited = accounts.map((account, i) => i === holdingAccountIndex
+      ? withStrategies({ ...account, strategyEnabled: strategyMode.checked }, strategyDraft)
+      : account);
+    if (!await persist(edited)) {
+      $('holdingError').textContent = storageState.textContent;
+      return;
+    }
+    accounts = edited;
+    mixEdited = false;
+    holdingDialog.close();
+    renderAll();
+    showToast('账户资产已保存');
+  });
+
+  const legacyKey = 'a-share-market-dashboard:portfolio-allocation:v1';
+  const endpoint = '/api/portfolio-allocation';
+  const storageState = $('storageState');
+  const shell = root.querySelector('.shell');
+  function restore(saved) {
+    const finite = (value, max) =>
+      Number.isFinite(value) && value >= 0 && value <= max;
+    const defaults = defaultAccounts();
+    if (
+      saved &&
+      (!Array.isArray(saved.accounts) ||
+        ![4, defaults.length].includes(saved.accounts.length) ||
+        !finite(saved.tolerance, 100))
+    )
+      throw new Error();
+    if (saved?.accounts.length === 4) {
+      // Older records end with the public cash pool. Insert the new empty account before it.
+      saved.accounts.splice(3, 0, defaults[3]);
+    }
+    const entries = saved?.history ?? [];
+    if (!Array.isArray(entries) || !entries.every(entry =>
+      entry && Number.isFinite(new Date(entry.appliedAt).getTime()) && Number.isInteger(entry.appliedAt) &&
+      ['transfer', 'increment', 'mix'].includes(entry.mode) &&
+      Array.isArray(entry.rows) && entry.rows.length > 0 && entry.rows.every(row =>
+        row && typeof row.name === 'string' && Number.isSafeInteger(row.before) && row.before >= 0 &&
+        Number.isSafeInteger(row.after) && row.after >= 0 && (entry.mode === 'mix' || finite(row.target, 100))) &&
+      (entry.mode !== 'mix' || (typeof entry.account === 'string' && entry.rows.length === 2 &&
+        entry.rows[0].before - entry.rows[0].after === entry.rows[1].after - entry.rows[1].before)) &&
+      (entry.mode !== 'transfer' || (entry.rows.some(row => row.before > row.after) &&
+        entry.rows.some(row => row.before < row.after)))
+    )) throw new Error();
+    accounts = defaults.map((base, i) => {
+      if (!saved) return fromLegacy(base);
+      const { investment, cash, target, holdings, strategies, strategyEnabled } = saved.accounts[i];
+      const style = base.style && styles.includes(saved.accounts[i].style)
+        ? saved.accounts[i].style : base.style;
+      const account = { ...base, target, style };
+      if (!finite(target, 100)) throw new Error();
+      if (saved.version === 2 && !base.cashPool) return withStrategies({ ...account, strategyEnabled }, strategies);
+      if (!Number.isInteger(cash) || !finite(cash, maxAsset)) throw new Error();
+      if (base.cashPool) return { ...account, cash };
+      if (!Number.isInteger(investment) || !finite(investment, maxAsset) ||
+          (holdings !== undefined && (
+            !Array.isArray(holdings) || !holdings.every(item =>
+              item && typeof item.name === 'string' && item.name.trim() && item.name.length <= 60 &&
+              typeof item.code === 'string' && item.code.length <= 24 &&
+              Number.isInteger(item.amount) && finite(item.amount, maxAsset)) ||
+            holdingsValue(holdings) > investment || hasDuplicateCodes(holdings)
+          ))) throw new Error();
+      return fromLegacy({ ...account, investment, cash }, holdings);
+    });
+    history = entries;
+    tolerance = saved?.tolerance ?? 3;
+  }
+  let history = [];
+  let revision;
+  let saving = false;
+  const dialogs = [$('modal'), holdingDialog];
+  dialogs.forEach(dialog => dialog.addEventListener('cancel', event => {
+    if (saving) event.preventDefault();
+  }));
+  async function requestConfig(payload) {
+    const options = payload ? {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    } : { cache: 'no-store' };
+    const response = await fetch(endpoint, { ...options, signal: AbortSignal.timeout(10000) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || '本地仓位文件接口不可用。');
+    if (!result || !Object.hasOwn(result, 'config') ||
+        (result.config === null ? result.revision !== null : typeof result.revision !== 'string')) {
+      throw new Error('本地仓位文件接口返回了无效数据。');
+    }
+    return result;
+  }
+  async function persist(nextAccounts = accounts, nextHistory = history) {
+    if (revision === undefined || saving) return false;
+    saving = true;
+    const active = root.activeElement;
+    const surfaces = [shell, ...dialogs];
+    surfaces.forEach(surface => { surface.inert = true; });
+    try {
+      const config = {
+        version: 2,
+        accounts: nextAccounts.map(({ name, style, target, cashPool, cash, strategies, strategyEnabled }) =>
+          cashPool ? { name, style, target, cash } : { name, style, target, strategies, strategyEnabled }),
+        tolerance,
+        history: nextHistory,
+      };
+      const result = await requestConfig({ revision, config });
+      revision = result.revision;
+      storageState.textContent = '已保存到本机仓位 JSON 文件';
+      return true;
+    } catch (error) {
+      storageState.textContent = '仓位保存失败。' + error.message;
+      return false;
+    } finally {
+      saving = false;
+      surfaces.forEach(surface => { surface.inert = false; });
+      active?.focus({ preventScroll: true });
+    }
+  }
+
+  function restoreLegacy() {
+    const raw = localStorage.getItem(legacyKey);
+    if (!raw) return false;
+    restore(JSON.parse(raw));
+    return true;
+  }
+  async function loadConfig() {
+    storageState.textContent = '正在读取本机仓位 JSON 文件…';
+    if (location.protocol === 'file:') {
+      try { restoreLegacy(); } catch { /* Keep the view available if legacy storage is inaccessible. */ }
+      storageState.textContent = '请通过「启动面板」打开看板后保存仓位。';
+      return;
+    }
+    try {
+      const result = await requestConfig();
+      if (result.config) restore(result.config);
+      revision = result.revision;
+      if (result.config) {
+        storageState.textContent = '已读取本机仓位 JSON 文件';
+      } else if (restoreLegacy()) {
+        if (await persist()) storageState.textContent = '已将浏览器里的仓位导入本机 JSON 文件';
+      } else {
+        storageState.textContent = '当前显示示例数据，首次保存将创建本机仓位 JSON 文件。';
+      }
+    } catch {
+      revision = undefined;
+      try { restoreLegacy(); } catch { /* Keep the view available if legacy storage is inaccessible. */ }
+      storageState.textContent = '无法读取仓位 JSON，请重新启动本地面板或检查文件。';
+    }
+  }
+  shell.inert = true;
+  await loadConfig();
+  shell.inert = false;
+  root.querySelector('nav').addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    event.preventDefault();
+    const section = $(link.hash.slice(1));
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ block: 'start' });
+  });
+
+  $('historyEmpty').hidden = history.length > 0;
+  const historyFragment = document.createDocumentFragment();
+  for (const entry of history) historyFragment.append(historyItem(entry));
+  $('historyList').append(historyFragment);
+  setupSelects();
+  buildTargets();
+  renderAll();
 }
 
 // ---- app.mjs ----
@@ -82474,6 +84792,7 @@ function startApp() {
     }
     if (viewId === 'review-diary-view' && !reviewDiariesLoaded) refreshReviewDiaries();
     if (viewId === 'position-manager') refreshTodoList();
+    if (viewId === 'portfolio-allocation') initPortfolioAllocation(document.getElementById('portfolio-allocation-host'));
     if (viewId === 'featured-digest') void featuredSync.load();
     if (!startingUp) refreshActiveDividendData();
     if (viewId.startsWith('industry-')) hydrateIndustryReportRows(document.getElementById(viewId));

@@ -2830,6 +2830,33 @@ def create_server(
             except OSError:
                 return self.send_json(503, {'error': '无法读写日定投策略 JSON 文件'})
 
+        def portfolio_allocation_config(self, save=False):
+            try:
+                from . import portfolio_allocation_config as store
+            except ImportError:
+                import portfolio_allocation_config as store
+            port = self.server.server_address[1]
+            hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+            origin = self.headers.get("Origin")
+            if self.headers.get("Host") not in hosts or (origin and origin not in {"http://" + host for host in hosts}):
+                return self.send_json(403, {"error": "请从本地看板访问仓位文件。"})
+            path = artifact.parent / "data" / store.FILENAME
+            try:
+                if save:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    if self.headers.get_content_type() != "application/json" or not 0 < length <= 8 * 1024 * 1024:
+                        raise ValueError("仓位配置请求格式或大小无效。")
+                    result = store.save(path, json.loads(self.rfile.read(length).decode("utf-8")))
+                else:
+                    result = store.read(path)
+                return self.send_json(200, result)
+            except FileExistsError as error:
+                return self.send_json(409, {"error": str(error)})
+            except (ValueError, TypeError, RecursionError) as error:
+                return self.send_json(400 if save else 500, {"error": str(error) if save else "仓位 JSON 格式无效。"})
+            except OSError:
+                return self.send_json(503, {"error": "无法读写仓位 JSON 文件，请检查本地目录权限后重试。"})
+
         def temperature_config(self, save=False):
             try:
                 if save:
@@ -3075,6 +3102,8 @@ def create_server(
             return self._send_bytes(200, body, content_type)
 
         def do_GET(self):
+            if self.path == "/api/portfolio-allocation":
+                return self.portfolio_allocation_config()
             if self.path == "/api/qqq-daily-investment":
                 return self.daily_investment_config()
             if urlparse(self.path).path == "/api/dividend-temperature-settings":
@@ -3325,6 +3354,8 @@ def create_server(
             return self.save_portfolio()
 
         def do_POST(self):
+            if self.path == "/api/portfolio-allocation":
+                return self.portfolio_allocation_config(save=True)
             if self.path == "/api/qqq-backtest-records":
                 return self.save_backtest_records()
             if self.path == "/api/qqq-daily-investment":

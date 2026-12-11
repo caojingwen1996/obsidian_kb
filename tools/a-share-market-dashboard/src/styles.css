@@ -2836,7 +2836,9 @@ h3 { font-size: 15px; }
 .price-rsi-marker.is-up-80 { fill:var(--rsi-up-80); }
 .price-rsi-marker.is-watch-80 { fill:var(--card); stroke:var(--rsi-up-80); stroke-width:1.8; }
 .price-rsi-marker.is-exit-80 { fill:var(--rsi-up-80); }
-.ndx-trade-key { display:inline-flex; align-items:center; gap:4px; }
+.ndx-trade-key { display:inline-flex; align-items:center; gap:4px; cursor:pointer; }
+.ndx-trade-key input { margin:0; }
+.ndx-bt-legend:has(.ndx-trade-key input:not(:checked)) + .dividend-price-rsi .ndx-trade-ring { display:none; }
 .ndx-trade-ring, .price-macd-ring, .price-rsi-lower-touch { fill:none; stroke:#d62f2f; stroke-width:1.8; pointer-events:all; }
 .price-rsi-svg .price-macd-ring { cursor:pointer; }
 .dividend-price-rsi.is-qqq .price-macd-leader:has(+ .price-macd-ring), .price-rsi-lower-leader { stroke:#d62f2f; stroke-width:1; pointer-events:none; }

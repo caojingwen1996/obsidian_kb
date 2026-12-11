@@ -60,6 +60,7 @@
             <button class="nav-item" type="button" data-view="position-manager"><span>01</span>需求清单</button>
             <button class="nav-item" type="button" data-view="holding-tracker"><span>02</span>持仓跟踪</button>
             <button class="nav-item" type="button" data-view="review-diary-view"><span>03</span>复盘日记</button>
+            <button class="nav-item" type="button" data-view="portfolio-allocation"><span>04</span>仓位管理</button>
             </div>
           </section>
           <button class="tree-root tree-leaf" type="button" data-tree-domain="changelog" data-view="changelog-view"><span>更新日志</span></button>
@@ -871,6 +872,10 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
             </div>
           </section>
         </div>
+      </section>
+
+      <section class="view" id="portfolio-allocation" data-shell-content="personal" aria-label="仓位管理">
+        <div id="portfolio-allocation-host"><template><!-- PORTFOLIO_ALLOCATION --></template></div>
       </section>
 
       <section class="view" id="holding-tracker" data-shell-content="personal" aria-labelledby="holding-tracker-heading">
