@@ -333,32 +333,7 @@
           </details>
         </div>
         <div class="nasdaq-grid-page" id="nasdaq-strategy-panel" data-nasdaq-panel="strategy" hidden>
-          <section class="qqq-fib-card qqq-allocation" aria-labelledby="qqq-allocation-title">
-            <header><h3 id="qqq-allocation-title">仓位管理</h3><span>目标配置</span></header>
-            <div class="qqq-allocation-bar" aria-hidden="true">
-              <span><b></b></span><span><b></b></span><span><b></b></span>
-            </div>
-            <dl class="qqq-allocation-key">
-              <div><dt>核心仓位 <b></b></dt><dd>按温度定投，长期积累</dd></div>
-              <div><dt>增强仓位 <b></b></dt><dd>按交易信号加减仓</dd></div>
-              <div><dt>生活费仓位 <b></b></dt><dd>独立留存，预备生活开支</dd></div>
-            </dl>
-            <details class="qqq-allocation-settings">
-              <summary>初始化金额设置</summary>
-              <form>
-                <div class="qqq-allocation-fields">
-                  <label>核心仓位已投入金额（元）<input name="coreYuan" type="number" min="0" step="0.01" required></label>
-                  <label>核心仓位 · 基线每份金额（元）<input name="unitYuan" type="number" min="0.01" step="0.01" required></label>
-                  <label>增强仓位 · 初始现金储备（元）<input name="reserveYuan" type="number" min="0" step="0.01" required></label>
-                  <label>生活费仓位（元）<input name="livingYuan" type="number" min="0" step="0.01" required></label>
-                </div>
-                <button type="submit" class="button-secondary">保存金额</button>
-                <button type="button" data-reset-allocation class="button-secondary">重置金额</button>
-                <span role="status"></span>
-              </form>
-            </details>
-          </section>
-          <details class="strategy-disclosure" open>
+          <details class="strategy-disclosure">
             <summary>613策略</summary>
             <section class="qqq-fib-card qqq-strategy-details" id="qqq-strategy-details" aria-labelledby="qqq-strategy-details-title">
               <header class="qqq-fib-card-head"><h3 id="qqq-strategy-details-title">增强仓位交易策略</h3>
@@ -512,8 +487,8 @@
               <header class="qqq-fib-card-head">
                 <h3 id="ndx-backtest-title">温度计回测</h3>
                 <button type="button" class="button-secondary" data-ndx-backtest aria-controls="ndx-backtest-result">温度计回测</button>
+                <p class="qqq-backtest-status" data-ndx-backtest-status role="status"></p>
               </header>
-              <p data-ndx-backtest-status role="status"></p>
               <section id="ndx-backtest-result" class="ndx-backtest" data-ndx-backtest-result aria-label="温度回测结果" hidden></section>
             </section>
             <section class="qqq-fib-card" id="ndx-returns-card" aria-labelledby="ndx-returns-title">
@@ -525,8 +500,8 @@
                   <label class="qqq-replay-profile">回测入金方式<select data-ndx-funding><option value="equal">每日等额入金</option><option value="needed">按需追加本金</option></select></label>
                 </div>
                 <button type="button" class="button-secondary" data-ndx-returns-backtest aria-controls="ndx-returns-result">收益率回测</button>
+                <p class="qqq-backtest-status" data-ndx-returns-status role="status"></p>
               </header>
-              <p data-ndx-returns-status role="status"></p>
               <div id="ndx-returns-result" data-ndx-returns-body hidden>
                 <div data-ndx-returns-overview></div>
                 <header class="qqq-annual-detail-head">

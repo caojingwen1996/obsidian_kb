@@ -1775,6 +1775,11 @@ export function initDividendPriceRsiCharts(document) {
     });
     updateAnchor(element);
     updateDetails(element);
+    if (!sameWindow && payload.key === 'ndx-temperature-backtest') {
+      element.dispatchEvent(new win.CustomEvent('ndx-temperature-window-changed',{
+        bubbles:true,detail:{start:view.start,end:view.end}
+      }));
+    }
     if (focused) element.querySelector('svg').focus({ preventScroll: true });
   };
   const setView = (element, view, year = null) => {

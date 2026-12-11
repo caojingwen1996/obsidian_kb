@@ -311,7 +311,6 @@ function initQqqWavePlan(root, dialog) {
       dailyPanel.querySelector('form').inert = true;
       dailyPanel.querySelector('ul').inert = true;
       dailyPanel.querySelector('[data-qqq-list-feedback]').textContent = fileError;
-      doc.querySelector('.qqq-allocation form').inert = true;
       returnsPanel.querySelector('.qqq-funding-controls').inert = true;
     }
     if (wave) updateTemperature?.(wave,sourceStatus);

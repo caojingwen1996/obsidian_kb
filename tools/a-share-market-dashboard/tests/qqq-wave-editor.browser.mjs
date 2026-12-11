@@ -88,18 +88,30 @@ try {
       }
     }
   };
+  const strategyGroup = page.locator('#nasdaq-strategy-panel > details:has(> #qqq-strategy-details)');
+  const strategyToggle = strategyGroup.locator(':scope > summary');
   const checkStrategyLayout = async () => {
     const panel = page.locator('#nasdaq-strategy-panel');
     assert.ok(await panel.isVisible());
     assert.equal(await panel.locator('summary').filter({hasText:/^加仓计划$/}).count(), 0);
     assert.equal(await panel.getByRole('region',{name:'仓位信号'}).count(), 0);
-    const allocation = panel.getByRole('region',{name:'仓位管理',exact:true});
+    assert.equal(await panel.getByRole('region',{name:'仓位管理',exact:true}).count(),0);
+    assert.equal(await panel.getByText('初始化金额设置',{exact:true}).count(),0);
     const placeholder = panel.getByRole('region',{name:'回测仓位管理',exact:true});
     assert.ok(await placeholder.isVisible());
-    assert.ok(await placeholder.evaluate(el=>el.previousElementSibling?.id === 'ndx-returns-card' && el.getBoundingClientRect().right <= innerWidth));
+    assert.ok(await placeholder.evaluate(el=>{
+      const returns = el.parentElement.querySelector('#ndx-returns-card');
+      return Boolean(returns.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)
+        && el.getBoundingClientRect().right <= innerWidth;
+    }));
     assert.equal(await placeholder.locator('button,input,select,output').count(),0);
     const details = panel.getByRole('region',{name:'增强仓位交易策略',exact:true});
     const rebalance = panel.locator('#qqq-daily-investment + #qqq-annual-rebalance');
+    assert.equal(await strategyGroup.evaluate(el=>el.open),false);
+    assert.ok(await details.isHidden());
+    assert.ok(await rebalance.isHidden());
+    await strategyToggle.press('Enter');
+    await details.waitFor({state:'visible'});
     assert.ok(await rebalance.isVisible());
     assert.deepEqual(await rebalance.locator('dt').allTextContents(), ['再平衡日期','减仓触发规则','减仓金额']);
     assert.match(await rebalance.locator('dd').first().innerText(), /12 月 1 日.*下一交易日/);
@@ -113,7 +125,6 @@ try {
     await groups.first().locator('summary').first().press('Space');
     await details.waitFor({state:'hidden'});
     assert.ok(await rebalance.isHidden());
-    assert.ok(await allocation.isVisible());
     assert.ok(await panel.locator('#qqq-daily-investment').isHidden());
     await groups.nth(1).locator(':scope > summary').press('Enter');
     await groups.nth(1).locator('#ndx-temperature-parameters').waitFor({state:'visible'});
@@ -129,15 +140,8 @@ try {
     const annual = await rebalance.boundingBox();
     assert.ok(daily.y + daily.height < annual.y);
     const heading = await groups.first().locator(':scope > summary').boundingBox();
-    const allocationBox = await allocation.boundingBox();
-    assert.ok(allocationBox.y + allocationBox.height <= heading.y);
-    const bar = allocation.locator('.qqq-allocation-bar');
-    assert.deepEqual(await bar.locator('span').allTextContents(),['60%','10%','30%']);
-    const widths = await bar.locator('span').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().width));
-    const total = widths.reduce((a,b)=>a+b,0);
-    assert.ok(widths.every((w,i)=>Math.abs(w-total*[.6,.1,.3][i])<1));
-    assert.deepEqual(await allocation.locator('dt').allTextContents(),['核心仓位 6/10','增强仓位 1/10','生活费仓位 3/10']);
-    const gap = allocationBox.y - nav.y - nav.height;
+    assert.ok(await groups.first().evaluate(el=>el === el.parentElement.firstElementChild));
+    const gap = heading.y - nav.y - nav.height;
     assert.ok(gap >= 0 && gap <= 32, `Unexpected gap above the strategy title: ${gap}px`);
   };
   const high = editor.locator('[name="high"]'), low = editor.locator('[name="low"]');
@@ -230,6 +234,72 @@ try {
   assert.ok(await settings.isHidden());
   assert.ok(await result.isVisible());
   assert.match(await replayCard.locator('[data-ndx-backtest-status]').innerText(), /完成回测/);
+  const monthDistribution = result.getByRole('region',{name:'温区月份分布'});
+  const monthChart = monthDistribution.getByRole('region',{name:'按温区排列的年月'});
+  const allMonths = monthChart.locator('.ndx-month-stack time');
+  const checkMonthShares = async () => {
+    const months = await allMonths.allTextContents();
+    const total = new Set(months).size;
+    const counts = (await monthChart.locator('[data-ndx-month-count]').allTextContents()).map(parseFloat);
+    const shares = await monthChart.locator('[data-ndx-month-share]').allTextContents();
+    assert.equal(counts.reduce((sum,count)=>sum+count,0),months.length);
+    assert.equal(shares.length,5);
+    shares.forEach((share,i)=>assert.equal(share,`${(counts[i] / total * 100).toFixed(1)}%`));
+  };
+  assert.ok(await monthChart.isVisible());
+  assert.equal(await monthDistribution.locator('[data-ndx-month-count]').count(),5);
+  assert.ok(await monthChart.locator('.ndx-month-column').evaluateAll(columns => columns.every(column => {
+    const months = [...column.querySelectorAll('time')];
+    const count = parseInt(column.querySelector('[data-ndx-month-count]').textContent,10);
+    return months.length === count && new Set(months.map(month=>month.dateTime)).size === count
+      && months.every(month => month.dateTime === month.textContent);
+  })));
+  const allMonthLabels = await allMonths.allTextContents();
+  assert.ok(allMonthLabels.length > 0);
+  assert.match(await monthDistribution.locator('[data-ndx-month-coverage]').innerText(), /冷、热区按日收盘统计月内命中天数/);
+  const monthPlot = temperatureViewport.locator('[data-dividend-price-rsi]');
+  const monthPoints = await monthPlot.evaluate(el=>JSON.parse(el.dataset.dividendPriceRsi).data.points);
+  const checkMonthDays = async () => {
+    const [start,end] = await monthPlot.evaluate(el=>[Number(el.dataset.viewStart),Number(el.dataset.viewEnd)]);
+    for (const band of [0,4]) {
+      const expected = new Map();
+      for (const point of monthPoints) {
+        const time = Date.parse(point.date);
+        if (point.band !== band || time < start || time > end) continue;
+        const month = point.date.slice(0,7);
+        expected.set(month,(expected.get(month) ?? 0) + 1);
+      }
+      const rows = monthChart.locator('.ndx-month-column').nth(band).locator('li');
+      const actual = await rows.evaluateAll(items=>items.map(item=>[
+        item.querySelector('time').dateTime,parseInt(item.querySelector('[data-ndx-month-days]').textContent,10)
+      ]));
+      assert.deepEqual(actual,[...expected]);
+    }
+  };
+  await checkMonthDays();
+  assert.equal(await monthChart.locator('.ndx-month-column').nth(1).locator('[data-ndx-month-days]').count(),0);
+  await checkMonthShares();
+  const enterMonthFullscreen = monthDistribution.getByRole('button',{name:'全屏',exact:true});
+  await enterMonthFullscreen.click();
+  const exitMonthFullscreen = page.getByRole('button',{name:'退出全屏',exact:true});
+  await exitMonthFullscreen.waitFor();
+  assert.ok(await page.locator('.ndx-month-panel').evaluate(panel =>
+    document.fullscreenElement === panel || panel.closest('dialog')?.open));
+  assert.deepEqual(await allMonths.allTextContents(),allMonthLabels);
+  await checkMonthShares();
+  await exitMonthFullscreen.click();
+  await enterMonthFullscreen.waitFor();
+  assert.ok(await enterMonthFullscreen.evaluate(button=>button === document.activeElement));
+  const monthRange = result.locator('[data-price-rsi-year]');
+  await monthRange.selectOption('2026');
+  const selectedMonths = await allMonths.allTextContents();
+  assert.deepEqual(selectedMonths,allMonthLabels.filter(month=>month.startsWith('2026-')));
+  assert.ok(selectedMonths.length < allMonthLabels.length);
+  await checkMonthDays();
+  await checkMonthShares();
+  await result.locator('[data-price-rsi-zoom="reset"]').click();
+  assert.deepEqual(await allMonths.allTextContents(),allMonthLabels);
+  assert.ok(await monthDistribution.evaluate(el=>el.scrollWidth<=el.clientWidth));
   await technicalToggle.press('Enter');
   assert.match(await result.innerText(), /起始行情不完整/);
   const profileEditor = page.locator('#qqq-daily-investment');
@@ -258,6 +328,18 @@ try {
   const recordStatus = await returnsCard.locator('[data-ndx-returns-status]').innerText();
   const savedRun = recordStatus.match(/已保存 (\d+) 份计算记录至 (data\/日定投回测记录\/\S+)/);
   assert.ok(savedRun,recordStatus);
+  const statusAppearance = await replayCard.locator('.qqq-backtest-status').evaluateAll(statuses => statuses.map(status => {
+    const button = status.previousElementSibling.getBoundingClientRect();
+    const message = status.getBoundingClientRect();
+    const {color,fontSize,lineHeight,textAlign} = getComputedStyle(status);
+    return {color,fontSize,lineHeight,textAlign,
+      belowButton:message.height > 0 && message.top >= button.bottom,
+      rightAligned:Math.abs(message.right - button.right) < 1};
+  }));
+  assert.equal(statusAppearance.length,2);
+  assert.deepEqual(statusAppearance[0],statusAppearance[1]);
+  assert.equal(statusAppearance[0].belowButton,true);
+  assert.equal(statusAppearance[0].rightAligned,true);
   const journals = await configServer.journals(savedRun[2]);
   assert.equal(journals.length,Number(savedRun[1]));
   assert.ok(journals.some(records=>records[0].策略标识 === 'fixed'));
@@ -1238,6 +1320,7 @@ try {
   assert.match(await thermometer.locator('[data-qqq-daily-verdict]').innerText(),/5 份|年度额度已用完/);
   await page.reload(); await page.locator('#startup-enter').click({timeout:75000});
   await page.locator('[data-nasdaq-tab="strategy"]').click();
+  await strategyToggle.click();
   assert.equal(await otherSwitch.isChecked(),true);
   assert.equal(await coldSwitch.isChecked(),false);
   await otherSwitch.uncheck(); await waitForSave(); await waitForReturnReplay();
@@ -1269,6 +1352,7 @@ try {
   await page.reload();
   await page.locator('#startup-enter').click({timeout:75000});
   await page.locator('[data-nasdaq-tab="strategy"]').click();
+  await strategyToggle.click();
   assert.equal(await reserveInput.inputValue(),'45678.9');
   assert.equal(await unitInput.inputValue(),'250.5');
   for (const width of [1440,390,320]) {
@@ -1278,51 +1362,23 @@ try {
       assert.ok(box.width >= 64 && box.x >= 0 && box.x + box.width <= width);
     }
   }
-  const allocationCard = page.locator('.qqq-allocation');
-  const allocationSettings = allocationCard.locator('details');
-  const allocationField = name => allocationSettings.locator('[name="' + name + '"]');
-  const saveAmounts = allocationSettings.getByRole('button',{name:'保存金额'});
-  await allocationSettings.locator('summary').click();
-  for (const [name,value] of Object.entries({coreYuan:'6000',reserveYuan:'1000',livingYuan:'3000',unitYuan:'20'})) {
-    await allocationField(name).fill(value);
-  }
-  await saveAmounts.click(); await waitForSave();
-  const shares = allocationCard.locator('dt b');
-  assert.deepEqual(await shares.allTextContents(),['6,000 元 · 60%','1,000 元 · 10%','3,000 元 · 30%']);
-  assert.equal(await reserveInput.inputValue(),'1000');
-  assert.equal(await unitInput.inputValue(),'20');
-  await page.reload();
-  await page.locator('#startup-enter').click({timeout:75000});
-  await page.locator('[data-nasdaq-tab="strategy"]').click();
-  assert.deepEqual(await shares.allTextContents(),['6,000 元 · 60%','1,000 元 · 10%','3,000 元 · 30%']);
-  await allocationSettings.locator('summary').click();
-  for (const width of [1440,390,320]) {
-    await page.setViewportSize({width,height:900});
-    assert.ok(await allocationCard.evaluate(el=>el.scrollWidth <= el.clientWidth));
-  }
-  await reserveInput.fill('2000');
-  await unitInput.press('Enter'); await waitForReturnReplay();
-  assert.equal(await allocationField('reserveYuan').inputValue(),'2000');
-  assert.equal(await shares.nth(1).textContent(),'2,000 元 · 18.18%');
-  await allocationField('coreYuan').fill('-1');
-  await saveAmounts.click(); await waitForSave();
-  assert.equal(await allocationField('coreYuan').evaluate(el=>el.validity.rangeUnderflow),true);
-  for (const name of ['coreYuan','reserveYuan','livingYuan']) await allocationField(name).fill('0');
-  await saveAmounts.click(); await waitForSave();
-  assert.match(await allocationCard.locator('header').innerText(),/暂无占比/);
-  assert.ok(await allocationCard.locator('.qqq-allocation-bar').isHidden());
-  await allocationSettings.getByRole('button',{name:'重置金额'}).click(); await waitForSave();
-  assert.deepEqual(await shares.allTextContents(),['6/10','1/10','3/10']);
-  assert.equal(await reserveInput.inputValue(),'100000');
-  assert.equal(await unitInput.inputValue(),'100');
   // A direct disk edit must reach the next replay without a page reload or rebuild.
   const editedFile = await configServer.read();
   editedFile.amounts = {reserveYuan:67890,unitYuan:250};
   editedFile.rules.profitShare = 0.15;
+  editedFile.rules.triggers.lowCashReserve = false;
+  editedFile.rules.triggers.positiveProfit = true;
+  const savedHoldings = {coreYuan:6000,livingYuan:3000};
+  editedFile.holdings = savedHoldings;
   await writeFile(configServer.file,JSON.stringify(editedFile),'utf8');
   await returnsReplay.click(); await waitForReturnReplay();
   assert.equal(await reserveInput.inputValue(),'67890');
   assert.equal(await unitInput.inputValue(),'250');
+  await unitInput.fill('251');
+  await unitInput.press('Enter'); await waitForReturnReplay();
+  const savedFile = await configServer.read();
+  assert.deepEqual(savedFile.amounts,{reserveYuan:67890,unitYuan:251});
+  assert.deepEqual(savedFile.holdings,savedHoldings);
   const shareInput = page.getByRole('spinbutton',{name:'提取比例（%）'});
   const saveShare = page.getByRole('button',{name:'保存再平衡设置'});
   assert.equal(await shareInput.inputValue(),'15');
@@ -1342,6 +1398,7 @@ try {
   assert.ok(fixedReserves.length > 0 && fixedReserves.every(amount=>amount === '67,890.00'));
   await page.reload(); await page.locator('#startup-enter').click({timeout:75000});
   await page.locator('[data-nasdaq-tab="strategy"]').click();
+  await strategyToggle.click();
   assert.equal(await shareInput.inputValue(),'12.5');
   assert.equal(await lowReserve.isChecked(),true);
   assert.equal((await configServer.read()).rules.triggers.lowCashReserve,true);

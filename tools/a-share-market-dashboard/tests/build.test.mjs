@@ -677,7 +677,7 @@ test('Nasdaq overview card opens the internal grid strategy view', () => {
     const strategy = html.split('id="nasdaq-strategy-panel"')[1].split('id="nasdaq-monitor-panel"')[0];
     assert.match(html, /id="nasdaq-signals-panel"[^>]*>\s*<section[^>]*id="ndx-temperature"[^>]*>[\s\S]*?<h3 id="ndx-temp-title">今日温度<\/h3>/);
     assert.doesNotMatch(strategy, /id="ndx-temperature"|仓位信号|规则待设置/);
-    assert.match(strategy, /<details class="strategy-disclosure" open>\s*<summary>613策略<\/summary>[\s\S]*?id="qqq-strategy-details"[\s\S]*?id="qqq-daily-investment"[\s\S]*?id="qqq-annual-rebalance"[\s\S]*?<details class="strategy-disclosure">\s*<summary>技术面温度计<\/summary>[\s\S]*?id="ndx-temperature-parameters"/);
+    assert.match(strategy, /<details class="strategy-disclosure">\s*<summary>613策略<\/summary>[\s\S]*?id="qqq-strategy-details"[\s\S]*?id="qqq-daily-investment"[\s\S]*?id="qqq-annual-rebalance"[\s\S]*?<details class="strategy-disclosure">\s*<summary>技术面温度计<\/summary>[\s\S]*?id="ndx-temperature-parameters"/);
     assert.doesNotMatch(html, /id="nasdaq-grid-(?:settings-heading|unit-amount|table-body)"/);
   }
 });

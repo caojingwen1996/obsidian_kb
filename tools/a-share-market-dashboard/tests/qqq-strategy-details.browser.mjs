@@ -29,11 +29,24 @@ try {
   await page.goto('http://127.0.0.1:49888/');
   await page.locator('#startup-enter').click({timeout:75000});
   await page.locator('[data-open-nasdaq-grid]').click(); await page.locator('[data-nasdaq-tab="strategy"]').click();
+  const group = page.locator('#nasdaq-strategy-panel > details:has(> #qqq-strategy-details)');
+  const toggle = group.locator(':scope > summary');
+  assert.equal(await group.evaluate(el=>el.open),false);
+  await toggle.press('Enter');
   const card = page.getByRole('region', {name:'增强仓位交易策略',exact:true});
+  await card.waitFor({state:'visible'});
+  const reloadAndOpenStrategy = async () => {
+    await page.reload();
+    await page.locator('#startup-enter').click({timeout:75000});
+    assert.equal(await group.evaluate(el=>el.open),false);
+    await toggle.click();
+    await card.waitFor({state:'visible'});
+  };
   const buy = card.locator('[data-qqq-rules="buy"]'), sell = card.locator('[data-qqq-rules="sell"]');
   assert.equal(await card.getByRole('button',{name:'编辑策略'}).count(),0);
   const save = card.locator('button[type=submit]');
   const indicators = card.getByRole('table',{name:'交易指标'});
+  await indicators.waitFor({state:'visible'});
   assert.deepEqual(await indicators.locator('thead th').allTextContents(), ['指标','门槛']);
   const rsiCut = indicators.getByRole('spinbutton',{name:'动态月线 RSI(6) 下穿门槛'});
   const ddCut = indicators.getByRole('row',{name:/距波段高点跌幅/}).getByRole('spinbutton');
@@ -63,8 +76,6 @@ try {
   await hotUnits.fill(''); await saveUnits.click(); await waitForSave();
   assert.equal(await hotUnits.getAttribute('aria-invalid'),'true');
   await hotUnits.fill('-0.25');
-  const group = page.locator('#nasdaq-strategy-panel > details:has(> #qqq-strategy-details)');
-  const toggle = group.locator(':scope > summary');
   await toggle.press('Enter');
   await investment.waitFor({state:'hidden'});
   await toggle.press('Space');
@@ -90,7 +101,7 @@ try {
   assert.equal(await card.getByRole('heading',{name:'加仓计划'}).count(),0);
   assert.equal(await card.getByLabel('年度计划额度').count(),0);
   await save.click();
-  await page.reload(); await page.locator('#startup-enter').click({timeout:75000});
+  await reloadAndOpenStrategy();
   assert.equal(await sell.getByLabel('触发条件').inputValue(),'卖出条件');
   assert.equal(await sell.getByLabel('数值',{exact:true}).inputValue(),'0');
   assert.equal(await card.getByLabel('执行说明').count(),0);
@@ -197,7 +208,7 @@ try {
   assert.equal(await hotUnits.inputValue(),'4');
   assert.equal(await activate.count(),0);
   assert.equal(await page.locator('[data-qqq-daily-scale] dd').last().textContent(),'-5.5 份');
-  await page.reload(); await page.locator('#startup-enter').click({timeout:75000});
+  await reloadAndOpenStrategy();
   assert.match(await active.innerText(),/高温 <减仓>/);
   assert.equal(await active.locator('strong').innerText(),profileName);
   assert.equal(await hotUnits.inputValue(),'-5.5');
@@ -218,13 +229,13 @@ try {
   const rebalanceToggle = investment.getByRole('checkbox',{name:profileName+'：启动再平衡',exact:true});
   await rebalanceToggle.check(); await waitForSave();
   await renameOnly(profileName,'测试当前改名');
-  await page.reload(); await page.locator('#startup-enter').click({timeout:75000});
+  await reloadAndOpenStrategy();
   assert.equal(await nameInput.inputValue(),'测试当前改名');
   assert.ok(await investment.getByRole('checkbox',{name:'测试当前改名：启动再平衡'}).isChecked());
   await renameOnly('测试当前改名',profileName);
   await rebalanceToggle.uncheck(); await waitForSave();
   await checkBaselineSignal();
-  await page.reload(); await page.locator('#startup-enter').click({timeout:75000});
+  await reloadAndOpenStrategy();
   await checkBaselineSignal();
   await activate.click(); await waitForSave();
   assert.equal(await active.locator('strong').innerText(),profileName);
@@ -247,7 +258,7 @@ try {
   assert.equal(await saveUnits.innerText(),'修改保存');
   await hotUnits.fill('2');
   await saveUnits.click(); await waitForSave();
-  await page.reload(); await page.locator('#startup-enter').click({timeout:75000});
+  await reloadAndOpenStrategy();
   assert.equal(await active.locator('strong').innerText(),profileName);
   assert.match(await active.innerText(),/热 2/);
   assert.equal(await list.getByRole('listitem').count(),1);
@@ -280,7 +291,7 @@ try {
   assert.equal(await active.locator('strong').innerText(),otherName);
   page.once('dialog',dialog=>dialog.accept());
   await remove.click(); await waitForSave();
-  await page.reload(); await page.locator('#startup-enter').click({timeout:75000});
+  await reloadAndOpenStrategy();
   assert.equal(await list.getByRole('listitem').count(),2);
   assert.match(await active.innerText(),/当前日定投[\s\S]*热 -6/);
   const deleteCurrent = list.getByRole('button',{name:'删除：当前日定投',exact:true});
@@ -290,7 +301,7 @@ try {
   page.once('dialog',dialog=>dialog.accept());
   await deleteCurrent.click(); await waitForSave();
   assert.equal(await active.count(),0);
-  await page.reload(); await page.locator('#startup-enter').click({timeout:75000});
+  await reloadAndOpenStrategy();
   assert.ok(await list.getByText('未设置当前策略').isVisible());
   assert.equal(await deleteCurrent.count(),0);
   await list.getByRole('button',{name:'设为当前：'+profileName}).click(); await waitForSave();
@@ -336,7 +347,7 @@ try {
   await sell.getByLabel('数值',{exact:true}).fill('30');
   await card.getByRole('button',{name:'修改保存'}).click();
   await rowFor(custom).getByRole('button',{name:'设为当前'}).click();
-  await page.reload(); await page.locator('#startup-enter').click({timeout:75000});
+  await reloadAndOpenStrategy();
   assert.match(await rowFor(custom).innerText(),/当前使用/);
   assert.equal(await trigger.inputValue(),'gain');
   assert.equal(await sell.getByLabel('数值',{exact:true}).inputValue(),'30');

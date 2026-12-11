@@ -360,6 +360,117 @@ export function ndxTemperatureReplay(rows, config, vxnRanks, trade, vxnCloses) {
   return {...history, points, limited};
 }
 
+export function ndxMonthEndTemperatures(points) {
+  if (!points.length) return [];
+  const bandsByDate = new Map(points.map(({date,band}) => [date,band]));
+  const last = points.at(-1).date;
+  const boundary = new Date(temperaturePeriodStart(points[0].date,'month') + 'T00:00:00Z');
+  const months = [];
+  while (true) {
+    boundary.setUTCMonth(boundary.getUTCMonth() + 1);
+    const date = ndxPreviousSession(boundary.toISOString().slice(0,10));
+    if (!date || date > last) return months;
+    months.push({date,band:bandsByDate.get(date) ?? null});
+  }
+}
+
+const ndxExtremeMonthBands = new Set([0,DIVIDEND_TEMPERATURE_BANDS.length - 1]);
+
+export function ndxTemperatureMonthObservations(points) {
+  const monthEnds = ndxMonthEndTemperatures(points).filter(({band}) => !ndxExtremeMonthBands.has(band));
+  const extremeDays = points.filter(({band}) => ndxExtremeMonthBands.has(band));
+  return [...monthEnds,...extremeDays].sort((a,b) => a.date.localeCompare(b.date))
+    .map(({date,band}) => ({time:Date.parse(date), month:date.slice(0,7), band}));
+}
+
+export function summarizeNdxTemperatureMonths(observations, start = -Infinity, end = Infinity) {
+  const groups = DIVIDEND_TEMPERATURE_BANDS.map(() => new Map());
+  const counted = new Set();
+  let missing = 0;
+  for (const {time,month,band} of observations) {
+    if (time < start || time > end) continue;
+    if (band === null) { missing++; continue; }
+    const group = groups[band];
+    group.set(month,(group.get(month) ?? 0) + 1);
+    counted.add(month);
+  }
+  return {monthsByBand:groups.map(months => Array.from(months,([month,days]) => ({month,days}))), total:counted.size, missing};
+}
+
+const ndxVisibleMonthRows = 12;
+const ndxMonthDistribution = `<section class="ndx-month-distribution" aria-labelledby="ndx-month-title">
+  <div class="ndx-month-panel">
+    <header class="qqq-fib-card-head">
+      <h4 id="ndx-month-title">温区月份分布</h4>
+      <button class="button-secondary" type="button" data-ndx-month-fullscreen hidden>全屏</button>
+    </header>
+    <p data-ndx-month-coverage></p>
+    <div class="ndx-month-scroll" role="region" aria-label="按温区排列的年月" tabindex="-1" hidden style="--visible-month-rows:${ndxVisibleMonthRows}">
+      <dl class="ndx-month-columns" data-ndx-month-chart></dl>
+    </div>
+  </div>
+  <dialog class="ndx-month-fullscreen" aria-labelledby="ndx-month-title"></dialog>
+</section>`;
+
+function initNdxMonthFullscreen(section) {
+  const document = section.ownerDocument;
+  const win = document.defaultView;
+  const panel = section.querySelector('.ndx-month-panel');
+  const dialog = section.querySelector('dialog');
+  const scroll = section.querySelector('.ndx-month-scroll');
+  const button = section.querySelector('[data-ndx-month-fullscreen]');
+  let previousScroll, previousPageScroll, opening = false;
+  function showState(expanded) {
+    button.textContent = expanded ? '退出全屏' : '全屏';
+    scroll.scrollTop = previousScroll;
+    button.focus({preventScroll:true});
+    if (!expanded) win.scrollTo({...previousPageScroll,behavior:'instant'});
+  }
+  panel.addEventListener('fullscreenchange', () => showState(document.fullscreenElement === panel));
+  dialog.addEventListener('close', () => {
+    dialog.before(panel);
+    showState(false);
+  });
+  button.addEventListener('click', async () => {
+    if (dialog.open) { dialog.close(); return; }
+    if (document.fullscreenElement === panel) {
+      await document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (opening) return;
+    previousScroll = scroll.scrollTop;
+    previousPageScroll = {left:win.scrollX,top:win.scrollY};
+    if (document.fullscreenEnabled && panel.requestFullscreen) {
+      opening = true;
+      try { await panel.requestFullscreen(); return; }
+      catch { if (!panel.isConnected) return; }
+      finally { opening = false; }
+    }
+    dialog.append(panel);
+    dialog.showModal();
+    showState(true);
+  });
+}
+
+function renderNdxMonthDistribution(section, {monthsByBand,total,missing}) {
+  const groups = DIVIDEND_TEMPERATURE_BANDS.map((band,i) => ({...band,months:monthsByBand[i],showDays:ndxExtremeMonthBands.has(i)}));
+  const tallest = Math.max(...groups.map(group => group.months.length));
+  const scrollable = tallest > ndxVisibleMonthRows;
+  const coverage = total ? `${total} 个有效月份` : '所选区间暂无符合条件的月份';
+  section.querySelector('[data-ndx-month-coverage]').textContent = '冷、热区按日收盘统计月内命中天数，凉、平、温区按月末收盘'
+    + ` · ${coverage} · 同月可计入多区${missing ? ` · ${missing} 个月缺少月末行情或评分` : ''}${scrollable ? ' · 向上滚动查看较早月份' : ''}`;
+  const scroll = section.querySelector('.ndx-month-scroll');
+  scroll.hidden = !total;
+  scroll.tabIndex = scrollable ? 0 : -1;
+  section.querySelector('[data-ndx-month-fullscreen]').hidden = !total;
+  section.querySelector('[data-ndx-month-chart]').innerHTML = total ? `
+    ${groups.map(({name,color,months,showDays}) => `<div class="ndx-month-column">
+      <dt>${name}区 <small><span data-ndx-month-count>${months.length} 月</span> <span data-ndx-month-share>${(100 * months.length / total).toFixed(1)}%</span></small></dt>
+      <dd>${months.length ? `<ul class="ndx-month-stack" role="list">${months.map(({month,days}) =>
+        `<li class="dt-segment-${color}"><time datetime="${month}">${month}</time>${showDays ? ` <span class="ndx-month-days" data-ndx-month-days>${days} 天</span>` : ''}</li>`).join('')}</ul>` : ''}</dd>
+    </div>`).join('')}` : '';
+}
+
 export function migrateNdxTemperatureConfig(stored) {
   const {deviation,maPeriod,maTimeframe,weights,...saved} = stored;
   const {deviation:oldWeight,...currentWeights} = weights ?? {};
@@ -391,68 +502,9 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
   const fundingSelect = replayCard.querySelector('[data-ndx-funding]');
   const reserveInput = replayCard.querySelector('[data-ndx-reserve-yuan]');
   const unitInput = replayCard.querySelector('[data-ndx-unit-yuan]');
-  const allocation = root.ownerDocument.querySelector('.qqq-allocation');
-  const allocationForm = allocation.querySelector('form');
-  const allocationStatus = allocationForm.querySelector('[role="status"]');
-  let holdings = investmentConfig.holdings;
   let amounts = investmentConfig.amounts ?? qqqDefaultAmounts;
   reserveInput.value = amounts.reserveYuan;
   unitInput.value = amounts.unitYuan;
-  const allocationBar = allocation.querySelector('.qqq-allocation-bar');
-  const allocationKeys = [...allocation.querySelectorAll('dt b')];
-  const yuan = value => value.toLocaleString('zh-CN', {maximumFractionDigits:2}) + ' 元';
-  function renderAllocation() {
-    const values = holdings ? [holdings.coreYuan, amounts.reserveYuan, holdings.livingYuan] : investmentConfig.defaults.allocationWeights;
-    const total = values.reduce((sum,value) => sum + value, 0);
-    allocation.querySelector('header span').textContent = holdings
-      ? (total ? '初始总额 ' + yuan(total) : '初始总额 0 元，暂无占比') : '目标配置';
-    allocationBar.hidden = !total;
-    allocationBar.style.gridTemplateColumns = values.map(value => (total ? value / total * 100 : 0) + '%').join(' ');
-    values.forEach((value,i) => {
-      const share = total ? value / total : 0;
-      const percentage = total ? share.toLocaleString('zh-CN',{style:'percent',maximumFractionDigits:2}) : '—';
-      allocationBar.children[i].firstElementChild.textContent = percentage;
-      allocationKeys[i].textContent = holdings ? yuan(value) + ' · ' + percentage : values[i]+'/'+total;
-    });
-    for (const [name,value] of Object.entries({...amounts,coreYuan:0,livingYuan:0,...holdings})) {
-      allocationForm.elements.namedItem(name).value = value;
-    }
-  }
-  async function saveAmounts(nextAmounts, nextHoldings, status) {
-    try {
-      await editInvestmentFile(config => {
-        config.amounts = nextAmounts === qqqDefaultAmounts ? null : nextAmounts;
-        config.holdings = nextHoldings;
-      });
-    } catch (error) {
-      status.textContent = error.message;
-      return false;
-    }
-    amounts = nextAmounts;
-    holdings = nextHoldings;
-    reserveInput.value = amounts.reserveYuan;
-    unitInput.value = amounts.unitYuan;
-    renderAllocation();
-    paint();
-    return true;
-  }
-  allocationForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    const field = name => allocationForm.elements.namedItem(name).valueAsNumber;
-    if (await saveAmounts({reserveYuan:field('reserveYuan'),unitYuan:field('unitYuan')},
-      {coreYuan:field('coreYuan'),livingYuan:field('livingYuan')}, allocationStatus)) {
-      allocationStatus.textContent = '已保存';
-      syncReturnReplay();
-    }
-  });
-  allocationForm.querySelector('[data-reset-allocation]').addEventListener('click', async () => {
-    if (await saveAmounts(qqqDefaultAmounts,null,allocationStatus)) {
-      allocationStatus.textContent = '已恢复默认金额和目标配置';
-      syncReturnReplay();
-    }
-  });
-  allocationForm.addEventListener('input', () => { allocationStatus.textContent = '金额尚未保存'; });
-  renderAllocation();
   fundingSelect.value = investmentConfig.funding;
   const shareInput = root.ownerDocument.querySelector('[data-investment-profit-share]');
   const shareForm = shareInput.form;
@@ -496,12 +548,10 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
   });
   root.ownerDocument.addEventListener('qqq-investment-file-loaded', () => {
     amounts = investmentConfig.amounts ?? qqqDefaultAmounts;
-    holdings = investmentConfig.holdings;
     reserveInput.value = amounts.reserveYuan;
     unitInput.value = amounts.unitYuan;
     fundingSelect.value = investmentConfig.funding;
     showFileRules();
-    renderAllocation();
     renderedParameters = temperatureInputs = renderedReturns = overviewKey = detailKey = undefined;
     annualSignalHistory = undefined;
     paint();
@@ -595,6 +645,17 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
   let acceptedParameters, renderedParameters, previewParameters;
   let acceptedReturns, renderedReturns, previewReturns;
   let temperaturePoints, temperatureInputs;
+  let monthObservations = [], renderedMonthWindow;
+  function showMonthWindow(start, end) {
+    const section = backtest.querySelector('.ndx-month-distribution');
+    if (!section) return;
+    const distribution = summarizeNdxTemperatureMonths(monthObservations,start,end);
+    const key = JSON.stringify(distribution);
+    if (key === renderedMonthWindow) return;
+    renderNdxMonthDistribution(section,distribution);
+    renderedMonthWindow = key;
+  }
+  backtest.addEventListener('ndx-temperature-window-changed', ({detail:{start,end}}) => showMonthWindow(start,end));
   function rememberParameters(key, parameters) {
     try { win.localStorage.setItem(key, parameters); } catch { /* Keep the baseline for this visit. */ }
   }
@@ -893,7 +954,11 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
       temperaturePoints = points;
       temperatureInputs = JSON.stringify(temperatureParameters(next));
       backtest.innerHTML = renderTemperatureHistory(points,{title:`${investmentConfig.backtestRange.start.slice(0,4)}–${investmentConfig.backtestRange.end.slice(0,4)} 年温度回测`,key:'ndx-temperature-backtest',showBandStrip:true,showTradeDays:true,componentMetrics,
-        coverage:limited ? '起始行情不完整，仅显示已载入区间' : ''});
+        coverage:limited ? '起始行情不完整，仅显示已载入区间' : ''}) + (points.length >= 2 ? ndxMonthDistribution : '');
+      if (points.length >= 2) initNdxMonthFullscreen(backtest.querySelector('.ndx-month-distribution'));
+      monthObservations = ndxTemperatureMonthObservations(points);
+      renderedMonthWindow = undefined;
+      showMonthWindow(-Infinity,Infinity);
       renderedParameters = parameters;
     }
     backtest.hidden = false;
@@ -985,8 +1050,15 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
     const nextAmounts = {reserveYuan:reserveInput.valueAsNumber,unitYuan:unitInput.valueAsNumber};
     returnsButton.disabled = true;
     if (nextAmounts.reserveYuan !== amounts.reserveYuan || nextAmounts.unitYuan !== amounts.unitYuan) {
-      if (!await saveAmounts(nextAmounts,holdings,returnsStatus)) { returnsButton.disabled = false; return; }
-      allocationStatus.textContent = '';
+      try {
+        await editInvestmentFile(config => { config.amounts = nextAmounts; });
+      } catch (error) {
+        returnsStatus.textContent = error.message;
+        returnsButton.disabled = false;
+        return;
+      }
+      amounts = nextAmounts;
+      paint();
     }
     returnsButton.textContent = '计算中…';
     returnsStatus.textContent = '正在计算收益率…';

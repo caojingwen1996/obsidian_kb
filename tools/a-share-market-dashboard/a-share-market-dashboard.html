@@ -3490,6 +3490,18 @@ svg[data-chart-readout]:focus-visible { outline: 2px solid #2464bf; outline-offs
   .qqq-rebalance-rules > div { grid-template-columns: minmax(0,1fr); gap: 4px; }
 }
 #ndx-backtest-card > .qqq-fib-card + .qqq-fib-card { margin-top:16px; }
+#ndx-backtest-card .qqq-fib-card-head { row-gap:6px; }
+#ndx-backtest-card .qqq-fib-card-head > button { margin-inline-start:auto; }
+.qqq-backtest-status {
+  flex:0 0 100%;
+  min-width:0;
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+  text-align:right;
+  overflow-wrap:anywhere;
+}
 #ndx-returns-title, #ndx-position-replay-title { margin:0; }
 #ndx-returns-title { font-size: 24px; line-height: 1.3; font-weight: 700; }
 .qqq-annual-detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 24px 0 8px; }
@@ -3567,6 +3579,84 @@ svg[data-chart-readout]:focus-visible { outline: 2px solid #2464bf; outline-offs
 .ndx-cold-ranges th { color: var(--muted); font-size: 12px; font-weight: 500; }
 .ndx-cold-ranges :is(td,th):last-child:not([colspan]) { text-align: right; }
 .ndx-backtest > p { color:var(--muted); font-size:12px; }
+.ndx-month-distribution { border-top:1px solid var(--line); margin-top:20px; padding-top:16px; }
+.ndx-month-panel > p { margin:4px 0 14px; color:var(--muted); font-size:13px; }
+.ndx-month-fullscreen {
+  inset:0;
+  inline-size:100%;
+  block-size:100%;
+  max-inline-size:none;
+  max-block-size:none;
+  margin:0;
+  padding:0;
+  border:0;
+  overflow:hidden;
+}
+:is(.ndx-month-panel:fullscreen, .ndx-month-fullscreen > .ndx-month-panel) {
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  inline-size:100%;
+  block-size:100%;
+  padding:clamp(16px,3vw,36px);
+  background:var(--card);
+  color:var(--ink);
+}
+:is(.ndx-month-panel:fullscreen, .ndx-month-fullscreen > .ndx-month-panel) .ndx-month-scroll {
+  min-block-size:0;
+  max-block-size:none;
+  overscroll-behavior:contain;
+}
+.ndx-month-scroll {
+  --month-row-height:1.375rem;
+  --month-label-height:2.5rem;
+  display:flex;
+  flex-direction:column-reverse;
+  max-block-size:calc(var(--visible-month-rows) * var(--month-row-height) + var(--month-label-height));
+  overflow-y:auto;
+}
+.ndx-month-scroll:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.ndx-month-columns { flex:none; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(3px,1vw,8px); margin:0; }
+.ndx-month-column { display:grid; grid-template-rows:1fr auto; text-align:center; }
+.ndx-month-column dt {
+  grid-row:2;
+  position:sticky;
+  bottom:0;
+  display:grid;
+  place-content:center;
+  min-block-size:var(--month-label-height);
+  border-top:1px solid var(--line);
+  background:var(--card);
+  font-size:13px;
+  font-weight:600;
+  line-height:1.25;
+}
+.ndx-month-column dt small { display:flex; justify-content:center; column-gap:6px; color:var(--muted); font-size:12px; font-weight:400; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ndx-month-column [data-ndx-month-share] { color:var(--ink); font-weight:600; }
+.ndx-month-column dd { grid-row:1; display:flex; align-items:end; justify-content:center; min-width:0; margin:0; }
+.ndx-month-stack { width:min(100%,8rem); padding:0; margin:0; overflow:hidden; border-radius:4px 4px 0 0; list-style:none; }
+#ndx-backtest-card .ndx-month-stack li {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  box-sizing:border-box;
+  min-block-size:var(--month-row-height);
+  border-bottom:1px solid var(--card);
+  background:color-mix(in srgb,var(--temperature-color) 58%,var(--card));
+  color:var(--ink);
+  font-size:13px;
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.ndx-month-days { font-size:12px; font-weight:500; }
+@media (max-width:600px) {
+  .ndx-month-scroll { --month-label-height:3.25rem; --month-row-height:2rem; }
+  .ndx-month-column dt small { flex-direction:column; }
+  #ndx-backtest-card .ndx-month-stack li { flex-direction:column; gap:0; font-size:11px; line-height:1.25; }
+  .ndx-month-days { font-size:inherit; }
+}
 .ndx-bt-legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; }
 .ndx-bt-legend i { display:inline-block; width:14px; height:3px; margin-right:5px; vertical-align:middle; }
 :is(.ndx-backtest, #qqq-weekly-rsi) .price-rsi-svg > path[class^="dt-segment-"] { fill:none; stroke:var(--temperature-color); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
@@ -3602,39 +3692,9 @@ svg[data-chart-readout]:focus-visible { outline: 2px solid #2464bf; outline-offs
 .qqq-fib-anchors dd:first-of-type { font-size: 20px; font-weight: 650; }
 .qqq-fib-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 18px; }
 .qqq-fib-card { --fib-line: #287769; min-width: 0; padding: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
-/* Target weights for the 613 strategy. */
-.qqq-allocation { --core-weight-color:#436fa8; --enhanced-weight-color:#d8a05e; --reserve-weight-color:#c2cad4; }
-.qqq-allocation header { display:flex; gap:12px; align-items:baseline; margin-bottom:16px; }
-.qqq-allocation-settings { margin-top:16px; border-top:1px solid var(--line); padding-top:12px; }
-.qqq-allocation-settings summary { cursor:pointer; font-weight:600; font-size:14px; }
-.qqq-allocation-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:12px; margin:14px 0; }
-.qqq-allocation-fields label { display:grid; gap:6px; color:var(--muted); font-size:13px; }
-.qqq-allocation-fields input { width:100%; min-width:0; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); font:inherit; }
-.qqq-allocation-bar { background:var(--line); min-height:34px; }
-.qqq-allocation-bar span { overflow:hidden; container-type:inline-size; }
-.qqq-allocation-bar b { font-weight:inherit; }
-@container (max-width:44px) { .qqq-allocation-bar b { display:none; } }
-.qqq-allocation h3 { margin:0; font-size:18px; }
-.qqq-allocation header span,.qqq-allocation-key dd { color:var(--muted); font-size:13px; }
-.qqq-allocation-bar { display:grid; grid-template-columns:6fr 1fr 3fr; border-radius:8px; overflow:hidden; }
-.qqq-allocation-bar span { min-width:0; display:grid; place-items:center; height:40px; font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; color:#172331; background:var(--weight-color); }
-.qqq-allocation :is(.qqq-allocation-bar,.qqq-allocation-key)>:nth-child(1) { --weight-color:var(--core-weight-color); }
-.qqq-allocation :is(.qqq-allocation-bar,.qqq-allocation-key)>:nth-child(2) { --weight-color:var(--enhanced-weight-color); }
-.qqq-allocation :is(.qqq-allocation-bar,.qqq-allocation-key)>:nth-child(3) { --weight-color:var(--reserve-weight-color); }
-.qqq-allocation-bar span:first-child { color:#fff; }
-.qqq-allocation-key { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:18px 0 0; }
-.qqq-allocation-key dt { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; }
-.qqq-allocation-key dt::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--weight-color); }
-.qqq-allocation-key b { color:var(--muted); font-size:13px; font-weight:500; font-variant-numeric:tabular-nums; }
-.qqq-allocation-key dd { margin:4px 0 0 17px; }
-@media(max-width:700px) {
-  .qqq-allocation-key { grid-template-columns:1fr; gap:12px; }
-  .qqq-allocation-bar span { height:34px; font-size:12px; }
-}
 
-.qqq-strategy-details h3, .qqq-strategy-details h4 { margin: 0; }
-.qqq-strategy-details h3 { font-size: 18px; }
-.qqq-strategy-details h4 { font-size: 15px; }
+.qqq-strategy-details h3, #ndx-backtest-title { margin: 0; font-size: 18px; }
+.qqq-strategy-details h4 { margin: 0; font-size: 15px; }
 .qqq-details-toolbar, .qqq-details-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .qqq-details-toolbar span { color: var(--muted); font-size: 12px; }
 .qqq-details-caption, .qqq-details-empty { color: var(--muted); font-size: 13px; }
@@ -3704,7 +3764,7 @@ svg[data-chart-readout]:focus-visible { outline: 2px solid #2464bf; outline-offs
 .qqq-replay-profile[hidden] { display:none; }
 .qqq-funding-controls input { width:8em; font-variant-numeric:tabular-nums; }
 .qqq-funding-controls input, .qqq-replay-profile select, .qqq-rebalance-factor input { max-width:100%; min-height:40px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
-.qqq-return-chart .return-legend span, .qqq-account-returns td, #qqq-investment-feedback, [data-ndx-backtest-status] { overflow-wrap:anywhere; }
+.qqq-return-chart .return-legend span, .qqq-account-returns td, #qqq-investment-feedback { overflow-wrap:anywhere; }
 .qqq-profile-comparison table { min-width:32rem; }
 .qqq-profile-comparison caption small { display:block; color:var(--muted); font-size:12px; font-weight:400; line-height:1.5; }
 .qqq-profile-comparison :is(td,th):not(:first-child) { text-align:right; white-space:nowrap; }
@@ -4810,32 +4870,7 @@ footer p { margin-top: 8px; line-height: 1.8; }
           </details>
         </div>
         <div class="nasdaq-grid-page" id="nasdaq-strategy-panel" data-nasdaq-panel="strategy" hidden>
-          <section class="qqq-fib-card qqq-allocation" aria-labelledby="qqq-allocation-title">
-            <header><h3 id="qqq-allocation-title">仓位管理</h3><span>目标配置</span></header>
-            <div class="qqq-allocation-bar" aria-hidden="true">
-              <span><b></b></span><span><b></b></span><span><b></b></span>
-            </div>
-            <dl class="qqq-allocation-key">
-              <div><dt>核心仓位 <b></b></dt><dd>按温度定投，长期积累</dd></div>
-              <div><dt>增强仓位 <b></b></dt><dd>按交易信号加减仓</dd></div>
-              <div><dt>生活费仓位 <b></b></dt><dd>独立留存，预备生活开支</dd></div>
-            </dl>
-            <details class="qqq-allocation-settings">
-              <summary>初始化金额设置</summary>
-              <form>
-                <div class="qqq-allocation-fields">
-                  <label>核心仓位已投入金额（元）<input name="coreYuan" type="number" min="0" step="0.01" required></label>
-                  <label>核心仓位 · 基线每份金额（元）<input name="unitYuan" type="number" min="0.01" step="0.01" required></label>
-                  <label>增强仓位 · 初始现金储备（元）<input name="reserveYuan" type="number" min="0" step="0.01" required></label>
-                  <label>生活费仓位（元）<input name="livingYuan" type="number" min="0" step="0.01" required></label>
-                </div>
-                <button type="submit" class="button-secondary">保存金额</button>
-                <button type="button" data-reset-allocation class="button-secondary">重置金额</button>
-                <span role="status"></span>
-              </form>
-            </details>
-          </section>
-          <details class="strategy-disclosure" open>
+          <details class="strategy-disclosure">
             <summary>613策略</summary>
             <section class="qqq-fib-card qqq-strategy-details" id="qqq-strategy-details" aria-labelledby="qqq-strategy-details-title">
               <header class="qqq-fib-card-head"><h3 id="qqq-strategy-details-title">增强仓位交易策略</h3>
@@ -4989,8 +5024,8 @@ footer p { margin-top: 8px; line-height: 1.8; }
               <header class="qqq-fib-card-head">
                 <h3 id="ndx-backtest-title">温度计回测</h3>
                 <button type="button" class="button-secondary" data-ndx-backtest aria-controls="ndx-backtest-result">温度计回测</button>
+                <p class="qqq-backtest-status" data-ndx-backtest-status role="status"></p>
               </header>
-              <p data-ndx-backtest-status role="status"></p>
               <section id="ndx-backtest-result" class="ndx-backtest" data-ndx-backtest-result aria-label="温度回测结果" hidden></section>
             </section>
             <section class="qqq-fib-card" id="ndx-returns-card" aria-labelledby="ndx-returns-title">
@@ -5002,8 +5037,8 @@ footer p { margin-top: 8px; line-height: 1.8; }
                   <label class="qqq-replay-profile">回测入金方式<select data-ndx-funding><option value="equal">每日等额入金</option><option value="needed">按需追加本金</option></select></label>
                 </div>
                 <button type="button" class="button-secondary" data-ndx-returns-backtest aria-controls="ndx-returns-result">收益率回测</button>
+                <p class="qqq-backtest-status" data-ndx-returns-status role="status"></p>
               </header>
-              <p data-ndx-returns-status role="status"></p>
               <div id="ndx-returns-result" data-ndx-returns-body hidden>
                 <div data-ndx-returns-overview></div>
                 <header class="qqq-annual-detail-head">
@@ -45465,6 +45500,11 @@ function initDividendPriceRsiCharts(document) {
     });
     updateAnchor(element);
     updateDetails(element);
+    if (!sameWindow && payload.key === 'ndx-temperature-backtest') {
+      element.dispatchEvent(new win.CustomEvent('ndx-temperature-window-changed',{
+        bubbles:true,detail:{start:view.start,end:view.end}
+      }));
+    }
     if (focused) element.querySelector('svg').focus({ preventScroll: true });
   };
   const setView = (element, view, year = null) => {
@@ -49869,6 +49909,117 @@ function ndxTemperatureReplay(rows, config, vxnRanks, trade, vxnCloses) {
   return {...history, points, limited};
 }
 
+function ndxMonthEndTemperatures(points) {
+  if (!points.length) return [];
+  const bandsByDate = new Map(points.map(({date,band}) => [date,band]));
+  const last = points.at(-1).date;
+  const boundary = new Date(temperaturePeriodStart(points[0].date,'month') + 'T00:00:00Z');
+  const months = [];
+  while (true) {
+    boundary.setUTCMonth(boundary.getUTCMonth() + 1);
+    const date = ndxPreviousSession(boundary.toISOString().slice(0,10));
+    if (!date || date > last) return months;
+    months.push({date,band:bandsByDate.get(date) ?? null});
+  }
+}
+
+const ndxExtremeMonthBands = new Set([0,DIVIDEND_TEMPERATURE_BANDS.length - 1]);
+
+function ndxTemperatureMonthObservations(points) {
+  const monthEnds = ndxMonthEndTemperatures(points).filter(({band}) => !ndxExtremeMonthBands.has(band));
+  const extremeDays = points.filter(({band}) => ndxExtremeMonthBands.has(band));
+  return [...monthEnds,...extremeDays].sort((a,b) => a.date.localeCompare(b.date))
+    .map(({date,band}) => ({time:Date.parse(date), month:date.slice(0,7), band}));
+}
+
+function summarizeNdxTemperatureMonths(observations, start = -Infinity, end = Infinity) {
+  const groups = DIVIDEND_TEMPERATURE_BANDS.map(() => new Map());
+  const counted = new Set();
+  let missing = 0;
+  for (const {time,month,band} of observations) {
+    if (time < start || time > end) continue;
+    if (band === null) { missing++; continue; }
+    const group = groups[band];
+    group.set(month,(group.get(month) ?? 0) + 1);
+    counted.add(month);
+  }
+  return {monthsByBand:groups.map(months => Array.from(months,([month,days]) => ({month,days}))), total:counted.size, missing};
+}
+
+const ndxVisibleMonthRows = 12;
+const ndxMonthDistribution = `<section class="ndx-month-distribution" aria-labelledby="ndx-month-title">
+  <div class="ndx-month-panel">
+    <header class="qqq-fib-card-head">
+      <h4 id="ndx-month-title">温区月份分布</h4>
+      <button class="button-secondary" type="button" data-ndx-month-fullscreen hidden>全屏</button>
+    </header>
+    <p data-ndx-month-coverage></p>
+    <div class="ndx-month-scroll" role="region" aria-label="按温区排列的年月" tabindex="-1" hidden style="--visible-month-rows:${ndxVisibleMonthRows}">
+      <dl class="ndx-month-columns" data-ndx-month-chart></dl>
+    </div>
+  </div>
+  <dialog class="ndx-month-fullscreen" aria-labelledby="ndx-month-title"></dialog>
+</section>`;
+
+function initNdxMonthFullscreen(section) {
+  const document = section.ownerDocument;
+  const win = document.defaultView;
+  const panel = section.querySelector('.ndx-month-panel');
+  const dialog = section.querySelector('dialog');
+  const scroll = section.querySelector('.ndx-month-scroll');
+  const button = section.querySelector('[data-ndx-month-fullscreen]');
+  let previousScroll, previousPageScroll, opening = false;
+  function showState(expanded) {
+    button.textContent = expanded ? '退出全屏' : '全屏';
+    scroll.scrollTop = previousScroll;
+    button.focus({preventScroll:true});
+    if (!expanded) win.scrollTo({...previousPageScroll,behavior:'instant'});
+  }
+  panel.addEventListener('fullscreenchange', () => showState(document.fullscreenElement === panel));
+  dialog.addEventListener('close', () => {
+    dialog.before(panel);
+    showState(false);
+  });
+  button.addEventListener('click', async () => {
+    if (dialog.open) { dialog.close(); return; }
+    if (document.fullscreenElement === panel) {
+      await document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (opening) return;
+    previousScroll = scroll.scrollTop;
+    previousPageScroll = {left:win.scrollX,top:win.scrollY};
+    if (document.fullscreenEnabled && panel.requestFullscreen) {
+      opening = true;
+      try { await panel.requestFullscreen(); return; }
+      catch { if (!panel.isConnected) return; }
+      finally { opening = false; }
+    }
+    dialog.append(panel);
+    dialog.showModal();
+    showState(true);
+  });
+}
+
+function renderNdxMonthDistribution(section, {monthsByBand,total,missing}) {
+  const groups = DIVIDEND_TEMPERATURE_BANDS.map((band,i) => ({...band,months:monthsByBand[i],showDays:ndxExtremeMonthBands.has(i)}));
+  const tallest = Math.max(...groups.map(group => group.months.length));
+  const scrollable = tallest > ndxVisibleMonthRows;
+  const coverage = total ? `${total} 个有效月份` : '所选区间暂无符合条件的月份';
+  section.querySelector('[data-ndx-month-coverage]').textContent = '冷、热区按日收盘统计月内命中天数，凉、平、温区按月末收盘'
+    + ` · ${coverage} · 同月可计入多区${missing ? ` · ${missing} 个月缺少月末行情或评分` : ''}${scrollable ? ' · 向上滚动查看较早月份' : ''}`;
+  const scroll = section.querySelector('.ndx-month-scroll');
+  scroll.hidden = !total;
+  scroll.tabIndex = scrollable ? 0 : -1;
+  section.querySelector('[data-ndx-month-fullscreen]').hidden = !total;
+  section.querySelector('[data-ndx-month-chart]').innerHTML = total ? `
+    ${groups.map(({name,color,months,showDays}) => `<div class="ndx-month-column">
+      <dt>${name}区 <small><span data-ndx-month-count>${months.length} 月</span> <span data-ndx-month-share>${(100 * months.length / total).toFixed(1)}%</span></small></dt>
+      <dd>${months.length ? `<ul class="ndx-month-stack" role="list">${months.map(({month,days}) =>
+        `<li class="dt-segment-${color}"><time datetime="${month}">${month}</time>${showDays ? ` <span class="ndx-month-days" data-ndx-month-days>${days} 天</span>` : ''}</li>`).join('')}</ul>` : ''}</dd>
+    </div>`).join('')}` : '';
+}
+
 function migrateNdxTemperatureConfig(stored) {
   const {deviation,maPeriod,maTimeframe,weights,...saved} = stored;
   const {deviation:oldWeight,...currentWeights} = weights ?? {};
@@ -49900,68 +50051,9 @@ function initNdxTemperature(root, onBandChange, readStrategyRules, investmentFil
   const fundingSelect = replayCard.querySelector('[data-ndx-funding]');
   const reserveInput = replayCard.querySelector('[data-ndx-reserve-yuan]');
   const unitInput = replayCard.querySelector('[data-ndx-unit-yuan]');
-  const allocation = root.ownerDocument.querySelector('.qqq-allocation');
-  const allocationForm = allocation.querySelector('form');
-  const allocationStatus = allocationForm.querySelector('[role="status"]');
-  let holdings = investmentConfig.holdings;
   let amounts = investmentConfig.amounts ?? qqqDefaultAmounts;
   reserveInput.value = amounts.reserveYuan;
   unitInput.value = amounts.unitYuan;
-  const allocationBar = allocation.querySelector('.qqq-allocation-bar');
-  const allocationKeys = [...allocation.querySelectorAll('dt b')];
-  const yuan = value => value.toLocaleString('zh-CN', {maximumFractionDigits:2}) + ' 元';
-  function renderAllocation() {
-    const values = holdings ? [holdings.coreYuan, amounts.reserveYuan, holdings.livingYuan] : investmentConfig.defaults.allocationWeights;
-    const total = values.reduce((sum,value) => sum + value, 0);
-    allocation.querySelector('header span').textContent = holdings
-      ? (total ? '初始总额 ' + yuan(total) : '初始总额 0 元，暂无占比') : '目标配置';
-    allocationBar.hidden = !total;
-    allocationBar.style.gridTemplateColumns = values.map(value => (total ? value / total * 100 : 0) + '%').join(' ');
-    values.forEach((value,i) => {
-      const share = total ? value / total : 0;
-      const percentage = total ? share.toLocaleString('zh-CN',{style:'percent',maximumFractionDigits:2}) : '—';
-      allocationBar.children[i].firstElementChild.textContent = percentage;
-      allocationKeys[i].textContent = holdings ? yuan(value) + ' · ' + percentage : values[i]+'/'+total;
-    });
-    for (const [name,value] of Object.entries({...amounts,coreYuan:0,livingYuan:0,...holdings})) {
-      allocationForm.elements.namedItem(name).value = value;
-    }
-  }
-  async function saveAmounts(nextAmounts, nextHoldings, status) {
-    try {
-      await editInvestmentFile(config => {
-        config.amounts = nextAmounts === qqqDefaultAmounts ? null : nextAmounts;
-        config.holdings = nextHoldings;
-      });
-    } catch (error) {
-      status.textContent = error.message;
-      return false;
-    }
-    amounts = nextAmounts;
-    holdings = nextHoldings;
-    reserveInput.value = amounts.reserveYuan;
-    unitInput.value = amounts.unitYuan;
-    renderAllocation();
-    paint();
-    return true;
-  }
-  allocationForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    const field = name => allocationForm.elements.namedItem(name).valueAsNumber;
-    if (await saveAmounts({reserveYuan:field('reserveYuan'),unitYuan:field('unitYuan')},
-      {coreYuan:field('coreYuan'),livingYuan:field('livingYuan')}, allocationStatus)) {
-      allocationStatus.textContent = '已保存';
-      syncReturnReplay();
-    }
-  });
-  allocationForm.querySelector('[data-reset-allocation]').addEventListener('click', async () => {
-    if (await saveAmounts(qqqDefaultAmounts,null,allocationStatus)) {
-      allocationStatus.textContent = '已恢复默认金额和目标配置';
-      syncReturnReplay();
-    }
-  });
-  allocationForm.addEventListener('input', () => { allocationStatus.textContent = '金额尚未保存'; });
-  renderAllocation();
   fundingSelect.value = investmentConfig.funding;
   const shareInput = root.ownerDocument.querySelector('[data-investment-profit-share]');
   const shareForm = shareInput.form;
@@ -50005,12 +50097,10 @@ function initNdxTemperature(root, onBandChange, readStrategyRules, investmentFil
   });
   root.ownerDocument.addEventListener('qqq-investment-file-loaded', () => {
     amounts = investmentConfig.amounts ?? qqqDefaultAmounts;
-    holdings = investmentConfig.holdings;
     reserveInput.value = amounts.reserveYuan;
     unitInput.value = amounts.unitYuan;
     fundingSelect.value = investmentConfig.funding;
     showFileRules();
-    renderAllocation();
     renderedParameters = temperatureInputs = renderedReturns = overviewKey = detailKey = undefined;
     annualSignalHistory = undefined;
     paint();
@@ -50104,6 +50194,17 @@ function initNdxTemperature(root, onBandChange, readStrategyRules, investmentFil
   let acceptedParameters, renderedParameters, previewParameters;
   let acceptedReturns, renderedReturns, previewReturns;
   let temperaturePoints, temperatureInputs;
+  let monthObservations = [], renderedMonthWindow;
+  function showMonthWindow(start, end) {
+    const section = backtest.querySelector('.ndx-month-distribution');
+    if (!section) return;
+    const distribution = summarizeNdxTemperatureMonths(monthObservations,start,end);
+    const key = JSON.stringify(distribution);
+    if (key === renderedMonthWindow) return;
+    renderNdxMonthDistribution(section,distribution);
+    renderedMonthWindow = key;
+  }
+  backtest.addEventListener('ndx-temperature-window-changed', ({detail:{start,end}}) => showMonthWindow(start,end));
   function rememberParameters(key, parameters) {
     try { win.localStorage.setItem(key, parameters); } catch { /* Keep the baseline for this visit. */ }
   }
@@ -50402,7 +50503,11 @@ function initNdxTemperature(root, onBandChange, readStrategyRules, investmentFil
       temperaturePoints = points;
       temperatureInputs = JSON.stringify(temperatureParameters(next));
       backtest.innerHTML = renderTemperatureHistory(points,{title:`${investmentConfig.backtestRange.start.slice(0,4)}–${investmentConfig.backtestRange.end.slice(0,4)} 年温度回测`,key:'ndx-temperature-backtest',showBandStrip:true,showTradeDays:true,componentMetrics,
-        coverage:limited ? '起始行情不完整，仅显示已载入区间' : ''});
+        coverage:limited ? '起始行情不完整，仅显示已载入区间' : ''}) + (points.length >= 2 ? ndxMonthDistribution : '');
+      if (points.length >= 2) initNdxMonthFullscreen(backtest.querySelector('.ndx-month-distribution'));
+      monthObservations = ndxTemperatureMonthObservations(points);
+      renderedMonthWindow = undefined;
+      showMonthWindow(-Infinity,Infinity);
       renderedParameters = parameters;
     }
     backtest.hidden = false;
@@ -50494,8 +50599,15 @@ function initNdxTemperature(root, onBandChange, readStrategyRules, investmentFil
     const nextAmounts = {reserveYuan:reserveInput.valueAsNumber,unitYuan:unitInput.valueAsNumber};
     returnsButton.disabled = true;
     if (nextAmounts.reserveYuan !== amounts.reserveYuan || nextAmounts.unitYuan !== amounts.unitYuan) {
-      if (!await saveAmounts(nextAmounts,holdings,returnsStatus)) { returnsButton.disabled = false; return; }
-      allocationStatus.textContent = '';
+      try {
+        await editInvestmentFile(config => { config.amounts = nextAmounts; });
+      } catch (error) {
+        returnsStatus.textContent = error.message;
+        returnsButton.disabled = false;
+        return;
+      }
+      amounts = nextAmounts;
+      paint();
     }
     returnsButton.textContent = '计算中…';
     returnsStatus.textContent = '正在计算收益率…';
@@ -50917,7 +51029,6 @@ function initQqqWavePlan(root, dialog) {
       dailyPanel.querySelector('form').inert = true;
       dailyPanel.querySelector('ul').inert = true;
       dailyPanel.querySelector('[data-qqq-list-feedback]').textContent = fileError;
-      doc.querySelector('.qqq-allocation form').inert = true;
       returnsPanel.querySelector('.qqq-funding-controls').inert = true;
     }
     if (wave) updateTemperature?.(wave,sourceStatus);

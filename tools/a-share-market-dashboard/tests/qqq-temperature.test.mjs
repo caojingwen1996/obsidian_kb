@@ -2,7 +2,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import { nasdaqTradingDay } from '../src/nasdaq-trading-calendar.mjs';
-import { ndxTemperatureReplay, markNdxTradeDays, migrateNdxTemperatureConfig, vxnHistoricalPercentiles, backtestNdxTemperature, calculateNdxTemperature, ndxTemperatureTechnicals, ndxTemperatureThresholdError, NDX_TEMPERATURE_DEFAULTS } from '../src/qqq-temperature.mjs';
+import { ndxMonthEndTemperatures, ndxTemperatureMonthObservations, summarizeNdxTemperatureMonths, ndxTemperatureReplay, markNdxTradeDays, migrateNdxTemperatureConfig, vxnHistoricalPercentiles, backtestNdxTemperature, calculateNdxTemperature, ndxTemperatureTechnicals, ndxTemperatureThresholdError, NDX_TEMPERATURE_DEFAULTS } from '../src/qqq-temperature.mjs';
 
 const vxn = JSON.parse(readFileSync(new URL('../data/市场总览/vxn-daily.json', import.meta.url)));
 const vxnRanks = vxnHistoricalPercentiles(vxn.daily);
@@ -286,4 +286,70 @@ test('monthly Bollinger buys count independent closing crosses and rearm after r
   const partial = final.map(({date,close})=>({date,close}));
   markNdxTradeDays(partial,{type:'monthly-bollinger'});
   assert.ok(partial.every(p=>!p.tradeSignal));
+});
+
+test('月末温区使用实际最后一个交易日，并单列缺少收盘或评分的月份', () => {
+  const points = [
+    {date:'2024-02-27',band:3},
+    {date:'2024-02-29',band:0},
+    {date:'2024-03-27',band:1},
+    {date:'2024-03-28',band:2}, // Good Friday and the weekend close March.
+    {date:'2024-04-30',band:null},
+    {date:'2024-05-30',band:1},
+    {date:'2024-06-28',band:4},
+    {date:'2024-07-24',band:1},
+  ];
+  assert.deepEqual(ndxMonthEndTemperatures(points),[
+    {date:'2024-02-29',band:0},
+    {date:'2024-03-28',band:2},
+    {date:'2024-04-30',band:null},
+    {date:'2024-05-31',band:null},
+    {date:'2024-06-28',band:4},
+  ]);
+  assert.deepEqual(ndxMonthEndTemperatures([]),[]);
+  assert.deepEqual(ndxMonthEndTemperatures(points.slice(-1)),[]);
+});
+
+test('冷、热区按月内命中独立计入，其他温区保留月末口径', () => {
+  const points = [
+    {date:'2024-02-02',band:0},
+    {date:'2024-02-09',band:0},
+    {date:'2024-02-13',band:4},
+    {date:'2024-02-14',band:4},
+    {date:'2024-02-29',band:1},
+    {date:'2024-03-27',band:3},
+    {date:'2024-03-28',band:2}, // 月末最后一场，美股耶稣受难日休市。
+    {date:'2024-04-05',band:0},
+    {date:'2024-04-30',band:null},
+    {date:'2024-05-30',band:1},
+    {date:'2024-06-28',band:4},
+    {date:'2024-07-24',band:4},
+  ];
+  const observations = ndxTemperatureMonthObservations(points);
+  assert.deepEqual(summarizeNdxTemperatureMonths(observations),{
+    monthsByBand:[
+      [{month:'2024-02',days:2},{month:'2024-04',days:1}],
+      [{month:'2024-02',days:1}],
+      [{month:'2024-03',days:1}],
+      [],
+      [{month:'2024-02',days:2},{month:'2024-06',days:1},{month:'2024-07',days:1}],
+    ],
+    total:5,
+    missing:2,
+  });
+  assert.deepEqual(summarizeNdxTemperatureMonths(observations,Date.parse('2024-02-01'),Date.parse('2024-02-09')),{
+    monthsByBand:[[{month:'2024-02',days:2}],[],[],[],[]],
+    total:1,
+    missing:0,
+  });
+  assert.deepEqual(summarizeNdxTemperatureMonths(observations,Date.parse('2024-02-10'),Date.parse('2024-02-13')),{
+    monthsByBand:[[],[],[],[],[{month:'2024-02',days:1}]],
+    total:1,
+    missing:0,
+  });
+  assert.deepEqual(summarizeNdxTemperatureMonths(observations,Date.parse('2024-05-30'),Date.parse('2024-05-31')),{
+    monthsByBand:[[],[],[],[],[]],
+    total:0,
+    missing:1,
+  });
 });
