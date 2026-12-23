@@ -43,6 +43,12 @@ test('stale portfolio loads cannot overwrite newer local edits', () => {
   assert.equal(shouldApplyPortfolioLoad(0, 1), false);
 });
 
+test('the retired holding tracker menu restores the portfolio allocation view', () => {
+  const target = { domain: 'personal', viewId: 'portfolio-allocation' };
+  assert.deepEqual(resolveTreeNavigation({}, 'personal', 'holding-tracker'), target);
+  assert.deepEqual(resolveTreeNavigation({ personal: 'holding-tracker' }, 'personal'), target);
+});
+
 test('a successful provider stores source and timestamps', async () => {
   const storage = createMemoryStorage();
   const result = await loadDomain({

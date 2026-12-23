@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "revision": 7,
-  "updatedAt": "2026-11-23T10:17:21.082938+00:00",
+  "revision": 8,
+  "updatedAt": "2026-12-15T10:53:44.491082+00:00",
   "config": {
     "version": "2.1",
     "dividendDirection": "descending",
@@ -41,8 +41,8 @@
       "dividend": [
         5.5,
         4.5,
-        4.3,
-        4
+        4,
+        3.7
       ],
       "spread": [
         3.5,

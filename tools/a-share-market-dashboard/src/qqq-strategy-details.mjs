@@ -1,11 +1,14 @@
+import { default as enhancementFileSnapshot } from '../data/qqq-enhancement-strategies.json' with { type:'json' };
 import { DIVIDEND_TEMPERATURE_BANDS } from './dividend-temperature.mjs';
+import { ndxDefaultSellRule, ndxSellLabel, ndxSellRuleNames } from './dividend-price-rsi.mjs';
 import { investmentConfig, qqqInvestmentUnitsByBand, editInvestmentFile, reloadInvestmentFile } from './qqq-investment-config.mjs';
-import { ndxTemperatureKey, ndxDefaultTradeMaPeriod, ndxMonthlyBandRule } from './qqq-temperature.mjs';
+import { ndxTemperatureKey, ndxDefaultTradeMaPeriod, ndxMonthlyBandRule, ndxDefaultDrawdownBuyRule, ndxDrawdownBuyLevels, ndxDrawdownBuyTolerance, ndxActualDrawdownThreshold, ndxDefaultBuyCycle } from './qqq-temperature.mjs';
 
 const qqqDetailsKey = 'a-share-market-dashboard:qqq-strategy-details:v1';
 const qqqBuyBands = DIVIDEND_TEMPERATURE_BANDS.map(band => band.name);
 const qqqEmptyDetails = {buy:[], sell:[]};
-const qqqBlankRule = {condition:'', threshold:null, unit:'', units:null};
+const qqqBuyCycleIsValid = cycle => cycle && ['crossing','cycle'].includes(cycle.frequency)
+  && ['reclaim-high','enter-hot'].includes(cycle.reset);
 const qqqRuleEscape = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
 
@@ -29,6 +32,58 @@ function qqqStrategyThresholdError({rsiCrossBelow, drawdownCold, maPeriod, vxnMi
   return null;
 }
 
+function qqqDrawdownRuleError(rule) {
+  const {thresholds,unitsByTier} = rule;
+  const count = ndxDefaultDrawdownBuyRule.thresholds.length;
+  if (!Array.isArray(thresholds) || thresholds.length !== count || !Array.isArray(unitsByTier) || unitsByTier.length !== count)
+    return {field:'thresholds',index:0,message:'请填写完整的五档回撤门槛和买入份数。'};
+  for (let index = 0; index < count; index++) {
+    const floor = thresholds[index], units = unitsByTier[index];
+    if (!Number.isFinite(floor) || floor <= -100 || floor >= 0)
+      return {field:'thresholds',index,message:'回撤门槛须大于 −100% 且小于 0%。'};
+    if (index && floor >= thresholds[index-1])
+      return {field:'thresholds',index,message:'回撤门槛须按档位逐档加深，且不能相同。'};
+    if (!Number.isFinite(units) || units < 0)
+      return {field:'unitsByTier',index,message:'买入份数须为非负数，0 份表示跳过该档。'};
+  }
+  const tolerance = ndxDrawdownBuyTolerance(rule);
+  if (!Number.isFinite(tolerance) || tolerance < 0 || tolerance >= -thresholds[0])
+    return {field:'tolerance',message:'触发容差须为非负数，且小于第一档目标跌幅。'};
+  return null;
+}
+
+function migrateQqqDrawdownRule(rule) {
+  if (rule?.type === ndxMonthlyBandRule.type) return structuredClone(ndxDefaultDrawdownBuyRule);
+  if (rule?.type !== ndxDefaultDrawdownBuyRule.type || rule.unitsByTier !== undefined) return rule;
+  const {remainingBudget,...settings} = rule;
+  if (!Array.isArray(remainingBudget)) return rule;
+  const unitsByTier = remainingBudget.map((remaining,i) => {
+    const previous = i ? remainingBudget[i-1] : 100;
+    if (!Number.isFinite(remaining) || remaining < 0 || remaining >= previous) return NaN;
+    return Number(((previous - remaining) / 20).toPrecision(15));
+  });
+  return {...settings,unitsByTier};
+}
+
+function qqqBuyRuleIsValid(rule,requireBand = false) {
+  if (!rule) return false;
+  if (rule.type === ndxDefaultDrawdownBuyRule.type) return !qqqDrawdownRuleError(rule);
+  return !qqqStrategyThresholdError(rule)
+    && (rule.temperatureBand === undefined ? !requireBand : qqqBuyBands.includes(rule.temperatureBand));
+}
+
+function qqqSellRuleError(rule) {
+  if (typeof rule?.type !== 'string' || !Object.hasOwn(ndxSellRuleNames,rule.type))
+    return {field:'sellType',message:'请选择卖出规则。'};
+  if (!Number.isFinite(rule.gain) || rule.gain <= 0)
+    return {field:'gain',message:'目标收益率须大于 0%。'};
+  if (!Number.isFinite(rule.recovery) || rule.recovery <= 0 || rule.recovery > 100)
+    return {field:'recovery',message:'目标反弹比例须大于 0% 且不超过 100%。'};
+  if (!Number.isFinite(rule.trail) || rule.trail <= 0 || rule.trail >= 100)
+    return {field:'trail',message:'前高后回撤幅度须大于 0% 且小于 100%。'};
+  return null;
+}
+
 export function readQqqStrategyDetails(raw) {
   if (raw === null) return structuredClone(qqqEmptyDetails);
   const plan = JSON.parse(raw);
@@ -39,18 +94,29 @@ export function readQqqStrategyDetails(raw) {
       && rule.threshold > 0 && (rule.trigger !== 'loss' || rule.threshold <= 100) && rule.units > 0));
   const validSize = units => units == null || (Number.isFinite(units) && units > 0);
   const validProfile = item => item && typeof item.name === 'string' && item.name.trim() && item.buyThresholds
-    && (item.buyThresholds.type === ndxMonthlyBandRule.type || (!qqqStrategyThresholdError(item.buyThresholds) && qqqBuyBands.includes(item.buyThresholds.temperatureBand)))
+    && (item.buyCycle === undefined || qqqBuyCycleIsValid(item.buyCycle))
+    && (item.sellRule === undefined || !qqqSellRuleError(item.sellRule))
+    && qqqBuyRuleIsValid(item.buyThresholds,true)
     && validSize(item.buyUnits) && Array.isArray(item.sell) && item.sell.every(validRule);
-  if (plan?.buyThresholds && typeof plan.buyThresholds === 'object' && plan.buyThresholds.type !== ndxMonthlyBandRule.type) {
-    const {retracementCold, rsiCrossBelow = 39, ...rest} = plan.buyThresholds;
-    plan.buyThresholds = {maPeriod:ndxDefaultTradeMaPeriod, ...rest, rsiCrossBelow};
+  if (plan?.buyThresholds && typeof plan.buyThresholds === 'object') {
+    plan.buyThresholds = migrateQqqDrawdownRule(plan.buyThresholds);
+    if (plan.buyThresholds.type !== ndxDefaultDrawdownBuyRule.type) {
+      const {retracementCold, rsiCrossBelow = 39, ...rest} = plan.buyThresholds;
+      plan.buyThresholds = {maPeriod:ndxDefaultTradeMaPeriod, ...rest, rsiCrossBelow};
+    }
+  }
+  if (Array.isArray(plan?.enhancementProfiles)) {
+    for (const profile of plan.enhancementProfiles) {
+      if (profile?.buyThresholds) profile.buyThresholds = migrateQqqDrawdownRule(profile.buyThresholds);
+    }
   }
   if (!plan || !validSize(plan.buyUnits)
+      || (plan.buyCycle !== undefined && !qqqBuyCycleIsValid(plan.buyCycle))
+      || (plan.sellRule !== undefined && qqqSellRuleError(plan.sellRule))
       || (plan.enhancementProfiles !== undefined && (!Array.isArray(plan.enhancementProfiles) || !plan.enhancementProfiles.every(validProfile)))
       || (plan.enhancementName !== undefined && typeof plan.enhancementName !== 'string')
       || (plan.enhancementActive !== undefined && typeof plan.enhancementActive !== 'boolean')
-      || (plan.buyThresholds !== undefined && (!plan.buyThresholds || (plan.buyThresholds.type !== ndxMonthlyBandRule.type && qqqStrategyThresholdError(plan.buyThresholds))))
-      || (plan.buyThresholds?.temperatureBand !== undefined && !qqqBuyBands.includes(plan.buyThresholds.temperatureBand))
+      || (plan.buyThresholds !== undefined && !qqqBuyRuleIsValid(plan.buyThresholds))
       || (plan.investmentUnits !== undefined && !qqqBuyBands.every(name => qqqValidInvestmentUnits(plan.investmentUnits?.[name])))
       || !['buy', 'sell'].every(side => Array.isArray(plan[side]) && plan[side].every(validRule))) {
     throw new Error('保存的策略格式无效');
@@ -58,25 +124,36 @@ export function readQqqStrategyDetails(raw) {
   return plan;
 }
 
+export function seedNdxSellProfiles(plan,settings) {
+  if (plan.sellProfilesInitialized === true) return plan;
+  const profiles = [...(plan.enhancementProfiles ?? [])];
+  const sellRule = {...ndxDefaultSellRule,...settings.sellRule};
+  const base = {...settings,sellRule};
+  const next = {...plan,enhancementProfiles:profiles,sellProfilesInitialized:true};
+  const types = new Map(profiles.map(item=>[item.name,item.sellRule?.type ?? ndxDefaultSellRule.type]));
+  function unusedName(label) {
+    let name = label;
+    for (let i = 2; types.has(name); i++) name = label + ' ' + i;
+    return name;
+  }
+  if (plan.enhancementActive !== false) {
+    if (!plan.enhancementName) {
+      const name = ndxSellRuleNames[sellRule.type];
+      Object.assign(next,base,{enhancementName:unusedName(name)});
+    }
+    types.set(next.enhancementName,sellRule.type);
+  }
+  // Store the initial snapshot with the next user save, so deletions survive reload.
+  for (const [type,name] of Object.entries(ndxSellRuleNames)) {
+    if (types.get(name) === type) continue;
+    profiles.push({...structuredClone(base),name:unusedName(name),sellRule:{...sellRule,type}});
+  }
+  return next;
+}
+
 function qqqLegacyBuyThresholds(saved) {
   const cut = saved?.drawdownCold ?? saved?.drawdown?.[3];
   return {rsiCrossBelow:39, maPeriod:ndxDefaultTradeMaPeriod, drawdownCold:Number.isFinite(cut) && cut > 0 && cut < 100 ? cut : 20};
-}
-
-function qqqSellRuleEditor(rule) {
-  const esc = qqqRuleEscape;
-  return `<fieldset class="qqq-rule-editor" aria-label="卖出规则">
-    <label class="qqq-rule-condition">卖出触发方式<select name="trigger">
-      <option value="">关闭（仅记录）</option>
-      <option value="gain" ${rule.trigger === 'gain' ? 'selected' : ''}>较增强持仓成本上涨（%）</option>
-      <option value="loss" ${rule.trigger === 'loss' ? 'selected' : ''}>较增强持仓成本下跌（%）</option>
-    </select></label>
-    <button class="qqq-remove-rule" type="button" data-qqq-remove aria-label="移除这条卖出规则">移除</button>
-    <label class="qqq-rule-note">触发条件<input name="condition" type="text" value="${esc(rule.condition)}"></label>
-    <label>数值<input name="threshold" type="number" step="any" value="${esc(rule.threshold)}"></label>
-    <label>单位<input name="unit" type="text" ${rule.trigger ? 'readonly' : ''} value="${esc(rule.unit)}"></label>
-    <label>卖出份数<input name="units" type="number" min="1" step="1" value="${esc(rule.units)}"></label>
-  </fieldset>`;
 }
 
 function initQqqDailyInvestment(root) {
@@ -449,38 +526,155 @@ function initQqqDailyInvestment(root) {
   });
 }
 
-export function initQqqStrategyDetails(root) {
+export function qqqEnhancementFile(profiles) {
+  return {version:1,initialized:true,active:profiles.find(item=>item.current)?.name ?? null,
+    profiles:profiles.map(({name,buyThresholds,buyCycle,sellRule,buyUnits,sell})=>({
+      name,buyCycle,buyUnits:buyUnits ?? null,sell,
+      buyThresholds:buyThresholds.type === ndxDefaultDrawdownBuyRule.type
+        ? {...buyThresholds,tolerance:ndxDrawdownBuyTolerance(buyThresholds)} : buyThresholds,
+      // 旧版项目服务校验 v1 文件时仍要求这两个字段，保留兼容值。
+      sellRule:{...ndxDefaultSellRule,sellMaPeriod:200,sellMaDeviation:10,...sellRule},
+    }))};
+}
+
+export function qqqEnhancementPlan(config) {
+  if (config?.version !== 1 || typeof config.initialized !== 'boolean' || !Array.isArray(config.profiles))
+    throw new Error('增强策略文件格式无效');
+  const plan = readQqqStrategyDetails(JSON.stringify({buy:[],sell:[],sellProfilesInitialized:true,
+    enhancementProfiles:config.profiles,enhancementName:config.active ?? '',enhancementActive:config.active !== null}));
+  const active = plan.enhancementProfiles.find(item=>item.name === config.active);
+  if ((config.active !== null && !active) || new Set(config.profiles.map(p=>p.name)).size !== config.profiles.length)
+    throw new Error('当前增强方案不存在或方案重名');
+  if (active) Object.assign(plan,active);
+  return plan;
+}
+
+async function requestEnhancementFile(revision,config) {
+  const response = await fetch('/api/qqq-enhancement-strategies',{cache:'no-store',signal:AbortSignal.timeout(10000),
+    ...(config ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,config})} : {})});
+  if (response.status === 409) throw new Error('其他窗口已更新策略，点击“取消”载入最新文件后再编辑。');
+  const data = await response.json().catch(()=>null);
+  if (!response.ok || !data?.revision) throw new Error(data?.error || '请检查本地看板服务是否已更新。');
+  return {revision:data.revision,config:data.config,plan:qqqEnhancementPlan(data.config)};
+}
+
+export async function initQqqStrategyDetails(root) {
   if (!root) return;
   const win = root.ownerDocument.defaultView;
   const form = root.querySelector('form');
   const notice = form.querySelector('[role="status"]');
-  const section = side => root.querySelector(`[data-qqq-rules="${side}"]`);
-  let plan = structuredClone(qqqEmptyDetails), original = null, dirty = false;
-  let thresholds = qqqLegacyBuyThresholds(null);
+  const fileStatus = root.querySelector('[data-enhancement-file-status]');
+  let plan = structuredClone(qqqEmptyDetails), revision, dirty = false;
   const readInvestmentUnits = initQqqDailyInvestment(root.ownerDocument.getElementById('qqq-daily-investment'));
   form.elements.temperatureBand.innerHTML = qqqBuyBands.map(name => `<option>${name}</option>`).join('');
+  const drawdownFields = form.querySelector('[data-drawdown-buy-rules]');
+  const defaultLevels = ndxDrawdownBuyLevels(ndxDefaultDrawdownBuyRule);
+  drawdownFields.querySelector('[data-enhancement-buy-levels]').innerHTML = defaultLevels.map(({key},index) => {
+    const tier = index + 1;
+    return `<tr>
+      <th scope="row"><div class="qqq-buy-threshold">
+        <label for="qqq-drawdown-threshold-${tier}"><span class="ndx-buy-swatch" data-buy-level="${key}" aria-hidden="true"></span>第 ${tier} 档</label>
+        <input id="qqq-drawdown-threshold-${tier}" name="thresholds" aria-label="第 ${tier} 档回撤门槛（%）" type="number" step="any" required><span aria-hidden="true">%</span>
+      </div><br><small class="qqq-details-caption">实际触发 <span data-ndx-actual-threshold></span></small></th>
+      <td><div class="qqq-unit-field">
+        <input name="unitsByTier" aria-label="第 ${tier} 档买入份数" type="number" min="0" step="any" required><span aria-hidden="true">份</span>
+      </div></td>
+      ${index === 0 ? `<td rowspan="${defaultLevels.length}">最多 1 笔</td>` : ''}
+    </tr>`;
+  }).join('');
+  const drawdownInputs = Object.fromEntries(['thresholds','unitsByTier'].map(name=>[name,[...form.elements[name]]]));
+  const toleranceInput = form.elements.drawdownTolerance;
+  const actualThresholds = [...drawdownFields.querySelectorAll('[data-ndx-actual-threshold]')];
+  function showActualThresholds() {
+    const tolerance = toleranceInput.valueAsNumber;
+    drawdownInputs.thresholds.forEach((input,index) => {
+      const target = input.valueAsNumber;
+      const actual = ndxActualDrawdownThreshold(target,tolerance);
+      actualThresholds[index].textContent = Number.isFinite(actual) && target > -100 && tolerance >= 0 && actual < 0
+        ? '−' + Math.abs(actual) + '%' : '—';
+    });
+  }
 
   const enhancementList = root.querySelector('[data-enhancement-list]');
   const currentLabel = '默认增强策略';
-  let editingName = '';
-  let editingMonthlyRule = false;
-  function currentSettings() {
-    const monthly = !plan.enhancementName || plan.enhancementName === currentLabel || thresholds.type === ndxMonthlyBandRule.type;
-    const buyThresholds = monthly ? ndxMonthlyBandRule : {...thresholds,temperatureBand:thresholds.temperatureBand ?? '冷'};
-    return {buyThresholds,sell:plan.sell,buyUnits:plan.buyUnits ?? null};
+  const frequencyInput = form.elements.buyFrequency;
+  const resetInput = form.elements.buyCycleReset;
+  const resetFields = form.querySelector('[data-buy-cycle-reset]');
+  const resetNote = form.querySelector('[data-buy-cycle-note]');
+  const sellSettings = form.querySelector('.qqq-sell-settings');
+  const sellInputs = [...sellSettings.querySelectorAll('input')];
+  const sellValues = [...form.querySelectorAll('[data-sell-value]')];
+  const reboundPresets = sellSettings.querySelectorAll('.qqq-rebound-presets button');
+  for (const preset of reboundPresets) {
+    preset.addEventListener('click',()=>{
+      const input = form.elements.recovery;
+      input.value = preset.value;
+      input.dispatchEvent(new win.Event('input',{bubbles:true}));
+    });
   }
-  function availableEnhancements() {
-    const saved = plan.enhancementProfiles ?? [];
-    const active = plan.enhancementActive !== false;
-    const name = plan.enhancementName || currentLabel;
-    const current = active ? [{name,...currentSettings(),current:true}] : [];
-    return current.concat(saved.filter(item => !active || item.name !== name)).map(item =>
-      item.name === currentLabel ? {...item,buyThresholds:ndxMonthlyBandRule} : item);
+  function updateSellFields() {
+    const type = form.elements.sellType.value;
+    for (const input of sellInputs) {
+      const field = input.closest('[data-sell-type]');
+      field.hidden = input.disabled = field.dataset.sellType !== type;
+    }
+    sellSettings.hidden = sellInputs.every(input=>input.disabled);
+    if (sellSettings.hidden) sellSettings.open = false;
+    showSellValues();
+  }
+  function showSellValues() {
+    for (const preset of reboundPresets) {
+      preset.setAttribute('aria-pressed',String(form.elements.recovery.valueAsNumber === Number(preset.value)));
+    }
+    for (const output of sellValues) {
+      const input = form.elements[output.dataset.sellValue];
+      output.textContent = input.validity.valid && input.valueAsNumber > 0 ? input.valueAsNumber + '%' : '—';
+    }
+  }
+  let editingName = '';
+  let editingDrawdownRule = false;
+  function buyCycleFor(settings,name) {
+    return settings.buyCycle ?? (name === currentLabel || !name
+      ? ndxDefaultBuyCycle : {...ndxDefaultBuyCycle,frequency:'crossing'});
+  }
+  function updateBuyCycleFields() {
+    const once = frequencyInput.value === 'cycle';
+    form.querySelector('[data-drawdown-cycle]').hidden = !editingDrawdownRule;
+    form.querySelector('[data-buy-lock-label]').textContent = editingDrawdownRule ? '各档触发一次后锁定' : '各条件触发一次后锁定';
+    resetFields.querySelector('legend').textContent = editingDrawdownRule ? '档位解锁条件' : '信号解锁条件';
+    resetFields.querySelector('[data-buy-release-label]').textContent = editingDrawdownRule ? '对应本金全额收回' : '重新收复下跌前高点';
+    resetFields.hidden = resetFields.disabled = !once;
+    resetNote.textContent = resetInput.value === 'enter-hot'
+      ? '相邻两个有效交易日从非热区进入热区时重置。'
+      : editingDrawdownRule ? '回本后再次下穿才买入。卖光仍亏损的档位等收复前高后解锁，仍持仓的档位继续锁定。'
+        : '首笔买入时锁定此前一年最高收盘价。收盘达到或超过该价位时重置。';
+  }
+  function currentSettings(state = plan) {
+    const thresholds = state.buyThresholds ?? ndxDefaultDrawdownBuyRule;
+    const buyThresholds = thresholds.type === ndxDefaultDrawdownBuyRule.type ? thresholds
+      : !state.enhancementName || state.enhancementName === currentLabel ? ndxDefaultDrawdownBuyRule
+        : {...thresholds,temperatureBand:thresholds.temperatureBand ?? '冷'};
+    return {buyThresholds,sell:state.sell,sellRule:state.sellRule,buyUnits:state.buyUnits ?? null,buyCycle:state.buyCycle};
+  }
+  function availableEnhancements(state = plan) {
+    const saved = state.enhancementProfiles ?? [];
+    const active = state.enhancementActive !== false;
+    const name = state.enhancementName || currentLabel;
+    const current = active ? [{name,...currentSettings(state),current:true}] : [];
+    return current.concat(saved.filter(item => !active || item.name !== name)).map(item => ({
+      ...item,
+      buyThresholds:item.name === currentLabel && item.buyThresholds.type !== ndxDefaultDrawdownBuyRule.type
+        ? ndxDefaultDrawdownBuyRule : item.buyThresholds,
+      buyCycle:buyCycleFor(item,item.name),
+      sellRule:item.sellRule ?? ndxDefaultSellRule,
+    }));
   }
   function renderList() {
-    enhancementList.innerHTML = availableEnhancements().map(({name,current,buyThresholds:rule,buyUnits}) => {
+    enhancementList.innerHTML = availableEnhancements().map(({name,current,buyThresholds:rule,buyUnits,sellRule}) => {
       const label = qqqRuleEscape(name);
-      return `<li${name === editingName ? ' aria-current="true"' : ''}><div><strong>${label}</strong>${current ? '<small>当前使用</small>' : ''}<p>${rule.type === ndxMonthlyBandRule.type ? '月线中轨及下轨三档 · 每档 1 笔' : `RSI 下穿 ${rule.rsiCrossBelow} · 回撤 ≥ ${rule.drawdownCold}% · MA${rule.maPeriod} · ${rule.temperatureBand}区`}${buyUnits ? ` · 买入 ${buyUnits} 份` : ''}</p></div>
+      const namedByRule = name === ndxSellRuleNames[sellRule.type];
+      const sellText = ndxSellLabel(sellRule,name);
+      return `<li${name === editingName ? ' aria-current="true"' : ''}><div><strong>${label}</strong>${namedByRule && sellText ? ' ' + sellText : ''}${current ? '<small>当前使用</small>' : ''}<p>${rule.type === ndxDefaultDrawdownBuyRule.type ? '回撤 ' + rule.thresholds.map(value=>'−' + Math.abs(value) + '%').join('、') + ' · 同日最多 1 笔' : `RSI 下穿 ${rule.rsiCrossBelow} · 回撤 ≥ ${rule.drawdownCold}% · MA${rule.maPeriod} · ${rule.temperatureBand}区`}${buyUnits ? ` · 买入 ${buyUnits} 份` : ''}${namedByRule ? '' : ' · ' + sellText}</p></div>
         <div class="qqq-profile-actions">${current ? '' : `<button class="button-secondary" type="button" data-enhance-action="activate" value="${label}">设为当前</button>`}
         <button class="button-secondary" type="button" data-enhance-action="edit" value="${label}">${current ? '编辑' : '载入编辑'}</button>
         <button class="button-secondary" type="button" data-enhance-action="delete" value="${label}">删除</button></div></li>`;
@@ -495,37 +689,83 @@ export function initQqqStrategyDetails(root) {
     editingName = name;
     form.elements.enhancementName.value = name;
     updateSubmitLabel();
+    const buyCycle = buyCycleFor(settings,name);
+    frequencyInput.value = buyCycle.frequency;
+    resetInput.value = buyCycle.reset;
+    const sellRule = {...ndxDefaultSellRule,...settings.sellRule};
+    form.elements.sellType.value = sellRule.type;
+    for (const input of sellInputs) input.value = sellRule[input.name];
+    updateSellFields();
     const rule = settings.buyThresholds;
-    editingMonthlyRule = name === currentLabel || rule.type === ndxMonthlyBandRule.type;
-    form.querySelector('[data-monthly-buy-rules]').hidden = !editingMonthlyRule;
-    form.querySelector('[data-legacy-buy-rules]').hidden = editingMonthlyRule;
+    editingDrawdownRule = rule.type === ndxDefaultDrawdownBuyRule.type;
+    updateBuyCycleFields();
+    drawdownFields.hidden = !editingDrawdownRule;
+    form.querySelector('[data-legacy-buy-rules]').hidden = editingDrawdownRule;
     renderList();
     dirty = false;
     for (const field of form.querySelectorAll('[aria-invalid]')) {
       field.removeAttribute('aria-invalid');
       field.removeAttribute('aria-describedby');
     }
-    if (!editingMonthlyRule) {
+    if (editingDrawdownRule) {
+      for (const [key,fields] of Object.entries(drawdownInputs)) fields.forEach((input,index)=>{input.value = rule[key][index];});
+      toleranceInput.value = ndxDrawdownBuyTolerance(rule);
+      showActualThresholds();
+    } else {
       form.elements.maPeriod.value = rule.maPeriod;
       form.elements.vxnMin.value = rule.vxnMin ?? '';
       form.elements.rsiCrossBelow.value = rule.rsiCrossBelow;
       form.elements.drawdownCold.value = rule.drawdownCold;
       form.elements.temperatureBand.value = rule.temperatureBand ?? '冷';
     }
-    section('sell').innerHTML = (settings.sell.length ? settings.sell : [qqqBlankRule]).map(qqqSellRuleEditor).join('')
-      + '<button class="button-secondary qqq-add-rule" type="button" data-qqq-add="sell">添加卖出规则</button>';
-    root.ownerDocument.dispatchEvent(new win.Event('qqq-strategy-rules-loaded'));
+    const activeEnhancement = availableEnhancements().find(item => item.current) ?? null;
+    root.ownerDocument.dispatchEvent(new win.CustomEvent('qqq-strategy-rules-loaded',{detail:{activeEnhancement}}));
   }
 
-  function load() {
+  function legacyPlan() {
+    const raw = win.localStorage.getItem(qqqDetailsKey);
+    if (!raw) return null;
+    const legacy = readQqqStrategyDetails(raw);
+    if (!legacy.enhancementName && !legacy.enhancementProfiles && !legacy.buyThresholds
+        && !legacy.sellRule && legacy.enhancementActive !== false) return null;
+    legacy.buyThresholds ??= qqqLegacyBuyThresholds(JSON.parse(win.localStorage.getItem(ndxTemperatureKey)));
+    const settings = currentSettings(legacy);
+    return seedNdxSellProfiles(legacy,{...settings,buyCycle:buyCycleFor(settings,legacy.enhancementName)});
+  }
+  function acceptFile(result) {
+    revision = result.revision;
+    plan = result.plan;
+    fileStatus.textContent = '策略列表和当前方案保存在本地增强策略文件中。';
+  }
+  function busy(pending) {
+    root.inert = pending;
+    if (pending) root.setAttribute('aria-busy','true');
+    else root.removeAttribute('aria-busy');
+  }
+  async function load(initial = false) {
+    busy(true);
     try {
-      original = win.localStorage.getItem(qqqDetailsKey);
-      plan = readQqqStrategyDetails(original);
-      thresholds = plan.buyThresholds ?? qqqLegacyBuyThresholds(JSON.parse(win.localStorage.getItem(ndxTemperatureKey)));
-    } catch {
-      original = undefined;
-      notice.textContent = '未能读取策略设置，请核对后再保存。';
-    }
+      if (win.location.protocol === 'file:') {
+        plan = qqqEnhancementPlan(enhancementFileSnapshot);
+        fileStatus.textContent = '仅显示构建快照。请通过「启动面板」打开后编辑。';
+      } else {
+        let result = await requestEnhancementFile();
+        if (!result.config.initialized) {
+          const legacy = legacyPlan();
+          if (legacy) {
+            result = await requestEnhancementFile(result.revision,qqqEnhancementFile(availableEnhancements(legacy)));
+          }
+        }
+        acceptFile(result);
+      }
+      return true;
+    } catch (error) {
+      revision = null;
+      if (initial) plan = qqqEnhancementPlan(enhancementFileSnapshot);
+      fileStatus.textContent = '增强策略文件读取或迁移失败，当前仅供查看。' + error.message;
+      notice.textContent = '请检查本地服务及策略文件，点击“取消”重试。';
+      return false;
+    } finally { busy(false); }
   }
   function invalid(field, message) {
     field.setAttribute('aria-invalid','true');
@@ -536,9 +776,24 @@ export function initQqqStrategyDetails(root) {
   }
   function collect() {
     const existing = availableEnhancements().find(item => item.name === editingName);
-    const next = {sell:[],buyUnits:existing?.buyUnits ?? null};
-    if (editingMonthlyRule) next.buyThresholds = ndxMonthlyBandRule;
-    else {
+    const buyCycle = {frequency:frequencyInput.value,reset:resetInput.value};
+    if (!qqqBuyCycleIsValid(buyCycle)) return invalid(frequencyInput[0],'请选择有效的触发频率和解锁条件。');
+    const sellRule = {...ndxDefaultSellRule,...existing?.sellRule,type:form.elements.sellType.value};
+    for (const input of sellInputs) if (!input.disabled) sellRule[input.name] = input.valueAsNumber;
+    const sellError = qqqSellRuleError(sellRule);
+    if (sellError) {
+      if (sellError.field === 'sellType') return invalid(form.elements.sellType[0],sellError.message);
+      sellSettings.open = true;
+      return invalid(form.elements[sellError.field],sellError.message);
+    }
+    const next = {sell:existing?.sell ?? [],sellRule,buyUnits:existing?.buyUnits ?? null,buyCycle};
+    if (editingDrawdownRule) {
+      const rule = {type:ndxDefaultDrawdownBuyRule.type,tolerance:toleranceInput.valueAsNumber, ...Object.fromEntries(Object.entries(drawdownInputs)
+        .map(([key,fields])=>[key,fields.map(input=>input.valueAsNumber)]))};
+      const error = qqqDrawdownRuleError(rule);
+      if (error) return invalid(error.field === 'tolerance' ? toleranceInput : drawdownInputs[error.field][error.index],error.message);
+      next.buyThresholds = rule;
+    } else {
       next.buyThresholds = {rsiCrossBelow:form.elements.rsiCrossBelow.valueAsNumber, drawdownCold:form.elements.drawdownCold.valueAsNumber,
         maPeriod:form.elements.maPeriod.valueAsNumber};
       const vxn = form.elements.vxnMin;
@@ -549,49 +804,17 @@ export function initQqqStrategyDetails(root) {
       if (!qqqBuyBands.includes(band.value)) return invalid(band, '请选择有效的市场温区。');
       next.buyThresholds.temperatureBand = band.value;
     }
-    for (const row of section('sell').querySelectorAll('fieldset')) {
-      const {condition, threshold, unit, units, trigger} = row.elements;
-      if (threshold.validity.badInput) return invalid(threshold, '请输入有效的规则数值。');
-      if (units.validity.badInput || (units.value && !qqqValidUnits(units.valueAsNumber))) return invalid(units, '卖出份数应为正整数。');
-      if (trigger.value) {
-        if (!(threshold.valueAsNumber > 0)) return invalid(threshold,'请填写大于 0 的触发百分比。');
-        if (trigger.value === 'loss' && threshold.valueAsNumber > 100) return invalid(threshold,'下跌幅度不能超过 100%。');
-        if (!(units.valueAsNumber > 0)) return invalid(units,'请填写卖出份数。');
-        next.sell.push({condition:condition.value.trim() || trigger.selectedOptions[0].textContent,
-          trigger:trigger.value,threshold:threshold.valueAsNumber,unit:'%',units:units.valueAsNumber});
-        continue;
-      }
-      if (![condition, threshold, unit, units].some(field => field.value.trim())) continue;
-      if (!condition.value.trim()) return invalid(condition, '请填写卖出触发条件。');
-      if (unit.value.trim() && !threshold.value) return invalid(threshold, '填写单位后，请同时填写对应数值。');
-      next.sell.push({condition:condition.value.trim(), threshold:threshold.value === '' ? null : threshold.valueAsNumber,
-        unit:unit.value.trim(), units:units.value === '' ? null : units.valueAsNumber});
-    }
     return next;
   }
   root.querySelector('[data-enhancement-new]').addEventListener('click',() => {
-    render({buyThresholds:ndxMonthlyBandRule,sell:[]},'');
+    render({buyThresholds:ndxDefaultDrawdownBuyRule,sell:[]},'');
     notice.textContent = '';
     form.elements.enhancementName.focus();
   });
-  form.addEventListener('click', event => {
-    const add = event.target.closest('[data-qqq-add]');
-    if (add) {
-      dirty = true;
-      add.insertAdjacentHTML('beforebegin', qqqSellRuleEditor(qqqBlankRule));
-      add.previousElementSibling.elements.condition.focus();
-    }
-    const remove = event.target.closest('[data-qqq-remove]');
-    if (remove) {
-      dirty = true;
-      const row = remove.closest('fieldset');
-      const target = row.nextElementSibling;
-      row.remove();
-      (target.elements?.condition ?? target).focus();
-    }
+  form.addEventListener('click', async event => {
     if (event.target.closest('[data-qqq-cancel-rules]')) {
       notice.textContent = '';
-      load();
+      if (!await load()) return;
       const selected = availableEnhancements().find(item => item.name === editingName);
       if (selected) render(selected,selected.name);
       else render();
@@ -600,31 +823,33 @@ export function initQqqStrategyDetails(root) {
   form.addEventListener('input', event => {
     dirty = true;
     if (event.target.name === 'enhancementName') updateSubmitLabel();
+    if (sellSettings.contains(event.target)) showSellValues();
+    if (event.target === toleranceInput || drawdownInputs.thresholds.includes(event.target)) showActualThresholds();
     notice.textContent = '';
     event.target.removeAttribute('aria-invalid');
     event.target.removeAttribute('aria-describedby');
   });
   form.addEventListener('change',event => {
-    if (event.target.name !== 'trigger') return;
-    const unit = event.target.closest('fieldset').elements.unit;
-    unit.readOnly = Boolean(event.target.value);
-    if (unit.readOnly) unit.value = '%';
+    if (event.target.name === 'sellType') updateSellFields();
+    if (['buyFrequency','buyCycleReset'].includes(event.target.name)) updateBuyCycleFields();
   });
-  function persist(next) {
+  async function persist(next) {
+    if (!revision) {
+      notice.textContent = '未保存。请通过「启动面板」打开看板，点击“取消”重新读取策略文件。';
+      return false;
+    }
+    busy(true);
     try {
-      if (win.localStorage.getItem(qqqDetailsKey) !== original) {
-        notice.textContent = '其他窗口已更新参数，点击“取消”可载入最新设置。';
-        return false;
-      }
-      const serialized = JSON.stringify(next);
-      win.localStorage.setItem(qqqDetailsKey,serialized);
-      original = serialized;
-    } catch { notice.textContent = '保存失败，请检查浏览器存储后重试。'; return false; }
-    plan = next;
-    thresholds = next.buyThresholds ?? thresholds;
-    return true;
+      const result = await requestEnhancementFile(revision,qqqEnhancementFile(availableEnhancements(next)));
+      acceptFile(result);
+      updates?.postMessage(revision);
+      return true;
+    } catch (error) {
+      notice.textContent = '增强策略保存失败。' + error.message;
+      return false;
+    } finally { busy(false); }
   }
-  enhancementList.addEventListener('click',event => {
+  enhancementList.addEventListener('click',async event => {
     const button = event.target.closest('[data-enhance-action]');
     if (!button) return;
     const profile = availableEnhancements().find(item => item.name === button.value);
@@ -646,11 +871,11 @@ export function initQqqStrategyDetails(root) {
       next.enhancementProfiles = availableEnhancements().map(({current,...item}) => item);
       Object.assign(next,settings,{enhancementName:name,enhancementActive:true});
     }
-    if (!persist(next)) return;
+    if (!await persist(next)) return;
     render();
     notice.textContent = action === 'delete' ? '已删除「' + name + '」。' : '当前使用「' + name + '」。';
   });
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
     const settings = collect();
     if (!settings) return;
@@ -667,27 +892,21 @@ export function initQqqStrategyDetails(root) {
     const saved = (plan.enhancementProfiles ?? []).filter(item => item.name !== name);
     next.enhancementProfiles = [...saved,{name,...settings}];
     if (isCurrent) Object.assign(next,settings,{enhancementName:name,enhancementActive:true});
-    if (!persist(next)) return;
+    if (!await persist(next)) return;
     render(settings,name);
     notice.textContent = '已保存增强方案「' + name + '」。';
   });
-  win.addEventListener('storage', event => {
-    if (event.key === ndxTemperatureKey && !plan.buyThresholds && !dirty) { load(); render(); return; }
-    if (event.key !== qqqDetailsKey && event.key !== null) return;
+  const updates = win.BroadcastChannel && win.location.protocol !== 'file:'
+    ? new win.BroadcastChannel('qqq-enhancement-updates') : null;
+  updates?.addEventListener('message', async event => {
+    if (event.data === revision || root.inert) return;
     if (dirty) notice.textContent = '其他窗口已更新参数，点击“取消”可载入最新设置。';
-    else { notice.textContent = ''; load(); render(); }
+    else if (await load()) { notice.textContent = ''; render(); }
   });
-  load();
+  await load(true);
   render();
   return () => {
-    const trade = currentSettings().buyThresholds;
-    const investment = readInvestmentUnits();
-    const tradeEdited = ['rsiCrossBelow','drawdownCold','maPeriod'].some(key => form.elements[key].valueAsNumber !== trade[key])
-      || form.elements.vxnMin.validity.badInput
-      || (form.elements.vxnMin.value === '' ? undefined : form.elements.vxnMin.valueAsNumber) !== trade.vxnMin
-      || form.elements.temperatureBand.value !== trade.temperatureBand;
-    const editingCurrent = plan.enhancementActive !== false && editingName === (plan.enhancementName || currentLabel);
-    return {trade:plan.enhancementActive === false ? null : trade, ...investment,
-      tradeEdited:!editingMonthlyRule && editingCurrent && tradeEdited};
+    const enhancements = availableEnhancements();
+    return {enhancements,enhancement:enhancements.find(item => item.name === editingName),...readInvestmentUnits()};
   };
 }

@@ -94,7 +94,7 @@ DATASETS = {
             "pe", "pe_ttm", "pb", "ps_ttm", "dv_ratio", "dv_ttm", "total_mv", "circ_mv",
         ),
         "allowed_params": {"ts_code", "trade_date", "start_date", "end_date", "fields"},
-        "required_params": {"ts_code"},
+        "required_params": set(),
         "defaults": {
             "fields": "ts_code,trade_date,close,turnover_rate,turnover_rate_f,volume_ratio,pe,pe_ttm,pb,ps_ttm,dv_ratio,dv_ttm,total_mv,circ_mv"
         },
@@ -512,6 +512,10 @@ def validate_params(method, params):
     missing = [key for key in config["required_params"] if not merged.get(key)]
     if missing:
         raise TushareClientError("tushare-params", "missing required parameter", {"missing": missing})
+    if method == "daily_basic" and not merged.get("ts_code"):
+        if not merged.get("trade_date") or {"start_date", "end_date"} & merged.keys():
+            raise TushareClientError("tushare-params", "daily_basic requires a stock code or one trade date")
+        merged.pop("ts_code", None)
     if "fields" in merged:
         merged["fields"] = _fields_to_text(merged["fields"])
     if method == "eco_cal":

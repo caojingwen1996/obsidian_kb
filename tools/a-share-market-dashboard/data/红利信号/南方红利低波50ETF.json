@@ -6582,18 +6582,70 @@
     {
       "date": "2026-12-03",
       "close": 1.493
+    },
+    {
+      "date": "2026-12-04",
+      "close": 1.51
+    },
+    {
+      "date": "2026-12-07",
+      "close": 1.528
+    },
+    {
+      "date": "2026-12-08",
+      "close": 1.523
+    },
+    {
+      "date": "2026-12-09",
+      "close": 1.516
+    },
+    {
+      "date": "2026-12-10",
+      "close": 1.519
+    },
+    {
+      "date": "2026-12-11",
+      "close": 1.519
+    },
+    {
+      "date": "2026-12-14",
+      "close": 1.532
+    },
+    {
+      "date": "2026-12-15",
+      "close": 1.533
+    },
+    {
+      "date": "2026-12-16",
+      "close": 1.517
+    },
+    {
+      "date": "2026-12-17",
+      "close": 1.507
+    },
+    {
+      "date": "2026-12-18",
+      "close": 1.517
+    },
+    {
+      "date": "2026-12-21",
+      "close": 1.504
+    },
+    {
+      "date": "2026-12-22",
+      "close": 1.516
     }
   ],
   "records": [],
   "valuation": {
     "basis": "fund-distribution-yield-ttm",
-    "date": "2026-12-03",
-    "dividendYield": 5.35833891493637,
-    "cashPerShare": 0.08,
-    "price": 1.493,
+    "date": "2026-12-22",
+    "dividendYield": 3.2981530343007917,
+    "cashPerShare": 0.05,
+    "price": 1.516,
     "priceBasis": "unadjusted-close",
-    "windowStartExclusive": "2025-12-03",
-    "eventCount": 4,
+    "windowStartExclusive": "2025-12-22",
+    "eventCount": 3,
     "sourceUrl": "https://finance.yahoo.com/quote/515450.SS/history/"
   },
   "distributions": [
@@ -6649,22 +6701,22 @@
     }
   ],
   "lastPoint": {
-    "date": "2026-12-03",
-    "close": 1.493,
+    "date": "2026-12-22",
+    "close": 1.516,
     "instrumentId": "515450",
     "kind": "etf-close"
   },
   "historyCoverage": "available-history",
-  "fetchedAt": "2026-12-04T09:00:06+08:00",
-  "checkedAt": "2026-12-04T09:00:06+08:00",
+  "fetchedAt": "2026-12-23T09:00:05+08:00",
+  "checkedAt": "2026-12-23T09:00:05+08:00",
   "sourceStatus": {
     "status": "updated",
-    "lastAttemptAt": "2026-12-04T09:00:06+08:00",
-    "daily": "已读取1644条ETF前复权日线；最新收盘2026-12-03。",
+    "lastAttemptAt": "2026-12-23T09:00:05+08:00",
+    "daily": "已读取1657条ETF前复权日线；最新收盘2026-12-22。",
     "task": "每天北京时间09:00后台更新，非交易日跳过；页面每分钟读取保存结果，支持手动刷新。",
     "valuation": "近365天已除息现金分红合计 / ETF未复权收盘价；非跟踪指数股息率。"
   },
-  "distributionsFetchedAt": "2026-12-04T09:00:06+08:00",
+  "distributionsFetchedAt": "2026-12-23T09:00:05+08:00",
   "distributionsSource": "Yahoo Finance chart · 515450.SS",
   "distributionsSourceUrl": "https://finance.yahoo.com/quote/515450.SS/history/",
   "unadjustedDaily": [
@@ -13243,6 +13295,58 @@
     {
       "date": "2026-12-03",
       "close": 1.493
+    },
+    {
+      "date": "2026-12-04",
+      "close": 1.51
+    },
+    {
+      "date": "2026-12-07",
+      "close": 1.528
+    },
+    {
+      "date": "2026-12-08",
+      "close": 1.523
+    },
+    {
+      "date": "2026-12-09",
+      "close": 1.516
+    },
+    {
+      "date": "2026-12-10",
+      "close": 1.519
+    },
+    {
+      "date": "2026-12-11",
+      "close": 1.519
+    },
+    {
+      "date": "2026-12-14",
+      "close": 1.532
+    },
+    {
+      "date": "2026-12-15",
+      "close": 1.533
+    },
+    {
+      "date": "2026-12-16",
+      "close": 1.517
+    },
+    {
+      "date": "2026-12-17",
+      "close": 1.507
+    },
+    {
+      "date": "2026-12-18",
+      "close": 1.517
+    },
+    {
+      "date": "2026-12-21",
+      "close": 1.504
+    },
+    {
+      "date": "2026-12-22",
+      "close": 1.516
     }
   ],
   "unadjustedPriceBasis": "unadjusted-close"

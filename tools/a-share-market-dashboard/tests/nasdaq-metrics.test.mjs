@@ -1,38 +1,36 @@
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderNasdaqOverviewChanges, renderQqqWeeklyIndicator, renderNasdaqSourceDetails } from '../src/app.mjs';
+import { nasdaqOverviewStatus, renderQqqWeeklyIndicator, renderNasdaqSourceDetails } from '../src/app.mjs';
 
-test('Nasdaq overview shows returns and the signal panel shows valuation with missing values explicit', () => {
+test('Nasdaq signals omit valuation even when quote metrics are available', () => {
   const envelope = { status: 'latest', data: {
     currentPoint: 110, highPoint: 120, drawdownPercent: -8.33,
     dayChangePercent: 0, weekChangePercent: -2, monthChangePercent: 3,
     ma200: 100, ma200DeviationPercent: 10, yearDrawdownPercent: -5,
     marketDate: '2026-09-10', updatedText: '2026-09-11 04:00',
   } };
-  const overview = renderNasdaqOverviewChanges(envelope);
-  assert.doesNotMatch(overview, /估值与位置|PE-TTM|2026-09-11 04:00|行情数据/);
+  assert.equal(nasdaqOverviewStatus(envelope), '');
   const html = renderQqqWeeklyIndicator(envelope, {closeHistory:[]});
-  for (const value of ['当日涨跌', '0.00%', '-2.00%', '+3.00%']) assert.ok(overview.includes(value));
-  for (const expected of ['PE-TTM：待验证',
-    '近10年分位：待验证', '200日均线：100点', '2026年内当前回撤：<b class="nasdaq-loss">-5.00%</b>']) {
-    assert.ok(html.includes(expected), expected);
-  }
+  assert.doesNotMatch(html,/估值与位置|PE-TTM|近10年分位|200日均线|年内当前回撤/);
+  assert.match(html,/暂无有效收盘价/);
 });
 
-test('overview keeps core metrics while detail sources retain calculation and availability notes', () => {
+test('overview retains quote availability status', () => {
+  assert.match(nasdaqOverviewStatus({ status: 'loading' }), /正在读取/);
+  assert.equal(nasdaqOverviewStatus({ status: 'error', error: '行情读取失败' }), '行情读取失败');
+  assert.match(nasdaqOverviewStatus(null), /启动本地代理/);
+});
+
+test('detail sources retain calculation and availability notes', () => {
   const envelope = { status: 'latest', data: {
     currentPoint: 110, valuationNote: '未配置理杏仁 LIXINGER_TOKEN，估值尚未取数。',
     dailyMetricsNote: '报价可能延迟；涨跌幅及MA200含当前参考报价。',
   } };
-  const card = renderNasdaqOverviewChanges(envelope);
   const sources = renderNasdaqSourceDetails(envelope);
   for (const note of ['周/月自上周末/上月末收盘计算', envelope.data.valuationNote, envelope.data.dailyMetricsNote]) {
-    assert.ok(!card.includes(note));
     assert.ok(sources.includes(note));
   }
-  assert.doesNotMatch(card, /当前点位/);
-  assert.doesNotMatch(card, /PE-TTM/);
   assert.match(renderNasdaqSourceDetails(null), /指数估值数据待验证/);
   assert.ok(!renderNasdaqSourceDetails({ data: { dailyMetricsNote: '<script>' } }).includes('<script>'));
 });

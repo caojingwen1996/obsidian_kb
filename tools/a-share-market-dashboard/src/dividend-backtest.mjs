@@ -1,4 +1,57 @@
 import { scoreDividendInput, confirmDividendRecords, validateDividendStrategy, dividendRequiredDateKeys, normalizeDividendStrategy } from './dividend-scoring.mjs';
+import { cnTradingDay, cnMissingSessions } from './cn-trading-calendar.mjs';
+
+export function dividendMonthlyInvestmentErrors({ day, amount }) {
+  const cents = Math.round(amount * 100);
+  return {
+    day: Number.isInteger(day) && day >= 1 && day <= 31 ? '' : '定投日期须为 1 至 31 日的整数。',
+    amount: Number.isSafeInteger(cents) && cents > 0 && cents / 100 === amount ? '' : '定投金额须大于 0 元，最多两位小数。',
+  };
+}
+
+export function replayDividendMonthlyInvestment(history, startDate = history[0]?.date, endDate = history.at(-1)?.date, { day = 15, amount = 1000 } = {}) {
+  const errors = dividendMonthlyInvestmentErrors({ day, amount });
+  if (errors.day || errors.amount) throw new Error(errors.day || errors.amount);
+  const sessions = history.filter(({ date }) => date >= startDate && date <= endDate);
+  if (!sessions.length) return { points: [], purchases: [], skippedDates: [], unknownMonths: [], missingSessions: [] };
+  const closes = new Map(sessions.map(({ date, close }) => [date, close]));
+  const { missing: missingSessions } = cnMissingSessions(sessions[0].date, sessions.at(-1).date, closes);
+  const purchaseDays = new Set(), skippedDates = [], unknownMonths = [];
+  const firstMonth = new Date(`${startDate.slice(0, 7)}-01T00:00:00Z`);
+  // A late-month purchase can execute in the first month of the selected range.
+  firstMonth.setUTCMonth(firstMonth.getUTCMonth() - 1);
+  for (const month = firstMonth; month.toISOString().slice(0, 7) <= endDate.slice(0, 7); month.setUTCMonth(month.getUTCMonth() + 1)) {
+    const monthKey = month.toISOString().slice(0, 7);
+    const lastDay = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 0)).getUTCDate();
+    const planned = new Date(month);
+    planned.setUTCDate(Math.min(day, lastDay));
+    let date = planned.toISOString().slice(0, 10);
+    while (cnTradingDay(date) === false) {
+      planned.setUTCDate(planned.getUTCDate() + 1);
+      date = planned.toISOString().slice(0, 10);
+    }
+    if (date < startDate || date > endDate || date > history.at(-1).date) continue;
+    if (closes.has(date)) purchaseDays.add(date);
+    else if (cnTradingDay(date) === null) unknownMonths.push(monthKey);
+    else skippedDates.push(date);
+  }
+  const contributionCents = Math.round(amount * 100);
+  let shares = 0;
+  const purchases = [];
+  const points = sessions.map(({ date, close }, index) => {
+    if (purchaseDays.has(date)) {
+      shares += amount / close;
+      purchases.push({ date, close });
+    }
+    const principal = purchases.length * contributionCents / 100;
+    const value = shares * close;
+    const previous = sessions[index - 1];
+    const gap = previous && missingSessions.some(day => previous.date < day && day < date);
+    return { date, close, monthlyInvestment: principal ? (value - principal) / principal : null,
+      dividendBuyHold: close / sessions[0].close - 1, principal, value, gap: Boolean(gap) };
+  });
+  return { points, purchases, skippedDates, unknownMonths, missingSessions };
+}
 
 export function backtestDate(value) {
   if ((typeof value === 'number' && Number.isFinite(value)) || /^\d{5}(?:\.0+)?$/.test(String(value ?? ''))) {

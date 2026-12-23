@@ -1,0 +1,7 @@
+{
+  "stage": "detail metadata validation",
+  "error": "module_author is null in non-author modules",
+  "recovery": "Select non-null module_author; list/detail pub_ts matched before publish",
+  "original_saved_before_recovery": false,
+  "unresolved_failures": 0
+}

@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, basename } from 'node:path';
 
-export async function readLaomujiangDigest(baseDir) {
+export async function readLaomujiangDigest(baseDir, { includeUndated = false } = {}) {
   const files = [];
   async function visit(dir) {
     const entries = await readdir(dir, { withFileTypes: true }).catch(error => {
@@ -25,7 +25,7 @@ export async function readLaomujiangDigest(baseDir) {
     const field = label => text.match(new RegExp(`^(?:-\\s*)?${label}：(.+)$`, 'mu'))?.[1].trim() || '';
     const published = field('发布时间') || field('动态发布时间') || field('文本发布时间') || field('文章发布时间');
     const date = basename(path).match(/^\d{4}-\d{2}-\d{2}/)?.[0] || published.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
-    if (!date) continue;
+    if (!date && !includeUndated) continue;
     const sourceUrl = field('原始链接') || field('原始文章链接') || field('动态链接') || field('文章链接');
     const url = /^https?:\/\/\S+$/.test(sourceUrl) ? sourceUrl : '';
     if (url && seen.has(url)) continue;
@@ -35,10 +35,10 @@ export async function readLaomujiangDigest(baseDir) {
     const body = bodyStart ? text.slice(bodyStart.index + bodyStart[0].length) : text;
     posts.push({
       path,
-      date,
+      date: date || '',
       time: published.match(/\d{2}:\d{2}/)?.[0] || '时间未注明',
       title,
-      body: body.trim(),
+      body: body.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/u, '').trim(),
       sourceUrl: url,
       publisher: field('作者名称') || field('实际发布者') || field('文本署名／整理者'),
       provenance: field('来源性质') || field('资料类型') || '本地归档；来源性质以正文为准',

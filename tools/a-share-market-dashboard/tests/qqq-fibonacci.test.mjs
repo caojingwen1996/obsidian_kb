@@ -229,6 +229,7 @@ test('CAPM and growth-adjusted scenarios use the same reference high as the impl
   const chart = renderQqqRateScenarios(27065.43, inputs, high);
   assert.match(chart,/108.80 BP/);
   assert.match(chart, /10.08%/);
+  assert.doesNotMatch(chart, /qqq-rate-highlight/);
   const values = [...chart.matchAll(/<td>([\d,]+)<\/td><td>(-?[\d.]+%)<\/td>/g)].map(row => row.slice(1));
   assert.deepEqual(values, [
     ['31,224','0.00%'], ['30,160','-3.41%'], ['29,165','-6.60%'], ['28,234','-9.58%'],
@@ -237,6 +238,33 @@ test('CAPM and growth-adjusted scenarios use the same reference high as the impl
   assert.doesNotMatch(renderQqqRateScenarios(27065, {...inputs,growth:10.08}, high), /<table/);
   assert.doesNotMatch(renderQqqRateScenarios(27065,inputs), /<table/);
   assert.match(renderQqqRateScenarios(NaN,inputs,high), /<table/);
+});
+
+test('scenario highlight follows the current policy cycle independently of the reference high', () => {
+  const inputs = {riskFree:5.27, beta:1.30, premium:3.70, growth:3};
+  const high = {date:'2026-10-06',close:31224.47};
+  const rows = [
+    {date:'2025-12-11', lower:3.50, upper:3.75},
+    {date:'2026-09-17', lower:3.75, upper:4.00},
+    {date:'2026-12-10', lower:4.00, upper:4.25},
+  ];
+  const chart = (date, policy) => renderQqqRateScenarios(25951, inputs, {...high,date}, policy);
+  const current = {asOf:'2026-12-15',rows};
+  const highlight = html => html.match(/class="qqq-rate-highlight" aria-current="true"><th scope="row">([^<]+)/)?.[1];
+  for (const date of ['2026-10-06','2026-09-16','2026-12-10','2025-12-10']) {
+    assert.equal(highlight(chart(date,current)), '50 BP');
+  }
+  assert.match(chart(high.date,current),/本轮加息累计 <b>\+50 BP<\/b> · 2 次 · 2026-09-17 起/);
+  assert.equal(highlight(chart(high.date, {...current,asOf:'2026-12-09'})), '25 BP');
+  assert.equal(highlight(chart(high.date, {...current,rows:rows.slice(-1)})), undefined);
+  const hold = {...current, rows:[...rows,{...rows.at(-1),date:'2026-12-12'}]};
+  assert.match(chart(high.date,hold),/\+50 BP<\/b> · 2 次/);
+  const cut = {...current, rows:[...rows,{date:'2026-12-12',lower:3.625,upper:3.875}],cached:true};
+  const html = chart('2026-12-10',cut);
+  assert.equal(highlight(html), '-37.5 BP');
+  assert.match(html, /本轮降息累计 <b>-37.5 BP<\/b> · 1 次 · 2026-12-12 起 · 截至 2026-12-15 · 缓存/);
+  const next = {...current, rows:[...cut.rows,{date:'2026-12-15',lower:3.75,upper:4}]};
+  assert.equal(highlight(chart(high.date,next)), '12.5 BP');
 });
 
 test('implied discount rate rise inverts the constant-growth model relative to the reference high', () => {

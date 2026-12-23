@@ -20,6 +20,31 @@ class TemperatureSettingsTest(unittest.TestCase):
             check=True, capture_output=True, text=True)
         cls.config = json.loads(result.stdout)
 
+    def test_pendulum_parameters_are_separate_and_validated(self):
+        config = dict(version='PENDULUM_EXPERIMENT_V1', start=1999, end=2025, mode='vintage',
+                      windowSize=10, low=35, initial=50, high=65,
+                      weights=[20, 20, 20, 20, 10, 10], signs=[1, -1, -1, 1, 1, 1])
+        with TemporaryDirectory() as directory, strategy_server(directory) as base:
+            endpoint = base + '/api/pendulum-settings'
+            self.assertIsNone(request_json(endpoint)['config'])
+            saved = request_json(endpoint, {'config': config, 'expectedRevision': 0}, origin=base)
+            self.assertEqual(saved['config'], config)
+            self.assertEqual(saved['revision'], 1)
+            for change, revision, origin, code in [
+                ({}, 0, base, 409), ({'low': 51}, 1, base, 400), ({'weights': [100]}, 1, base, 400),
+                ({}, 1, 'https://other.example', 403), ({'start': 2026}, 1, base, 400),
+            ]:
+                with self.assertRaises(HTTPError) as error:
+                    request_json(endpoint, {'config': {**config, **change}, 'expectedRevision': revision}, origin)
+                self.assertEqual(error.exception.code, code)
+            self.assertEqual(request_json(endpoint), saved)
+            self.assertEqual(request_json(base + '/api/dividend-temperature-settings')['revision'], 0)
+            with patch.object(Path, 'replace', side_effect=OSError('failure')):
+                with self.assertRaises(HTTPError) as error:
+                    request_json(endpoint, {'config': dict(config, low=20), 'expectedRevision': 1}, base)
+                self.assertEqual(error.exception.code, 500)
+            self.assertEqual(request_json(endpoint), saved)
+
     def test_persistence_and_conflict(self):
         with TemporaryDirectory() as directory, strategy_server(directory) as base:
             endpoint = base + '/api/dividend-temperature-settings'

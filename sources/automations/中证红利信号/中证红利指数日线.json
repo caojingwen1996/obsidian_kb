@@ -1,7 +1,7 @@
 {
   "source": "Tushare index_daily via tushare-data",
   "sourceUrl": "https://tushare.pro/",
-  "fetchedAt": "2026-12-04T01:00:09.136400+00:00",
+  "fetchedAt": "2026-12-23T01:00:08.605136+00:00",
   "data": [
     {
       "indexCode": "000922",
@@ -1262,11 +1262,76 @@
       "indexCode": "000922",
       "tradeDate": "20261203",
       "close": 5457.4915
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261204",
+      "close": 5432.6101
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261207",
+      "close": 5499.9229
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261208",
+      "close": 5531.2979
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261209",
+      "close": 5507.4166
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261210",
+      "close": 5518.5635
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261211",
+      "close": 5512.2151
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261214",
+      "close": 5591.2049
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261215",
+      "close": 5606.2217
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261216",
+      "close": 5575.5745
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261217",
+      "close": 5533.9665
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261218",
+      "close": 5565.1052
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261221",
+      "close": 5528.6037
+    },
+    {
+      "indexCode": "000922",
+      "tradeDate": "20261222",
+      "close": 5564.4117
     }
   ],
   "updatedRange": {
-    "start": "20251204",
-    "end": "20261203"
+    "start": "20251223",
+    "end": "20261222"
   },
   "retainedHistorySource": "Tushare index_daily via tushare-data"
 }

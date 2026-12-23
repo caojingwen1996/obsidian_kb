@@ -1,13 +1,16 @@
 import { initQqqFundamentals } from './qqq-fundamentals.mjs';
 import { initMotion, setMotionVisibility, moveWithMotion, motionScrollOptions, requestMotion } from './motion.mjs';
 import { initFeaturedMonths } from './featured-months.mjs';
-import { vxnHistoricalPercentiles, ndxTemperatureHistory, NDX_TEMPERATURE_DEFAULTS } from './qqq-temperature.mjs';
-import { renderEtfFibonacciPlan, updateQqqRetracement, createQqqDailyLoader } from './qqq-fibonacci.mjs';
+import { vxnHistoricalPercentiles, ndxTemperatureHistory, ndxCurrentEnhancementSignals, NDX_TEMPERATURE_DEFAULTS } from './qqq-temperature.mjs';
+import { initDividendMarketTrend } from './dividend-market-trend.mjs';
+import { initQqqMonetaryCycle } from './qqq-monetary-cycle.mjs';
+import { qqqFedPolicySnapshot, renderEtfFibonacciPlan, updateQqqRetracement, createQqqDailyLoader } from './qqq-fibonacci.mjs';
 import { initEtfRatio } from './broad-etf-ratio.mjs';
 import { initBroadEtf } from './broad-etf.mjs';
 import { chartReadoutAttributes, initChartReadouts } from './chart-readout.mjs';
-import { renderRotationComparison, calculateDividendPriceRsi, renderDividendPriceRsiChart, initDividendPriceRsiCharts } from './dividend-price-rsi.mjs';
+import { renderRotationComparison, calculateDividendPriceRsi, renderDividendPriceRsiChart, initDividendPriceRsiCharts, initDividendMonthlyBacktest } from './dividend-price-rsi.mjs';
 import { initFeaturedReader, initQuoteCollection } from './featured-reader.mjs';
+import { initFeaturedTags } from './featured-tags.mjs';
 import { initFeaturedSync } from './featured-sync.mjs';
 import { dividendTemperatureTechnicals, dividendRsiSeries } from './dividend-temperature.mjs';
 import { initFiveYearPlan } from './five-year-plan.mjs';
@@ -17,6 +20,7 @@ import { initDividendPlan } from './dividend-plan-view.mjs';
 import { renderDividendCurrentSummaryFromStorage } from './dividend-current-summary.mjs';
 import { initEventCalendar } from './event-calendar.mjs';
 import { dailyDropComparisons, dailyDropViewState, bindDailyDropDetails } from './daily-drop-detail.mjs';
+import { initMarketPendulum } from './market-pendulum.mjs';
 import { initLiquidityDashboard } from './liquidity-dashboard.mjs';
 import { initSourceCatalog } from './source-catalog.mjs';
 import { indexYearPoints, renderMonthlyIndexChart, initMonthlyIndexCharts } from './monthly-index-chart.mjs';
@@ -27,6 +31,7 @@ import {
 } from './dividend-scoring.mjs';
 import { initRiskSourceScreen, updateRiskSourceScreen, refreshWindRiskIndicators } from './risk-screen.mjs';
 import { initPortfolioAllocation } from './portfolio-allocation.mjs';
+import { MACRO_LIQUIDITY_VIEW, initMacroLiquidityRisk, isMacroLiquidityRoute } from './macro-liquidity-risk.mjs';
 import { dividendWorkbookPayload, runDividendBacktest, backtestDate, dividendEntryDate } from './dividend-backtest.mjs';
 import { calculateDividendWeeklyBollinger, loadDividendBollingerHistory, mergeDividendIndexHistory } from './dividend-bollinger.mjs';
 import { renderDividendTaskMonitor, renderDividendTaskSummary, dividendValuationFreshness } from './dividend-task-monitor.mjs';
@@ -324,6 +329,7 @@ const CSI_DIVIDEND_SIGNAL = Object.freeze(
 const CSI_DIVIDEND_YIELD_HISTORY = Object.freeze(
   // CSI_DIVIDEND_YIELD_HISTORY
 );
+const DIVIDEND_TEMPERATURE_BACKTEST_DATA = /* DIVIDEND_TEMPERATURE_BACKTEST_DATA */ null;
 const CSI500_HISTORY = Object.freeze(
   // CSI500_HISTORY
   []
@@ -1768,10 +1774,13 @@ export function renderQqqWeeklyIndicator(envelope = {}, options = {}) {
   const live = history?.rows?.flatMap(year => year.daily ?? []) ?? [];
   const points = options.closeHistory ?? (live.length ? live : NDX_DAILY_SNAPSHOT.daily ?? []);
   return renderDividendMarketIndicators(points, { ...options, namespace: 'nasdaq100-signals',
-    signalProfile: 'qqq', unit: '点', indexCode: 'NDX', indexName: '纳斯达克100指数', nasdaqQuote: envelope,
+    signalProfile: 'qqq', unit: '点', indexCode: 'NDX', indexName: '纳斯达克100指数',
     indexStatus: envelope.error ? 'error' : envelope.status,
     snapshotDate: live.length ? null : points.at(-1)?.date,
-    temperatureHistory: daily => ndxTemperatureHistory(daily, options.temperatureConfig, options.vxnRanks),
+    temperatureHistory: daily => {
+      const history = ndxTemperatureHistory(daily, options.temperatureConfig, options.vxnRanks);
+      return {...history,enhancementCycle:ndxCurrentEnhancementSignals(history.points,options.enhancement,options.vxnCloses)};
+    },
     indexError: envelope.error, indexSource: options.indexSource ?? (live.length ? history.source : NDX_DAILY_SNAPSHOT.source) });
 }
 
@@ -1857,8 +1866,7 @@ export function renderDividendMarketIndicators(indexHistory = [], options = {}) 
   const cutoff = dividendClosedDailyRows(indexHistory, options).rows.at(-1)?.date;
   const updateLabel = updatedAt ? `数据更新 ${updatedAt}` : `数据截至 ${cutoff ?? '暂无数据'}`;
   return `<section class="panel dividend-market-indicators" aria-labelledby="${headingId}">
-    <div class="dividend-buy-decision-heading"><h3 id="${headingId}">动量信号</h3><div class="price-rsi-heading-meta">${options.indexCode === '515450' ? '' : `<p>${escapeHtml(options.indexName ?? '中证红利')} · ${escapeHtml(options.indexCode ?? '000922')}</p>`}${options.signalProfile === 'qqq' ? '' : `<p class="price-rsi-updated" data-price-rsi-updated>${escapeHtml(updateLabel)}</p>`}</div></div>
-    ${options.signalProfile === 'qqq' ? renderNasdaqSignalValuation(options.nasdaqQuote) : ''}
+    <div class="dividend-buy-decision-heading"><h3 id="${headingId}">${options.indexCode === 'NDX' ? '增强策略信号' : '动量信号'}</h3><div class="price-rsi-heading-meta">${options.indexCode === '515450' ? '' : `<p>${escapeHtml(options.indexName ?? '中证红利')} · ${escapeHtml(options.indexCode ?? '000922')}</p>`}${options.signalProfile === 'qqq' ? '' : `<p class="price-rsi-updated" data-price-rsi-updated>${escapeHtml(updateLabel)}</p>`}</div></div>
     ${renderDividendPriceRsiChart(indexHistory, options)}
   </section>`;
 }
@@ -2467,35 +2475,16 @@ function nasdaqPercent(value) {
   return Number.isFinite(value) ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : '待验证';
 }
 
-export function renderNasdaqOverviewChanges(envelope) {
-  const data = envelope?.data;
-  if (envelope?.status !== 'latest' || !Number.isFinite(data?.currentPoint)) {
-    const notice = envelope?.status === 'loading' ? '正在读取纳斯达克100指数行情。'
-      : envelope?.error || '启动本地代理后读取纳斯达克100指数。';
-    return `<p class="nasdaq-empty" role="status">${escapeHtml(notice)}</p>`;
-  }
-  const metric = (label, value) => `<div><dt>${label}</dt><dd>${nasdaqPercent(value)}</dd></div>`;
-  return `<dl class="nasdaq-metrics">
-      ${metric('当日涨跌', data.dayChangePercent)}
-      ${metric('当周涨跌', data.weekChangePercent)}
-      ${metric('当月涨跌', data.monthChangePercent)}
-    </dl>`;
+export function nasdaqOverviewStatus(envelope) {
+  if (envelope?.status === 'latest' && Number.isFinite(envelope.data?.currentPoint)) return '';
+  return envelope?.status === 'loading' ? '正在读取纳斯达克100指数行情。'
+    : envelope?.error || '启动本地代理后读取纳斯达克100指数。';
 }
 
 function renderNasdaqOverviewDrawdown(envelope) {
   const data = envelope?.status === 'latest' ? envelope.data : null;
   return `<dt>距样本高点回撤</dt><dd class="${data?.drawdownPercent < 0 ? 'nasdaq-loss' : ''}">${nasdaqPercent(data?.drawdownPercent)}</dd>
     <dd class="nasdaq-caption" title="${escapeHtml(data?.highPointLabel || '历史最高点')}">最高点 ${formatNumber(data?.highPoint, 2)}</dd>`;
-}
-
-function renderNasdaqSignalValuation(envelope) {
-  const data = envelope?.status === 'latest' ? envelope.data ?? {} : {};
-  return `<section class="nasdaq-signal-valuation" aria-label="估值与位置">
-    <h4>估值与位置</h4>
-    <span>PE-TTM：${Number.isFinite(data.peTtm) ? data.peTtm.toFixed(1) + '倍' : '待验证'} · 近10年分位：${Number.isFinite(data.pePercentile10y) ? data.pePercentile10y.toFixed(0) + '%' : '待验证'}</span>
-    <span>200日均线：${Number.isFinite(data.ma200) ? formatNumber(data.ma200, 2) + '点' : '待验证'} · 偏离 ${nasdaqPercent(data.ma200DeviationPercent)}</span>
-    <span>${escapeHtml(data.marketDate?.slice(0, 4) || '本')}年内当前回撤：<b class="${data.yearDrawdownPercent < 0 ? 'nasdaq-loss' : ''}">${nasdaqPercent(data.yearDrawdownPercent)}</b></span>
-  </section>`;
 }
 
 export function renderNasdaqSourceDetails(envelope) {
@@ -2829,7 +2818,7 @@ function renderDerived(derived, officialTemperature = { status: 'loading' }, nas
       liveState: dividendTrialOptions.calendarLiveState, daily: dividendTrialOptions.indexHistory,
     }) : '';
   }
-  byId('nasdaq-overview-changes').innerHTML = renderNasdaqOverviewChanges(nasdaq100);
+  byId('nasdaq-overview-status').textContent = nasdaqOverviewStatus(nasdaq100);
   byId('nasdaq-overview-drawdown').innerHTML = renderNasdaqOverviewDrawdown(nasdaq100);
   byId('nasdaq-source-content').innerHTML = renderNasdaqSourceDetails(nasdaq100);
   const nasdaqCalendar = byId('nasdaq-annual-detail');
@@ -3119,6 +3108,7 @@ export function resolveTreeNavigation(activeViews, requestedDomain, requestedVie
   const domain = Object.hasOwn(defaults, requestedDomain) ? requestedDomain : 'thermometer';
   const viewId = requestedView ?? activeViews[domain] ?? defaults[domain];
   if (viewId === 'fugui-strategy' || viewId === 'xiaomei-strategy') return { domain: 'strategy', viewId: defaults.strategy };
+  if (viewId === 'holding-tracker') return { domain: 'personal', viewId: 'portfolio-allocation' };
   return { domain: DIVIDEND_PAGE_VIEWS.has(viewId) ? 'strategy' : domain, viewId };
 }
 
@@ -3142,12 +3132,19 @@ function startApp() {
     previousComparisonNdx = ndx;
   }
   initSourceCatalog(document);
-  const refreshQqqFundamentals = initQqqFundamentals(document.getElementById('qqq-fundamentals'), {
+  const pendulum = initMarketPendulum(document, undefined, isLocalProxyLocation()
+    ? force => fetchJson(buildLocalProxyUrl('/api/market-pendulum' + (force ? '?refresh=1' : '')), 75000)
+    : null, isLocalProxyLocation() ? buildLocalProxyUrl('/api/pendulum-settings') : null);
+  const qqqFundamentalSnapshot = {
     // QQQ_FUNDAMENTAL_SNAPSHOT
-  });
+  };
+  const monetaryCycle = initQqqMonetaryCycle(document.getElementById('qqq-monetary-cycle'), qqqFedPolicySnapshot, qqqFundamentalSnapshot.buffettHistory);
+  const refreshQqqFundamentals = initQqqFundamentals(document.getElementById('qqq-fundamentals'), qqqFundamentalSnapshot, monetaryCycle.updateBuffett);
   initEventCalendar({ document, localEvents: EVENT_CALENDAR });
-  const temperatureController=initDividendTemperaturePage(document.getElementById('dividend-temperature-page'),{live:true,externalMarket:true,valuationHistory:CSI_DIVIDEND_YIELD_HISTORY ?? []});
+  const updateDividendTrend = initDividendMarketTrend(document.getElementById('dividend-market-trend'), DIVIDEND_TEMPERATURE_BACKTEST_DATA?.bonds);
+  const temperatureController=initDividendTemperaturePage(document.getElementById('dividend-temperature-page'),{live:true,externalMarket:true,backtestHistory:DIVIDEND_TEMPERATURE_BACKTEST_DATA});
   const dividendPlanController = initDividendPlan(document.getElementById('dividend-plan'), { onRefresh: () => refreshAlternateDividendInstrument(true) });
+  const dividendMonthlyBacktest = initDividendMonthlyBacktest(document.getElementById('dividend-monthly-backtest'));
   document.addEventListener('dividend-temperature-refresh',()=>{dividendSignalLoadedAt=0;void refreshDividendSignalFromSource();void refreshAlternateDividendInstrument(true);});
   initChartReadouts(document);
   initDividendPriceRsiCharts(document);
@@ -3184,6 +3181,8 @@ function startApp() {
   };
   renderInstrumentPickers();
   initRiskSourceScreen();
+  const macroRefreshButton = document.getElementById('macro-liquidity-refresh');
+  const macroLiquidityRisk = initMacroLiquidityRisk(document.getElementById(MACRO_LIQUIDITY_VIEW), macroRefreshButton);
   let dividendTaskPayload = null;
   let dividendTaskError = '';
   let dividendTaskRequest = null;
@@ -4787,26 +4786,32 @@ function startApp() {
 
   let vxnCloses = new Map(VXN_DAILY_SNAPSHOT);
   let vxnRanks = vxnHistoricalPercentiles(VXN_DAILY_SNAPSHOT);
-  let renderedVxnRanks, renderedNasdaqIndicator, renderedCloseHistory;
+  let renderedVxnRanks, renderedNasdaqIndicator, renderedCloseHistory, activeEnhancement, renderedEnhancement;
   let temperatureConfig = NDX_TEMPERATURE_DEFAULTS, renderedTemperatureConfig;
   function renderSignalChart() {
     updateRotationComparison();
     const qqqIndicators = document.getElementById('qqq-weekly-rsi');
     const retracement = document.getElementById('qqq-retracement');
     const closeHistory = retracement.ndxWave?.rows;
-    if (renderedNasdaqIndicator !== state.nasdaq100 || renderedTemperatureConfig !== temperatureConfig || renderedCloseHistory !== closeHistory || renderedVxnRanks !== vxnRanks) {
+    if (renderedEnhancement !== activeEnhancement || renderedNasdaqIndicator !== state.nasdaq100 || renderedTemperatureConfig !== temperatureConfig || renderedCloseHistory !== closeHistory || renderedVxnRanks !== vxnRanks) {
       const expanded = new Set([...qqqIndicators.querySelectorAll('details[open][data-dividend-disclosure]')]
         .map(node => node.dataset.dividendDisclosure));
-      qqqIndicators.innerHTML = renderQqqWeeklyIndicator(state.nasdaq100, {temperatureConfig, vxnRanks, closeHistory, indexSource:retracement.ndxHistory?.source});
+      qqqIndicators.innerHTML = renderQqqWeeklyIndicator(state.nasdaq100, {temperatureConfig, vxnRanks, vxnCloses, enhancement:activeEnhancement, closeHistory, indexSource:retracement.ndxHistory?.source});
       qqqIndicators.querySelectorAll('details[data-dividend-disclosure]').forEach(node => {
         node.open = expanded.has(node.dataset.dividendDisclosure);
       });
       renderedVxnRanks = vxnRanks;
+      renderedEnhancement = activeEnhancement;
       renderedCloseHistory = closeHistory;
       renderedTemperatureConfig = temperatureConfig;
       renderedNasdaqIndicator = state.nasdaq100;
     }
   }
+  document.addEventListener('qqq-strategy-rules-loaded', ({detail}) => {
+    if (!detail || JSON.stringify(activeEnhancement) === JSON.stringify(detail.activeEnhancement)) return;
+    activeEnhancement = detail.activeEnhancement;
+    renderSignalChart();
+  });
   document.addEventListener('ndx-temperature-config', event => {
     temperatureConfig = event.detail;
     renderSignalChart();
@@ -4820,7 +4825,8 @@ function startApp() {
     updateDividendParameterValidation();
     renderAlternateDividendInstrument();
     renderTaskMonitor(state.dividendIndexHistory);
-    updateQqqRetracement(document.getElementById('qqq-retracement'),state.nasdaqEtf,state.nasdaq100,document.getElementById('qqq-fib-editor'),NDX_DAILY_SNAPSHOT,document.getElementById('qqq-rate-scenarios'),derived.usTreasury10y,domain(state.snapshot,'damodaranErp'),vxnRanks,vxnCloses);
+    updateQqqRetracement(document.getElementById('qqq-retracement'),state.nasdaqEtf,state.nasdaq100,document.getElementById('qqq-fib-editor'),NDX_DAILY_SNAPSHOT,document.getElementById('qqq-rate-scenarios'),derived.usTreasury10y,domain(state.snapshot,'damodaranErp'),vxnRanks,vxnCloses,domain(state.snapshot,'fedPolicyTarget'));
+    monetaryCycle.update(document.getElementById('qqq-retracement').ndxWave.rows, state.nasdaq100, domain(state.snapshot,'fedPolicyTarget'));
     renderSignalChart();
     document.querySelectorAll('[data-window]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.window) === state.windowYears)));
   };
@@ -4902,11 +4908,14 @@ function startApp() {
 
   function renderAlternateDividendInstrument() {
     updateRotationComparison();
-    temperatureController?.setValuationHistory(state.dividendYieldHistory?.some(row=>Number.isFinite(row.bondYield)) ? state.dividendYieldHistory : CSI_DIVIDEND_YIELD_HISTORY ?? []);
+    updateDividendTrend(spData?.daily, state.dividendYieldHistory, state.dividendSignal, {
+      loading:spLoading, error:spError || spData?.sourceStatus?.error, signalError:state.dividendSignalError,
+    });
     temperatureController?.setInstrument(spData,{loading:spLoading,error:spError});
     temperatureController?.setSignal(state.dividendSignal,state.dividendSignalError);
     renderInstrumentPickers();
     dividendPlanController?.setData(spData?.daily ?? SP_DIVIDEND_BOOTSTRAP?.daily ?? [], { loading: spLoading, error: spError || spData?.sourceStatus.error });
+    dividendMonthlyBacktest.setData(spData?.daily ?? [], { loading: spLoading, error: spError || spData?.sourceStatus.error });
     renderCurrentDividendSummary();
     const market = document.getElementById('dividend-price-dashboard');
     const expanded = new Set([...market.querySelectorAll('details[open][data-dividend-disclosure]')].map(node => node.dataset.dividendDisclosure));
@@ -5105,7 +5114,7 @@ function startApp() {
       loadedVxnDaily = data.daily;
       render();
     } catch {
-      setVxnStatus('VXN 更新失败，使用最近已载入的同日历史读数。');
+      setVxnStatus('VXN 更新失败，已保留原有记录。');
     }
   };
   const refreshVxnHistory = () => {
@@ -5114,8 +5123,11 @@ function startApp() {
     return vxnPending;
   };
   const checkVisibleVxn = () => {
-    if (!document.hidden && isLocalProxyLocation() && Date.now() - vxnLastAttempt >= 5 * 60_000
-        && document.querySelector('#nasdaq-grid-view.is-active #nasdaq-signals-panel:not([hidden])')) {
+    if (document.hidden || !isLocalProxyLocation() || Date.now() - vxnLastAttempt < 5 * 60_000) return;
+    // Same-day home cache can restore newer index closes than the embedded VXN series.
+    const date = document.getElementById('qqq-retracement').ndxWave?.current?.date;
+    const missingHomeRank = date && !vxnRanks.has(date) && document.querySelector('#market-summary.is-active');
+    if (missingHomeRank || document.querySelector('#nasdaq-grid-view.is-active #nasdaq-signals-panel:not([hidden])')) {
       void refreshVxnHistory();
     }
   };
@@ -5195,7 +5207,7 @@ function startApp() {
       const labels = {
         shanghaiHistory: '上证指数', csi300History: '沪深300', csiAllHistory: '中证全指',
         csi300Stats: '估值', turnoverHistory: '成交额历史', forwardPe: '预测市盈率',
-        damodaranErp: '美国月度股权风险溢价', treasury: '中国国债', usTreasury10y: '美国国债', usDollarIndex: '美元指数',
+        damodaranErp: '美国月度股权风险溢价', fedPolicyTarget: '美联储政策利率', treasury: '中国国债', usTreasury10y: '美国国债', usDollarIndex: '美元指数',
         usdJpy: '美元兑日元', market: '全市场行情', margin: '融资余额',
       };
       const pending = new Set(definitions.map(definition => definition.id));
@@ -5307,13 +5319,12 @@ function startApp() {
     cards: [...day.querySelectorAll('[data-featured-filters]')].map(node => ({
       node, id: node.dataset.featuredId,
       title: node.querySelector('h3')?.textContent.trim() ?? '',
-      filters: new Set((node.dataset.featuredFilters ?? '').split(',').map(value => value.trim())),
     })),
   }));
   const featuredReaders = [...document.querySelectorAll('[data-featured-author-panel]')]
     .map(panel => ({panel, reader:initFeaturedReader(panel), days:indexFeaturedDays(panel)}));
+  const featuredTags = initFeaturedTags(document.getElementById('featured-digest'), featuredReaders);
   const applyFeaturedFilter = () => {
-    const activeFilter = document.querySelector('.featured-filter-tabs button.is-active')?.dataset.featuredFilter ?? 'all';
     for (const { panel, reader, days } of featuredReaders) {
       let visibleCount = 0;
       for (const day of days) {
@@ -5321,8 +5332,8 @@ function startApp() {
         let dayCount = 0;
         let firstTitle = '';
         let firstArticleTitle = '';
-        for (const { node, id, filters, title } of day.cards) {
-          const visible = node.isConnected && !featuredDeletedIds.has(id) && inMonth && (activeFilter === 'all' || filters.has(activeFilter));
+        for (const { node, id, title } of day.cards) {
+          const visible = node.isConnected && !featuredDeletedIds.has(id) && inMonth;
           if (node.hidden === visible) node.hidden = !visible;
           if (visible) {
             dayCount++;
@@ -5338,11 +5349,12 @@ function startApp() {
       const empty = panel.querySelector('.featured-empty-results');
       if (empty) {
         if (empty.hidden !== !!visibleCount) empty.hidden = !!visibleCount;
-        if (empty.textContent !== '该月在当前分类下没有文章。') empty.textContent = '该月在当前分类下没有文章。';
+        if (empty.textContent !== '该月暂无文章。') empty.textContent = '该月暂无文章。';
       }
       reader.sync();
       if (!panel.hidden) requestMotion(panel.querySelector('.featured-list'));
     }
+    featuredTags.sync();
   };
 
   const refreshQuotes = initQuoteCollection(document.getElementById('featured-digest'), featuredReaders);
@@ -5874,7 +5886,7 @@ function startApp() {
     const button = [...document.querySelectorAll('[data-view]')].find(item => item.dataset.view === menuViewFor(viewId));
     const shell = button ? shellForButton(button) : 'thermometer';
     activeViewByShell[shell] = viewId;
-    if (button || ['nasdaq-grid-view', 'liquidity-view'].includes(viewId)) storage.setItem(ACTIVE_VIEW_STORAGE_KEY, `${shell}:${viewId}`);
+    if (viewId !== 'pendulum-view' && (button || ['nasdaq-grid-view', 'liquidity-view'].includes(viewId))) storage.setItem(ACTIVE_VIEW_STORAGE_KEY, `${shell}:${viewId}`);
     document.querySelectorAll('[data-view]').forEach(item => {
       const active = item === button;
       item.classList.toggle('is-active', active);
@@ -5887,19 +5899,29 @@ function startApp() {
     if (viewId === 'risk-monitor') { refreshRiskMarginChart(); refreshWindRiskIndicators(); }
     if (viewId === 'indicator-signals-view') void etfRsiController.load();
     if (viewId === 'liquidity-view') { void liquidityController.load(); void loadBroadEtfPanels(); }
+    if (viewId === 'market-summary' || viewId === 'nasdaq-grid-view') checkVisibleVxn();
     if (viewId === 'nasdaq-grid-view') {
-      checkVisibleVxn();
       if (!startingUp) loadNasdaqEtf();
       if (!document.getElementById('nasdaq-signals-panel').hidden) void refreshQqqFundamentals?.();
     }
     if (viewId === 'review-diary-view' && !reviewDiariesLoaded) refreshReviewDiaries();
     if (viewId === 'position-manager') refreshTodoList();
-    if (viewId === 'portfolio-allocation') initPortfolioAllocation(document.getElementById('portfolio-allocation-host'));
+    if (viewId === 'portfolio-allocation') initPortfolioAllocation(document.getElementById('portfolio-allocation-host'), {
+      indexHistory: () => [
+        ...(NDX_DAILY_SNAPSHOT.daily ?? []),
+        ...(state.nasdaq100.data?.returnHistory?.rows?.flatMap(year => year.daily ?? []) ?? []),
+      ],
+      loadIndex: () => nasdaq100Pending ?? (state.nasdaq100.status === 'latest' ? Promise.resolve() : fetchNasdaq100()),
+    });
     if (viewId === 'featured-digest') void featuredSync.load();
     if (!startingUp) refreshActiveDividendData();
     if (viewId.startsWith('industry-')) hydrateIndustryReportRows(document.getElementById(viewId));
   };
 
+  const pendulumRoute = '#market-pendulum';
+  const pendulumCard = document.getElementById('pendulum-card');
+  const pendulumBack = document.getElementById('pendulum-back');
+  let pendulumReturnTop = null;
   const setShell = (shell, viewId = null) => {
     const navigation = resolveTreeNavigation(activeViewByShell, shell, viewId);
     const targetShell = navigation.domain;
@@ -5910,7 +5932,11 @@ function startApp() {
       const children = group.querySelector('.tree-children');
       if (children) children.hidden = !expanded;
     });
-    marketActions.hidden = ['dual-index-rotation-strategy', 'dividend-management-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId) || (targetShell !== 'thermometer' && targetShell !== 'strategy');
+    const isMacroLiquidity = navigation.viewId === MACRO_LIQUIDITY_VIEW;
+    const isPendulum = navigation.viewId === 'pendulum-view';
+    pendulumBack.hidden = !isPendulum;
+    marketActions.hidden = isPendulum || isMacroLiquidity || ['dual-index-rotation-strategy', 'dividend-management-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId) || (targetShell !== 'thermometer' && targetShell !== 'strategy');
+    macroRefreshButton.hidden = !isMacroLiquidity || !/^https?:$/.test(window.location.protocol);
     topbar.hidden = targetShell === 'changelog' || navigation.viewId === 'source-catalog-view';
     notice.hidden = true;
     const marketRefreshDetails = document.getElementById('market-refresh-details');
@@ -5919,8 +5945,8 @@ function startApp() {
     if (marketRefreshDetails.parentElement !== refreshSlot) refreshSlot.append(marketRefreshDetails);
     marketRefreshDetails.hidden = true;
     marketRefreshDetails.open = navigation.viewId !== 'dividend-signal-view';
-    sidebarFooter.hidden = targetShell !== 'thermometer' || ['dividend-signal-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId);
-    pageEyebrow.hidden = ['liquidity-view', 'source-catalog-view', 'dividend-signal-view', 'dividend-history-view', 'dividend-management-view', 'dividend-task-monitor-view', 'nasdaq-grid-view'].includes(navigation.viewId);
+    sidebarFooter.hidden = isPendulum || targetShell !== 'thermometer' || ['dividend-signal-view', 'dividend-task-monitor-view', 'liquidity-view', 'indicator-signals-view', 'source-catalog-view'].includes(navigation.viewId);
+    pageEyebrow.hidden = isPendulum || ['liquidity-view', 'source-catalog-view', 'dividend-signal-view', 'dividend-history-view', 'dividend-management-view', 'dividend-task-monitor-view', 'nasdaq-grid-view'].includes(navigation.viewId);
     pageEyebrow.textContent = {
       thermometer: 'MARKET VALUATION MONITOR',
       strategy: 'STRATEGY MENU',
@@ -5930,6 +5956,17 @@ function startApp() {
     }[targetShell];
     setActiveView(navigation.viewId);
     closeSidebar();
+    pendulum.setActive(isPendulum);
+    if (isPendulum) {
+      window.scrollTo({ top: 0 });
+      if (window.location.hash !== pendulumRoute) window.history.replaceState(window.history.state, '', pendulumRoute);
+    } else {
+      pendulumReturnTop = null;
+      if (window.location.hash === pendulumRoute || (!isMacroLiquidity && isMacroLiquidityRoute(window.location.hash))) {
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+      }
+      if (isMacroLiquidity) macroLiquidityRisk.sync();
+    }
   };
 
   document.addEventListener('click', event => {
@@ -5962,6 +5999,7 @@ function startApp() {
   }));
   document.querySelectorAll('.nav-item[data-view]').forEach(button => button.addEventListener('click', () => {
     setShell(shellForButton(button), button.dataset.view);
+    if (button.dataset.view === MACRO_LIQUIDITY_VIEW) macroLiquidityRisk.sync({focus: true});
   }));
   document.querySelectorAll('.industry-filter-tabs button').forEach(button => button.addEventListener('click', event => {
     const section = event.currentTarget.closest('.view');
@@ -6011,14 +6049,6 @@ function startApp() {
       authorTabs[next].focus();
     });
   });
-  document.querySelectorAll('.featured-filter-tabs [data-featured-filter]').forEach(button => button.addEventListener('click', event => {
-    document.querySelectorAll('.featured-filter-tabs [data-featured-filter]').forEach(item => {
-      const active = item === event.currentTarget;
-      item.classList.toggle('is-active', active);
-      item.setAttribute('aria-pressed', String(active));
-    });
-    applyFeaturedFilter();
-  }));
   applyFeaturedFilter();
   document.getElementById('featured-digest').addEventListener('click', event => {
     const deleteButton = event.target.closest('.featured-delete');
@@ -6188,6 +6218,19 @@ function startApp() {
   const etfRsiController = initEtfRsiPage(document.getElementById('indicator-signals-view'));
   document.querySelectorAll('[data-rotation-view]').forEach(button => {
     button.addEventListener('click', () => setShell('strategy', button.dataset.rotationView));
+  });
+  pendulumCard.addEventListener('click', () => {
+    pendulumReturnTop = window.scrollY;
+    setShell('thermometer', 'pendulum-view');
+    document.getElementById('p2-year').focus({ preventScroll: true });
+  });
+  pendulumBack.addEventListener('click', () => {
+    const top = pendulumReturnTop;
+    setShell('thermometer', 'market-summary');
+    window.scrollTo({ top: top ?? 0 });
+    const summary = document.querySelector('[data-view="market-summary"]');
+    const target = top !== null ? pendulumCard : summary.offsetWidth ? summary : document.getElementById('nav-toggle');
+    target.focus({ preventScroll: true });
   });
   const liquidityController = initLiquidityDashboard({ document, openView: view => setShell('thermometer', view) });
   document.querySelector('[data-ndx-refresh]')?.addEventListener('click', async event => {
@@ -6409,6 +6452,13 @@ function startApp() {
     const open = document.getElementById('sidebar').classList.toggle('is-open');
     event.currentTarget.setAttribute('aria-expanded', String(open));
   });
+  const shellSidebar = document.getElementById('sidebar');
+  shellSidebar.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && shellSidebar.classList.contains('is-open')) {
+      closeSidebar();
+      document.getElementById('nav-toggle').focus();
+    }
+  });
   exampleToggle.addEventListener('change', () => {
     if (exampleToggle.checked) {
       state.snapshot = EXAMPLE_SNAPSHOT;
@@ -6432,7 +6482,19 @@ function startApp() {
     void refreshHomeDaily(true);
     refreshTrackingQuotes();
   });
-  const initialView = readStoredActiveView() ?? { domain: 'thermometer', viewId: 'market-summary' };
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === pendulumRoute) return setShell('thermometer', 'pendulum-view');
+    const macroRiskView = document.getElementById(MACRO_LIQUIDITY_VIEW);
+    if (isMacroLiquidityRoute(window.location.hash) && !macroRiskView.classList.contains('is-active')) {
+      setShell('thermometer', MACRO_LIQUIDITY_VIEW);
+    }
+    if (macroRiskView.classList.contains('is-active')) macroLiquidityRisk.sync({focus: true});
+  });
+  const initialView = window.location.hash === pendulumRoute
+    ? { domain: 'thermometer', viewId: 'pendulum-view' }
+    : isMacroLiquidityRoute(window.location.hash)
+      ? { domain: 'thermometer', viewId: MACRO_LIQUIDITY_VIEW }
+      : readStoredActiveView() ?? { domain: 'thermometer', viewId: 'market-summary' };
   setShell(initialView.domain, initialView.viewId);
   render();
   renderHoldings();
@@ -6483,6 +6545,7 @@ function startApp() {
   const refreshHomeDaily = async (force = false, showStartup = false) => {
     if (homeRefreshRunning || state.busy || (!force && homeAttemptDay === homeRefreshDay())) return;
     homeRefreshRunning = true;
+    void pendulum.refresh(force);
     const startedAt = Date.now();
     homeAttemptDay = homeRefreshDay(startedAt);
     const outcomes = new Array(homeChecks.length);
@@ -6533,13 +6596,18 @@ function startApp() {
     exampleToggle.checked = false;
     notice.textContent = `今日已刷新（${formatTime(homeDailyCache.savedAt)}），当前显示已保存的数据；缺失与异常标记保留，可手动刷新。`;
     startup.restore(homeDailyCache.checks);
+    void pendulum.refresh();
+    checkVisibleVxn();
     refreshActiveDividendData();
   } else void refreshHomeDaily(false, true).finally(() => {
     startingUp = false;
     refreshActiveDividendData();
   });
   const refreshHomeOnNewDay = () => {
-    if (!document.hidden) void refreshHomeDaily();
+    if (!document.hidden) {
+      pendulum.checkYear();
+      void refreshHomeDaily();
+    }
     checkVisibleVxn();
   };
   setInterval(refreshHomeOnNewDay, 60_000);
@@ -6549,6 +6617,7 @@ function startApp() {
       const due = [];
       if (Date.now() - (state.snapshot.domains.usTreasury10y?.fetchedAt ?? 0) >= 15 * 60_000) due.push('usTreasury10y');
       if (Date.now() - (state.snapshot.domains.damodaranErp?.fetchedAt ?? 0) >= 24 * 60 * 60_000) due.push('damodaranErp');
+      if (Date.now() - (state.snapshot.domains.fedPolicyTarget?.fetchedAt ?? 0) >= 60 * 60_000) due.push('fedPolicyTarget');
       if (due.length) void refreshLive(due);
     }
     if (!document.hidden && document.querySelector('#market-summary.is-active, #dividend-signal-view.is-active, #dividend-management-view.is-active')) void temperatureController?.refresh();

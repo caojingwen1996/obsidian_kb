@@ -5,11 +5,13 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 assert.ok(executablePath && !executablePath.includes('/Google Chrome.app/'));
 const artifact = await readFile(new URL('../a-share-market-dashboard.html',import.meta.url),'utf8');
 const snapshot = JSON.parse(await readFile(new URL('../data/市场总览/qqq-fundamentals.json',import.meta.url),'utf8'));
+const policy = JSON.parse(await readFile(new URL('../data/市场总览/fed-policy-target.json',import.meta.url),'utf8'));
 const browser = await chromium.launch({headless:true,executablePath});
 try {
-  const page = await browser.newPage({viewport:{width:1440,height:900}});
-  page.on('pageerror',e=>console.error(e));
-  await page.clock.setFixedTime(new Date('2026-12-03T12:00:00+08:00'));
+  const page = await browser.newPage({viewport:{width:1440,height:900},hasTouch:true});
+  const errors = [];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.clock.setFixedTime(new Date(policy.asOf+'T20:00:00Z'));
   await page.addInitScript(() => {
     localStorage.setItem('a-share-market-dashboard:qqq-fundamentals:v1',JSON.stringify({
       observations:{peRank:{value:99,date:'2020-01-01',source:'历史手动录入'}},
@@ -17,9 +19,15 @@ try {
     }));
   });
   let sourceSnapshot = snapshot;
+  const ndx = process.env.QQQ_REVIEW_NDX ? await readFile(process.env.QQQ_REVIEW_NDX,'utf8') : null;
+  const macro = ndx ? await readFile(new URL('../data/宏观流动性/observations.json',import.meta.url),'utf8') : null;
   await page.route('**/*',route=>{
     const path = decodeURIComponent(new URL(route.request().url()).pathname);
     if (path === '/') return route.fulfill({contentType:'text/html',body:artifact});
+    if (ndx && path === '/api/fed-policy-target') return route.fulfill({json:{...policy,rows:policy.rows.filter(r=>r.date>='2023-01-01')}});
+    if (ndx && path === '/api/nasdaq100') return route.fulfill({contentType:'application/json',body:ndx});
+    if (macro && path === '/data/宏观流动性/observations.json')
+      return route.fulfill({contentType:'application/json',body:macro});
     if (path === '/api/qqq-fundamentals') return route.fulfill({json:sourceSnapshot});
     return route.fulfill({status:503,json:{error:'fixture'}});
   });
@@ -35,6 +43,132 @@ try {
   assert.match(await root.locator('[data-fund-coverage]').innerText(),/100%/);
   assert.ok(await root.getByRole('heading',{name:'基本面温度计',exact:true}).isVisible());
   assert.ok(await root.getByRole('table',{name:'基本面温度计评分',exact:true}).isVisible());
+  const cycle = root.locator('#qqq-monetary-cycle');
+  const plot = cycle.getByRole('slider');
+  const period = cycle.locator('.mc-period');
+  const periodReturn = cycle.locator('.mc-values [data-mc-return]');
+  await plot.locator('svg').waitFor({state:'visible'});
+  assert.ok(await cycle.evaluate(el=>el.previousElementSibling.matches('.fund-readings') && el.nextElementSibling.id==='fund-parameters'));
+  assert.equal(await cycle.locator('.mc-cycles button').count(),3);
+  assert.match(await period.textContent(),/^2008-/);
+  assert.equal(await plot.locator('.mc-rate-line,.mc-index-line,.mc-assets-line,.mc-buffett-line').count(),4);
+  const buffettReading = cycle.locator('[data-mc-buffett]');
+  const buffettDate = cycle.locator('[data-mc-buffett-date]');
+  const latestBuffett = snapshot.buffettHistory.at(-1);
+  assert.equal(await buffettReading.textContent(),latestBuffett.value.toFixed(2)+'%');
+  assert.equal(await buffettDate.getAttribute('datetime'),latestBuffett.date);
+  assert.equal(await plot.locator('[data-mc-buffett-point]').getAttribute('data-mc-buffett-point'),latestBuffett.date);
+  assert.ok((await plot.locator('.mc-buffett-axis').allTextContents()).every(label=>label.endsWith('%')));
+  const assetReading = cycle.locator('[data-mc-assets]');
+  const assetDate = cycle.locator('[data-mc-assets-date]');
+  const assetSnapshot = JSON.parse(await readFile(new URL('../data/市场总览/fed-total-assets.json',import.meta.url),'utf8'));
+  const asOfClose = await cycle.locator('.mc-values > time').getAttribute('datetime');
+  const latestAsset = assetSnapshot.points.findLast(r=>r.date<=asOfClose);
+  assert.equal(await assetDate.getAttribute('datetime'),latestAsset.date);
+  assert.equal(await assetReading.textContent(),(latestAsset.value/1000).toFixed(2)+' 万亿美元');
+  const assetBands = plot.locator('[data-mc-asset-band]');
+  assert.ok(await assetBands.count() >= 9);
+  assert.equal(await assetBands.locator('rect').first().evaluate(el=>Number(el.getAttribute('y'))>400),true);
+  const endpoint = plot.locator('.mc-asset-end');
+  assert.equal(await endpoint.getAttribute('data-mc-asset-point'),latestAsset.date);
+  assert.equal(await endpoint.locator('text').textContent(),(latestAsset.value/1000).toFixed(2));
+  assert.equal(await plot.locator('[data-mc-asset-point="2022-04-13"] text').textContent(),'8.97');
+  assert.match(await plot.getAttribute('aria-valuetext'),/美联储总资产 .*万亿美元，观测日/);
+  const full = await period.textContent();
+  const fullReturn = await periodReturn.textContent();
+  assert.match(fullReturn,/^\+\d+\.\d%$/);
+  if (ndx) assert.ok(full.endsWith(JSON.parse(ndx).data.returnHistory.lastDate));
+  else assert.match(await cycle.locator('.mc-status').textContent(),/快照|刷新失败/);
+  for (const width of [1440,390,320]) {
+    await page.setViewportSize({width,height:width===1440 ? 1280 : 900});
+    await page.waitForFunction(()=> {
+      const el = document.querySelector('.mc-plot');
+      return el.clientWidth === el.querySelector('svg').viewBox.baseVal.width;
+    });
+    assert.ok(await cycle.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && el.getBoundingClientRect().right<=innerWidth+1));
+    assert.ok(await plot.locator('.mc-buffett-axis').evaluateAll(ticks=>ticks.length>=3 && ticks.every(node=>{
+      const box = node.getBBox(), svg = node.ownerSVGElement.viewBox.baseVal;
+      const rightAxis = node.getAttribute('x') > svg.width/2;
+      return rightAxis && box.x+box.width<=svg.width;
+    })));
+    assert.ok(await periodReturn.or(assetReading).or(buffettReading).evaluateAll(values=>values.every(el=>{
+      const value = el.getBoundingClientRect();
+      const row = el.closest('.mc-values').getBoundingClientRect();
+      return value.width > 0 && value.left >= row.left && value.right <= row.right;
+    })));
+    if (process.env.DASHBOARD_REVIEW_DIR) {
+      await cycle.evaluate(el=>el.scrollIntoView({block:'center'}));
+      await cycle.screenshot({path:process.env.DASHBOARD_REVIEW_DIR + '/' + width + '.png'});
+    }
+  }
+  await plot.tap({position:{x:95,y:155}});
+  assert.match(await plot.getAttribute('aria-valuetext'),/已锁定/);
+  await plot.tap({position:{x:95,y:155}});
+  assert.doesNotMatch(await plot.getAttribute('aria-valuetext'),/已锁定/);
+  await cycle.getByRole('button',{name:'近3年'}).click();
+  assert.notEqual(await period.textContent(),full);
+  assert.equal(await plot.locator('[data-mc-asset-band="2008-09-15"]').count(),0);
+  const threeYearReturn = await periodReturn.textContent();
+  assert.notEqual(threeYearReturn,fullReturn);
+  assert.match(threeYearReturn,/^[+-]?\d+\.\d%$/);
+  await plot.press('Home');
+  assert.equal(await plot.getAttribute('aria-valuenow'),'0');
+  await plot.press('ArrowRight');
+  assert.equal(await plot.getAttribute('aria-valuenow'),'1');
+  assert.equal(await periodReturn.textContent(),threeYearReturn);
+  await plot.press('Escape');
+  assert.equal(await plot.getAttribute('aria-valuenow'),await plot.getAttribute('aria-valuemax'));
+  await cycle.locator('[data-cycle="2022-03-17"]').click();
+  assert.equal(await period.textContent(),'2022-03-17 至 2023-07-27');
+  assert.equal(await periodReturn.textContent(),'+9.5%');
+  await plot.press('Home');
+  assert.equal(await assetDate.getAttribute('datetime'),'2022-03-16');
+  assert.equal(await buffettDate.getAttribute('datetime'),'2021-12-31');
+  assert.equal(await cycle.locator('[data-mc-asset-phase]').textContent(),'过渡');
+  await plot.press('Escape');
+  assert.equal(await assetDate.getAttribute('datetime'),'2023-07-26');
+  assert.equal(await buffettDate.getAttribute('datetime'),'2023-06-30');
+  assert.equal(await cycle.locator('[data-mc-asset-phase]').textContent(),'第二轮缩表');
+  await page.setViewportSize({width:1440,height:900});
+  await plot.evaluate(el=>el.scrollIntoView({block:'center'}));
+  const box = await plot.boundingBox();
+  const move = portion=>page.mouse.move(box.x + box.width * portion,box.y + 90);
+  await move(.3);
+  const hover = await plot.getAttribute('aria-valuetext');
+  assert.match(hover,/2022-.*纳指100.*目标利率上限/);
+  await page.mouse.down();
+  await page.mouse.up();
+  await move(.7);
+  const lockedReading = await plot.getAttribute('aria-valuetext');
+  assert.match(lockedReading,/已锁定/);
+  assert.equal(lockedReading.replace(' · 已锁定',''),hover);
+  await page.mouse.down();
+  await move(.4);
+  await page.mouse.up();
+  assert.notEqual(await period.textContent(),'2022-03-17 至 2023-07-27');
+  const zoomed = await period.textContent();
+  const zoomedReturn = await periodReturn.textContent();
+  assert.notEqual(zoomedReturn,'+9.5%');
+  const fold = root.locator('..').locator(':scope > summary');
+  await fold.press('Enter');
+  await plot.waitFor({state:'hidden'});
+  await fold.press('Enter');
+  await plot.waitFor({state:'visible'});
+  assert.equal(await period.textContent(),zoomed);
+  assert.equal(await periodReturn.textContent(),zoomedReturn);
+  await cycle.getByRole('button',{name:'全部'}).click();
+  assert.equal(await period.textContent(),full);
+  assert.equal(await periodReturn.textContent(),fullReturn);
+  const revisedBuffett = {...latestBuffett,value:latestBuffett.value+2.5};
+  sourceSnapshot = {...snapshot,buffettHistory:[...snapshot.buffettHistory.slice(0,-1),revisedBuffett]};
+  const refreshFundamentals = root.locator('[data-fund-refresh]');
+  await refreshFundamentals.click();
+  await page.waitForFunction(value=>document.querySelector('[data-mc-buffett]').textContent===value,revisedBuffett.value.toFixed(2)+'%');
+  assert.equal(await period.textContent(),full);
+  sourceSnapshot = snapshot;
+  await refreshFundamentals.click();
+  await page.waitForFunction(value=>document.querySelector('[data-mc-buffett]').textContent===value,latestBuffett.value.toFixed(2)+'%');
+  console.log('PASS monetary cycle',full,'responsive layout, keyboard, select, pin, drag, reopen and reset');
   const readingRows = root.locator('.fund-readings tbody tr');
   assert.deepEqual(await root.locator('.fund-readings thead th').allTextContents(),
     ['研究维度 / 指标','观测值 / 日期','观测频率','权重','评分']);
@@ -127,7 +261,8 @@ try {
   assert.equal(await gauge.locator('strong').textContent(),score + ' · ' + band);
   assert.equal(await gauge.locator('line').count(),1);
   await page.reload();
-  await enter.click({timeout:75000});
+  if (!await page.locator('#startup-screen').evaluate(el=>el.getAttribute('aria-hidden')==='true'))
+    await enter.click({timeout:75000});
   if (!await root.locator('..').evaluate(el=>el.open)) await root.locator('..').locator(':scope > summary').click();
   await page.waitForFunction(()=>document.querySelector('[data-fund-coverage]').innerText.includes('100%'));
   assert.match(await root.locator('[data-fund-coverage]').innerText(),/100%/);
@@ -150,5 +285,6 @@ try {
   await root.getByRole('button',{name:'刷新数据'}).click();
   await page.waitForFunction(()=>document.querySelector('[data-fund-coverage]').innerText.includes('100%'));
   assert.equal(await root.locator('.fund-readings tbody tr').first().locator('strong').innerText(),snapshot.peRank.value.toFixed(2)+' %');
+  assert.deepEqual(errors,[]);
   console.log('PASS QQQ fundamentals source refresh, legacy settings, save, reload, reset, desktop and mobile layout');
 } finally { await browser.close(); }

@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from unittest.mock import Mock
 
-from scripts.update_qqq_fundamentals import buffett_observation, pe_percentile, real_yield_observation
+from scripts.update_qqq_fundamentals import buffett_history, buffett_observation, pe_percentile, real_yield_observation
 
 
 class FundamentalInputsTest(unittest.TestCase):
@@ -24,6 +24,15 @@ class FundamentalInputsTest(unittest.TestCase):
         del rows[date(2016, 1, 1)], rows[date(2016, 1, 15)]
         with self.assertRaises(ValueError):
             pe_percentile(rows)
+
+    def test_buffett_history_uses_common_quarters_and_keeps_the_raw_ratio(self):
+        first, absent, latest = date(2007, 10, 1), date(2008, 1, 1), date(2008, 4, 1)
+        equity = {first: 12_000_000, absent: 13_000_000, latest: 15_000_000}
+        gdp = {first: 10_000, latest: 10_000, date(2008, 7, 1): 10_000}
+        self.assertEqual(buffett_history(equity, gdp), [
+            {'date': '2007-12-31', 'value': 120.0},
+            {'date': '2008-06-30', 'value': 150.0},
+        ])
 
     def test_log_trend_uses_prior_quarters_and_converts_units(self):
         equity, gdp = {}, {}

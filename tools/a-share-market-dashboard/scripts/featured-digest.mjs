@@ -1,4 +1,5 @@
 import { normalizeReaderSource, renderReaderText } from '../src/featured-reader.mjs';
+import { readFeaturedTagLog, taggedEntries } from './featured-tags.mjs';
 import { readLaomujiangDigest } from './laomujiang-digest-files.mjs';
 import { findBbxmDigestGroups } from './bbxm-digest-files.mjs';
 import { readFile } from 'node:fs/promises';
@@ -188,12 +189,15 @@ export async function scanBbxmDailyDigest(repoRoot) {
 
 export async function scanLaomujiangDailyDigest(repoRoot){
   const automationsDir = join(repoRoot, "sources", "automations");
-  const posts=await readLaomujiangDigest(join(automationsDir,'老木匠每日汇总'));
+  const directory=join(automationsDir,'老木匠每日汇总');
+  const [posts, tags]=await Promise.all([readLaomujiangDigest(directory,{includeUndated:true}),readFeaturedTagLog(directory)]);
   const groups=new Map();
   for(const post of posts){
+    const records=taggedEntries(post,tags.get(relative(repoRoot,post.path).split(sep).join('/')));
+    if(!post.date && !records.length)continue;
     if(!groups.has(post.date))groups.set(post.date,{date:post.date,weekday:weekdayFromDate(post.date),entries:[],summary:''});
     const filters=[...new Set(post.tags.split(/[,\s，、]+/u).map(t=>digestFilterAliases.get(t)).filter(Boolean))];
-    groups.get(post.date).entries.push({date:post.date,time:post.time,title:truncateText(post.title,78),
+    groups.get(post.date).entries.push({records,date:post.date,time:post.time,title:truncateText(post.title,78),
       excerpt:truncateText(normalizeDigestText(post.body),132),originalTextEncoded:Buffer.from(post.body,'utf8').toString('base64'),
       sourceUrl:post.sourceUrl,href:`../../${relative(repoRoot,post.path).split(sep).join('/')}`,filters:filters.length?filters:['unclassified'],
       meta:post.publisher?`老木匠相关整理 · 发布者：${post.publisher}`:'老木匠 · 本地归档',provenance:post.provenance});
@@ -223,7 +227,7 @@ export function renderFeaturedDigest(groups, author = {id:'bbxm',name:'冰冰小
                 </article>`
       : '';
     const cards = group.entries.map(entry =>
-      `                <article class="featured-card" data-featured-provenance="${escapeHtml(entry.provenance || "")}" data-featured-id="${escapeHtml(entry.href)}" data-featured-filters="${escapeHtml(entry.filters.join(','))}">
+      `                <article class="featured-card" ${entry.records?.length ? 'data-featured-units="'+escapeHtml(JSON.stringify(entry.records))+'" ' : ''}data-featured-provenance="${escapeHtml(entry.provenance || "")}" data-featured-id="${escapeHtml(entry.href)}" data-featured-filters="${escapeHtml(entry.filters.join(','))}">
                   <span class="featured-time">${escapeHtml(entry.time)}</span><span class="featured-dot"></span>
                   <div class="featured-card-inner">
                     <div class="featured-meta"><span>${escapeHtml(entry.meta || "冰冰小美 · 雪球")}</span><b>精选</b></div>
@@ -241,6 +245,7 @@ export function renderFeaturedDigest(groups, author = {id:'bbxm',name:'冰冰小
                   </div>
                 </article>`
     ).join('\n');
+    if(!group.date) return `<div data-featured-undated hidden>${cards}</div>`;
     const summary = group.summary && !group.entries.length && !summaryCard
       ? `              <article class="featured-card is-summary" data-featured-filters="market">
                 <span class="featured-time">—</span><span class="featured-dot"></span>

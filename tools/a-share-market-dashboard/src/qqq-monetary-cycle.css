@@ -1,0 +1,143 @@
+:is(#qqq-monetary-cycle, #dividend-market-trend) {
+  --mc-bg:#0c1c2b;
+  --mc-ink:#f7f8f6;
+  --mc-muted:#b1c5d6;
+  --mc-divider:#385064;
+  --mc-gold:#ffca66;
+  --mc-blue:#79cefb;
+  --mc-teal:#50e0c3;
+  --mc-coral:#ff937b;
+  --mc-violet:#c4adff;
+  --mc-buffett:#d5e895;
+  container-type:inline-size;
+  background:var(--mc-bg);
+  color:var(--mc-ink);
+  padding:clamp(12px,2vw,24px);
+  border-radius:14px;
+  min-width:0;
+  font-variant-numeric:tabular-nums;
+}
+:is(#qqq-monetary-cycle, #dividend-market-trend) [hidden] { display:none; }
+.mc-header, .mc-key, .mc-values, .mc-phases, .mc-ranges {
+  display:flex;
+  align-items:center;
+  gap:10px 20px;
+  flex-wrap:wrap;
+}
+.mc-header, .mc-key { justify-content:space-between; }
+.mc-header :is(h2,h3) { margin:0; color:inherit; font-size:clamp(18px,2.1cqw,26px); letter-spacing:0; }
+.mc-ranges { gap:3px; }
+:is(#qqq-monetary-cycle, #dividend-market-trend) button {
+  color:var(--mc-muted);
+  font-size:13px;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:8px;
+  padding:8px 12px;
+  min-height:38px;
+}
+:is(#qqq-monetary-cycle, #dividend-market-trend) button:hover { color:var(--mc-ink); background:#192f42; }
+:is(#qqq-monetary-cycle, #dividend-market-trend) button[aria-pressed="true"] { color:var(--mc-ink); background:#253f55; border-color:#688399; }
+:is(#qqq-monetary-cycle, #dividend-market-trend) :focus-visible { outline:2px solid var(--mc-gold); outline-offset:2px; }
+.mc-status { margin:12px 0 0; color:#ffda94; font-size:13px; }
+.mc-status:empty { display:none; }
+.mc-key, .mc-values { font-size:13px; color:var(--mc-muted); }
+.mc-key { margin:14px 0 12px; justify-content:flex-start; }
+.mc-phases { margin-left:auto; }
+.mc-phases span::before { content:""; display:inline-block; width:10px; height:10px; margin-right:6px; background:currentColor; }
+.mc-cut { color:var(--mc-teal); }
+.mc-hike { color:var(--mc-coral); }
+.mc-values { padding:13px 0; border-top:1px solid var(--mc-divider); }
+.mc-values time { color:var(--mc-ink); font-weight:600; }
+.mc-values b { color:var(--mc-ink); font-size:17px; margin-left:4px; }
+.mc-gold, .mc-values b.mc-gold { color:var(--mc-gold); }
+.mc-values b.mc-cut { color:var(--mc-teal); }
+.mc-values b.mc-hike { color:var(--mc-coral); }
+.mc-values strong { margin-left:auto; }
+.mc-values :is(.mc-assets-reading,.mc-buffett-reading) {
+  display:flex;
+  align-items:baseline;
+  gap:4px 7px;
+  flex-wrap:wrap;
+}
+.mc-values [data-mc-assets] { color:var(--mc-blue); margin:0; }
+.mc-values :is([data-mc-assets-date],[data-mc-buffett-date]) { color:var(--mc-muted); font-size:12px; font-weight:400; }
+.mc-blue { color:var(--mc-blue); }
+.mc-buffett-key, .mc-buffett-axis, .mc-values [data-mc-buffett] { color:var(--mc-buffett); }
+.mc-values [data-mc-buffett] { margin:0; }
+.mc-buffett-key::before {
+  content:"";
+  display:inline-block;
+  width:15px;
+  margin-right:6px;
+  vertical-align:middle;
+  border-top:2px dashed currentColor;
+}
+.mc-buffett-line { fill:none; stroke:var(--mc-buffett); stroke-width:1.75; stroke-dasharray:5 3; }
+.mc-asset-expansion { color:var(--mc-teal); }
+.mc-asset-runoff { color:var(--mc-coral); }
+.mc-asset-steady { color:var(--mc-muted); }
+.mc-asset-reserves { color:var(--mc-violet); }
+.mc-asset-heading, .mc-asset-point { font-weight:650; }
+.mc-plot .mc-asset-point text { paint-order:stroke; stroke:var(--mc-bg); stroke-width:2px; }
+.mc-plot .mc-asset-end { font-size:14px; }
+.mc-assets-line { fill:none; stroke:var(--mc-blue); stroke-width:2; stroke-linejoin:round; }
+.mc-plot { width:100%; cursor:crosshair; touch-action:pan-y pinch-zoom; user-select:none; }
+.mc-plot svg { display:block; font-size:12px; color:var(--mc-muted); overflow:visible; }
+.mc-plot text { fill:currentColor; }
+.mc-label { color:var(--mc-ink); font-weight:600; }
+.mc-grid { fill:none; stroke:var(--mc-divider); stroke-dasharray:3 4; }
+.mc-rate-line, .mc-index-line { fill:none; stroke:var(--mc-ink); stroke-width:1.9; stroke-linejoin:round; }
+.mc-rate-line { stroke:var(--mc-gold); stroke-width:2.8; }
+.mc-content h4 { border-top:1px solid var(--mc-divider); margin:14px 0 10px; padding-top:16px; font-size:16px; color:inherit; }
+.mc-cycles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr)); gap:8px; }
+#qqq-monetary-cycle .mc-cycles button {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+  text-align:left;
+  gap:6px 12px;
+  padding:12px;
+}
+.mc-cycles strong { color:var(--mc-ink); font-size:15px; grid-column:1/-1; }
+.mc-cycles small { display:block; color:var(--mc-muted); font-size:12px; }
+.mc-cycles button > small { grid-column:1/-1; }
+.mc-result b { font-size:clamp(22px,2.7cqw,34px); line-height:1.35; }
+.mc-cycles svg { width:100%; max-height:72px; }
+.mc-notes { margin-top:12px; border-top:1px solid var(--mc-divider); color:var(--mc-muted); font-size:13px; line-height:1.7; }
+.mc-notes summary { padding-top:12px; cursor:pointer; }
+.mc-notes a { color:#91d7ff; }
+.mc-notes p { margin:8px 0; }
+@container (max-width:660px) {
+  .mc-ranges { width:100%; }
+  :is(#qqq-monetary-cycle, #dividend-market-trend) .mc-ranges button { flex:1; padding:6px 0; min-height:42px; font-size:12px; }
+  .mc-values { display:grid; grid-template-columns:1fr auto; gap:4px 8px; }
+  .mc-values strong { grid-row:1; grid-column:2; }
+  .mc-values span { display:flex; flex-direction:column; }
+  .mc-values b { margin:0; font-size:15px; }
+  .mc-values .mc-range-return { grid-column:1/-1; flex-direction:row; align-items:baseline; gap:6px; }
+  .mc-values :is(.mc-assets-reading,.mc-buffett-reading) { grid-column:1/-1; flex-direction:row; }
+  .mc-phases { gap:12px; margin-left:0; }
+  .mc-key { gap:6px 12px; }
+  .mc-period { flex-basis:100%; }
+  .mc-plot svg { font-size:11px; }
+  .mc-cycles { grid-template-columns:1fr; gap:2px; }
+  #qqq-monetary-cycle .mc-cycles button { padding:10px 6px; border-top-color:var(--mc-divider); }
+}
+
+#dividend-market-trend { margin-bottom:24px; }
+#dividend-market-trend .mc-header h2 { font-size:clamp(16px,5.9cqw,24px); text-wrap:balance; }
+#dividend-market-trend .mc-rate-line { stroke-width:1.9; }
+.dt-trend-key:not(.mc-gold) { color:var(--mc-ink); }
+.dt-trend-key::before {
+  content:"";
+  display:inline-block;
+  width:18px;
+  border-top:2px solid currentColor;
+  margin-right:7px;
+  vertical-align:middle;
+}
+@container (max-width:660px) {
+  #dividend-market-trend .mc-values { grid-template-columns:1fr 1fr; }
+  #dividend-market-trend .mc-values strong { justify-self:end; }
+}

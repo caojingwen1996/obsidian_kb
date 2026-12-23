@@ -23,11 +23,13 @@ from time import monotonic
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, unquote, urlencode, urlparse
 from urllib.request import Request, build_opener, ProxyHandler
+from zoneinfo import ZoneInfo
 import webbrowser
 import zipfile
 import xml.etree.ElementTree as ET
 
 try:
+    from .macro_liquidity import read_observations
     from .update_qqq_fundamentals import read_qqq_fundamentals
     from .vxn_history import VXN_URL, read_vxn_history
     from .etf_rsi_data import etf_rsi_history
@@ -39,8 +41,10 @@ try:
     from .dividend_index_history import refresh_index_history, index_history_metadata
     from .dividend_recalculation import iso_date, number, save_and_recalculate
     from .dividend_metrics import DividendMetrics
+    from .dividend_basket_yield import BASKET_YIELD_FILENAME, SINA_PCF_URL, SSE_PCF_PAGE, SSE_PCF_URL, load_dividend_basket_yield, read_saved_basket_yield
     from . import reader_quotes, temperature_settings, qqq_backtest_records
 except ImportError:
+    from macro_liquidity import read_observations
     from update_qqq_fundamentals import read_qqq_fundamentals
     from vxn_history import VXN_URL, read_vxn_history
     from etf_rsi_data import etf_rsi_history
@@ -52,6 +56,7 @@ except ImportError:
     from dividend_index_history import refresh_index_history, index_history_metadata
     from dividend_recalculation import iso_date, number, save_and_recalculate
     from dividend_metrics import DividendMetrics
+    from dividend_basket_yield import BASKET_YIELD_FILENAME, SINA_PCF_URL, SSE_PCF_PAGE, SSE_PCF_URL, load_dividend_basket_yield, read_saved_basket_yield
     import reader_quotes, temperature_settings, qqq_backtest_records
 
 
@@ -81,6 +86,7 @@ SOURCE_NAMES = {
     "/api/margin": "margin",
     "/api/market-turnover": "market-turnover",
     "/api/damodaran-erp": "damodaran-erp",
+    "/api/fed-policy-target": "fed-policy-target",
     "/api/us-treasury-yield": "us-treasury-yield",
     "/api/us-dollar-index": "us-dollar-index",
     "/api/usd-jpy": "usd-jpy",
@@ -90,6 +96,9 @@ SOURCE_NAMES = {
     "/api/stock-dividend-yield": "stock-dividend-yield",
     "/api/youzhiyouxing-temperature": "youzhiyouxing-temperature",
     "/api/nasdaq100": "nasdaq100",
+    "/api/macro-liquidity": "macro-liquidity",
+    "/api/market-pendulum": "market-pendulum",
+    "/api/market-pendulum-v2": "market-pendulum-v2",
     "/api/qqq-fundamentals": "qqq-fundamentals",
     "/api/vxn-history": "vxn",
     "/api/fugui-candidate": "fugui-candidate",
@@ -100,6 +109,7 @@ SOURCE_NAMES = {
     "/api/todo-item": "todo-item",
 }
 YOUZHIYOUXING_TEMPERATURE_URL = "https://youzhiyouxing.cn/data"
+FED_POLICY_TARGET_URL = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm"
 NASDAQ100_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/%5ENDX?range=max&interval=1d"
 PORTFOLIO_STATUSES = {"持有", "观察", "计划加仓", "计划减仓"}
 TODO_QUADRANT_FLAGS = {
@@ -999,6 +1009,29 @@ def fetch_upstream(url, source):
 DAMODARAN_ERP_URL = "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/home.htm"
 
 
+_pendulum_lock = Lock()
+
+
+def read_market_pendulum(force=False, v2=False):
+    root = Path(__file__).resolve().parents[1]
+    path = root / "data/市场总览" / ("market-pendulum-v2.json" if v2 else "market-pendulum.json")
+    script = root / "scripts" / ("market_pendulum_v2.py" if v2 else "market_pendulum.py")
+    with _pendulum_lock:
+        previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if not force and previous.get("checkedAt"):
+            zone = ZoneInfo("Asia/Shanghai")
+            checked = datetime.fromisoformat(previous["checkedAt"].replace("Z", "+00:00"))
+            if checked.astimezone(zone).date() == datetime.now(zone).date():
+                return previous
+        python = root / ".venv-akshare/bin/python"
+        try:
+            subprocess.run([str(python) if python.exists() else sys.executable, str(script)],
+                           capture_output=True, check=True, timeout=70)
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, subprocess.SubprocessError, ValueError) as exc:
+            raise UpstreamError("market-pendulum") from exc
+
+
 def parse_damodaran_erp(page):
     # The same label also occurs in the previous-month paragraph.
     for paragraph in re.findall(r"<p\b[^>]*>(.*?)</p\s*>", page, re.I | re.S):
@@ -1021,7 +1054,7 @@ def parse_damodaran_erp(page):
 def fetch_upstream_text(url, source):
     """Fetch one allowlisted upstream text response with bounded resources."""
     host = urlparse(url).hostname or ""
-    if host != "youzhiyouxing.cn" and url not in {DAMODARAN_ERP_URL, VXN_URL}:
+    if host != "youzhiyouxing.cn" and url not in {DAMODARAN_ERP_URL, VXN_URL, FED_POLICY_TARGET_URL, SINA_PCF_URL, SSE_PCF_URL}:
         raise RouteError("invalid upstream host")
     write_proxy_log("API_CALL", source=source, url=url)
     request = Request(
@@ -1029,7 +1062,7 @@ def fetch_upstream_text(url, source):
         headers={
             "Accept": "text/html,application/xhtml+xml,text/plain,*/*",
             "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.7",
-            "Referer": f"https://{host}/",
+            "Referer": SSE_PCF_PAGE if url == SSE_PCF_URL else f"https://{host}/",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36",
         },
     )
@@ -1052,6 +1085,35 @@ def normalize_html_text(value):
     text = re.sub(r"<style\b[^>]*>.*?</style>", " ", text, flags=re.I | re.S)
     text = re.sub(r"<[^>]+>", " ", text)
     return re.sub(r"\s+", " ", text).strip()
+
+
+def parse_fed_policy_targets(document, as_of=None):
+    as_of = as_of or datetime.now(ZoneInfo("America/New_York")).date()
+    rows = {}
+    sections = re.findall(r"<h4\b[^>]*>\s*(20\d{2})\s*</h4>\s*(?:<div\b[^>]*>\s*)?<table\b[^>]*>(.*?)</table>", document, re.I | re.S)
+    try:
+        for year, table in sections:
+            if not as_of.year - 3 <= int(year) <= as_of.year or "Level (%)" not in normalize_html_text(table):
+                continue
+            for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", table, re.I | re.S):
+                cells = [normalize_html_text(cell) for cell in re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.I | re.S)]
+                if not cells:
+                    continue
+                day = datetime.strptime(f"{cells[0]} {year}", "%B %d %Y").date()
+                if day > as_of:
+                    continue
+                level = re.fullmatch(r"(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)", cells[3])
+                if not level or day in rows:
+                    raise ValueError("invalid Fed target range")
+                lower, upper = map(float, level.groups())
+                if lower > upper:
+                    raise ValueError("reversed Fed target range")
+                rows[day] = {"date": day.isoformat(), "lower": lower, "upper": upper}
+        if not rows:
+            raise ValueError("missing Fed target ranges")
+    except (ValueError, IndexError) as error:
+        raise UpstreamError("fed-policy-target") from error
+    return {"asOf": as_of.isoformat(), "rows": [rows[day] for day in sorted(rows)]}
 
 
 def _percent_for_band(text, label):
@@ -2622,8 +2684,11 @@ def read_dividend_task_monitor(vault_root):
         payload['schedule'] = {**payload['schedule'], 'time': '09:00', 'label': '每天09:00 · 非交易日跳过', 'mode': 'program'}
         payload['current'] = {**current, 'source': 'execution'}
         payload['history'] = [json.loads(path.read_text(encoding='utf-8')) for path in sorted((daily_dir / '运行记录').glob('*.json'), reverse=True)[:30]]
-        checks = [{'label': {'metrics': '股息率与国债保存', 'prices': 'ETF价格更新', 'index': '指数价格更新', 'signals': '策略信号生成'}.get(key, key), 'ok': item.get('status') in ('success', 'updated')} for key, item in current.get('steps', {}).items()]
-        metrics = current.get('steps', {}).get('metrics', {}).get('metrics') or {}
+        steps = current.get('steps', {})
+        labels = {'metrics': '股息率与国债保存', 'prices': 'ETF价格更新', 'index': '指数价格更新',
+                  'basketYield': '515450成分股加权股息率', 'signals': '策略信号生成'}
+        checks = [{'label': labels.get(key, key), 'ok': item.get('status') in ('success', 'updated')} for key, item in steps.items()]
+        metrics = steps.get('metrics', {}).get('metrics') or {}
         payload['validation'] = {**payload['validation'], 'ok': current.get('status') == 'success', 'checks': checks,
             'recordDate': current.get('runDate'), 'dates': {'index': metrics.get('indexDate'), 'bond': metrics.get('bondDate'), 'quote': current.get('steps', {}).get('prices', {}).get('priceThrough')},
             'errors': [current['error']] if current.get('error') else [], 'warnings': []}
@@ -2631,6 +2696,12 @@ def read_dividend_task_monitor(vault_root):
         payload['validation']['artifacts'] = [{'name': name, 'href': '/sources/automations/中证红利信号/' + name,
             'ok': (daily_dir.parent / name).is_file() and current.get('steps', {}).get(step, {}).get('status') == 'success',
             'message': '本次更新成功' if current.get('steps', {}).get(step, {}).get('status') == 'success' else '本次未更新，保留已有文件及日期'} for name, step in outputs]
+        if 'basketYield' in steps:
+            basket_day = steps['basketYield'].get('date')
+            saved = steps['basketYield'].get('status') == 'success' and read_saved_basket_yield(daily_dir / BASKET_YIELD_FILENAME, basket_day)
+            payload['validation']['artifacts'].append({'name': BASKET_YIELD_FILENAME,
+                'href': '/sources/automations/中证红利信号/每日更新/' + BASKET_YIELD_FILENAME,
+                'ok': bool(saved), 'message': f'收盘 {basket_day} · {saved["value"]:.2f}%' if saved else '未取得本次收盘日的有效快照'})
         payload['errors'] = payload['validation']['errors']
     elif paused:
         payload['name'] = '中证红利原每日任务（已停用）'
@@ -2677,7 +2748,11 @@ def create_server(
     dividend_settings_file = Path(dividend_strategy_path or artifact.parents[2] / dividend_strategy_store().SETTINGS_RELATIVE_PATH).resolve()
     todo_data_file = (artifact.parent / "data" / "需求清单" / "todo.json").resolve()
     vault_root = artifact.parents[2]
-    temperature_file = artifact.parent / "data" / temperature_settings.FILENAME
+    parameter_files = {
+        '/api/dividend-temperature-settings': (artifact.parent / 'data' / temperature_settings.FILENAME, temperature_settings.validate),
+        '/api/pendulum-v2-settings': (artifact.parent / 'data' / '市场总览' / '钟摆V2回测参数.json', temperature_settings.validate_pendulum_v2),
+        '/api/pendulum-settings': (artifact.parent / 'data' / '市场总览' / '钟摆回测参数.json', temperature_settings.validate_pendulum),
+    }
     metrics_store = dividend_strategy_store()
     dividend_metrics = DividendMetrics(vault_root, metrics_store, importlib.import_module(metrics_store.__package__ + '.scoring'),
                                        read_dividend_backtest_data, loader=dividend_metrics_loader)
@@ -2804,7 +2879,7 @@ def create_server(
                 return self.send_json(503, {'error': '回测记录写入失败，请检查本地目录权限和磁盘空间'})
             return self.send_json(201, result)
 
-        def daily_investment_config(self, save=False):
+        def qqq_strategy_config(self, save=False):
             try:
                 from . import qqq_investment_config as store
             except ImportError:
@@ -2813,22 +2888,25 @@ def create_server(
             origin = self.headers.get('Origin')
             if self.headers.get('Host') not in allowed or (origin and origin not in {'http://' + h for h in allowed}):
                 return self.send_json(403, {'error': '请从本地看板访问策略文件'})
-            path = artifact.parent / 'data' / 'qqq-daily-investment.json'
+            enhancement = self.path == '/api/qqq-enhancement-strategies'
+            validator = store.validate_enhancement if enhancement else store.validate
+            filename = 'qqq-enhancement-strategies.json' if enhancement else 'qqq-daily-investment.json'
+            path = artifact.parent / 'data' / filename
             try:
                 if save:
                     length = int(self.headers.get('Content-Length', '0'))
                     if self.headers.get_content_type() != 'application/json' or not 0 < length <= 1024 * 1024:
                         raise ValueError('策略配置请求格式或大小无效')
-                    result = store.save(path, json.loads(self.rfile.read(length)))
+                    result = store.save(path, json.loads(self.rfile.read(length)), validator)
                 else:
-                    result = store.read(path)
+                    result = store.read(path, validator)
                 return self.send_json(200, result)
             except FileExistsError as error:
                 return self.send_json(409, {'error': str(error)})
             except (ValueError, TypeError, OverflowError) as error:
                 return self.send_json(400, {'error': str(error)})
             except OSError:
-                return self.send_json(503, {'error': '无法读写日定投策略 JSON 文件'})
+                return self.send_json(503, {'error': f'无法读写 {filename}'})
 
         def portfolio_allocation_config(self, save=False):
             try:
@@ -2857,7 +2935,8 @@ def create_server(
             except OSError:
                 return self.send_json(503, {"error": "无法读写仓位 JSON 文件，请检查本地目录权限后重试。"})
 
-        def temperature_config(self, save=False):
+        def parameter_config(self, save=False):
+            path, validator = parameter_files[urlparse(self.path).path]
             try:
                 if save:
                     port = self.server.server_address[1]
@@ -2869,9 +2948,9 @@ def create_server(
                     payload = self.read_todo_item_payload()
                     if not isinstance(payload, dict) or set(payload) != {'config', 'expectedRevision'}:
                         raise ValueError('配置请求格式无效')
-                    result = temperature_settings.save(temperature_file, payload['config'], payload['expectedRevision'])
+                    result = temperature_settings.save(path, payload['config'], payload['expectedRevision'], validator)
                 else:
-                    result = temperature_settings.read(temperature_file)
+                    result = temperature_settings.read(path, validator)
                 return self.send_json(200, result)
             except temperature_settings.Conflict as error:
                 return self.send_json(409, {'error': str(error)})
@@ -3104,11 +3183,36 @@ def create_server(
         def do_GET(self):
             if self.path == "/api/portfolio-allocation":
                 return self.portfolio_allocation_config()
-            if self.path == "/api/qqq-daily-investment":
-                return self.daily_investment_config()
-            if urlparse(self.path).path == "/api/dividend-temperature-settings":
-                return self.temperature_config()
+            if self.path in ("/api/qqq-daily-investment", "/api/qqq-enhancement-strategies"):
+                return self.qqq_strategy_config()
+            if urlparse(self.path).path in parameter_files:
+                return self.parameter_config()
             parsed = urlparse(self.path)
+            if parsed.path == "/api/dividend-basket-yield":
+                query = parse_qs(parsed.query, keep_blank_values=True)
+                if (set(query) - {"date", "refresh"} or len(query.get("date", [])) != 1
+                        or query.get("refresh", ["0"]) not in (["0"], ["1"])):
+                    return self.send_json(400, {"error": "请提供一个收盘日期和有效的刷新参数"})
+                day = query["date"][0]
+                try:
+                    if date.fromisoformat(day).isoformat() != day or day > datetime.now(ZoneInfo("Asia/Shanghai")).date().isoformat():
+                        raise ValueError
+                except ValueError:
+                    return self.send_json(400, {"error": "请提供一个有效的收盘日期"})
+                if query.get("refresh") != ["1"]:
+                    path = vault_root / DIVIDEND_WORKBOOK_PATH.parent / '每日更新' / BASKET_YIELD_FILENAME
+                    saved = read_saved_basket_yield(path, day)
+                    if saved:
+                        return self.send_json(200, saved)
+                try:
+                    reader = fetch_upstream_text if fetcher is fetch_upstream else fetcher
+                    return self.send_json(200, load_dividend_basket_yield(day, reader))
+                except ValueError as error:
+                    return self.send_json(503, {"error": str(error)})
+                except TushareClientError:
+                    return self.send_json(503, {"error": "Tushare 个股收盘价与股息率读取失败"})
+                except UpstreamError:
+                    return self.send_json(503, {"error": "515450 申赎清单读取失败"})
             if parsed.path == '/api/reader-quotes':
                 return self.handle_reader_quotes(parsed)
             if parsed.path == '/api/featured-posts':
@@ -3291,6 +3395,9 @@ def create_server(
                 elif parsed.path == "/api/damodaran-erp":
                     reader = fetch_upstream_text if fetcher is fetch_upstream else fetcher
                     payload = parse_damodaran_erp(reader(DAMODARAN_ERP_URL, "damodaran-erp"))
+                elif parsed.path == "/api/fed-policy-target":
+                    reader = fetch_upstream_text if fetcher is fetch_upstream else fetcher
+                    payload = parse_fed_policy_targets(reader(FED_POLICY_TARGET_URL, "fed-policy-target"))
                 elif parsed.path == "/api/us-treasury-yield":
                     payload = fetch_us_treasury_yield(query)
                 elif parsed.path == "/api/us-dollar-index":
@@ -3303,6 +3410,14 @@ def create_server(
                     )
                 elif parsed.path == "/api/qqq-history":
                     payload = qqq_history()
+                elif parsed.path == "/api/macro-liquidity":
+                    if query not in ({}, {"refresh": ["1"]}):
+                        raise RouteError("只支持 refresh=1")
+                    payload = read_observations(refresh=bool(query))
+                elif parsed.path in ("/api/market-pendulum", "/api/market-pendulum-v2"):
+                    if query and query != {"refresh": ["1"]}:
+                        raise RouteError("只支持 refresh=1")
+                    payload = read_market_pendulum(bool(query), v2=True) if parsed.path.endswith("-v2") else read_market_pendulum(bool(query))
                 elif parsed.path == "/api/qqq-fundamentals":
                     payload = read_qqq_fundamentals()
                 elif parsed.path == "/api/vxn-history":
@@ -3358,10 +3473,10 @@ def create_server(
                 return self.portfolio_allocation_config(save=True)
             if self.path == "/api/qqq-backtest-records":
                 return self.save_backtest_records()
-            if self.path == "/api/qqq-daily-investment":
-                return self.daily_investment_config(save=True)
-            if urlparse(self.path).path == "/api/dividend-temperature-settings":
-                return self.temperature_config(save=True)
+            if self.path in ("/api/qqq-daily-investment", "/api/qqq-enhancement-strategies"):
+                return self.qqq_strategy_config(save=True)
+            if urlparse(self.path).path in parameter_files:
+                return self.parameter_config(save=True)
             parsed = urlparse(self.path)
             if parsed.path in ('/api/reader-quotes', '/api/reader-quotes/import'):
                 return self.handle_reader_quotes(parsed)

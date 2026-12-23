@@ -74,7 +74,7 @@ export function evaluateQqqFundamentals(observations, thresholds = {}, today = f
   return {rows, coverage:coverage / 10, score:coverage === 1000 ? weighted / 1000 : null};
 }
 
-export function initQqqFundamentals(root, seed) {
+export function initQqqFundamentals(root, seed, onBuffettHistory) {
   if (!root) return;
   let observations = {...seed}, thresholds = {};
   const doc = root.ownerDocument;
@@ -231,6 +231,7 @@ export function initQqqFundamentals(root, seed) {
         const data = await response.json();
         if (!data.oas?.date) throw Error();
         observations = {...seed,...data};
+        onBuffettHistory?.(data.buffettHistory);
         refreshStatus.textContent = '';
         draw();
       } catch {

@@ -160,14 +160,21 @@ test('management remains available before the first signal is generated', () => 
 
 test('view and management have separate navigation destinations and rendering containers', () => {
   const source = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
-  const view = source.match(/<section class="view" id="dividend-signal-view"[\s\S]*?<\/section>/)?.[0];
-  const history = source.match(/<section class="view" id="dividend-history-view"[\s\S]*?<\/section>/)?.[0];
-  const management = source.match(/<section class="view" id="dividend-management-view"[\s\S]*?<\/section>/)?.[0];
+  const pages = source.split(/(?=<section class="view" )/);
+  const view = pages.find(page=>page.startsWith('<section class="view" id="dividend-signal-view"'));
+  const history = pages.find(page=>page.startsWith('<section class="view" id="dividend-history-view"'));
+  const management = pages.find(page=>page.startsWith('<section class="view" id="dividend-management-view"'));
   assert.ok(view);
   assert.ok(history);
   assert.ok(management);
+  assert.doesNotMatch(management, /dividend-daily-strategy|日定投策略|日定投收益对比/);
+  assert.match(management, /id="dividend-plan"/);
+  assert.match(management, /id="dividend-monthly-backtest"/);
+  assert.match(source, /id="qqq-investment-title">日定投策略/);
   assert.match(view, /id="dividend-price-dashboard"/);
   assert.doesNotMatch(view, /dividend-current-signal|data-dividend-instrument-picker/);
+  assert.match(history, /id="dividend-market-trend"/);
+  assert.equal(source.split('id="dividend-market-trend"').length,2);
   assert.match(history, /id="dividend-signal-detail"/);
   assert.match(history, /DIVIDEND_DAY_CHART/);
   assert.match(history, /id="dividend-annual-detail"/);

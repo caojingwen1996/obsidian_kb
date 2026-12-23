@@ -38,6 +38,7 @@ export function initChartReadouts(document) {
     for(const [k,v] of Object.entries({x1:point.x,x2:point.x,y1:svg.dataset.readoutTop,y2:svg.dataset.readoutBottom}))line.setAttribute(k,v);
     const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',point.x);dot.setAttribute('cy',point.y);dot.setAttribute('r','3');
     overlay.append(line,dot);svg.append(overlay);
+    tooltip.dataset.theme=svg.dataset.readoutTheme ?? '';
     tooltip.textContent=point.label;
     if (svg.dataset.readoutSeries) {
       const entry=cache.get(svg);
@@ -72,7 +73,12 @@ export function initChartReadouts(document) {
   document.addEventListener('pointermove',move);
   document.addEventListener('pointerdown',move);
   document.addEventListener('pointerout',event=>{if(event.pointerType!=='touch' && svgFor(event.target) && svgFor(event.relatedTarget)!==svgFor(event.target))hide();});
-  document.addEventListener('focusin',event=>{const svg=svgFor(event.target);if(svg)show(svg,active===svg?index:pointsFor(svg).length-1);else hide();});
+  document.addEventListener('focusin',event=>{
+    const svg=svgFor(event.target);
+    if(!svg){hide();return;}
+    const requested=Number(svg.dataset.readoutFocusIndex);
+    show(svg,active===svg?index:Number.isInteger(requested)?requested:pointsFor(svg).length-1);
+  });
   document.addEventListener('focusout',event=>{if(svgFor(event.target))hide();});
   document.addEventListener('keydown',event=>{
     const svg=svgFor(event.target);if(!svg)return;

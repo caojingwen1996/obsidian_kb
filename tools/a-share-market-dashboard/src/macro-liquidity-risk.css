@@ -1,0 +1,278 @@
+.tree-children [data-view="macro-liquidity-risk"] { min-height: 44px; }
+
+.risk-screen.macro-liquidity-surface {
+  min-height: 0;
+  padding: 0;
+  --macro-bg: #0c1522;
+  --macro-panel: #121f30;
+  --macro-hover: #192a3f;
+  --macro-line: #2b4058;
+  --macro-text: #edf3fb;
+  --macro-muted: #a8bbd1;
+  --macro-blue: #98c5e5;
+  --macro-amber: #f0bc68;
+  color-scheme: dark;
+  color: var(--macro-text);
+  background: var(--macro-bg);
+  border: 1px solid var(--macro-line);
+  border-radius: 12px;
+  container: macro-risk / inline-size;
+}
+
+.macro-liquidity-content {
+  padding: clamp(16px, 3.2cqi, 40px);
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+[data-macro-overview] {
+  gap: clamp(10px, 1.15cqi, 18px);
+  padding: clamp(12px, 1.65cqi, 24px);
+}
+[data-macro-overview] .macro-liquidity-header {
+  align-items: center;
+  padding: 0;
+  border: 0;
+}
+[data-macro-overview] .macro-liquidity-header h2 { font-size: clamp(18px, 1.85cqi, 24px); }
+[data-macro-overview] .macro-liquidity-controls { text-align: end; }
+.macro-liquidity-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--macro-line);
+}
+
+.macro-liquidity-header h2 { margin: 0; color: var(--macro-text); font-size: 26px; line-height: 1.4; }
+.macro-liquidity-note { margin: 0; color: var(--macro-muted); font-size: 12px; line-height: 1.6; }
+.macro-liquidity-surface a:focus-visible, .macro-liquidity-table:focus-visible {
+  outline: 2px solid var(--macro-blue);
+  outline-offset: 3px;
+}
+
+.macro-liquidity-assessment {
+  display: grid;
+  gap: 10px;
+  padding: clamp(14px, 1.65cqi, 25px);
+  border: 1px solid var(--macro-line);
+  border-radius: 12px;
+  background: var(--macro-panel);
+}
+.macro-liquidity-assessment h3 { margin: 0; color: var(--macro-muted); font-size: 14px; font-weight: 500; }
+.macro-assessment-result, .macro-assessment-outlook, .macro-assessment-note {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.macro-assessment-result strong { font-size: clamp(20px, 2.4cqi, 28px); }
+.macro-assessment-score { color: var(--macro-muted); font-size: clamp(36px, 4.8cqi, 52px); line-height: 1.1; font-weight: 650; }
+.macro-assessment-score small { font-size: 13px; font-weight: 500; }
+.macro-assessment-track { height: 5px; border-radius: 5px; background: var(--macro-line); }
+.macro-assessment-outlook, .macro-assessment-note { margin: 0; color: var(--macro-muted); font-size: 13px; }
+.macro-assessment-outlook div { display: flex; gap: 8px; }
+.macro-assessment-outlook dd { margin: 0; }
+.macro-assessment-note { font-size: 12px; }
+
+.macro-liquidity-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1cqi, 18px);
+}
+.macro-liquidity-card {
+  display: grid;
+  min-height: 140px;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+  padding: clamp(12px, 1.35cqi, 22px);
+  border: 1px solid var(--macro-line);
+  border-radius: 12px;
+  color: var(--macro-text);
+  background: var(--macro-panel);
+  text-decoration: none;
+  transition: background-color var(--motion-feedback) var(--motion-ease),
+    border-color var(--motion-feedback) var(--motion-ease);
+}
+.macro-liquidity-card:hover, .macro-liquidity-card:active {
+  background: var(--macro-hover);
+  border-color: var(--macro-blue);
+}
+.macro-liquidity-card-source, .macro-liquidity-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  flex-wrap: wrap;
+  color: var(--macro-muted);
+  font-size: 13px;
+}
+.macro-liquidity-card-title { font-size: clamp(15px, 1.48cqi, 22px); font-weight: 650; }
+.macro-liquidity-card-source time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.macro-liquidity-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 6px; color: var(--macro-blue); }
+.macro-liquidity-result strong { font-size: clamp(24px, 2.85cqi, 36px); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.macro-liquidity-result small { color: var(--macro-muted); font-size: 13px; }
+.macro-liquidity-card-foot { padding-top: 8px; border-top: 1px solid var(--macro-line); }
+.macro-liquidity-card-trend { display: inline-flex; align-items: center; gap: 5px; }
+.macro-liquidity-card :is(.macro-liquidity-icon, .macro-liquidity-card-arrow) {
+  width: 16px;
+  height: auto;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.macro-liquidity-card-warning { color: var(--macro-amber); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+
+.macro-liquidity-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.macro-liquidity-back svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.macro-liquidity-back { color: var(--macro-blue); min-height: 44px; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+.macro-liquidity-dimensions { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.macro-liquidity-dimensions a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 1px solid var(--macro-line);
+  border-radius: 7px;
+  background: var(--macro-panel);
+  color: var(--macro-muted);
+  text-align: center;
+  font-size: 13px;
+  text-decoration: none;
+}
+.macro-liquidity-dimensions a span { color: var(--macro-blue); font-size: 11px; }
+.macro-liquidity-dimensions a:hover, .macro-liquidity-dimensions a[aria-current="page"] {
+  color: var(--macro-text);
+  background: var(--macro-hover);
+  border-color: var(--macro-blue);
+}
+.macro-liquidity-dimensions a[aria-current="page"] { font-weight: 650; }
+
+.macro-liquidity-panel {
+  min-width: 0;
+  padding: clamp(14px, 2.1cqi, 24px);
+  border: 1px solid var(--macro-line);
+  border-radius: 10px;
+  background: var(--macro-panel);
+}
+.macro-liquidity-panel h2 { color: var(--macro-text); font-size: 17px; line-height: 1.4; margin: 0 0 5px; letter-spacing: 0; }
+.macro-liquidity-analysis { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+
+.macro-liquidity-chart { display: block; width: 100%; max-height: 350px; margin-top: 12px; }
+.macro-liquidity-chart text { fill: var(--macro-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.macro-liquidity-gridline { stroke: var(--macro-line); stroke-dasharray: 3 4; }
+.macro-liquidity-trend { fill: none; stroke: var(--macro-blue); stroke-width: 2; }
+.macro-liquidity-point { fill: var(--macro-blue); }
+
+.macro-liquidity-table { overflow-x: auto; margin-top: 8px; }
+.macro-liquidity-table table { width: 100%; min-width: 420px; border-collapse: collapse; font-size: 13px; }
+.macro-liquidity-table :is(th, td) { border-bottom: 1px solid var(--macro-line); padding: 10px 8px; text-align: left; line-height: 1.5; }
+.macro-liquidity-table thead th { background: var(--macro-hover); white-space: nowrap; }
+.macro-liquidity-table tbody th { font-weight: 550; }
+.macro-liquidity-table td { color: var(--macro-muted); }
+.macro-liquidity-table td:first-of-type { color: var(--macro-text); font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.macro-liquidity-table time { white-space: nowrap; }
+.macro-liquidity-table tbody tr:last-child > * { border-bottom: 0; }
+.macro-liquidity-market-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 18px; align-items: start; }
+.macro-liquidity-market { min-width: 0; }
+.macro-liquidity-market h3 { margin: 0; color: var(--macro-text); font-size: 15px; line-height: 1.4; }
+.macro-liquidity-market-empty { margin-top: 8px; padding: 10px 8px; border-top: 1px solid var(--macro-line); }
+
+@container macro-risk (max-width: 1000px) {
+  .macro-liquidity-market-groups { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container macro-risk (max-width: 770px) {
+  .macro-liquidity-analysis { grid-template-columns: minmax(0, 1fr); }
+  .macro-liquidity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .macro-liquidity-dimensions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container macro-risk (max-width: 530px) {
+  [data-macro-detail] { gap: 14px; }
+  [data-macro-overview] .macro-liquidity-controls { text-align: start; }
+  .macro-liquidity-chart text { font-size: 15px; }
+}
+@container macro-risk (max-width: 465px) {
+  .macro-liquidity-card { min-height: 124px; padding: 12px; gap: 6px; }
+}
+@container macro-risk (max-width: 310px) {
+  .macro-liquidity-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .macro-liquidity-card { transition: none; }
+}
+
+.macro-liquidity-controls { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; justify-content: flex-end; color: var(--macro-muted); font-size: 13px; }
+.macro-liquidity-picker select { background: var(--macro-panel); color: var(--macro-text); border: 1px solid var(--macro-line); border-radius: 6px; padding: 6px 12px; min-height: 36px; font: inherit; }
+#macro-liquidity-refresh[aria-disabled="true"] { cursor: progress; }
+.macro-liquidity-surface :is(select, button, summary):focus-visible { outline: 2px solid var(--macro-blue); outline-offset: 3px; }
+.macro-liquidity-feedback:not(:empty) { flex-basis: 100%; color: var(--macro-amber); }
+.macro-liquidity-change { display: block; font-size: 12px; }
+.macro-liquidity-change:empty { display: none; }
+.macro-liquidity-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--macro-muted); font-size: 13px; margin-bottom: 16px; }
+.macro-liquidity-picker select { max-width: 100%; }
+.macro-liquidity-reading { display: grid; gap: 6px; align-content: start; color: var(--macro-muted); }
+.macro-liquidity-reading > strong { color: var(--macro-blue); font-size: clamp(24px, 3.1cqi, 36px); font-variant-numeric: tabular-nums; }
+.macro-liquidity-reading details { margin-top: 10px; font-size: 13px; }
+.macro-liquidity-reading summary { cursor: pointer; }
+.macro-liquidity-reading details[open] summary { margin-bottom: 8px; }
+.macro-liquidity-panel a { color: var(--macro-blue); text-underline-offset: 3px; }
+.macro-liquidity-warning { display: block; color: var(--macro-amber); font-size: 12px; font-weight: 400; }
+.macro-liquidity-table small { white-space: normal; min-width: 10em; max-width: 25em; }
+@container macro-risk (max-width: 530px) {
+  .macro-liquidity-controls { justify-content: flex-start; }
+}
+.macro-liquidity-maturities { display: grid; gap: 7px; margin: 12px 0; color: var(--macro-muted); font-size: 13px; }
+.macro-liquidity-maturities > div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px solid var(--macro-line); padding-bottom: 5px; }
+.macro-liquidity-maturities dd { color: var(--macro-text); margin: 0; font-variant-numeric: tabular-nums; }
+
+.macro-psl { --psl-stock: #a8bccb; --psl-net: #ff9b58; }
+.psl-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
+.psl-legend { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+.psl-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.psl-balance { color: var(--psl-stock); }
+.psl-flow { color: var(--psl-net); }
+.psl-legend i { width: 16px; height: 0; border-top: 2px solid currentColor; }
+.psl-legend .psl-balance i { height: 8px; background: color-mix(in srgb, currentColor 25%, transparent); }
+.psl-plot-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 5px 8px; margin: 24px 0 15px; }
+.psl-plot { display: block; width: 100%; height: clamp(158px, 24cqi, 275px); overflow: visible; }
+.psl-axis { display: flex; flex-direction: column; justify-content: space-between; margin-block: -7px; font: 12px/14px inherit; font-family: inherit; font-size: 12px; line-height: 14px; font-variant-numeric: tabular-nums; }
+.psl-axis.psl-balance { text-align: right; }
+.psl-area { fill: var(--psl-stock); fill-opacity: .2; }
+.psl-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.psl-plot :is(path, line) { vector-effect: non-scaling-stroke; }
+.psl-zero { stroke: var(--psl-net); opacity: .6; stroke-dasharray: 5 5; }
+.psl-dates { grid-column: 2; position: relative; height: 18px; color: var(--macro-muted); font-size: 12px; }
+.psl-dates span { position: absolute; white-space: nowrap; transform: translateX(-50%); }
+.psl-dates span:first-child { transform: none; }
+.psl-dates span:last-child { transform: translateX(-100%); }
+.psl-method { color: var(--macro-muted); font-size: 13px; }
+.psl-method summary { cursor: pointer; width: fit-content; }
+.psl-method p { margin: 6px 0 0; }
+.psl-plot:focus-visible { outline: 2px solid var(--macro-blue); outline-offset: 3px; }
+@container macro-risk (max-width: 530px) {
+  .psl-dates span:nth-child(even):not(:last-child) { display: none; }
+  .psl-plot-grid { column-gap: 4px; }
+  .psl-legend { flex-direction: column; }
+}

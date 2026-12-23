@@ -34,7 +34,7 @@ try{
   assert.ok(layout.calendarTop>layout.headingTop,'calendar follows heading');
   const months=await section.locator('button[data-featured-month]').evaluateAll(buttons=>buttons.map(button=>button.offsetTop));
   assert.equal(new Set(months).size,width>1200?1:2,'months form one desktop row or two mobile rows');
-  assert.ok((await section.locator('.featured-filter-tabs').boundingBox()).y>layout.calendarTop,'categories precede the feed below the calendar');
+  assert.equal(await section.locator('.featured-filter-tabs').count(),0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.screenshot({path:new URL(`list-${width}.png`,out).pathname});
   await root.locator('.featured-day:not([hidden])').evaluateAll(days=>days.forEach(day=>day.open=true));
@@ -58,14 +58,11 @@ try{
  for(const author of ['bbxm','laomujiang']){
   await section.locator(`#featured-tab-${author}`).click();
   root=section.locator(`#featured-author-${author}`);reader=root.locator('.featured-reader');
-  for(const filter of ['macro','industry','trade','all']){
-   await section.locator(`[data-featured-filter="${filter}"]`).click();
-   const link=root.locator('.featured-card:not([hidden]):has([data-featured-original]) h3 a').first();
-   if(await link.count()){
-    await root.locator('.featured-day:not([hidden])').evaluateAll(days=>days.forEach(day=>day.open=true));
-    await link.click();await verify();await reader.locator('[data-reader-focus]').click();
-   }else assert.equal(await reader.isVisible(),false);
-  }
+  const link=root.locator('.featured-card:not([hidden]):has([data-featured-original]) h3 a').first();
+  if(await link.count()){
+   await root.locator('.featured-day:not([hidden])').evaluateAll(days=>days.forEach(day=>day.open=true));
+   await link.click();await verify();await reader.locator('[data-reader-focus]').click();
+  }else assert.equal(await reader.isVisible(),false);
  }
  await section.locator('#featured-tab-laomujiang').focus();await page.keyboard.press('ArrowLeft');
  assert.equal(await section.locator('#featured-tab-bbxm').getAttribute('aria-selected'),'true');

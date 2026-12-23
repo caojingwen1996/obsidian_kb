@@ -292,6 +292,18 @@ export function createDefaultDomainDefinitions(nowDate = new Date(), location = 
       maxAgeMs: 40 * 24 * 60 * 60 * 1000,
     },
     {
+      id: 'fedPolicyTarget',
+      providers: localProxy ? [{name:'美联储 · 联邦基金利率目标区间',
+        load: () => fetchJson(buildLocalProxyUrl('/api/fed-policy-target')),
+        dataAt: data => Date.parse(data.asOf + 'T00:00:00Z'),
+      }] : [],
+      validate: data => /^\d{4}-\d{2}-\d{2}$/.test(data?.asOf) && Array.isArray(data.rows) && data.rows.length > 0
+        && data.rows.every((row, index) => /^\d{4}-\d{2}-\d{2}$/.test(row.date) && row.date <= data.asOf
+          && (!index || row.date > data.rows[index - 1].date) && Number.isFinite(row.lower)
+          && Number.isFinite(row.upper) && row.lower <= row.upper),
+      maxAgeMs: 36 * 60 * 60 * 1000,
+    },
+    {
       id: 'usTreasury10y',
       providers: localProxy
         ? [{ name: sourceName(SOURCES.tushareUsTreasury.name), load: loadUsTreasury10yHistory, dataAt: lastPointTime }]

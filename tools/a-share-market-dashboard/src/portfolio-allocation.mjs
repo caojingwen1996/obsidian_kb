@@ -1,4 +1,9 @@
-export async function initPortfolioAllocation(host) {
+import {
+  initPortfolioBuyChart, portfolioBuyMode, portfolioManualStrategy, portfolioHoldingKey,
+  portfolioPurchaseDate, emptyPortfolioLiveBuys, withPortfolioDailyPlan,
+} from './portfolio-live-buys.mjs';
+
+export async function initPortfolioAllocation(host, { indexHistory = () => [], loadIndex = async () => {} } = {}) {
   if (host.shadowRoot) return;
   const root = host.attachShadow({ mode: 'open' });
   root.append(host.querySelector('template').content.cloneNode(true));
@@ -248,17 +253,76 @@ export async function initPortfolioAllocation(host) {
     });
     $('from').value = from;
     $('to').value = to;
+    setupTransferStrategies();
   }
+  const reserveName = '现金储备账户';
+  function setupTransferStrategies() {
+    for (const [id, index, other] of [['fromStrategy', from, to], ['toStrategy', to, from]]) {
+      const select = $(id);
+      const strategies = accounts[index].strategies;
+      const enabled = accounts[other].name === reserveName && strategies?.length > 1;
+      select.parentElement.classList.toggle('hide', !enabled);
+      select.replaceChildren();
+      if (enabled) strategies.forEach((strategy, i) => select.add(new Option(strategy.name, i)));
+    }
+  }
+  const sourceCash = () => accounts[from].strategies?.[Number($('fromStrategy').value)]?.cash ?? accounts[from].cash;
   function syncTransfer() {
-    let max = from === to ? 0 : cashAvailable(accounts[from]);
-
+    const source = Number($('fromStrategy').value), destination = Number($('toStrategy').value);
+    const max = from === to && source === destination ? 0 : sourceCash();
     $('transferRange').max = max / yuanPerWan;
     $('transferRange').value = transfer / yuanPerWan;
     $('transferAmount').max = max / yuanPerWan;
-
-    $('transferLimit').textContent = '可用现金 ' + money(max);
-    $('receivingCash').textContent = '当前现金 ' + money(accounts[to].cash);
+    $('transferLimit').textContent = (source ? '策略现金 ' : '可用现金 ') + money(max);
+    $('receivingCash').textContent = destination
+      ? '策略现金 ' + money(accounts[to].strategies[destination].cash)
+      : '当前现金 ' + money(cashAvailable(accounts[to]));
     $('targetTransfer').disabled = !validTarget() || from === to || !max;
+  }
+
+  function strategyTransferRows(next) {
+    return [[from, 'fromStrategy'], [to, 'toStrategy']].map(([index, id]) => {
+      const account = accounts[index], slot = Number($(id).value);
+      const strategy = account.strategies[slot];
+      return {
+        name: slot ? account.name + ' · ' + strategy.name : reserveName,
+        before: strategy.cash, after: next[index].strategies[slot].cash, target: account.target,
+      };
+    });
+  }
+  function cashTable(rows) {
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    const table = mixTable(rows);
+    table.classList.add('strategy-cash-table');
+    table.tHead.rows[0].cells[0].textContent = '现金储备';
+    wrap.append(table);
+    return wrap;
+  }
+  function renderStrategyTransfer(source, destination) {
+    const amount = $('transferAmount');
+    let error = '';
+    if ((source && destination) || accounts[source ? to : from].name !== reserveName)
+      error = '策略现金只能与现金储备账户的待归属现金双向划转。';
+    else if (!amount.value || !amount.validity.valid || transfer > sourceCash())
+      error = `可用现金为 ${money(sourceCash())}，划转金额最多 4 位小数。`;
+    else if (from !== to && accounts[to].cash + transfer > maxAsset)
+      error = '调入账户现金超过金额上限。';
+
+    const next = accounts.slice();
+    if (!error) {
+      for (const [index, slot, delta] of [[from, source, -transfer], [to, destination, transfer]]) {
+        const account = next[index];
+        next[index] = withStrategies(account, account.strategies.map((strategy, i) =>
+          i === slot ? { ...strategy, cash: strategy.cash + delta } : strategy));
+      }
+    }
+    lastPreview = !error && transfer > 0 ? next : null;
+    $('previewTitle').textContent = '策略现金划转预览';
+    $('previewTotal').textContent = error ? '—' : '划转 ' + money(transfer);
+    $('preview').replaceChildren(cashTable(strategyTransferRows(next)));
+    $('simError').textContent = error;
+    $('apply').disabled = !lastPreview;
   }
   function mixRows(current, next) {
     return [
@@ -332,6 +396,11 @@ export async function initPortfolioAllocation(host) {
     }
     $('previewTitle').textContent = '调整后仓位预览';
     syncTransfer();
+    const source = Number($('fromStrategy').value), destination = Number($('toStrategy').value);
+    if (mode === 'transfer' && (source || destination)) {
+      renderStrategyTransfer(source, destination);
+      return;
+    }
     let t = totalOf(accounts),
       error = '',
       deltas = accounts.map(() => 0);
@@ -383,14 +452,21 @@ export async function initPortfolioAllocation(host) {
     renderCards();
     renderSimulation();
   }
-  $('from').addEventListener('change', (e) => {
-    from = +e.target.value;
-    renderSimulation();
-  });
-  $('to').addEventListener('change', (e) => {
-    to = +e.target.value;
-    renderSimulation();
-  });
+  function resetTransferAmount() {
+    transfer = 0;
+    $('transferAmount').value = 0;
+  }
+  for (const id of ['from', 'to', 'fromStrategy', 'toStrategy']) {
+    $(id).addEventListener('change', () => {
+      if (id === 'from' || id === 'to') {
+        from = Number($('from').value);
+        to = Number($('to').value);
+        setupTransferStrategies();
+      }
+      resetTransferAmount();
+      renderSimulation();
+    });
+  }
   $('transferAmount').addEventListener('input', (e) => {
     transfer = num(toYuan(e.target.value));
     renderSimulation();
@@ -410,7 +486,7 @@ export async function initPortfolioAllocation(host) {
         amt(accounts[from]) - (t * accounts[from].target) / 100,
       ),
       gap = Math.max(0, (t * accounts[to].target) / 100 - amt(accounts[to]));
-    transfer = Math.round(Math.min(excess, gap, cashAvailable(accounts[from])));
+    transfer = Math.round(Math.min(excess, gap, sourceCash()));
     $('transferAmount').value = transfer / yuanPerWan;
     renderSimulation();
     if (!transfer) showToast('所选账户当前没有可匹配的目标资金差额');
@@ -478,8 +554,7 @@ export async function initPortfolioAllocation(host) {
     $('historyEmpty').hidden = true;
     $('historyList').prepend(historyItem(entry));
     if (mode === 'transfer') {
-      transfer = 0;
-      $('transferAmount').value = 0;
+      resetTransferAmount();
     } else if (mode === 'increment') {
       added = 0;
       $('addedAmount').value = 0;
@@ -493,6 +568,9 @@ export async function initPortfolioAllocation(host) {
     second: '2-digit', hour12: false, timeZone: 'Asia/Shanghai',
   });
   function makeHistoryEntry(next) {
+    if (mode === 'transfer' && (Number($('fromStrategy').value) || Number($('toStrategy').value))) {
+      return { appliedAt: Date.now(), mode, strategyTransfer: true, rows: strategyTransferRows(next) };
+    }
     if (mode === 'mix') {
       const index = Number($('mixAccount').value);
       return { appliedAt: Date.now(), mode, account: accounts[index].name,
@@ -539,6 +617,10 @@ export async function initPortfolioAllocation(host) {
     summary.append(time, title, amount);
     const wrap = document.createElement('div');
     wrap.className = 'table-wrap';
+    if (entry.strategyTransfer) {
+      item.append(summary, cashTable(entry.rows));
+      return item;
+    }
     wrap.innerHTML = '<table class="preview-table" aria-label="本次再平衡明细"><thead><tr><th>账户</th><th class="numcol">资金变动</th><th class="numcol">调整前仓位</th><th class="numcol">调整后仓位</th><th class="numcol">当时目标</th></tr></thead><tbody></tbody></table>';
     const tbody = wrap.querySelector('tbody');
     for (const row of entry.rows) {
@@ -631,7 +713,15 @@ export async function initPortfolioAllocation(host) {
   const strategyGroups = $('holdingStrategies');
   const strategyMode = $('holdingStrategyMode');
   const flatHoldings = $('holdingFlat');
+  const buyPanel = $('portfolioBuyPanel');
+  let liveBuys = emptyPortfolioLiveBuys(), liveDraft, liveTimer, indexPending;
   let holdingAccountIndex, strategyDraft, expanded, editing;
+  const strategyForMode = mode => strategyDraft.find(strategy => portfolioBuyMode(strategy) === mode);
+  const buyChart = initPortfolioBuyChart(buyPanel, indexHistory, money,
+    row => strategyForMode(row.source)?.name ?? row.strategy);
+  const dailyAllocations = () => liveDraft.dailyPlans.at(-1)?.allocations ?? [];
+  const dailyAmount = holding => dailyAllocations().find(item =>
+    portfolioHoldingKey(item) === portfolioHoldingKey(holding))?.amount ?? 0;
 
   function holdingRow(table, holding, total) {
     const row = table.insertRow();
@@ -717,10 +807,15 @@ export async function initPortfolioAllocation(host) {
     const account = accounts[holdingAccountIndex];
     const byStrategy = strategyMode.checked;
     $('saveHoldings').disabled = byStrategy === account.strategyEnabled &&
-      JSON.stringify(strategyDraft) === JSON.stringify(account.strategies);
+      JSON.stringify(strategyDraft) === JSON.stringify(account.strategies) &&
+      JSON.stringify(liveDraft) === JSON.stringify(liveBuys);
+    buyPanel.hidden = holdingAccountIndex !== 0;
+    buyChart.update({ ...liveDraft, dailyPlans: liveBuys.dailyPlans });
     $('holdingViewTitle').textContent = byStrategy ? '策略与持仓' : '持仓明细';
     $('holdingSummary').classList.toggle('is-flat', !byStrategy);
     $('addStrategy').hidden = $('unassignedCashMetric').hidden = strategyGroups.hidden = !byStrategy;
+    $('strategyFundingHint').hidden = !byStrategy;
+    $('emptyHoldingStrategies').hidden = true;
     flatHoldings.hidden = byStrategy;
     if (!byStrategy) {
       renderFlatHoldings(total);
@@ -728,8 +823,9 @@ export async function initPortfolioAllocation(host) {
     }
     strategyGroups.replaceChildren();
     strategyDraft.forEach((strategy, i) => {
-      const group = $('strategyGroup').content.firstElementChild.cloneNode(true);
       const total = strategyValue(strategy);
+      if (i === 0 && !total && !strategy.cash && strategy.holdings.length === 0) return;
+      const group = $('strategyGroup').content.firstElementChild.cloneNode(true);
       group.dataset.strategy = i;
       group.open = expanded.has(i);
       group.addEventListener('toggle', () => {
@@ -745,8 +841,17 @@ export async function initPortfolioAllocation(host) {
       unlisted.hidden = !strategy.unlistedInvestment;
       unlisted.querySelector('[data-unlisted-amount]').textContent =
         strategy.unlistedInvestment ? '未细分市值 ' + money(strategy.unlistedInvestment) : '';
-      group.querySelector('[data-action="buy"]').hidden = !strategy.holdings.length;
-      group.querySelector('[data-action="transfer"]').hidden = strategyDraft.length < 2;
+      const buy = group.querySelector('[data-action="buy"]');
+      if (holdingAccountIndex === 0 && portfolioBuyMode(strategy) === 'daily') {
+        buy.dataset.action = 'daily';
+        const perDay = strategy.holdings.reduce((sum, holding) => sum + dailyAmount(holding), 0);
+        buy.textContent = '每日定投 ' + perDay.toLocaleString('zh-CN') + ' 元';
+      } else if (holdingAccountIndex === 0 && portfolioBuyMode(strategy) === 'manual') {
+        buy.dataset.action = 'record';
+        buy.textContent = '登记买入';
+      }
+      buy.hidden = !strategy.holdings.length;
+      group.querySelector('[data-action="rename"]').hidden = i === 0;
       group.querySelector('[data-action="delete"]').hidden = i === 0;
       const table = group.querySelector('table');
       table.setAttribute('aria-label', strategy.name + '持仓');
@@ -755,6 +860,7 @@ export async function initPortfolioAllocation(host) {
         holdingRow(table.tBodies[0], holding, total).append(holdingEditButton(i, j, holding.name)));
       strategyGroups.append(group);
     });
+    $('emptyHoldingStrategies').hidden = strategyGroups.childElementCount > 0;
   }
 
   function strategyField(label, key, type, value, options = []) {
@@ -763,12 +869,13 @@ export async function initPortfolioAllocation(host) {
     const input = document.createElement(type === 'select' ? 'select' : 'input');
     input.name = key;
     if (type === 'select') {
+      input.setAttribute('aria-label', label);
       for (const [id, name] of options) input.add(new Option(name, id));
     } else {
       input.type = type;
       input.required = key !== 'code';
       if (type === 'number') {
-        input.min = key === 'amount' || key === 'cash' ? 0 : 1 / yuanPerWan;
+        input.min = key === 'amount' ? 0 : 1 / yuanPerWan;
         input.step = 1 / yuanPerWan;
         input.max = maxAsset / yuanPerWan;
       } else {
@@ -778,14 +885,16 @@ export async function initPortfolioAllocation(host) {
     input.value = value ?? '';
     field.append(input);
     $('strategyEditFields').append(field);
+    return input;
   }
 
   function openStrategyEditor(action, i, j) {
     const strategy = strategyDraft[i];
     const holding = strategy?.holdings[j];
     const panels = {
-      plan: '添加策略', add: '添加标的', edit: '编辑标的', cash: '调整现金储备',
-      buy: '模拟买入', transfer: '策略间划转', delete: '删除策略', 'clear-unlisted': '清除未细分市值',
+      plan: '添加策略', rename: '编辑策略', add: '添加标的', edit: '编辑标的',
+      buy: '模拟买入', delete: '删除策略', 'clear-unlisted': '清除未细分市值',
+      record: '登记买入', daily: '设置每日定投',
     };
     editing = { action, i, j };
     $('strategyEditTitle').textContent = panels[action];
@@ -794,20 +903,25 @@ export async function initPortfolioAllocation(host) {
     $('strategyEditFields').replaceChildren();
     $('removeStrategyHolding').hidden = action !== 'edit';
     const deleting = action === 'delete';
+    const needsReturn = deleting && strategy.cash > 0;
     const clearing = action === 'clear-unlisted';
     const confirm = $('confirmStrategyEdit');
     confirm.textContent = deleting ? '确认删除' : clearing ? '确认清除' : '确认';
+    confirm.disabled = needsReturn;
     confirm.classList.toggle('danger', deleting || clearing);
     if (deleting) {
-      $('strategyEditHint').textContent = `删除「${strategy.name}」后，其标的和现金储备会转入「待归属」。点击账户的「保存」后生效。`;
+      $('strategyEditHint').textContent = needsReturn
+        ? `「${strategy.name}」还有 ${money(strategy.cash)} 现金。请先在「账户间划转」将余额划回现金储备账户，再删除策略。`
+        : `删除「${strategy.name}」后，其标的会转入「待归属」。点击账户的「保存」后生效。`;
     }
     if (clearing) {
       $('strategyEditHint').textContent = `清除后，账户投资市值将扣除 ${money(strategy.unlistedInvestment)}。点击账户的「保存」后生效。`;
     }
 
-    if (action === 'plan') {
-      strategyField('策略名称', 'name', 'text');
-      strategyField('现金储备（万元）', 'cash', 'number', 0);
+    if (action === 'plan' || action === 'rename') {
+      strategyField('策略名称', 'name', 'text', strategy?.name);
+      if (action === 'plan') $('strategyEditHint').textContent = '新策略现金为 0，保存后可从现金储备账户划入。';
+      else $('strategyEditHint').textContent = '仅修改名称，保留持仓、现金和买入记录。返回账户后点击“保存”生效。';
     }
     if (action === 'add' || action === 'edit') {
       strategyField('标的名称', 'name', 'text', holding?.name);
@@ -818,37 +932,54 @@ export async function initPortfolioAllocation(host) {
           strategyDraft.map((item, k) => [k, k === 0 ? item.name + '（默认）' : item.name]));
       }
     }
-    if (action === 'cash') strategyField('现金储备（万元）', 'cash', 'number', strategy.cash / yuanPerWan);
+    if (action === 'record') {
+      $('strategyEditHint').textContent = strategy.name + ' · 确认交易日期、标的和买入金额。账户保存后写入记录。';
+      const today = portfolioPurchaseDate();
+      strategyField('买入日期', 'date', 'date', today).max = today;
+      strategyField('成交时间（选填，北京时间）', 'time', 'time').required = false;
+      strategyField('标的', 'holding', 'select', 0, strategy.holdings.map((item, k) => [k, item.name]));
+      const input = strategyField('买入金额（万元）', 'amount', 'number');
+      input.min = '0.0001';
+    }
+    if (action === 'daily') {
+      $('strategyEditHint').textContent = '保存后从下一个沪深交易日起记账，北京时间 15:00 后生成当日记录。填 0 可暂停该标的。';
+      strategy.holdings.forEach((holding, k) => {
+        const input = strategyField(holding.name + '（元/交易日）', 'daily' + k, 'number', dailyAmount(holding));
+        input.min = '0';
+        input.step = '1';
+        input.max = maxAsset;
+      });
+    }
     if (action === 'buy') {
       $('strategyEditHint').textContent += ' · 试算结果计入本次编辑，保存后生效。';
       strategyField('买入标的', 'holding', 'select', 0, strategy.holdings.map((item, k) => [k, item.name]));
-    }
-    if (action === 'transfer') {
-      const recipients = strategyDraft.map((item, k) => [k, item.name]).filter(([k]) => k !== i);
-      strategyField('转入策略', 'recipient', 'select', recipients[0][0], recipients);
-    }
-    if (action === 'buy' || action === 'transfer') {
-      strategyField(action === 'buy' ? '买入金额（万元）' : '划转金额（万元）', 'moveCash', 'number');
+      strategyField('买入金额（万元）', 'moveCash', 'number');
     }
     strategyEditor.showModal();
     ($('strategyEditFields').querySelector('input, select') ?? $('cancelStrategyEdit')).focus();
   }
 
   function finishStrategyEdit(groupIndex) {
+    if (holdingAccountIndex === 0 && editing.action !== 'rename') {
+      const daily = strategyForMode('daily');
+      const keys = new Set(daily?.holdings.map(portfolioHoldingKey));
+      const current = dailyAllocations();
+      const available = current.filter(item => keys.has(portfolioHoldingKey(item)));
+      if (available.length !== current.length) liveDraft = withPortfolioDailyPlan(liveDraft, available);
+    }
     expanded.add(groupIndex);
     strategyEditor.close();
     $('holdingError').textContent = '';
     renderHoldingDraft();
     const focus = strategyMode.checked
       ? strategyGroups.querySelector(`[data-strategy="${groupIndex}"] summary`)
-      : $('addStrategyHolding');
-    focus?.focus();
+      : null;
+    (focus ?? $('addStrategyHolding')).focus();
   }
 
   function deleteStrategy(index) {
     const unassigned = strategyDraft[0];
     const [removed] = strategyDraft.splice(index, 1);
-    unassigned.cash += removed.cash;
     for (const holding of removed.holdings) {
       const existing = unassigned.holdings.find(item => holding.code
         ? item.code.toUpperCase() === holding.code.toUpperCase()
@@ -864,7 +995,7 @@ export async function initPortfolioAllocation(host) {
     event.preventDefault();
     const { action, i, j } = editing;
     if (action === 'delete') {
-      if (i > 0) deleteStrategy(i);
+      if (i > 0 && !strategyDraft[i].cash) deleteStrategy(i);
       return;
     }
     if (action === 'clear-unlisted') {
@@ -877,19 +1008,43 @@ export async function initPortfolioAllocation(host) {
     const strategy = strategyDraft[i];
     const fields = new FormData(event.target);
     const name = fields.get('name')?.trim();
-    const cash = toYuan(fields.get('cash'));
     const fail = message => { $('strategyEditError').textContent = message; };
     if (fields.has('name') && !name) return fail('请输入名称。');
 
-    if (action === 'plan' || action === 'cash') {
-      if (strategyCash(strategyDraft) - (strategy?.cash ?? 0) + cash > maxAsset)
-        return fail('账户现金储备合计超过金额上限。');
-      if (action === 'cash') {
-        strategy.cash = cash;
-      } else {
-        if (strategyDraft.some(item => item.name === name)) return fail('策略名称已存在。');
-        strategyDraft.push({ name, cash, holdings: [] });
+    if (action === 'plan' || action === 'rename') {
+      if (strategyDraft.some((item, index) => index !== i && item.name === name)) return fail('策略名称已存在。');
+      if (action === 'rename') {
+        if (i === 0) return fail('待归属不能改名。');
+        if (holdingAccountIndex === 0) {
+          const mode = portfolioBuyMode(strategy);
+          // Keep the existing buy behavior even when renaming to or from a legacy name.
+          if (portfolioBuyMode({name}) === mode) delete strategy.buyMode;
+          else strategy.buyMode = mode;
+        }
+        strategy.name = name;
+        finishStrategyEdit(i);
+        return;
       }
+      const mode = portfolioBuyMode({name});
+      if (holdingAccountIndex === 0 && mode !== 'simulated' && strategyForMode(mode))
+        return fail('该买入方式已由「' + strategyForMode(mode).name + '」使用，请换一个策略名称。');
+    }
+
+    if (action === 'record') {
+      const item = strategy.holdings[Number(fields.get('holding'))];
+      liveDraft.manual.push({
+        id: crypto.randomUUID(), date: fields.get('date'), time: fields.get('time'),
+        strategy: portfolioManualStrategy, name: item.name, code: item.code, amount: toYuan(fields.get('amount')),
+      });
+      buyChart.focusDate(fields.get('date'));
+    } else if (action === 'daily') {
+      const allocations = strategy.holdings.map((holding, k) =>
+        ({ name: holding.name, code: holding.code, amount: Number(fields.get('daily' + k)) }))
+        .filter(item => item.amount > 0);
+      if (holdingsValue(allocations) > maxAsset) return fail('每日定投金额合计超过上限。');
+      liveDraft = withPortfolioDailyPlan(liveDraft, allocations);
+    } else if (action === 'plan') {
+      strategyDraft.push({ name, cash: 0, holdings: [] });
     } else if (action === 'add' || action === 'edit') {
       const destination = Number(fields.get('strategy') || (i ?? 0));
       const holdings = strategyDraft[destination].holdings;
@@ -913,16 +1068,12 @@ export async function initPortfolioAllocation(host) {
       }
       finishStrategyEdit(destination);
       return;
-    } else if (action === 'buy' || action === 'transfer') {
+    } else if (action === 'buy') {
       const amount = toYuan(fields.get('moveCash'));
       if (amount > strategy.cash) return fail('金额超过该策略的现金储备。');
-      if (action === 'buy') {
-        const accountValue = strategyDraft.reduce((sum, item) => sum + strategyValue(item), 0);
-        if (accountValue + amount > maxAsset) return fail('账户市值合计超过金额上限。');
-        strategy.holdings[Number(fields.get('holding'))].amount += amount;
-      } else {
-        strategyDraft[Number(fields.get('recipient'))].cash += amount;
-      }
+      const accountValue = strategyDraft.reduce((sum, item) => sum + strategyValue(item), 0);
+      if (accountValue + amount > maxAsset) return fail('账户市值合计超过金额上限。');
+      strategy.holdings[Number(fields.get('holding'))].amount += amount;
       strategy.cash -= amount;
     }
     finishStrategyEdit(i ?? strategyDraft.length - 1);
@@ -948,15 +1099,29 @@ export async function initPortfolioAllocation(host) {
     holdingAccountIndex = Number(trigger.dataset.editHoldings);
     const { name, strategies, strategyEnabled } = accounts[holdingAccountIndex];
     strategyDraft = structuredClone(strategies);
+    liveDraft = structuredClone(liveBuys);
     strategyMode.checked = strategyEnabled;
     expanded = new Set(strategyDraft.map((_, i) => i));
     $('holdingTitle').textContent = name + ' · 编辑持仓';
     $('holdingError').textContent = '';
     renderHoldingDraft();
     holdingDialog.showModal();
+    window.clearInterval(liveTimer);
+    if (holdingAccountIndex === 0) {
+      liveTimer = window.setInterval(() => { if (!document.hidden) buyChart.refresh(); }, 60_000);
+      indexPending ??= loadIndex().finally(() => {
+        indexPending = null;
+        if (holdingDialog.open && holdingAccountIndex === 0)
+          buyChart.update({ ...liveDraft, dailyPlans: liveBuys.dailyPlans });
+      });
+    }
     $('addStrategy').focus();
   });
-  holdingDialog.addEventListener('close', () => $('holdings' + holdingAccountIndex)?.focus());
+  holdingDialog.addEventListener('close', () => {
+    if (holdingDialog.open) return;
+    window.clearInterval(liveTimer);
+    $('holdings' + holdingAccountIndex)?.focus();
+  });
   $('closeHoldings').addEventListener('click', () => holdingDialog.close());
   $('cancelHoldings').addEventListener('click', () => holdingDialog.close());
   $('holdingForm').addEventListener('submit', async event => {
@@ -965,13 +1130,18 @@ export async function initPortfolioAllocation(host) {
     const edited = accounts.map((account, i) => i === holdingAccountIndex
       ? withStrategies({ ...account, strategyEnabled: strategyMode.checked }, strategyDraft)
       : account);
-    if (!await persist(edited)) {
+    const nextBuys = JSON.stringify(liveDraft.dailyPlans) === JSON.stringify(liveBuys.dailyPlans)
+      ? liveDraft
+      : withPortfolioDailyPlan({ ...liveDraft, dailyPlans: liveBuys.dailyPlans }, dailyAllocations());
+    if (!await persist(edited, history, nextBuys)) {
       $('holdingError').textContent = storageState.textContent;
       return;
     }
     accounts = edited;
     mixEdited = false;
     holdingDialog.close();
+    setupTransferStrategies();
+    resetTransferAmount();
     renderAll();
     showToast('账户资产已保存');
   });
@@ -1028,6 +1198,7 @@ export async function initPortfolioAllocation(host) {
       return fromLegacy({ ...account, investment, cash }, holdings);
     });
     history = entries;
+    liveBuys = saved?.liveBuys ?? emptyPortfolioLiveBuys();
     tolerance = saved?.tolerance ?? 3;
   }
   let history = [];
@@ -1050,7 +1221,7 @@ export async function initPortfolioAllocation(host) {
     }
     return result;
   }
-  async function persist(nextAccounts = accounts, nextHistory = history) {
+  async function persist(nextAccounts = accounts, nextHistory = history, nextLiveBuys = liveBuys) {
     if (revision === undefined || saving) return false;
     saving = true;
     const active = root.activeElement;
@@ -1063,9 +1234,11 @@ export async function initPortfolioAllocation(host) {
           cashPool ? { name, style, target, cash } : { name, style, target, strategies, strategyEnabled }),
         tolerance,
         history: nextHistory,
+        ...(nextLiveBuys.manual.length || nextLiveBuys.dailyPlans.length ? { liveBuys: nextLiveBuys } : {}),
       };
       const result = await requestConfig({ revision, config });
       revision = result.revision;
+      liveBuys = result.config?.liveBuys ?? emptyPortfolioLiveBuys();
       storageState.textContent = '已保存到本机仓位 JSON 文件';
       return true;
     } catch (error) {

@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "initialized": true,
+  "active": "前高止盈策略",
+  "profiles": [
+    {
+      "name": "前高止盈策略",
+      "buyCycle": {
+        "frequency": "cycle",
+        "reset": "reclaim-high"
+      },
+      "buyUnits": null,
+      "sell": [],
+      "buyThresholds": {
+        "type": "peak-drawdown",
+        "tolerance": 0.5,
+        "thresholds": [
+          -20,
+          -35,
+          -50,
+          -65,
+          -80
+        ],
+        "unitsByTier": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "sellRule": {
+        "type": "reclaim-high",
+        "gain": 15,
+        "recovery": 80,
+        "trail": 5,
+        "sellMaPeriod": 200,
+        "sellMaDeviation": 10
+      }
+    },
+    {
+      "name": "反弹比例止盈",
+      "buyCycle": {
+        "frequency": "cycle",
+        "reset": "reclaim-high"
+      },
+      "buyUnits": null,
+      "sell": [],
+      "buyThresholds": {
+        "type": "peak-drawdown",
+        "tolerance": 0.5,
+        "thresholds": [
+          -20,
+          -35,
+          -50,
+          -65,
+          -80
+        ],
+        "unitsByTier": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "sellRule": {
+        "type": "recovery",
+        "gain": 15,
+        "recovery": 38.2,
+        "trail": 5,
+        "sellMaPeriod": 200,
+        "sellMaDeviation": 10
+      }
+    },
+    {
+      "name": "前高后移动止盈",
+      "buyCycle": {
+        "frequency": "cycle",
+        "reset": "reclaim-high"
+      },
+      "buyUnits": null,
+      "sell": [],
+      "buyThresholds": {
+        "type": "peak-drawdown",
+        "thresholds": [
+          -20,
+          -35,
+          -50,
+          -65,
+          -80
+        ],
+        "unitsByTier": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "tolerance": 0.5
+      },
+      "sellRule": {
+        "type": "trailing",
+        "gain": 15,
+        "recovery": 80,
+        "trail": 5,
+        "sellMaPeriod": 200,
+        "sellMaDeviation": 10
+      }
+    },
+    {
+      "name": "固定上涨比例止盈",
+      "buyCycle": {
+        "frequency": "cycle",
+        "reset": "reclaim-high"
+      },
+      "buyUnits": null,
+      "sell": [],
+      "buyThresholds": {
+        "type": "peak-drawdown",
+        "tolerance": 0.5,
+        "thresholds": [
+          -20,
+          -35,
+          -50,
+          -65,
+          -80
+        ],
+        "unitsByTier": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "sellRule": {
+        "type": "fixed-return",
+        "gain": 19,
+        "recovery": 80,
+        "trail": 5,
+        "sellMaPeriod": 200,
+        "sellMaDeviation": 10
+      }
+    }
+  ]
+}

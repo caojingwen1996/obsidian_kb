@@ -1,7 +1,7 @@
 """Independent, bounded daily refresh. Never reads or confirms the user's ledger."""
 import argparse
 from contextlib import redirect_stdout
-from datetime import datetime
+from datetime import date, datetime
 import fcntl
 import importlib
 import json
@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile
+from time import monotonic, sleep
 from zoneinfo import ZoneInfo
 
 ZONE = ZoneInfo('Asia/Shanghai')
@@ -19,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[3]
 DASHBOARD = Path(__file__).resolve().parents[1]
 RELATIVE = Path('sources/automations/中证红利信号/每日更新')
 LABEL = 'local.cjw.dividend-dashboard.daily'
+DNS_ERRORS = ('nodename nor servname provided', 'temporary failure in name resolution',
+              'name or service not known', 'getaddrinfo failed')
 
 
 def atomic_json(path, value):
@@ -50,7 +53,22 @@ def node_json(arguments, node=None):
     return json.loads(result.stdout)
 
 
-def execute_step(name, root, stamp):
+def execute_step(name, root, stamp, *, close_date=None):
+    if name == 'basketYield':
+        if __package__:
+            from .dividend_basket_yield import BASKET_YIELD_FILENAME, load_dividend_basket_yield
+            from .local_proxy import fetch_upstream_text
+        else:
+            from dividend_basket_yield import BASKET_YIELD_FILENAME, load_dividend_basket_yield
+            from local_proxy import fetch_upstream_text
+        if (not isinstance(close_date, str) or date.fromisoformat(close_date).isoformat() != close_date
+                or close_date > datetime.fromisoformat(stamp).date().isoformat()):
+            raise ValueError('缺少有效的 ETF 收盘日期')
+        result = load_dividend_basket_yield(close_date, fetch_upstream_text)
+        atomic_json(root / RELATIVE / BASKET_YIELD_FILENAME,
+                    {**result, 'schemaVersion': 1, 'calculatedAt': datetime.now(ZONE).isoformat(timespec='seconds')})
+        return {'status': 'success', 'date': result['date'], 'value': result['value'], 'source': result['source']}
+
     from local_proxy import dividend_strategy_store, read_dividend_backtest_data, write_proxy_log
     from dividend_metrics import DividendMetrics
     if name == 'metrics':
@@ -82,13 +100,31 @@ def execute_step(name, root, stamp):
     raise ValueError('未知更新步骤')
 
 
-def bounded_step(name, root, stamp):
-    result = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--step', name, '--root', str(root), '--stamp', stamp],
-                            capture_output=True, text=True, encoding='utf-8', timeout=180,
-                            env={**os.environ, 'TZ': 'Asia/Shanghai'})
-    if result.returncode:
-        raise RuntimeError(result.stderr.strip()[-1500:] or f'{name}更新失败')
-    return json.loads(result.stdout)
+def bounded_step(name, root, stamp, *, close_date=None):
+    args = [sys.executable, str(Path(__file__).resolve()), '--step', name, '--root', str(root), '--stamp', stamp]
+    if close_date is not None:
+        args.extend(['--close-date', close_date])
+    # launchd can resume a missed run before DNS is available after wake.
+    deadline = monotonic() + 180
+    for attempt, delay in enumerate((0, 5, 15, 45)):
+        if delay:
+            if monotonic() + delay >= deadline:
+                break
+            sleep(delay)
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f'{name}更新超时')
+        result = subprocess.run(args, capture_output=True, text=True, encoding='utf-8',
+                                timeout=remaining, env={**os.environ, 'TZ': 'Asia/Shanghai'})
+        if not result.returncode:
+            data = json.loads(result.stdout)
+            if attempt:
+                data['dnsRetries'] = attempt
+            return data
+        message = result.stderr.strip()[-1500:] or f'{name}更新失败'
+        if not any(marker in message.lower() for marker in DNS_ERRORS):
+            break
+    raise RuntimeError(message)
 
 
 def run_daily(root=ROOT, *, now=None, scheduled=False, force=False, step=bounded_step, node=node_json):
@@ -104,7 +140,8 @@ def run_daily(root=ROOT, *, now=None, scheduled=False, force=False, step=bounded
         previous = read_json(directory / '状态.json', {})
         if scheduled and now.hour < 9:
             return {'status': 'pending', 'message': '未到北京时间09:00'}
-        if not force and previous.get('runDate') == today and previous.get('status') in ('success', 'skipped'):
+        completed = previous.get('status') == 'success' and previous.get('steps', {}).get('basketYield', {}).get('status') == 'success'
+        if not force and previous.get('runDate') == today and (completed or previous.get('status') == 'skipped'):
             return {**previous, 'alreadyRun': True}
         run = {'schemaVersion': 1, 'runDate': today, 'startedAt': stamp, 'status': 'running',
                'source': 'execution', 'stage': '数据采集', 'schedule': '09:00 Asia/Shanghai', 'steps': {}, 'error': ''}
@@ -123,6 +160,16 @@ def run_daily(root=ROOT, *, now=None, scheduled=False, force=False, step=bounded
                         run['steps'][name] = {'status': 'failed', 'error': message}
                         errors.append(f'{name}：{message}')
                     atomic_json(directory / '状态.json', run)
+                prices = run['steps']['prices']
+                if prices['status'] == 'success':
+                    try:
+                        run['steps']['basketYield'] = step('basketYield', root, stamp, close_date=prices['priceThrough'])
+                    except Exception as error:
+                        run['steps']['basketYield'] = {'status': 'failed', 'date': prices.get('priceThrough'), 'error': str(error)}
+                        errors.append(f'515450加权股息率：{error}')
+                else:
+                    run['steps']['basketYield'] = {'status': 'failed', 'error': 'ETF行情未更新，保留上次有效股息率'}
+                atomic_json(directory / '状态.json', run)
                 if run['steps']['prices']['status'] == 'success':
                     run['stage'] = '计算并写入信号'
                     etf_path = root / 'tools/a-share-market-dashboard/data/红利信号/南方红利低波50ETF.json'
@@ -134,6 +181,8 @@ def run_daily(root=ROOT, *, now=None, scheduled=False, force=False, step=bounded
                 else:
                     run['steps']['signals'] = {'status': 'failed', 'error': '价格采集失败，保留此前信号'}
                 run.update(status='partial' if errors else 'success', stage='结果核验')
+                if all(item['status'] == 'failed' for item in run['steps'].values()):
+                    run['status'] = 'failed'
         except Exception as error:
             errors.append(str(error))
             run['status'] = 'partial' if any(item.get('status') == 'success' for item in run['steps'].values()) else 'failed'
@@ -172,13 +221,14 @@ if __name__ == '__main__':
     parser.add_argument('--scheduled', action='store_true')
     parser.add_argument('--force', action='store_true')
     parser.add_argument('--install', action='store_true')
-    parser.add_argument('--step', choices=['metrics', 'prices', 'index'])
+    parser.add_argument('--step', choices=['metrics', 'prices', 'index', 'basketYield'])
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--stamp')
+    parser.add_argument('--close-date')
     args = parser.parse_args()
     try:
         with redirect_stdout(sys.stderr):
-            result = install(args.root) if args.install else execute_step(args.step, args.root, args.stamp) if args.step else run_daily(args.root, scheduled=args.scheduled, force=args.force)
+            result = install(args.root) if args.install else execute_step(args.step, args.root, args.stamp, close_date=args.close_date) if args.step else run_daily(args.root, scheduled=args.scheduled, force=args.force)
         print(json.dumps(result, ensure_ascii=False, allow_nan=False))
         sys.exit(1 if result.get('status') in ('partial', 'failed') else 0)
     except Exception as error:

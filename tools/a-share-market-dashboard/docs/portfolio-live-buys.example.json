@@ -1,0 +1,25 @@
+{
+  "liveBuys": {
+    "manual": [
+      {
+        "id": "e0dc87fa-3e93-4a91-b41d-8be853740a50",
+        "date": "2026-12-10",
+        "time": "14:35",
+        "strategy": "温度计",
+        "name": "示例指数基金",
+        "code": "EXAMPLE",
+        "amount": 6000
+      }
+    ],
+    "dailyPlans": [
+      {
+        "from": "2026-12-07",
+        "allocations": [
+          {"name": "示例基金甲", "code": "A", "amount": 100},
+          {"name": "示例基金乙", "code": "B", "amount": 50}
+        ]
+      },
+      {"from": "2026-12-12", "allocations": []}
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-"""The local dashboard's daily investment settings, with optimistic concurrency."""
+"""The local dashboard's QQQ strategy files, with optimistic concurrency."""
 import hashlib
 import json
 import math
@@ -76,20 +76,75 @@ def validate(config):
     require(config['funding'] in ('equal', 'needed') and (config['amounts'] is None or amounts(config['amounts'])), '入金方式或金额无效')
 
 
-def read(path):
+def validate_enhancement(config):
+    def require(condition, message):
+        if not condition:
+            raise ValueError(message)
+
+    def positive(value):
+        return valid_number(value) and value > 0
+
+    def period(value, minimum):
+        return type(value) is int and minimum <= value <= 9007199254740991
+
+    require(isinstance(config, dict) and set(config) == {'version', 'initialized', 'active', 'profiles'}
+            and type(config['version']) is int and config['version'] == 1
+            and type(config['initialized']) is bool and isinstance(config['profiles'], list), '增强策略文件格式无效')
+    names = set()
+    for item in config['profiles']:
+        require(isinstance(item, dict) and set(item) == {'name', 'buyThresholds', 'buyCycle', 'sellRule', 'buyUnits', 'sell'}
+                and isinstance(item['name'], str) and 0 < len(item['name']) <= 40
+                and item['name'].strip() == item['name'] and item['name'] not in names, '增强方案名称或字段无效')
+        names.add(item['name'])
+        cycle, buy, sell = item['buyCycle'], item['buyThresholds'], item['sellRule']
+        require(isinstance(cycle, dict) and cycle.get('frequency') in ('cycle', 'crossing')
+                and cycle.get('reset') in ('reclaim-high', 'enter-hot'), '买入周期无效')
+        require(isinstance(buy, dict), '买入条件无效')
+        if buy.get('type') == 'peak-drawdown':
+            levels, units, tolerance = buy.get('thresholds'), buy.get('unitsByTier'), buy.get('tolerance')
+            require(isinstance(levels, list) and len(levels) == 5
+                    and all(valid_number(x) and -100 < x < 0 for x in levels)
+                    and all(a > b for a, b in zip(levels, levels[1:]))
+                    and isinstance(units, list) and len(units) == 5
+                    and all(valid_number(x) and x >= 0 for x in units)
+                    and valid_number(tolerance) and 0 <= tolerance < -levels[0], '回撤门槛、容差或份数无效')
+        else:
+            require(valid_number(buy.get('rsiCrossBelow')) and 0 <= buy['rsiCrossBelow'] < 100
+                    and positive(buy.get('drawdownCold')) and buy['drawdownCold'] < 100
+                    and period(buy.get('maPeriod'), 1) and buy.get('temperatureBand') in ('冷', '凉', '平', '温', '热')
+                    and ('vxnMin' not in buy or valid_number(buy['vxnMin']) and buy['vxnMin'] >= 0), '旧版买入条件无效')
+        require(isinstance(sell, dict) and sell.get('type') in
+                ('reclaim-high', 'fixed-return', 'recovery', 'trailing')
+                and positive(sell.get('gain')) and positive(sell.get('recovery')) and sell['recovery'] <= 100
+                and positive(sell.get('trail')) and sell['trail'] < 100, '止盈参数无效')
+        require((item['buyUnits'] is None or positive(item['buyUnits'])) and isinstance(item['sell'], list),
+                '旧版增强份数或卖出条件无效')
+        for rule in item['sell']:
+            require(isinstance(rule, dict) and isinstance(rule.get('condition'), str) and rule['condition'].strip()
+                    and isinstance(rule.get('unit'), str) and (valid_number(rule.get('threshold'))
+                    or 'threshold' in rule and rule['threshold'] is None and not rule['unit'])
+                    and 'units' in rule and (rule['units'] is None or period(rule['units'], 1))
+                    and ('trigger' not in rule or rule['trigger'] in ('gain', 'loss') and rule['unit'] == '%'
+                         and positive(rule['threshold']) and rule['units']
+                         and (rule['trigger'] != 'loss' or rule['threshold'] <= 100)), '旧版卖出规则无效')
+    active = config['active']
+    require(active is None or isinstance(active, str) and active in names, '当前增强方案不存在')
+
+
+def read(path, validator=validate):
     raw = path.read_bytes()
     config = json.loads(raw)
-    validate(config)
+    validator(config)
     return {'revision': hashlib.sha256(raw).hexdigest(), 'config': config}
 
 
-def save(path, request):
+def save(path, request, validator=validate):
     if not isinstance(request, dict) or set(request) != {'revision', 'config'}:
-        raise ValueError('缺少日定投配置或版本')
+        raise ValueError('缺少策略配置或版本')
     config = request['config']
-    validate(config)
+    validator(config)
     with lock:
-        if read(path)['revision'] != request['revision']:
+        if read(path, validator)['revision'] != request['revision']:
             raise FileExistsError('配置已更新，请重新载入后保存')
         config['initialized'] = True
         raw = (json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode()

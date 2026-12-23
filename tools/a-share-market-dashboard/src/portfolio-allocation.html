@@ -595,6 +595,45 @@
     padding-top: 10px;
     margin-top: 10px;
   }
+  .portfolio-buy-panel { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .portfolio-buy-panel h3, .portfolio-buy-panel h4 { margin: 0; }
+  .portfolio-buy-panel p { margin: 0; }
+  .portfolio-buy-tools, .portfolio-buy-head, .portfolio-buy-buttons, .portfolio-buy-selection {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  }
+  .portfolio-buy-head, .portfolio-buy-tools { justify-content: space-between; margin-bottom: 8px; }
+  .portfolio-buy-buttons .btn { min-height: 36px !important; }
+  .portfolio-buy-buttons [aria-pressed="true"] { color: #24558d; background: #eaf2fc; border-color: #99b9de; }
+  .portfolio-buy-figure { margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+  .portfolio-buy-plot { position: relative; height: 234px; overflow: clip; }
+  .portfolio-buy-plot canvas { width: 100%; height: 100%; display: block; }
+  .portfolio-buy-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .portfolio-buy-legend span::before { display: inline-block; content: ""; width: 12px; height: 2px; margin-right: 5px; background: #3b79b5; vertical-align: middle; }
+  .portfolio-buy-legend span:last-child::before { width: 6px; height: 6px; border: 1px solid #b93632; border-radius: 50%; background: white; }
+  #portfolioBuyMarkers { position: absolute; inset: 0; pointer-events: none; }
+  .portfolio-buy-marker {
+    display: grid; place-items: center; position: absolute; width: 25px; height: 25px;
+    padding: 0; border: 0; background: transparent; transform: translate(-50%, -50%); pointer-events: auto;
+  }
+  .portfolio-buy-marker::before { content: ""; width: 7px; height: 7px; border: 2px solid #b93632; border-radius: 50%; background: white; }
+  .portfolio-buy-marker[aria-pressed="true"]::before { background: #b93632; outline: 3px solid #f6dedc; }
+  .portfolio-buy-selection { gap: 4px 11px; padding: 6px; background: #f4f7fb; font-size: 12px; }
+  #portfolioBuyStatus { padding-top: 3px; }
+  .portfolio-buy-ledger { margin-top: 11px; }
+  .portfolio-buy-ledger-scroll { max-height: 290px; overflow: auto; }
+  .portfolio-buy-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .portfolio-buy-table th:first-child { width: 31%; }
+  .portfolio-buy-table th, .portfolio-buy-table td { text-align: left; overflow-wrap: anywhere; }
+  .portfolio-buy-table th:last-child, .portfolio-buy-table td:last-child { text-align: right; }
+  .portfolio-buy-table thead { background: #f5f8fb; }
+  .portfolio-buy-table small { display: block; color: #526677; }
+  .portfolio-buy-table .is-buy-day { background: #edf4fd; }
+  .portfolio-buy-date { white-space: nowrap; min-height: 26px; }
+  @media (max-width: 600px) {
+    .portfolio-buy-plot { height: 202px; }
+    .portfolio-buy-table th, .portfolio-buy-table td { padding: 5px 2px !important; font-size: 12px; }
+    .portfolio-buy-date { padding-inline: 0; font-size: 12px; }
+  }
   .holding-summary {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -717,6 +756,7 @@
     cursor: pointer;
   }
   #strategyEditor { width: min(460px, calc(100% - 24px)); }
+  #strategyEditHint, .portfolio-buy-selection span, .flat-source { overflow-wrap: anywhere; }
   #strategyEditor label { display: grid; gap: 4px; margin-top: 9px; }
   #strategyEditor input, #strategyEditor select {
     box-sizing: border-box;
@@ -846,7 +886,14 @@
   .rebalance-log summary { cursor: pointer; padding: 14px 0; }
   .rebalance-log summary:focus-visible { outline: 2px solid var(--accent); }
   .rebalance-log time { color: var(--muted); font-size: 12px; margin-right: 12px; }
-  .rebalance-log summary strong { font-size: 14px; }
+  .rebalance-log summary strong { font-size: 14px; overflow-wrap: anywhere; }
+  .strategy-cash-table td:first-child { white-space: normal; overflow-wrap: anywhere; min-width: 6em; }
+  #transferControls .field { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  #strategyFundingHint { margin: 0 0 12px; }
+  @container (max-width: 340px) {
+    #transferControls .field-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .strategy-cash-table :is(th,td) { padding-inline: 2px; }
+  }
   .rebalance-log summary span { margin-left: 10px; font-variant-numeric: tabular-nums; }
   .rebalance-log .table-wrap { margin-bottom: 16px; }
   .rebalance-log .muted { padding-block: 16px; margin: 0; }
@@ -980,6 +1027,14 @@
                 ><select id="to"></select>
                 <span class="muted" id="receivingCash"></span>
               </div>
+            </div>
+            <div class="field hide">
+              <label for="fromStrategy">调出策略</label>
+              <select id="fromStrategy"></select>
+            </div>
+            <div class="field hide">
+              <label for="toStrategy">调入策略</label>
+              <select id="toStrategy"></select>
             </div>
             <div class="field">
               <label for="transferAmount">划转现金（万元）</label
@@ -1116,7 +1171,9 @@
           <button class="btn small" type="button" id="addStrategyHolding">＋ 添加标的</button>
         </div>
       </div>
+      <p id="strategyFundingHint" class="muted">策略现金请在「再平衡测算 → 账户间划转」中通过现金储备账户调拨。</p>
       <div id="holdingStrategies"></div>
+      <p class="muted" id="emptyHoldingStrategies" hidden>暂无策略或标的</p>
       <div class="holding-flat" id="holdingFlat" hidden>
         <table class="strategy-table" aria-label="账户持仓明细">
           <thead><tr><th scope="col">标的</th><th scope="col">市值（万元）</th><th scope="col">账户内占比</th><th scope="col" aria-label="操作"></th></tr></thead>
@@ -1127,10 +1184,42 @@
           <span id="flatUnlistedAmount"></span>
           <button type="button" class="strategy-action" data-action="clear-unlisted" data-strategy-index="0" aria-label="清除未细分市值">清除</button>
         </p>
-        <div class="strategy-actions">
-          <button type="button" class="strategy-action" data-action="cash" data-strategy-index="0">调整现金储备</button>
-        </div>
       </div>
+      <section class="portfolio-buy-panel" id="portfolioBuyPanel" aria-labelledby="portfolioBuyTitle" hidden>
+        <div class="portfolio-buy-head">
+          <div><h3 id="portfolioBuyTitle">实盘买入</h3><p class="muted" id="portfolioBuyTotal"></p></div>
+        </div>
+        <div class="portfolio-buy-tools">
+          <div class="portfolio-buy-buttons" role="group" aria-label="图表视图">
+            <button class="btn small" type="button" data-buy-mode="index" aria-pressed="true">指数与买入</button>
+            <button class="btn small" type="button" data-buy-mode="cumulative" aria-pressed="false">累计买入</button>
+          </div>
+          <div class="portfolio-buy-buttons" role="group" aria-label="显示区间">
+            <button class="btn small" type="button" data-buy-range="1" aria-pressed="false">近1月</button>
+            <button class="btn small" type="button" data-buy-range="3" aria-pressed="true">近3月</button>
+            <button class="btn small" type="button" data-buy-range="all" aria-pressed="false">全部</button>
+          </div>
+        </div>
+        <figure class="portfolio-buy-figure" aria-label="买入时间与金额图">
+          <div class="portfolio-buy-legend muted"><span id="portfolioBuyLegend"></span><span>买入日期</span></div>
+          <div class="portfolio-buy-plot">
+            <canvas id="portfolioBuyCanvas" aria-hidden="true"></canvas>
+            <div id="portfolioBuyMarkers" role="group" aria-label="买入日期标记"></div>
+          </div>
+          <figcaption id="portfolioBuySelection" class="portfolio-buy-selection" role="status" hidden></figcaption>
+          <p class="muted" id="portfolioBuyStatus"></p>
+        </figure>
+        <div class="portfolio-buy-ledger">
+          <div class="portfolio-buy-head"><h4>买入明细</h4><span class="muted" id="portfolioBuyCount"></span></div>
+          <div class="portfolio-buy-ledger-scroll">
+            <table class="portfolio-buy-table" aria-label="买入明细">
+              <thead><tr><th scope="col">买入日期</th><th scope="col">策略</th><th scope="col">标的</th><th scope="col">买入（万元）</th></tr></thead>
+              <tbody id="portfolioBuyLedger"></tbody>
+            </table>
+          </div>
+          <p id="portfolioBuyEmpty" class="muted" hidden>当前区间暂无买入记录。</p>
+        </div>
+      </section>
     </div>
     <div id="holdingError" class="err" role="status"></div>
     <div class="modal-actions">
@@ -1167,8 +1256,7 @@
       </p>
       <p data-empty class="muted" hidden>暂无标的</p>
       <div class="strategy-actions">
-        <button type="button" class="strategy-action" data-action="cash">调整现金储备</button>
-        <button type="button" class="strategy-action" data-action="transfer">策略间划转</button>
+        <button type="button" class="strategy-action" data-action="rename">编辑策略</button>
         <button type="button" class="strategy-action" data-action="buy">模拟买入</button>
         <button type="button" class="strategy-action" data-action="delete">删除策略</button>
       </div>

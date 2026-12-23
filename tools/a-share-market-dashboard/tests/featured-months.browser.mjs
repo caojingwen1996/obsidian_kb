@@ -51,9 +51,8 @@ try {
  await calendar.locator(`[data-featured-month="${older}"]`).click();
  await checkMonth(older);
  assert.equal(await root.locator('.featured-day:not([hidden])').count(),dates.filter(date=>date.startsWith(older)).length);
- await page.locator('[data-featured-filter="industry"]').click();await checkMonth(older);
- const filters=await root.locator('.featured-card:not([hidden])').evaluateAll(nodes=>nodes.map(node=>node.dataset.featuredFilters));
- assert.ok(filters.every(value=>value.split(',').includes('industry')));
+ assert.equal(await page.locator('[data-featured-filter]').count(),0);
+ assert.equal(await root.locator('.featured-day:not([hidden]) .featured-card[hidden]').count(),0);
  const verifyPreviews=async panel=>{
   const rows=await panel.locator('.featured-day:not([hidden])').evaluateAll(days=>days.map(day=>{
    const article=day.querySelector('.featured-card:not([hidden]):not(.featured-summary-card)') ?? day.querySelector('.featured-card:not([hidden])');
@@ -62,7 +61,6 @@ try {
   for(const [preview,title] of rows)assert.equal(preview,title);
  };
  await verifyPreviews(root);
- await page.locator('[data-featured-filter="all"]').click();
  const empty=await calendar.locator('button[data-featured-month]').evaluateAll(nodes=>nodes.find(node=>node.textContent.includes('暂无'))?.dataset.featuredMonth);
  assert.ok(empty);
  await calendar.locator(`[data-featured-month="${empty}"]`).focus();await page.keyboard.press('Enter');
@@ -74,6 +72,18 @@ try {
  const laomujiang=page.locator('#featured-author-laomujiang');
  assert.equal(await calendar.isVisible(),true);
  assert.equal(await laomujiang.getAttribute('data-featured-month'),older,'switching author retains shared month');
+ await page.locator('[data-tag-mode="tag"]').click();
+ const selectedTopic=page.locator('#ft-selected-topic');
+ assert.equal(await selectedTopic.locator('button').count(),0);
+ const topic=page.locator('#ft-rows .topics button').first();
+ if(await topic.count()){
+  const name=await topic.getAttribute('data-val');
+  await topic.click();
+  assert.equal(await selectedTopic.innerText(),name);
+  await selectedTopic.locator('button').click();
+  assert.equal(await selectedTopic.isVisible(),false);
+ }
+ await page.locator('[data-tag-mode="date"]').click();
  const checkBoth=async month=>{
   for(const panel of [root,laomujiang]){
    assert.equal(await panel.getAttribute('data-featured-month'),month);

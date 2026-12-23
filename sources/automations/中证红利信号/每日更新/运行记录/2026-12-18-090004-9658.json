@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "runDate": "2026-12-18",
+  "startedAt": "2026-12-18T09:00:04+08:00",
+  "status": "success",
+  "source": "execution",
+  "stage": "结果核验",
+  "schedule": "09:00 Asia/Shanghai",
+  "steps": {
+    "metrics": {
+      "status": "success",
+      "metrics": {
+        "instrumentId": "000922",
+        "dividendYield": 4.8,
+        "bondYield": 1.4908,
+        "indexDate": "2026-12-17",
+        "bondDate": "2026-12-17"
+      },
+      "checkedAt": "2026-12-18T09:00:06.051395+08:00"
+    },
+    "prices": {
+      "status": "success",
+      "priceThrough": "2026-12-17",
+      "warning": ""
+    },
+    "index": {
+      "status": "success",
+      "throughDate": "20261217",
+      "fetchedAt": "2026-12-18T01:00:09.297005+00:00",
+      "lastAttemptAt": "2026-12-18T01:00:09.297005+00:00",
+      "message": "更新成功，已覆盖本次回测截止日。"
+    },
+    "basketYield": {
+      "status": "success",
+      "date": "2026-12-17",
+      "value": 4.645047481473127,
+      "source": "新浪财经（同日申赎清单）"
+    },
+    "signals": {
+      "status": "success",
+      "priceThrough": "2026-12-17",
+      "count": 65,
+      "incomplete": false
+    }
+  },
+  "error": "",
+  "endedAt": "2026-12-18T09:00:10+08:00",
+  "durationSeconds": 5.8
+}

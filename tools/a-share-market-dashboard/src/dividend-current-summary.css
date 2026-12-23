@@ -80,6 +80,7 @@
 .dcs-temperature h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .dcs-temperature-reading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:20px 0 28px}
 .dcs-temperature-reading>div>span{display:block;font-size:12px;color:var(--dcs-muted);margin-bottom:6px}
+.dcs-today .dcs-temperature-reading>div>span{display:none}
 .dcs-temperature-reading strong{font-size:52px;line-height:1.15;font-weight:650;color:var(--dcs-ink)}
 .dcs-temperature-reading .dt-market-reading{text-align:right}
 .dcs-temperature-reading .dt-market-reading strong{font-size:28px}

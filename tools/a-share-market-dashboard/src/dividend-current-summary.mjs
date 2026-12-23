@@ -1,4 +1,4 @@
-import { renderDividendTemperatureReading } from './dividend-temperature-view.mjs';
+import { renderDividendTemperatureReading, temperatureDividendLabel } from './dividend-temperature-view.mjs';
 import { DIVIDEND_PLAN_KEY, DIVIDEND_PLAN_REASONS, dividendPlanToday, dividendPlanLatest, dividendPlanTotals, parseDividendPlanLedger } from './dividend-plan.mjs';
 import { cnTradingDay } from './cn-trading-calendar.mjs';
 
@@ -12,7 +12,7 @@ function dcsAnnualTriggered(data, today) {
     && signal.date <= today && signal.date <= data.priceThrough).reduce((sum, signal) => sum + signal.quantity, 0);
 }
 
-function dcsExpectedClose(today, now) {
+export function dividendExpectedClose(now = new Date(), today = dividendPlanToday(now)) {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', hourCycle: 'h23' }).format(now));
   const start = Date.parse(`${today}T00:00:00Z`) - (hour < 15 ? 86400000 : 0);
   for (let i = 0; i < 32; i++) {
@@ -26,7 +26,7 @@ function dcsExpectedClose(today, now) {
 export function dividendCurrentSummary(data, ledger, now = new Date()) {
   const today = dividendPlanToday(now), year = today.slice(0, 4), trading = cnTradingDay(today);
   const totals = dividendPlanTotals(ledger, year, today), states = dividendPlanLatest(ledger);
-  const expectedDate = dcsExpectedClose(today, now), fresh = Boolean(expectedDate && data.priceThrough === expectedDate);
+  const expectedDate = dividendExpectedClose(now, today), fresh = Boolean(expectedDate && data.priceThrough === expectedDate);
   const signalDate = /^\d{4}-\d{2}-\d{2}$/.test(data.priceThrough ?? '') && data.priceThrough <= (expectedDate || today) ? data.priceThrough : null;
   const signals = [...(data.signals ?? [])].filter(item => item.date <= (signalDate || today)).sort((a, b) => b.date.localeCompare(a.date));
   const describe = signal => signal ? { ...signal, entry: states.get(signal.id), suggested: signal.side === 'sell' ? Math.max(1, totals.outstanding) : signal.quantity } : null;
@@ -56,11 +56,11 @@ function dcsSignalLine(signal, verb, totals) {
   return `<p><b>${dcsEscape(status)}</b></p><p>${dcsEscape(signal.reasons.map(reason => DIVIDEND_PLAN_REASONS[reason]).join(' / '))}</p>${note ? `<p>${note}</p>` : ''}`;
 }
 
-function dcsRuleHint(side, model, decision, compact) {
+function dcsRuleHint(side, model, decision) {
   const verb=side==='buy' ? '加仓' : '减仓';
   if (!decision.quantities) return `<p><b>${dcsEscape(decision.title)}</b></p><p>${dcsEscape(decision.note)}</p>`;
   return model?.[side] ? dcsSignalLine(model[side],verb,model.totals)
-    : `<p><b>未触发${verb}</b></p>${compact ? '' : `<p>最近收盘未满足${verb}规则。</p>`}`;
+    : `<p><b>未触发${verb}</b></p>`;
 }
 
 function dcsProgressGauge(annual) {
@@ -69,18 +69,17 @@ function dcsProgressGauge(annual) {
   return `<div class="dcs-dial"><svg viewBox="0 0 236 140" role="img" aria-label="${annual ? `年度10份额度，已确认买入${annual.bought}份` : '买入记录待核验'}"><path class="dcs-dial-track" d="M28 112 A90 90 0 0 1 208 112"/><path class="dcs-dial-fill" d="M28 112 A90 90 0 0 1 208 112" pathLength="100" stroke-dasharray="${ratio * 100} 100"/>${annual ? `<line x1="118" y1="112" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}"/><circle cx="118" cy="112" r="4"/>` : ''}<text x="20" y="135">0</text><text x="118" y="14" text-anchor="middle">5</text><text x="216" y="135" text-anchor="end">10</text></svg></div>`;
 }
 
-function dcsTemperatureContent(temperature, expectedDate, compact = false) {
+function dcsTemperatureContent(temperature, expectedDate) {
   const state=temperature?.parameterState;
   const unavailable=!temperature || ['loading','error','invalid'].includes(state);
   const result=temperature?.result;
   const dates=temperature?.dates ?? {};
-  const reason=temperature?.request?.error || temperature?.signalError ? '本轮数据更新失败，保留上次有效读数，仅供参考。'
-    : temperature?.request?.loading ? '正在更新数据，当前读数仅供参考。'
-    : expectedDate && dates.close < expectedDate ? '最新收盘数据尚未齐备，当前温度仅供参考。' : result?.blockReason;
-  const note=state==='saved' ? '按项目已保存参数计算' : state==='draft' ? '参数调整预览 · 尚未保存' : '按当前参数预览 · 尚未保存到项目';
+  const reason=temperature?.request?.basketError || (temperature?.request?.error || temperature?.signalError ? '本轮数据更新失败，现有读数仅供参考。'
+    : temperature?.request?.loading || temperature?.request?.basketLoading ? '正在更新数据，现有读数仅供参考。'
+    : expectedDate && dates.close < expectedDate ? '最新收盘数据尚未齐备，当前温度仅供参考。' : result?.blockReason);
+  const parameterNote=state==='saved' ? '' : state==='draft' ? '参数调整预览 · 尚未保存' : '按当前参数预览 · 尚未保存到项目';
   const empty=state==='error' ? '项目参数读取失败，请刷新后重试。' : state==='invalid' ? '参数未通过校验，请到温度计设置中修正。'
     : state==='loading' || !temperature ? '正在读取温度计参数与数据…' : '指标数据不足，暂不能计算温度。';
-  const parameterNote = compact ? (state === 'saved' ? '' : note) : note + ' · 随收盘数据更新';
   const status = unavailable ? '' : [parameterNote, reason].filter(Boolean).map(dcsEscape).join('<br>');
   return `${unavailable || !result || result.errors.length ? `<p class="dcs-temperature-empty" role="status">${empty}</p>` : renderDividendTemperatureReading({...result,blockReason:reason},{summary:true})}${status ? `<p class="dcs-temperature-note" role="status">${status}</p>` : ''}`;
 }
@@ -93,7 +92,7 @@ export function renderCurrentTemperature(temperature, expectedDate) {
 
 function dcsDates(model, data, market, job, today, temperature) {
   const rows = [['应有收盘', model?.expectedDate], ['年度统计', today.slice(0, 4)], ['更新计划', '每日 09:00 · 北京时间']];
-  for(const [key,label] of [['close','温度计ETF收盘'],['dividend','中证红利股息率（000922）'],['bond','温度计国债'],['fetched','温度计读取时间']]) rows.push([label,temperature?.dates?.[key]]);
+  for(const [key,label] of [['close','温度计ETF收盘'],['dividend',temperatureDividendLabel],['bond','温度计国债'],['fetched','温度计读取时间']]) rows.push([label,temperature?.dates?.[key]]);
   const weekly = market?.latestWeeklyRsi, monthly = market?.latestMonthlyRsi;
   rows.push(['周RSI比较基准', market?.dailyRsiChanges?.week?.previousDate], ['月RSI比较基准', market?.dailyRsiChanges?.month?.previousDate]);
   const weekTime = weekly?.quoteAt || weekly?.date, monthTime = monthly?.quoteAt || monthly?.date;
@@ -120,11 +119,11 @@ export function renderDividendCurrentSummary(data, raw, { now = new Date(), load
   const decision = dcsDecision(model, data, { loading, error, ledgerError });
   const quantity = side => decision.quantities ? model?.[side] && !model[side].entry ? model[side].suggested : 0 : '—';
   const exceed = decision.quantities && model?.buy && !model.buy.entry ? Math.max(0, annual.bought + model.buy.suggested - 10) : 0;
-  const actions = `<dl class="dcs-actions" aria-label="加仓与减仓提示" aria-live="polite">${[['buy','加仓'],['sell','减仓']].map(([side,verb])=>`<div data-dcs-rule="${side}"><dt>${verb}提示</dt><dd data-dcs-${side}>${quantity(side)}<small>份</small></dd><dd class="dcs-rule-hint">${dcsRuleHint(side,model,decision,todayOnly)}${side==='buy' && exceed ? `<p class="dcs-warning">本次确认后将超出年度额度 ${exceed}份</p>` : ''}</dd></div>`).join('')}</dl>`;
+  const actions = `<dl class="dcs-actions" aria-label="加仓与减仓提示" aria-live="polite">${[['buy','加仓'],['sell','减仓']].map(([side,verb])=>`<div data-dcs-rule="${side}"><dt>${verb}提示</dt><dd data-dcs-${side}>${quantity(side)}<small>份</small></dd><dd class="dcs-rule-hint">${dcsRuleHint(side,model,decision)}${side==='buy' && exceed ? `<p class="dcs-warning">本次确认后将超出年度额度 ${exceed}份</p>` : ''}</dd></div>`).join('')}</dl>`;
   if (todayOnly) {
     return `<a class="overview-card is-clickable-card dcs-overview" href="#dividend-signal-view" data-dividend-view="dividend-signal-view" aria-label="查看红利策略指标与信号">
       <div class="overview-card-head"><span>南方红利低波50ETF</span><strong>实时温度计</strong></div>
-      <div class="dcs-temperature">${dcsTemperatureContent(temperature, model?.signalDate, true)}</div>
+      <div class="dcs-temperature">${dcsTemperatureContent(temperature, model?.signalDate)}</div>
       ${actions}
       <span class="source-link">查看指标与信号 →</span>
     </a>`;

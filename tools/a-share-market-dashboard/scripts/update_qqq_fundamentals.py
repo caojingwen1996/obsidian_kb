@@ -35,18 +35,34 @@ def quarterly(series):
             for row in csv.DictReader(io.StringIO(csv_text)) if row[series] not in ('', '.')}
 
 
+def buffett_ratios(equity, gdp):
+    return {quarter: (equity[quarter] / 1000) / gdp[quarter]
+            for quarter in sorted(equity.keys() & gdp.keys())
+            if all(math.isfinite(value) and value > 0 for value in (equity[quarter], gdp[quarter]))}
+
+
+def buffett_quarter_end(quarter):
+    return (quarter + timedelta(days=95)).replace(day=1) - timedelta(days=1)
+
+
+def buffett_history(equity, gdp):
+    return [{'date': buffett_quarter_end(quarter).isoformat(), 'value': round(ratio * 100, 4)}
+            for quarter, ratio in buffett_ratios(equity, gdp).items()
+            if quarter >= date(2007, 10, 1)]
+
+
 def buffett_observation(equity, gdp):
-    quarters = sorted(equity.keys() & gdp.keys())[-41:]
+    by_quarter = buffett_ratios(equity, gdp)
+    quarters = list(by_quarter)[-41:]
     serial = [q.year * 4 + (q.month - 1) // 3 for q in quarters]
     if len(quarters) != 41 or serial[-1] - serial[0] != 40:
         raise ValueError('缺少连续的 41 个季度')
-    ratios = [equity[q] / 1000 / gdp[q] for q in quarters]
+    ratios = [by_quarter[q] for q in quarters]
     logs = [math.log(r) for r in ratios[:-1]]
     center = (len(logs) - 1) / 2
     slope = sum((i-center)*v for i,v in enumerate(logs)) / sum((i-center)**2 for i in range(len(logs)))
     trend = math.exp(mean(logs) + slope * (len(logs) - center))
-    quarter_end = (quarters[-1] + timedelta(days=95)).replace(day=1) - timedelta(days=1)
-    return {'value': (ratios[-1]/trend-1)*100, 'date': quarter_end.isoformat(),
+    return {'value': (ratios[-1]/trend-1)*100, 'date': buffett_quarter_end(quarters[-1]).isoformat(),
             'source': '美联储 Z.1 / BEA GDP（FRED）',
             'detail': f'上市股权市值 / GDP 为 {ratios[-1]*100:.2f}%，前40季对数趋势外推为 {trend*100:.2f}%。'}
 
@@ -124,7 +140,9 @@ def update_snapshot():
         'url':NASDAQ, 'detail':'2027 财年 EPS 一致预期较 2026-10-06 上修 2.6%，观测日期为报告发布日期。'}
     observations['growth'] = {'value':43,'date':'2026-11-26','source':'Nasdaq 引述 Bloomberg 一致预期',
         'url':NASDAQ, 'detail':'报告披露的未来一年盈利增速，日期采用报告发布日期。'}
-    observations['buffett'] = buffett_observation(quarterly(EQUITY), quarterly('GDP'))
+    equity, gdp = quarterly(EQUITY), quarterly('GDP')
+    observations['buffett'] = buffett_observation(equity, gdp)
+    observations['buffettHistory'] = buffett_history(equity, gdp)
     points, source, url = fred_series('BAMLH0A0HYM2')
     if not points:
         raise ValueError('FRED 未返回高收益债 OAS')

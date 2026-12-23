@@ -1,12 +1,14 @@
 import { investmentConfig, qqqDefaultAmounts, editInvestmentFile, reloadInvestmentFile } from './qqq-investment-config.mjs';
-import { qqqPreviousUpswing, qqqDeclineFromHigh } from './qqq-fibonacci.mjs';
+import { qqqPreviousUpswing, qqqDeclineFromHigh, qqqYearStart } from './qqq-fibonacci.mjs';
 import { initQqqBandSliders } from './qqq-temperature-bands.mjs';
-import { pendingInvestmentJournals, coldFiveNextBuyLimit, completeRebalanceRuns, usesColdFiveBudget, buildInvestmentOverview, renderInvestmentDetail, renderTemperatureHistory, summarizeColdTemperature, ndxMonthlyRsiCrossings } from './dividend-price-rsi.mjs';
+import { pendingInvestmentJournals, coldFiveNextBuyLimit, completeRebalanceRuns, usesColdFiveBudget, buildInvestmentOverview, rollingInvestmentTerms, renderRollingInvestment, renderInvestmentDetail, renderTemperatureHistory, summarizeColdTemperature, ndxMonthlyRsiCrossings, replayNdxEnhancement, ndxSellLabel, ndxSellsPerOrder } from './dividend-price-rsi.mjs';
 import { percentileRank } from './core.mjs';
 import { DIVIDEND_TEMPERATURE_BANDS, dividendRsiSeries, dividendTemperatureBand, dividendTemperatureScoringRows, temperaturePeriodStart } from './dividend-temperature.mjs';
 import { qqqTemperaturePosition, renderQqqGaugeDial, renderQqqTemperatureGauge } from './qqq-temperature-gauge.mjs';
 import { renderTemperatureTrack, renderTemperatureScoreLegend, temperatureTimeframeLabel, temperaturePeriodUnit } from './dividend-temperature-view.mjs';
 import { nasdaqTradingDay } from './nasdaq-trading-calendar.mjs';
+import { initNdxEnhancementDrawdown } from './ndx-enhancement-drawdown.mjs';
+import { markNdxPrincipalBuys, replayNdxComparison, ndxEnhancementOrderUnits, renderNdxEnhancementComparison } from './dividend-price-rsi.mjs';
 
 const ndxTemperatureMetrics = [
   {key:'rsi', label:'RSI', unit:'', thresholds:[30, 40, 60, 70]},
@@ -31,6 +33,7 @@ export const NDX_TEMPERATURE_DEFAULTS = {...ndxDefaultPeriods, ...ndxCompositeDe
   ...Object.fromEntries(qqqBuyMetrics.map(m => [m.key + 'Cold', m.defaultCold]))};
 export const ndxTemperatureKey = 'a-share-market-dashboard:ndx-temperature:thresholds:v1';
 const ndxDayMs = 86400000;
+const ndxHistoryStart = '1996-01-01';
 
 function ndxPreviousSession(date) {
   let stamp = Date.parse(date + 'T00:00:00Z');
@@ -180,6 +183,7 @@ function ndxThreeYearPeak() {
 
 export function ndxTemperatureTechnicals(history, config = NDX_TEMPERATURE_DEFAULTS, vxnRanks) {
   const rows = history.filter(row => nasdaqTradingDay(row.date));
+  const date = rows.at(-1)?.date ?? null;
   const {rsiPeriod, rsiTimeframe} = config;
   const rsiPrices = ndxContinuousRows(rows, rsiTimeframe).map(row => row.close);
   const rsi = dividendRsiSeries(rsiPrices, rsiPeriod).at(-1) ?? null;
@@ -194,7 +198,7 @@ export function ndxTemperatureTechnicals(history, config = NDX_TEMPERATURE_DEFAU
     previousDate = row.date;
   }
   const threeYearDrawdown = threeYearPeak ? (rows.at(-1).close / threeYearPeak.close - 1) * 100 : null;
-  return {rsi, peak, peakDrawdown, threeYearPeak, threeYearDrawdown, ma200Percentile:ndxMa200Percentile(rows), vxnPercentile:vxnRanks?.get(rows.at(-1)?.date) ?? null};
+  return {date, rsi, peak, peakDrawdown, threeYearPeak, threeYearDrawdown, ma200Percentile:ndxMa200Percentile(rows), vxnPercentile:vxnRanks?.get(date) ?? null};
 }
 
 function ndxMetricLabel(metric, config) {
@@ -256,8 +260,7 @@ function ndxPeriodHistory(timeframe) {
 }
 
 export function backtestNdxTemperature(rows, config = NDX_TEMPERATURE_DEFAULTS, vxnRanks) {
-  const start = '1996-01-01';
-  const sessions = rows.filter(row => row.date >= start && nasdaqTradingDay(row.date));
+  const sessions = rows.filter(row => row.date >= ndxHistoryStart && nasdaqTradingDay(row.date));
   if (!sessions.length) return {points:[], limited:true};
   const rsiHistory = ndxPeriodHistory(config.rsiTimeframe);
   const rollingPeak = ndxThreeYearPeak();
@@ -280,39 +283,79 @@ export function backtestNdxTemperature(rows, config = NDX_TEMPERATURE_DEFAULTS, 
       ma200Percentile,
     };
     const {score, rawBand, components} = ndxBaseTemperature(technical, config);
-    const point = {date:row.date, close:row.close, score, band:rawBand, gap,
+    const point = {date:row.date, close:row.close, score, band:rawBand, gap, peakDrawdown:technical.peakDrawdown,
       componentScores:components.map(c => c.score), componentValues:components.map(c => c.value)};
     points.push(point);
   }
-  return {points, limited:sessions[0].date > start && ndxPreviousSession(sessions[0].date) >= start};
+  return {points, limited:ndxPreviousSession(sessions[0].date) >= ndxHistoryStart};
 }
 
 
 export const ndxDefaultTradeMaPeriod = 250;
 
 export const ndxMonthlyBandRule = Object.freeze({type:'monthly-bollinger'});
+export const ndxDefaultBuyCycle = Object.freeze({frequency:'cycle', reset:'reclaim-high'});
+export const ndxDefaultDrawdownBuyRule = Object.freeze({
+  type:'peak-drawdown',
+  thresholds:Object.freeze([-20,-35,-50,-65,-80]),
+  unitsByTier:Object.freeze([1,1,1,1,1]),
+  tolerance:0.5,
+});
+const ndxDrawdownBuyKeys = ['drawdown-1','drawdown-2','drawdown-3','drawdown-4','drawdown-5'];
+
+export function ndxDrawdownBuyTolerance({thresholds,tolerance}) {
+  const preset = ndxDefaultDrawdownBuyRule.tolerance;
+  return tolerance === undefined ? (thresholds[0] < -preset ? preset : 0) : tolerance;
+}
+
+export function ndxActualDrawdownThreshold(target,tolerance) {
+  return Number((target + tolerance).toPrecision(15));
+}
+
+export function ndxDrawdownBuyLevels(rule) {
+  const {thresholds,unitsByTier} = rule;
+  const tolerance = ndxDrawdownBuyTolerance(rule);
+  return thresholds.map((threshold,i) => {
+    const actualThreshold = ndxActualDrawdownThreshold(threshold,tolerance);
+    const percent = '−' + Math.abs(actualThreshold) + '%';
+    return {key:ndxDrawdownBuyKeys[i],label:'回撤 ' + percent,triggerLabel:'回撤达到 ' + percent,
+      threshold,actualThreshold,units:unitsByTier[i]};
+  });
+}
+export { replayNdxEnhancement };
+export const ndxEnhancementBuyLevels = [
+  {key:'middle', label:'月线中轨'},
+  {key:'lower', label:'月线下轨'},
+  {key:'three-year', label:'三年线', period:750},
+  {key:'five-year', label:'五年线', period:1250},
+];
 
 function markMonthlyBandBuys(points) {
   const monthly = ndxPeriodHistory('month');
-  let previous;
-  for (const point of points) {
-    const closes = monthly(point).slice(-20);
-    if (closes.length < 20) {
-      previous = null;
-      continue;
+  const dailyLevels = ndxEnhancementBuyLevels.filter(({period}) => period);
+  const totals = dailyLevels.map(() => 0);
+  let previous, consecutive = 0;
+  for (const [index, point] of points.entries()) {
+    if (point.gap) {
+      totals.fill(0);
+      consecutive = 0;
     }
-    const middle = closes.reduce((sum,close) => sum + close,0) / closes.length;
-    const variance = closes.reduce((sum,close) => sum + (close-middle)**2,0) / closes.length;
-    const lower = middle - 2 * Math.sqrt(variance);
-    const levels = [middle,lower*1.05,lower,lower*0.95];
-    const labels = ['月线中轨','月线下轨 +5%','月线下轨','月线下轨 −5%'];
+    consecutive++;
+    const closes = monthly(point).slice(-20);
+    const middle = closes.length === 20 ? closes.reduce((sum,close) => sum + close,0) / 20 : null;
+    const lower = middle === null ? null : middle - 2 * Math.sqrt(closes.reduce((sum,close) => sum + (close-middle)**2,0) / 20);
+    const levels = [middle, lower, ...dailyLevels.map(({period}, i) => {
+      totals[i] += point.close;
+      if (consecutive > period) totals[i] -= points[index - period].close;
+      return consecutive >= period ? totals[i] / period : null;
+    })];
     if (previous && !point.gap) {
       const buys = [];
       levels.forEach((level,i) => {
-        const crossed = i === 0
-          ? previous.close >= previous.levels[i] && point.close < level
-          : previous.close > previous.levels[i] && point.close <= level;
-        if (crossed) buys.push({label:labels[i],level});
+        if (level !== null && previous.levels[i] !== null && previous.close >= previous.levels[i] && point.close < level) {
+          const {key,label} = ndxEnhancementBuyLevels[i];
+          buys.push({key,label,level});
+        }
       });
       if (buys.length) point.tradeSignal = {buys};
     }
@@ -320,8 +363,27 @@ function markMonthlyBandBuys(points) {
   }
 }
 
-export function markNdxTradeDays(points, rules, vxnCloses) {
+function markNdxDrawdownBuys(points,rules) {
+  const levels = ndxDrawdownBuyLevels(rules).filter(tier=>tier.units > 0);
+  let peak = 0, previous;
+  for (const point of points) {
+    peak = Math.max(peak,point.close);
+    if (previous && !point.gap) {
+      const buys = [];
+      for (const tier of levels) {
+        const level = peak * (1 + tier.actualThreshold / 100);
+        const margin = peak * 1e-12;
+        if (previous.close > level + margin && point.close <= level + margin) buys.push({...tier,level});
+      }
+      if (buys.length) point.tradeSignal = {buys,referenceHigh:peak};
+    }
+    previous = point;
+  }
+}
+
+function markNdxBuyCandidates(points, rules, vxnCloses) {
   if (!points.length) return;
+  if (rules.type === ndxDefaultDrawdownBuyRule.type) return markNdxDrawdownBuys(points,rules);
   if (rules.type === ndxMonthlyBandRule.type) return markMonthlyBandBuys(points);
   const maPeriod = rules.maPeriod ?? ndxDefaultTradeMaPeriod;
   const crossings = ndxMonthlyRsiCrossings(points, rules.rsiCrossBelow);
@@ -340,10 +402,90 @@ export function markNdxTradeDays(points, rules, vxnCloses) {
     const {high} = qqqPreviousUpswing({rows:points.slice(0, i + 1), current:point});
     const decline = qqqDeclineFromHigh(high?.close, point.close);
     if (decline !== null && decline >= rules.drawdownCold - 1e-10) {
-      point.tradeSignal = {maPeriod, average:point.close + difference, decline, rsi:signal.rsi, previousRsi:signal.previousRsi};
+      point.tradeSignal = {maPeriod, average:point.close + difference, decline, rsi:signal.rsi, previousRsi:signal.previousRsi,
+        waveHigh:high.close};
       if (rules.vxnMin !== undefined) point.tradeSignal.vxnClose = vxnClose;
     }
   }
+}
+
+function applyNdxBuyCycle(points, reset) {
+  const filled = new Set();
+  const hotBand = DIVIDEND_TEMPERATURE_BANDS.length - 1;
+  let resetHigh = null;
+  for (const [index, point] of points.entries()) {
+    if (filled.size) {
+      const previous = points[index - 1];
+      const resetReached = reset === 'enter-hot'
+        ? !point.gap && Number.isInteger(previous?.band) && previous.band < hotBand && point.band === hotBand
+        : point.close >= resetHigh;
+      if (resetReached) {
+        filled.clear();
+        resetHigh = null;
+      }
+    }
+    if (!point.tradeSignal) continue;
+    if (!filled.size && reset === 'reclaim-high') {
+      resetHigh = point.tradeSignal.referenceHigh;
+      if (resetHigh === undefined) {
+        const earliest = qqqYearStart(point.date);
+        resetHigh = points[index - 1]?.close ?? point.close;
+        for (let i = index - 2; i >= 0 && points[i].date >= earliest; i--) {
+          resetHigh = Math.max(resetHigh, points[i].close);
+        }
+      }
+    }
+    const buys = point.tradeSignal.buys;
+    if (buys) {
+      const available = buys.filter(({key}) => !filled.has(key));
+      for (const {key} of available) filled.add(key);
+      if (available.length) point.tradeSignal.buys = available;
+      else delete point.tradeSignal;
+    } else if (filled.has('rsi')) {
+      delete point.tradeSignal;
+    } else {
+      filled.add('rsi');
+    }
+  }
+  return filled;
+}
+
+function ndxUsesPrincipalReset(rules,buyCycle) {
+  // 兼容已保存的回撤方案。收复前高划分下跌周期，各档由实际回款解锁。
+  return rules.type === ndxDefaultDrawdownBuyRule.type && buyCycle?.frequency === 'cycle' && buyCycle.reset === 'reclaim-high';
+}
+
+export function markNdxTradeDays(points, rules, vxnCloses, buyCycle, sellRule) {
+  markNdxBuyCandidates(points,rules,vxnCloses);
+  if (sellRule?.type === 'recovery') {
+    // 缩放回测时从空仓开始，但仍沿用信号日已知的整轮高低点。
+    let high = 0, low = Infinity;
+    for (const {close,tradeSignal} of points) {
+      if (close >= high) high = low = close;
+      else low = Math.min(low,close);
+      if (tradeSignal) tradeSignal.rebound = {high,low};
+    }
+  }
+  if (ndxUsesPrincipalReset(rules,buyCycle)) return markNdxPrincipalBuys(points,sellRule);
+  return buyCycle?.frequency === 'cycle' ? applyNdxBuyCycle(points,buyCycle.reset) : new Set();
+}
+
+function ndxNextBuy({buyThresholds:rule,buyCycle},filled,high,close,open) {
+  if (rule.type === ndxMonthlyBandRule.type) return {status:'等待下穿',note:'月线中轨、下轨或长期均线'};
+  if (rule.type !== ndxDefaultDrawdownBuyRule.type) {
+    return filled.has('rsi') ? {status:'本轮已买入',note:'等待买入条件重置'}
+      : {status:'等待组合条件',note:`月线 RSI(6) 下穿 ${rule.rsiCrossBelow} 并满足筛选条件`};
+  }
+  const tiers = ndxDrawdownBuyLevels(rule).filter(tier=>tier.units > 0);
+  if (!tiers.length) return {status:'未启用买入档位'};
+  const available = tiers.filter(tier=>!filled.has(tier.key));
+  if (!available.length) return {status:'各档已触发',note:buyCycle.reset === 'enter-hot' ? '进入热区后重置'
+    : open.length ? '对应本金全额收回后解锁' : '已卖光仍亏损，收复前高后解锁'};
+  for (const tier of available) {
+    const level = high * (1 + tier.actualThreshold / 100);
+    if (close > level + high * 1e-12) return {...tier,level};
+  }
+  return {status:'等待再次下穿',note:'需先回升至买入线以上'};
 }
 
 export function ndxTemperatureHistory(rows, config = NDX_TEMPERATURE_DEFAULTS, vxnRanks) {
@@ -351,13 +493,78 @@ export function ndxTemperatureHistory(rows, config = NDX_TEMPERATURE_DEFAULTS, v
     componentMetrics:ndxTemperatureMetrics.map(metric => ({label:ndxMetricLabel(metric, config), unit:metric.unit}))};
 }
 
-export function ndxTemperatureReplay(rows, config, vxnRanks, trade, vxnCloses) {
-  const {start,end} = investmentConfig.backtestRange;
-  const history = ndxTemperatureHistory(rows.filter(row => row.date <= end), config, vxnRanks);
-  if (trade) markNdxTradeDays(history.points, trade, vxnCloses);
-  const points = history.points.filter(point => point.date >= start);
+export function ndxCurrentEnhancementSignals(points,profile,vxnCloses) {
+  if (!profile || !points.length) return {name:null,signals:[]};
+  const {name,buyThresholds,buyCycle,sellRule} = profile;
+  const history = points.map(({date,close,band,gap})=>({date,close,band,gap}));
+  const filled = markNdxTradeDays(history,buyThresholds,vxnCloses,buyCycle,sellRule);
+  const replay = replayNdxEnhancement(history,sellRule);
+  // Keep the recovery day's sale visible. A trailing stop can also outlive the previous high.
+  let peak = history[0];
+  for (let i = 1; i < history.length - 1; i++) {
+    if (history[i].close >= peak.close) peak = history[i];
+  }
+  const buys = new Set(), sales = new Map();
+  for (const lot of replay.rounds) {
+    if (lot.closed && lot.closed <= peak.date) continue;
+    for (const order of lot.orders) buys.add(order.date);
+    if (lot.closed) {
+      if (!sales.has(lot.closed)) sales.set(lot.closed,[]);
+      sales.get(lot.closed).push(lot.orders[0].date);
+    }
+  }
+  const signals = [];
+  for (const {date,close,tradeSignal} of history) {
+    if (sales.has(date)) signals.push({date,close,timeframe:'day',category:'enhance-sell',direction:'up',
+      detail:ndxSellsPerOrder(sellRule)
+        ? `${ndxSellLabel(sellRule)} · 收回 ${sales.get(date).join('、')} 买入的本金`
+        : ndxSellLabel(sellRule)});
+    if (buys.has(date)) {
+      const tiers = tradeSignal.buys;
+      const condition = tiers ? tiers.map(tier=>tier.triggerLabel ?? tier.label).join('、')
+        : `月线 RSI(6) 下穿 ${buyThresholds.rsiCrossBelow} · 回撤 ${tradeSignal.decline.toFixed(2)}%`;
+      signals.push({date,close,timeframe:'day',category:'enhance-buy',direction:'down',
+        detail:`${condition} · 买入 ${ndxEnhancementOrderUnits(tradeSignal)} 份`});
+    }
+  }
+  const last = replay.points.at(-1);
+  const open = replay.rounds.filter(lot=>!lot.closed);
+  const nextBuy = ndxNextBuy(profile,filled,Math.max(peak.close,last.close),last.close,open);
+  return {name,peakDate:peak.date,peakClose:peak.close,signals,nextBuy,open,sellRule};
+}
+
+export function ndxTemperatureReplay(rows, config, vxnRanks, trade, vxnCloses, buyCycle, sellRule) {
+  const {end} = investmentConfig.backtestRange;
+  // 增强策略从首个信号起保留持仓和现金流，普通定投沿用配置的起点。
+  const start = trade ? ndxHistoryStart : investmentConfig.backtestRange.start;
+  const history = ndxTemperatureHistory(trade ? rows : rows.filter(row => row.date <= end), config, vxnRanks);
+  if (trade) markNdxTradeDays(history.points, trade, vxnCloses, buyCycle, sellRule);
+  const points = history.points.filter(point => point.date >= start && point.date <= end);
   const limited = !points.length || ndxPreviousSession(points[0].date) >= start;
-  return {...history, points, limited};
+  return {...history, points, limited, fullPoints:history.points};
+}
+
+export function ndxEnhancementPlans(history,profiles,{vxnCloses,selected}) {
+  const signals = new Map();
+  return profiles.map(plan=>{
+    const resetBySale = ndxUsesPrincipalReset(plan.buyThresholds,plan.buyCycle);
+    const key = JSON.stringify([plan.buyThresholds,plan.buyCycle,resetBySale ? plan.sellRule : plan.sellRule?.type === 'recovery']);
+    if (!signals.has(key)) {
+      const all = history.map(({date,close,gap,band})=>({date,close,gap,band}));
+      markNdxTradeDays(all,plan.buyThresholds,vxnCloses,plan.buyCycle,plan.sellRule);
+      // 每个方案只附带信号日与候选下穿日，图表缩放时共用行情并重算区间持仓。
+      const byDate = {};
+      for (const point of all) if (point.tradeSignal || point.drawdownCrossing) byDate[point.date] = point;
+      signals.set(key,byDate);
+    }
+    return {name:plan.name,selected:plan.name === selected,sellRule:plan.sellRule,signalsByDate:signals.get(key)};
+  });
+}
+
+export function compareNdxEnhancements(history,profiles,options) {
+  const plans = ndxEnhancementPlans(history,profiles,options);
+  const points = history.filter(p=>p.date >= options.start && p.date <= options.end);
+  return replayNdxComparison(points,plans,options.unitYuan).columns;
 }
 
 export function ndxMonthEndTemperatures(points) {
@@ -493,15 +700,77 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
   let historical = false;
   let lastOutput, lastGauge;
   const replayCard = root.ownerDocument.getElementById('ndx-backtest-card');
+  const technicalDisclosure = replayCard.closest('details');
   const backtest = replayCard.querySelector('[data-ndx-backtest-result]');
   const replayStatus = replayCard.querySelector('[data-ndx-backtest-status]');
-  const profileSelect = replayCard.querySelector('[data-ndx-profile]');
-  const returnsBody = replayCard.querySelector('[data-ndx-returns-body]');
-  const returnsStatus = replayCard.querySelector('[data-ndx-returns-status]');
-  const returnsButton = replayCard.querySelector('[data-ndx-returns-backtest]');
-  const fundingSelect = replayCard.querySelector('[data-ndx-funding]');
-  const reserveInput = replayCard.querySelector('[data-ndx-reserve-yuan]');
-  const unitInput = replayCard.querySelector('[data-ndx-unit-yuan]');
+  const returnsCard = root.ownerDocument.getElementById('ndx-returns-card');
+  const strategyDisclosure = returnsCard.closest('details');
+  const enhancementCard = root.ownerDocument.getElementById('ndx-enhancement-backtest');
+  const updateDrawdown = initNdxEnhancementDrawdown(root.ownerDocument.getElementById('ndx-enhancement-drawdown'));
+  const enhancementStatus = enhancementCard.querySelector('[data-ndx-enhancement-status]');
+  const enhancementResult = enhancementCard.querySelector('[data-ndx-enhancement-result]');
+  const comparison = enhancementCard.querySelector('[data-enhancement-comparison]');
+  const comparisonTable = comparison.querySelector('[data-comparison-table]');
+  const comparisonCaption = comparison.querySelector('[data-comparison-caption]');
+  const enhancementAmountForm = enhancementCard.querySelector('[data-ndx-enhancement-amounts]');
+  const enhancementUnitInput = enhancementAmountForm.elements.unitYuan;
+  const enhancementAmountStatus = enhancementCard.querySelector('#ndx-enhancement-amount-status');
+  const enhancementAmountKey = 'a-share-market-dashboard:ndx-enhancement-unit-yuan:v1';
+  enhancementUnitInput.value = qqqDefaultAmounts.unitYuan;
+  try {
+    enhancementUnitInput.value = win.localStorage.getItem(enhancementAmountKey) ?? enhancementUnitInput.value;
+  } catch { /* 默认金额仍可用于回测。 */ }
+  if (!enhancementUnitInput.validity.valid) enhancementUnitInput.value = qqqDefaultAmounts.unitYuan;
+  let enhancementUnitYuan = enhancementUnitInput.valueAsNumber;
+  let renderedEnhancement;
+  enhancementResult.addEventListener('ndx-enhancement-window-changed', ({detail:{label,start,columns}}) => {
+    comparisonCaption.textContent = start
+      ? `${label} · 每份 ${enhancementUnitYuan} 元 · ${columns.length} 个增强策略`
+      : `${label} · 区间内无交易日`;
+    comparisonTable.innerHTML = start ? renderNdxEnhancementComparison(columns) : '';
+    comparison.hidden = false;
+  });
+  enhancementUnitInput.addEventListener('input', () => { enhancementAmountStatus.hidden = true; });
+  enhancementAmountForm.addEventListener('submit', event => {
+    event.preventDefault();
+    let message = '';
+    if (!enhancementUnitInput.reportValidity()) {
+      message = '每份金额须大于等于 0.01 元，最多两位小数。';
+    } else {
+      enhancementUnitYuan = enhancementUnitInput.valueAsNumber;
+      try {
+        win.localStorage.setItem(enhancementAmountKey,String(enhancementUnitYuan));
+      } catch {
+        message = '已按新金额回测，浏览器未能保存该金额。';
+      }
+      syncEnhancementReplay();
+    }
+    enhancementAmountStatus.textContent = message;
+    enhancementAmountStatus.hidden = !message;
+  });
+  const rollingCard = strategyDisclosure.querySelector('#ndx-rolling-card');
+  const rollingOutput = rollingCard.querySelector('[data-ndx-rolling-results]');
+  const rollingPeriods = rollingCard.querySelector('[data-ndx-rolling-periods]');
+  const rollingCache = new Map();
+  let rollingTerm = 10;
+  rollingPeriods.innerHTML = Object.entries(rollingInvestmentTerms).map(([years,label]) =>
+    `<button type="button" data-rolling-years="${years}" aria-pressed="${Number(years) === rollingTerm}" aria-controls="ndx-rolling-results">${label}</button>`
+  ).join('');
+  rollingPeriods.addEventListener('click',event => {
+    const button = event.target.closest('[data-rolling-years]');
+    if (!button || button.getAttribute('aria-pressed') === 'true') return;
+    rollingTerm = Number(button.dataset.rollingYears);
+    for (const item of rollingPeriods.children) item.setAttribute('aria-pressed',String(item === button));
+    rollingCard.querySelector('h3').textContent = `不同起投年份的${rollingInvestmentTerms[rollingTerm]}定投收益对比`;
+    showRollingInvestment();
+  });
+  const profileSelect = returnsCard.querySelector('[data-ndx-profile]');
+  const returnsBody = returnsCard.querySelector('[data-ndx-returns-body]');
+  const returnsStatus = returnsCard.querySelector('[data-ndx-returns-status]');
+  const returnsButton = returnsCard.querySelector('[data-ndx-returns-backtest]');
+  const fundingSelect = returnsCard.querySelector('[data-ndx-funding]');
+  const reserveInput = returnsCard.querySelector('[data-ndx-reserve-yuan]');
+  const unitInput = returnsCard.querySelector('[data-ndx-unit-yuan]');
   let amounts = investmentConfig.amounts ?? qqqDefaultAmounts;
   reserveInput.value = amounts.reserveYuan;
   unitInput.value = amounts.unitYuan;
@@ -587,10 +856,19 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
       syncBaselineRows();
       detailKey = nextKey;
     }
-    replayCard.querySelector('[data-profile-amounts]').textContent =
+    returnsCard.querySelector('[data-profile-amounts]').textContent =
       DIVIDEND_TEMPERATURE_BANDS.map(({name}) => name + ' ' + profile.units[name]).join(' · ') + ' 份';
     for (const button of overview.querySelectorAll('[data-show-investment-profile]'))
       button.setAttribute('aria-pressed',String(button.dataset.showInvestmentProfile === profile.key));
+  }
+  function showRollingInvestment() {
+    const expanded = rollingOutput.querySelector('details')?.open;
+    if (!rollingCache.has(rollingTerm)) {
+      rollingCache.set(rollingTerm,renderRollingInvestment(returnsPoints,cycleStops,returnProfiles,fundingSelect.value === 'equal',amounts,rollingTerm));
+    }
+    rollingOutput.innerHTML = rollingCache.get(rollingTerm);
+    const breakdown = rollingOutput.querySelector('details');
+    if (expanded && breakdown) breakdown.open = true;
   }
   function syncReturns({profiles,investmentUnits,activeProfile,useBaseline,isRebalanceEnabled},preferred = profileSelect.value,traces) {
     const active = profiles.find(p => p.name === activeProfile && DIVIDEND_TEMPERATURE_BANDS.every(({name}) => p.units[name] === investmentUnits?.[name]));
@@ -606,6 +884,8 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
     if (nextKey !== overviewKey || traces) {
       profileSelect.replaceChildren(...plans.map(p => new win.Option(p.label,p.key)));
       const result = buildInvestmentOverview(returnsPoints,plans,'ndx-temperature-backtest',fundingSelect.value === 'equal',amounts,cycleStops,traces);
+      rollingCache.clear();
+      showRollingInvestment();
       fullAnnual = result.annualByProfile;
       detailWindow = detailKey = undefined;
       overview.innerHTML = result.html;
@@ -663,23 +943,49 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
     return [next.rsiPeriod, next.rsiTimeframe, next.bands,
       ...ndxTemperatureMetrics.map(({key}) => [next[key], next.weights[key]])];
   }
-  function parameterKey(next, {trade}) {
-    if (trade?.type === ndxMonthlyBandRule.type) return JSON.stringify([...temperatureParameters(next),trade.type]);
-    if (!trade) return JSON.stringify([...temperatureParameters(next),null]);
-    return JSON.stringify([...temperatureParameters(next),
-      trade.rsiCrossBelow, trade.drawdownCold, trade.maPeriod, trade.temperatureBand,
-      ...(trade.vxnMin === undefined ? [] : [trade.vxnMin])]);
-  }
   function syncBacktests() {
     syncReplay();
     syncReturnReplay();
+    syncEnhancementReplay();
+  }
+  function syncEnhancementReplay() {
+    if (!strategyDisclosure.open || !enhancementCard.getClientRects().length) return;
+    const {enhancement,enhancements} = readStrategyRules();
+    const key = JSON.stringify([temperatureParameters(config),enhancement,enhancements,investmentConfig.backtestRange.end,enhancementUnitYuan]);
+    if (key === renderedEnhancement) return;
+    renderedEnhancement = key;
+    comparison.hidden = true;
+    if (!enhancement || !rows?.length) {
+      enhancementResult.replaceChildren();
+      enhancementStatus.textContent = enhancement ? '等待纳指收盘数据。' : '请选择已保存的增强策略。';
+      enhancementStatus.hidden = false;
+      if (!enhancements?.length || !rows?.length) {
+        updateDrawdown([],[],{message:enhancementStatus.textContent});
+        return;
+      }
+    }
+    const history = enhancement
+      ? ndxTemperatureReplay(rows,config,vxnRanks,enhancement.buyThresholds,vxnCloses,enhancement.buyCycle,enhancement.sellRule)
+      : ndxTemperatureHistory(rows,config,vxnRanks);
+    const fullPoints = history.fullPoints ?? history.points;
+    const enhancementPlans = ndxEnhancementPlans(fullPoints,enhancements,{vxnCloses,selected:enhancement?.name});
+    const drawdownPlans = enhancementPlans.map((plan,index)=>{
+      const rule = enhancements[index].buyThresholds;
+      const levels = rule.type === ndxDefaultDrawdownBuyRule.type
+        ? ndxDrawdownBuyLevels(rule).filter(tier=>tier.units > 0) : [];
+      return {...plan,levels};
+    });
+    updateDrawdown(fullPoints,drawdownPlans,{unitYuan:enhancementUnitYuan});
+    if (!enhancement) return;
+    const coverage = history.limited ? '起始行情不完整，仅显示已载入区间' : '';
+    enhancementStatus.hidden = true;
+    enhancementResult.innerHTML = renderTemperatureHistory(history.points,{key:'ndx-enhancement-returns',
+      showEnhancementReturn:true, enhancementUnitYuan, enhancementPlans, sellRule:enhancement.sellRule, showBandStrip:true,
+      coverage});
   }
   root.ownerDocument.addEventListener('qqq-strategy-rules-loaded', () => {
     syncBacktests();
     paint();
-  });
-  root.ownerDocument.addEventListener('input', event => {
-    if (event.target.closest('#qqq-strategy-details')) syncBacktests();
   });
   const timeframeOptions = ndxTimeframes.map(frame => `<option value="${frame}">${temperatureTimeframeLabel(frame)} · ${temperaturePeriodUnit(frame)}</option>`).join('');
   form.querySelector('[data-ndx-periods]').innerHTML = ndxPeriods.map(({key,label,max}) => `
@@ -802,19 +1108,19 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
       : prefix + action + Math.abs(amount) + ' 份';
     const basis = units === null ? '可在策略列表将方案设为当前。' : !units ? '请在 QQQ 策略页检查已保存的日定投份额。'
       : baseline ? '基线策略 · 每个交易日 1 份' : !band ? missing.join('；') || '等待有效收盘数据。'
-      : '技术面 ' + band.name + '区' + (capped ? ' · 年度额度按回测成交估算' : '');
+      : '';
     const dial = renderQqqGaugeDial(units && band ? (result.rawBand + .5) / DIVIDEND_TEMPERATURE_BANDS.length : null, '冷', '热');
     const scale = DIVIDEND_TEMPERATURE_BANDS.map(({name,color}) =>
       `<div class="qqq-gauge-${color}"${name === band?.name ? ' aria-current="true"' : ''}><dt>${name}区</dt><dd>${baseline ? '1 份' : units ? units[name] + ' 份' : '—'}</dd></div>`).join('');
     if (dial !== lastDailyDial) strategySignal.querySelector('[data-qqq-daily-dial]').innerHTML = dial;
     if (scale !== lastScale) strategySignal.querySelector('[data-qqq-daily-scale]').innerHTML = scale;
-    strategySignal.querySelector('[data-ndx-date]').textContent = current ? '收盘 ' + current.date : '收盘数据待取得';
+    root.querySelector('[data-ndx-date]').textContent = current ? '收盘 ' + current.date : '收盘数据待取得';
     for (const signal of dailySignals) {
       const reading = signal.querySelector('[data-qqq-daily-verdict]');
       if (signal === strategySignal) reading.className = 'qqq-gauge-value' + (units && band ? ' qqq-gauge-' + band.color : '');
       reading.textContent = verdict;
       signal.querySelector('[data-qqq-year-triggered]').textContent = annual;
-      signal.querySelector('[data-qqq-daily-basis]').textContent = signal !== strategySignal && !baseline && units && band ? '' : basis;
+      signal.querySelector('[data-qqq-daily-basis]').textContent = basis;
       signal.querySelector('[data-ndx-status]').textContent = status || '';
     }
     lastDailyDial = dial;
@@ -824,12 +1130,16 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
     if (!technical) return;
     const result = ndxBaseTemperature(technical, config);
     onBandChange?.(DIVIDEND_TEMPERATURE_BANDS[result.rawBand]?.name ?? null);
+    const vxnClose = vxnCloses?.get(technical.date);
+    const missingVxnClose = technical.date && !(Number.isFinite(vxnClose) && vxnClose > 0);
     const missing = result.components.filter(c => c.contribution === null).map(c => ({
       rsi:`RSI(${config.rsiPeriod}) 需要连续 ${config.rsiPeriod + 1} 个${temperatureTimeframeLabel(config.rsiTimeframe)}收盘`,
       threeYearDrawdown:'近3年高点回撤需要覆盖近三个自然年的完整交易日收盘',
       peakDrawdown:'历史高点回撤需要有效的日收盘数据',
       ma200Percentile:'日线 MA200 偏离率历史分位需要连续 2,719 个交易日收盘',
-      vxnPercentile:'VXN 历史分位需要同日 VXN 收盘及至少 252 条历史观测',
+      vxnPercentile:!technical.date ? '等待纳指收盘日期' : missingVxnClose
+        ? `缺少 ${technical.date} 的 VXN 收盘值`
+        : 'VXN 历史分位需要至少 252 条有效收盘记录',
     })[c.key]);
     paintDailySignal(result, missing);
     const gauge = renderQqqTemperatureGauge(result.score, result.rawBand, config.bands);
@@ -850,16 +1160,20 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
     }
     root.querySelector('[data-qqq-technical-note]').textContent = missing.length ? missing.join('；') : status ? '参考基础温度' : '';
     const metricRows = result.components.map(({key, label, value, unit, score, weight, contribution}) => {
-      const actual = Number.isFinite(value) ? ndxTempNumber(value) + unit
+      const available = Number.isFinite(value);
+      const actual = available ? ndxTempNumber(value) + unit
+        : key === 'vxnPercentile' && !technical.date ? '—'
+        : key === 'vxnPercentile' && missingVxnClose ? '缺同日收盘'
         : ['vxnPercentile','ma200Percentile','threeYearDrawdown'].includes(key) ? '样本不足' : '—';
+      const calculationDate = available && technical.date ? `<time datetime="${technical.date}">${technical.date}</time>` : '—';
       return `<tr data-ndx-metric="${key}"><th scope="row">${label}</th><td>${actual}</td>
-        <td>${score ?? '—'}</td><td>${Math.round(weight * 100)}%</td><td>${ndxTempNumber(contribution)}</td></tr>`;
+        <td>${calculationDate}</td><td>${score ?? '—'}</td><td>${Math.round(weight * 100)}%</td><td>${ndxTempNumber(contribution)}</td></tr>`;
     }).join('');
     const html = `<div class="dt-indicator-breakdown" tabindex="0" role="region" aria-label="技术面温度指标明细">
         <table><caption>技术面温度计评分</caption>
-          <thead><tr><th scope="col">指标</th><th scope="col">实际值</th><th scope="col">评分</th><th scope="col">权重</th><th scope="col">加权分</th></tr></thead>
+          <thead><tr><th scope="col">指标</th><th scope="col">实际值</th><th scope="col">计算日期</th><th scope="col">评分</th><th scope="col">权重</th><th scope="col">加权分</th></tr></thead>
           <tbody>${metricRows}</tbody>
-          <tfoot><tr><th scope="row" colspan="4">基础温度</th><td>${ndxTempNumber(result.score)}</td></tr></tfoot>
+          <tfoot><tr><th scope="row" colspan="5">基础温度</th><td>${ndxTempNumber(result.score)}</td></tr></tfoot>
         </table>
       </div>`;
     if (html !== lastOutput) {
@@ -901,22 +1215,20 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
   function migrateReplayKey(raw) {
     try {
       const values = JSON.parse(raw);
-      const length = 3 + ndxTemperatureMetrics.length + 4;
-      if (Array.isArray(values) && values.length === length + DIVIDEND_TEMPERATURE_BANDS.length)
+      const length = temperatureParameters(config).length;
+      if (Array.isArray(values) && values.length >= length)
         return JSON.stringify(values.slice(0,length));
-    } catch { /* A fresh calculation replaces an unreadable key. */ }
-    return raw;
+    } catch { /* Use the saved temperature settings if the replay key is unreadable. */ }
+    return null;
   }
-  acceptedParameters = migrateReplayKey(acceptedParameters);
-  if (!acceptedParameters) {
-    acceptedParameters = parameterKey(config, readStrategyRules());
+  const migrated = migrateReplayKey(acceptedParameters) ?? JSON.stringify(temperatureParameters(config));
+  if (migrated !== acceptedParameters) {
+    acceptedParameters = migrated;
     rememberParameters(replayKey,acceptedParameters);
   }
   if (!acceptedReturns) {
     // Older versions confirmed both cards with one button.
-    const defaults = temperatureParameters(config);
-    try { acceptedReturns = JSON.stringify(JSON.parse(acceptedParameters).slice(0,defaults.length)); }
-    catch { acceptedReturns = JSON.stringify(defaults); }
+    acceptedReturns = acceptedParameters;
     rememberParameters(returnsKey,acceptedReturns);
   }
   function readForm() {
@@ -935,12 +1247,10 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
     save(readForm());
   });
   function syncReplay(manual = false) {
-    const rules = readStrategyRules();
     const next = readForm();
-    const parameters = parameterKey(next,rules);
+    const parameters = JSON.stringify(temperatureParameters(next));
     let message;
-    if (rules.tradeEdited) message = '交易参数有未保存的修改，请先保存或取消。';
-    else if (manual && !valid(next)) message = feedback.textContent;
+    if (manual && !valid(next)) message = feedback.textContent;
     else if (!manual && parameters !== acceptedParameters && parameters !== previewParameters) message = '参数已修改，请点击「温度计回测」。';
     else if (!rows?.length) message = '等待纳指收盘数据。';
     if (message) {
@@ -948,12 +1258,12 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
       replayStatus.textContent = message;
       return;
     }
-    if (!manual && !replayCard.getClientRects().length) return;
+    if (!manual && (!technicalDisclosure.open || !replayCard.getClientRects().length)) return;
     if (manual || renderedParameters !== parameters) {
-      const {points, limited, componentMetrics} = ndxTemperatureReplay(rows,next,vxnRanks,rules.trade,vxnCloses);
+      const {points, limited, componentMetrics} = ndxTemperatureReplay(rows,next,vxnRanks);
       temperaturePoints = points;
-      temperatureInputs = JSON.stringify(temperatureParameters(next));
-      backtest.innerHTML = renderTemperatureHistory(points,{title:`${investmentConfig.backtestRange.start.slice(0,4)}–${investmentConfig.backtestRange.end.slice(0,4)} 年温度回测`,key:'ndx-temperature-backtest',showBandStrip:true,showTradeDays:true,componentMetrics,
+      temperatureInputs = parameters;
+      backtest.innerHTML = renderTemperatureHistory(points,{title:`${investmentConfig.backtestRange.start.slice(0,4)}–${investmentConfig.backtestRange.end.slice(0,4)} 年温度回测`,key:'ndx-temperature-backtest',showBandStrip:true,componentMetrics,
         coverage:limited ? '起始行情不完整，仅显示已载入区间' : ''}) + (points.length >= 2 ? ndxMonthDistribution : '');
       if (points.length >= 2) initNdxMonthFullscreen(backtest.querySelector('.ndx-month-distribution'));
       monthObservations = ndxTemperatureMonthObservations(points);
@@ -967,7 +1277,7 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
       return;
     }
     if (parameters !== acceptedParameters) {
-      if (parameters === parameterKey(config,rules)) {
+      if (parameters === JSON.stringify(temperatureParameters(config))) {
         acceptedParameters = parameters;
         rememberParameters(replayKey,parameters);
         previewParameters = null;
@@ -999,7 +1309,7 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
       overviewKey = undefined;
       return;
     }
-    if (!manual && !replayCard.getClientRects().length) return;
+    if (!manual && (!strategyDisclosure.open || !returnsCard.getClientRects().length)) return;
     if (manual || renderedReturns !== parameters) {
       const history = temperatureInputs === parameters ? temperaturePoints : ndxTemperatureReplay(rows,next,vxnRanks).points;
       const runs = completeRebalanceRuns(history);
@@ -1108,12 +1418,30 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
       }
     }));
   });
-  let panelVisible = false;
-  new win.ResizeObserver(([entry]) => {
-    const visible = entry.contentRect.width > 0;
-    if (visible && !panelVisible) syncBacktests();
-    panelVisible = visible;
-  }).observe(replayCard);
+  technicalDisclosure.addEventListener('toggle', () => {
+    if (technicalDisclosure.open) syncReplay();
+  });
+  strategyDisclosure.addEventListener('toggle', () => {
+    if (strategyDisclosure.open) {
+      syncReturnReplay();
+      syncEnhancementReplay();
+    }
+  });
+  const visibleCards = new WeakSet();
+  const backtestObserver = new win.ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+      if (!contentRect.width) visibleCards.delete(target);
+      else if (!visibleCards.has(target)) {
+        visibleCards.add(target);
+        if (target === replayCard) syncReplay();
+        else if (target === returnsCard) syncReturnReplay();
+        else syncEnhancementReplay();
+      }
+    }
+  });
+  backtestObserver.observe(replayCard);
+  backtestObserver.observe(returnsCard);
+  backtestObserver.observe(enhancementCard);
   form.addEventListener('input', event => {
     syncBacktests();
     if (event.target.closest('.dt-composite-parameters')) updateCompositePreview();
@@ -1135,7 +1463,7 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
     }
     if (event.key === replayKey) {
       previewParameters = null;
-      acceptedParameters = migrateReplayKey(event.newValue) ?? parameterKey(config, readStrategyRules());
+      acceptedParameters = migrateReplayKey(event.newValue) ?? JSON.stringify(temperatureParameters(config));
       syncReplay();
       return;
     }
@@ -1143,7 +1471,7 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
     feedback.textContent = '';
     load();
     if (event.key === null) {
-      acceptedParameters = parameterKey(config, readStrategyRules());
+      acceptedParameters = JSON.stringify(temperatureParameters(config));
       acceptedReturns = JSON.stringify(temperatureParameters(config));
       previewParameters = previewReturns = null;
     }
@@ -1153,7 +1481,7 @@ export function initNdxTemperature(root, onBandChange, readStrategyRules, invest
   });
   return (wave, sourceStatus) => {
     if (rows !== wave.rows || vxnRanks !== wave.vxnRanks || vxnCloses !== wave.vxnCloses || !technical) {
-      renderedParameters = renderedReturns = temperatureInputs = null;
+      renderedParameters = renderedReturns = temperatureInputs = renderedEnhancement = null;
       rows = wave.rows;
       vxnRanks = wave.vxnRanks;
       vxnCloses = wave.vxnCloses;

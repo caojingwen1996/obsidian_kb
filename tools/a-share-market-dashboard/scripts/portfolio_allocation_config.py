@@ -2,7 +2,9 @@
 import hashlib
 import json
 import os
+import re
 import tempfile
+from datetime import date
 from pathlib import Path
 from threading import Lock
 
@@ -35,19 +37,29 @@ def validate_holdings(holdings):
     return sum(item["amount"] for item in holdings)
 
 
-def validate_strategies(strategies):
+def validate_strategies(strategies, investment_account=False):
     require(isinstance(strategies, list) and strategies, "策略列表无效")
     cash = investment = 0
     names = set()
+    live_modes = set()
+    legacy_modes = {"温度计": "manual", "日定投": "daily"}
     for index, strategy in enumerate(strategies):
         require(isinstance(strategy, dict), "策略格式无效")
         fields = {"name", "cash", "holdings"}
         if index == 0:
             fields.add("unlistedInvestment")
+        elif investment_account and "buyMode" in strategy:
+            fields.add("buyMode")
         require(set(strategy) == fields and integer(strategy.get("cash"), MAX_ASSET), "策略现金储备或字段无效")
         name = strategy["name"]
         require(isinstance(name, str) and name.strip() == name and 0 < len(name) <= 60
                 and name not in names and (name == "待归属") == (index == 0), "策略名称无效或重复")
+        if investment_account and index > 0:
+            mode = strategy.get("buyMode", legacy_modes.get(name, "simulated"))
+            require(mode in ("manual", "daily", "simulated"), "策略买入方式无效")
+            if mode != "simulated":
+                require(mode not in live_modes, "策略买入方式重复")
+                live_modes.add(mode)
         unlisted = strategy.get("unlistedInvestment", 0)
         require(integer(unlisted, MAX_ASSET), "待归属市值无效")
         names.add(name)
@@ -56,10 +68,38 @@ def validate_strategies(strategies):
     require(cash <= MAX_ASSET and investment <= MAX_ASSET, "账户现金或投资市值超过上限")
 
 
+def iso_date(value):
+    return isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) and date.fromisoformat(value)
+
+
+def validate_live_buys(book):
+    require(isinstance(book, dict) and set(book) == {"manual", "dailyPlans"}
+            and all(isinstance(book[field], list) for field in book), "实盘买入记录格式无效")
+    ids = set()
+    for item in book["manual"]:
+        require(isinstance(item, dict) and set(item) == {"id", "date", "time", "strategy", "name", "code", "amount"}
+                and isinstance(item["id"], str) and 0 < len(item["id"]) <= 64 and item["id"] not in ids
+                and item["strategy"] == "温度计" and iso_date(item["date"])
+                and isinstance(item["time"], str)
+                and (not item["time"] or re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", item["time"])),
+                "温度计买入记录无效")
+        require(validate_holdings([item]) > 0, "买入金额须大于零")
+        ids.add(item["id"])
+    previous = ""
+    for plan in book["dailyPlans"]:
+        require(isinstance(plan, dict) and set(plan) == {"from", "allocations"}
+                and iso_date(plan["from"]) and plan["from"] > previous, "日定投生效日期无效")
+        require(validate_holdings(plan["allocations"]) <= MAX_ASSET
+                and all(item["amount"] > 0 for item in plan["allocations"]), "日定投金额无效")
+        previous = plan["from"]
+
+
 def validate(config):
-    require(isinstance(config, dict) and set(config) == {"version", "accounts", "tolerance", "history"}
+    require(isinstance(config, dict) and set(config) - {"liveBuys"} == {"version", "accounts", "tolerance", "history"}
             and type(config["version"]) is int and config["version"] in (1, 2)
             and percent(config["tolerance"]), "仓位配置格式无效")
+    if "liveBuys" in config:
+        validate_live_buys(config["liveBuys"])
     accounts = config["accounts"]
     require(isinstance(accounts, list) and len(accounts) == len(ACCOUNT_NAMES), "账户列表无效")
     legacy = config["version"] == 1
@@ -79,7 +119,7 @@ def validate(config):
         else:
             require(set(account) - {"strategyEnabled"} == {"name", "style", "target", "strategies"}
                     and type(account.get("strategyEnabled", False)) is bool, "金融账户配置无效")
-            validate_strategies(account["strategies"])
+            validate_strategies(account["strategies"], investment_account=name == "投资账户")
 
     require(isinstance(config["history"], list), "再平衡记录无效")
     for entry in config["history"]:
@@ -133,10 +173,13 @@ def save(path, request):
     validate(config)
     if config["version"] == 1:
         config = migrate(config)
-    raw = (json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
     with LOCK:
-        if read(path)["revision"] != request["revision"]:
+        current = read(path)
+        if current["revision"] != request["revision"]:
             raise FileExistsError("仓位配置已更新，请刷新页面后再编辑。")
+        if "liveBuys" in (current["config"] or {}) and "liveBuys" not in config:
+            config = {**config, "liveBuys": current["config"]["liveBuys"]}
+        raw = (json.dumps(config, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = None
         try:

@@ -4,6 +4,8 @@ import { basename, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 import { renderIndexDayChart } from './index-day-chart.mjs';
+import { archivePendulum } from './pendulum-snapshots.mjs';
+import { syncChangelog } from './changelog.mjs';
 import { parseCsindexPerformance } from '../src/adapters.mjs';
 import { backtestDate } from '../src/dividend-backtest.mjs';
 import { parseNasdaqEtfHistory } from '../src/app.mjs';
@@ -14,9 +16,10 @@ const sourceDir = join(root, 'src');
 const dataDir = join(root, 'data');
 const marketOverviewDataDir = join(dataDir, '市场总览');
 const outputPath = join(root, 'a-share-market-dashboard.html');
-const moduleOrder = ['motion.mjs', 'chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'nasdaq-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'qqq-investment-config.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'broad-etf.mjs', 'broad-etf-ratio.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-months.mjs', 'reader-quote-store.mjs', 'featured-reader.mjs', 'featured-sync.mjs', 'qqq-temperature-bands.mjs', 'qqq-temperature-gauge.mjs', 'qqq-fundamentals.mjs', 'qqq-temperature.mjs', 'qqq-fibonacci.mjs', 'qqq-strategy-details.mjs', 'portfolio-allocation.mjs', 'app.mjs'];
+const moduleOrder = ['motion.mjs', 'pendulum.mjs', 'pendulum-strategy.mjs', 'pendulum-v2.mjs', 'pendulum-data.mjs', 'pendulum-v2-view.mjs', 'pendulum-backtest.mjs', 'market-pendulum.mjs', 'chart-readout.mjs', 'core.mjs', 'adapters.mjs', 'data-service.mjs', 'risk-state.mjs', 'risk-indicators.mjs', 'risk-screen.mjs', 'macro-liquidity-risk.mjs', 'dividend-scoring.mjs', 'dividend-temperature.mjs', 'dividend-temperature-view.mjs', 'dividend-backtest.mjs', 'dividend-bollinger.mjs', 'dividend-task-monitor.mjs', 'dividend-instruments.mjs', 'startup-checks.mjs', 'cn-trading-calendar.mjs', 'nasdaq-trading-calendar.mjs', 'dividend-exit-preview.mjs', 'qqq-investment-config.mjs', 'dividend-price-rsi.mjs', 'dividend-plan.mjs', 'dividend-plan-view.mjs', 'dividend-current-summary.mjs', 'monthly-index-chart.mjs', 'dividend-year-comparison.mjs', 'liquidity-dashboard.mjs', 'broad-etf.mjs', 'broad-etf-ratio.mjs', 'source-catalog.mjs', 'event-calendar.mjs', 'daily-drop-reference.mjs', 'daily-drop-detail.mjs', 'five-year-plan.mjs', 'featured-months.mjs', 'reader-quote-store.mjs', 'featured-reader.mjs', 'featured-tags.mjs', 'featured-sync.mjs', 'qqq-temperature-bands.mjs', 'qqq-temperature-gauge.mjs', 'qqq-fundamentals.mjs', 'market-trend.mjs', 'dividend-market-trend.mjs', 'qqq-monetary-cycle.mjs', 'ndx-enhancement-drawdown.mjs', 'qqq-temperature.mjs', 'qqq-fibonacci.mjs', 'qqq-strategy-details.mjs', 'portfolio-live-buys.mjs', 'portfolio-allocation.mjs', 'app.mjs'];
 const automationsDir = join(repoRoot, 'sources', 'automations');
 const topicsDir = join(repoRoot, 'wiki', 'topics');
+const enhancementSnapshot = JSON.parse(await readFile(join(dataDir,'qqq-enhancement-strategies.json'),'utf8'));
 const investmentSnapshot = JSON.parse(await readFile(join(dataDir,'qqq-daily-investment.json'),'utf8'));
 const dividendStrategy = JSON.parse(await readFile(join(repoRoot, '.agents', 'skills', 'zzhl-dividend-signal', 'strategy-v2.json'), 'utf8'));
 const dividendScorePath = join(automationsDir, '中证红利信号', '评分记录.json');
@@ -593,14 +596,39 @@ function cellValue(cellXml, sharedStrings) {
 }
 
 function parseXlsxSheetRows(sheetXml, sharedStrings) {
-  return [...sheetXml.matchAll(/<(?:\w+:)?row\b[^>]*>([\s\S]*?)<\/(?:\w+:)?row>/g)].map(rowMatch => {
+  return [...sheetXml.matchAll(/<(?:\w+:)?row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)].map(rowMatch => {
     const row = [];
-    for (const cellMatch of rowMatch[1].matchAll(/<(?:\w+:)?c\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?c>/g)) {
+    for (const cellMatch of (rowMatch[1] ?? '').matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)) {
       const index = columnIndexFromCellRef(cellMatch[1].match(/\br="([^"]+)"/)?.[1]);
       if (index >= 0) row[index] = cellValue(cellMatch[0], sharedStrings);
     }
     return row;
   });
+}
+
+function parse515450DividendYieldHistory(buffer) {
+  const entries = readZipEntries(buffer);
+  const sheet = [...(entries.get('xl/workbook.xml') ?? '').matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)]
+    .find(([tag]) => tag.includes('name="股息率明细"'))?.[0];
+  const id = sheet?.match(/\br:id="([^"]+)"/)?.[1];
+  const relation = [...(entries.get('xl/_rels/workbook.xml.rels') ?? '').matchAll(/<Relationship\b[^>]*>/g)]
+    .find(([tag]) => id && tag.includes(`Id="${id}"`))?.[0];
+  const target = relation?.match(/\bTarget="([^"]+)"/)?.[1];
+  const sheetXml = target && entries.get(target.startsWith('/') ? target.slice(1) : `xl/${target}`);
+  const rows = parseXlsxSheetRows(sheetXml ?? '', parseXlsxSharedStrings(entries.get('xl/sharedStrings.xml')));
+  const header = rows.findIndex(row => row[1] === '日期' && row[3] === '股息率（TTM）');
+  if (header < 0) throw new Error('515450 股息率明细缺少日期或股息率（TTM）列');
+  const observations = new Map();
+  for (const row of rows.slice(header + 1)) {
+    if (!row[1] || !row[3]) continue;
+    const date = backtestDate(row[1]);
+    const value = Number(row[3]) * 100;
+    if (!date || !Number.isFinite(value) || value < 0) throw new Error(`515450 股息率明细数据无效（${row[1]}）`);
+    if (observations.has(date) && observations.get(date) !== value) throw new Error(`515450 股息率明细包含重复读数（${date}）`);
+    observations.set(date, value);
+  }
+  if (!observations.size) throw new Error('515450 股息率明细无有效记录');
+  return [...observations].map(([date, value]) => ({ date, value })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function parseDividendYieldHistoryFromWorkbook(buffer) {
@@ -869,9 +897,9 @@ function stripModuleSyntax(source, filename) {
   return `\n// ---- ${filename} ----\n${withoutExports.trim()}\n`;
 }
 
-async function readOptionalSnapshot(filename) {
+async function readOptionalSnapshot(filename, directory = marketOverviewDataDir, encoding = 'utf8') {
   try {
-    return await readFile(join(marketOverviewDataDir, filename), 'utf8');
+    return await readFile(join(directory, filename), encoding);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
     console.warn(`数据文件缺失：${filename}；对应内容显示待验证。`);
@@ -881,14 +909,19 @@ async function readOptionalSnapshot(filename) {
 
 const [template, styles, changelogSource, eventCalendarSource, ...modules] = await Promise.all([
   readFile(join(sourceDir, 'index.html'), 'utf8'),
-  Promise.all(['styles.css', 'event-calendar.css', 'dividend-plan.css', 'dividend-current-summary.css'].map(file => readFile(join(sourceDir, file), 'utf8'))).then(parts => parts.join('\n')),
+  Promise.all(['styles.css', 'featured-tags.css', 'event-calendar.css', 'qqq-monetary-cycle.css', 'dividend-plan.css', 'dividend-current-summary.css', 'macro-liquidity-risk.css'].map(file => readFile(join(sourceDir, file), 'utf8'))).then(parts => parts.join('\n')),
   readFile(join(sourceDir, 'changelog.json'), 'utf8'),
   readFile(join(marketOverviewDataDir, 'event-calendar.json'), 'utf8'),
   ...moduleOrder.map(filename => readFile(join(sourceDir, filename), 'utf8')),
 ]);
+const pendulumV2Inputs = JSON.parse(await readOptionalSnapshot('market-pendulum-v2.json') ?? 'null');
+const pendulumInputs = JSON.parse(await readOptionalSnapshot('market-pendulum.json') ?? 'null');
+await archivePendulum(marketOverviewDataDir, pendulumV2Inputs, pendulumInputs);
 const qqqFundamentalSnapshot = JSON.parse(await readOptionalSnapshot('qqq-fundamentals.json') ?? '{}');
 const vxnSnapshot = JSON.parse(await readOptionalSnapshot('vxn-daily.json') ?? 'null');
 const ndxSnapshot = JSON.parse(await readOptionalSnapshot('nasdaq100-daily-cache.json') ?? 'null');
+const fedPolicyTarget = JSON.parse(await readOptionalSnapshot('fed-policy-target.json') ?? 'null');
+const fedTotalAssets = JSON.parse(await readOptionalSnapshot('fed-total-assets.json') ?? 'null');
 const nasdaqEtfHistory = JSON.parse(await readOptionalSnapshot('nasdaq-etf-history.json') ?? 'null');
 const nasdaqEtfSnapshot = nasdaqEtfHistory ? parseNasdaqEtfHistory(nasdaqEtfHistory) : {};
 const industries = await Promise.all(industryDefinitions.map(scanIndustryReports));
@@ -897,7 +930,11 @@ const nasdaqDayStatistics = await readOptionalSnapshot('nasdaq-day-statistics.cs
 const bbxmDailyDigest = await scanBbxmDailyDigest(repoRoot);
 const laomujiangDailyDigest = await scanLaomujiangDailyDigest(repoRoot);
 const topicPages = await scanTopicPages();
-const changelog = validateChangelog(JSON.parse(changelogSource));
+const maintenanceLog = await readFile(join(repoRoot, 'log.md'), 'utf8').catch(error => {
+  if (error.code === 'ENOENT') return '';
+  throw error;
+});
+const changelog = syncChangelog(validateChangelog(JSON.parse(changelogSource)), maintenanceLog);
 const eventCalendar = validateEventCalendar(JSON.parse(eventCalendarSource));
 const dividendScoreData = JSON.parse(await readFile(dividendScorePath, 'utf8').catch(error => { if (error.code !== 'ENOENT') throw error; return 'null'; }));
 // Offline viewing needs the latest score; backtesting reads the full workbook through the local service.
@@ -905,6 +942,15 @@ const dividendScorePayload = dividendScoreData?.latest ? { ...dividendScoreData,
 const dividendSignal = parseDividendSignal(await readFile(dividendSignalPath, 'utf8').catch(() => ''));
 const dividendWorkbookBuffer = await readFile(dividendHistoryWorkbookPath).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
 const dividendYieldHistory = parseDividendYieldHistoryFromWorkbook(dividendWorkbookBuffer);
+const dividendTemperatureDataDir = join(dataDir, '红利信号');
+const [etfDividendWorkbook, chinaTenYearYieldSnapshot] = await Promise.all([
+  readOptionalSnapshot('515450_SPCLLHCP_股息率全历史.xlsx', dividendTemperatureDataDir, null),
+  readOptionalSnapshot('中国10年期国债收益率.json', dividendTemperatureDataDir),
+]);
+const dividendTemperatureBacktestData = {
+  dividends: etfDividendWorkbook ? parse515450DividendYieldHistory(etfDividendWorkbook) : [],
+  bonds: chinaTenYearYieldSnapshot ? JSON.parse(chinaTenYearYieldSnapshot).points : [],
+};
 const dividendIndexFile = JSON.parse(await readFile(dividendIndexHistoryPath, 'utf8').catch(error => {
   if (error.code !== 'ENOENT') throw error;
   return '{}';
@@ -949,12 +995,28 @@ const automationReports = await walkHtmlFiles(automationsDir);
 const stockReportLinks = renderStockReportLinkMap(industries, automationReports);
 const stockThreeFactorReportLinks = renderStockThreeFactorReportLinkMap(automationReports);
 const dailyMonitorData = await scanDailyMonitorData();
+const macroSnapshot = JSON.parse(await readFile(join(dataDir, '宏观流动性/observations.json'), 'utf8').catch(error => {
+  if (error.code !== 'ENOENT') throw error;
+  return 'null';
+}));
 const bundle = modules
   .map((source, index) => {
     const withGeneratedData = moduleOrder[index] === 'dividend-instruments.mjs'
       ? source.replace('  // SP_DIVIDEND_BOOTSTRAP', JSON.stringify(spDividendBootstrap, null, 2))
+      : moduleOrder[index] === 'pendulum-v2-view.mjs'
+      ? source.replace('/* PENDULUM_V2_INPUTS */ null', () => JSON.stringify(pendulumV2Inputs).replaceAll('<', '\\u003c'))
+      : moduleOrder[index] === 'pendulum-data.mjs'
+      ? source.replace('/* PENDULUM_INPUTS */ null', () => JSON.stringify(pendulumInputs).replaceAll('<', '\\u003c'))
+      : moduleOrder[index] === 'macro-liquidity-risk.mjs'
+      ? source.replace('/* MACRO_SNAPSHOT */ null', () => JSON.stringify(macroSnapshot).replaceAll('<', '\\u003c'))
+      : moduleOrder[index] === 'qqq-monetary-cycle.mjs'
+      ? source.replace('/* FED_TOTAL_ASSETS_SNAPSHOT */ null', () => JSON.stringify(fedTotalAssets))
+      : moduleOrder[index] === 'qqq-fibonacci.mjs'
+      ? source.replace('/* FED_POLICY_TARGET_SNAPSHOT */ null', () => JSON.stringify(fedPolicyTarget))
       : moduleOrder[index] === 'five-year-plan.mjs'
       ? source.replace('  // PLAN_POLICY_EVENTS\n  []', JSON.stringify(policyEvents.events))
+      : moduleOrder[index] === 'qqq-strategy-details.mjs'
+      ? source.replace(/^import.*enhancementFileSnapshot.*$/m, () => `const enhancementFileSnapshot = ${JSON.stringify(enhancementSnapshot).replaceAll('<','\\u003c')};`)
       : moduleOrder[index] === 'qqq-investment-config.mjs'
       ? source.replace(/^import.*investmentFileSnapshot.*$/m, () => `const investmentFileSnapshot = ${JSON.stringify(investmentSnapshot).replaceAll('<','\\u003c')};`)
       : moduleOrder[index] === 'dividend-scoring.mjs'
@@ -974,6 +1036,7 @@ const bundle = modules
         .replace('  // CSI_DIVIDEND_SCORE_PAYLOAD', JSON.stringify(dividendScorePayload, null, 2))
         .replace('  // CSI_DIVIDEND_SIGNAL', JSON.stringify(dividendSignal, null, 2))
         .replace('  // CSI_DIVIDEND_YIELD_HISTORY', JSON.stringify(dividendYieldHistory, null, 2))
+        .replace('/* DIVIDEND_TEMPERATURE_BACKTEST_DATA */ null', JSON.stringify(dividendTemperatureBacktestData))
         .replace('  // CSI500_HISTORY\n  []', JSON.stringify(csi500History))
         .replace('  // CHINEXT_HISTORY\n  []', JSON.stringify(chinextHistory))
         .replace('  // CSI_DIVIDEND_INDEX_HISTORY', JSON.stringify(dividendIndexHistory, null, 2))
@@ -1008,7 +1071,7 @@ const output = renderedTemplate
   .replace('              <!-- TODO_MATRIX -->', renderTodoMatrix(todoList))
   .replace('              <!-- TOPIC_FILTER_TABS -->', renderTopicFilterTabs(topicPages))
   .replace('            <!-- TOPIC_CARDS -->', renderTopicCards(topicPages))
-  .replace('        <!-- CHANGELOG_ENTRIES -->', renderChangelog(changelog))
+  .replace('        <!-- CHANGELOG_ENTRIES -->', () => renderChangelog(changelog))
   .replace('<!-- DASHBOARD_STYLES -->', `<style>${styles.trim()}</style>`)
   .replace('<!-- NDX_DAY_CHART -->', nasdaqDayStatistics === null
     ? '<section class="panel index-day-chart" data-index-day-chart="NDX"><h3>纳斯达克100（NDX） · 逐年涨跌震荡天数</h3><p>年度统计数据缺失，待验证。请补充 data/市场总览/nasdaq-day-statistics.csv 后重新构建。</p></section>'
@@ -1023,5 +1086,11 @@ if (/from\s+['"]\.\//.test(output)) {
   throw new Error('Local module imports remain in the standalone artifact');
 }
 
+const syncedChangelog = JSON.stringify(changelog, null, 2) + '\n';
+if (syncedChangelog !== changelogSource) {
+  const path = join(sourceDir, 'changelog.json');
+  if (await readFile(path, 'utf8') !== changelogSource) throw new Error('更新日志已被修改，请重新构建');
+  await writeFile(path, syncedChangelog, 'utf8');
+}
 await writeFile(outputPath, output, 'utf8');
 console.log(`Built ${outputPath} (${Buffer.byteLength(output, 'utf8')} bytes)`);

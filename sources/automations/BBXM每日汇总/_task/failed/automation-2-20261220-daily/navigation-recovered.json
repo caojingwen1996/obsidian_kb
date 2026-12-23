@@ -1,0 +1,7 @@
+{
+  "executed_at": "2026-12-20T14:03:55.673788+08:00",
+  "stage": "initial Page.navigate",
+  "error": "CDP timeout: Page.navigate",
+  "recovered": true,
+  "recovery": "专用浏览器同源时间线API两页及技能主页提取器重试成功"
+}

@@ -76,7 +76,7 @@ export function initFeaturedReader(root) {
   if(!reader)return {sync(){}};
   const heading=reader.querySelector('h3');
   const body=reader.querySelector('.featured-reader-body');
-  let selected=null;
+  let selected=null, readingTag=false;
   const split=root.querySelector('.featured-split');
   const focus=reader.querySelector('[data-reader-focus]');
   let listScroll = {x:0,y:0}, returnTarget = null;
@@ -89,6 +89,10 @@ export function initFeaturedReader(root) {
     focus.setAttribute('aria-pressed',String(active));focus.textContent=active?'返回列表':'专注阅读';
     if(active)reader.scrollIntoView({block:'start',behavior:'instant'});
     else {
+      if(readingTag){
+        readingTag=false;
+        root.dispatchEvent(new CustomEvent('featured-tag-return'));
+      }
       returnTarget?.focus({preventScroll:true});
       window.scrollTo({left:listScroll.x,top:listScroll.y,behavior:'instant'});
     }
@@ -218,8 +222,9 @@ export function initFeaturedReader(root) {
     reader.querySelector('[data-reader-size="1"]').disabled=fontSize===21;
   }));
   let originalCards=[...root.querySelectorAll('.featured-card')].filter(card=>card.querySelector('[data-featured-original]'));
-  const cards=()=>originalCards.filter(card=>card.isConnected&&!card.hidden);
-  function select(card,interactive=false){
+  const cards=()=>originalCards.filter(card=>card.isConnected&&!card.hidden&&!card.closest('[data-featured-undated]'));
+  function select(card,interactive=false,tag=null){
+    readingTag=!!tag;
     const previous=selected;
     selected=card||null;
     closeMenu();showSelection('');status.textContent='';renderQuotes();
@@ -232,15 +237,21 @@ export function initFeaturedReader(root) {
       if(button){button.removeAttribute('aria-pressed');button.textContent='阅读原文';}
     });
     body.scrollTop=0;
-    if(!card){heading.textContent='原文阅读';body.textContent='当前分类暂无可阅读的原帖。';return;}
+    if(!card){heading.textContent='原文阅读';body.textContent='该月暂无可阅读的原帖。';return;}
     heading.textContent=card.querySelector('h3')?.textContent.trim()||'原文';
     const day=card.closest('.featured-day');
-    if(day)day.open=true;
+    if(day&&!tag)day.open=true;
     // Filtering the list must not parse and lay out an article nobody is reading.
     if(!interactive&&!split.classList.contains('is-focused')){body.replaceChildren();return;}
     try{
       const encoded=card.querySelector('[data-featured-original]').dataset.featuredOriginal;
-      body.innerHTML=`<article class="reader-prose">${renderReaderText(new TextDecoder().decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))))}</article>`;
+      let text=new TextDecoder().decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)));
+      if(tag){
+        heading.textContent=tag.title;
+        text=text.slice(tag.unit.start,tag.unit.end).trim() || '归档仅有标题，无单独正文。';
+      }
+      body.innerHTML=`<article class="reader-prose">${renderReaderText(text)}</article>`;
+      if(tag)body.prepend(tag.controls);
     }catch{body.textContent='原文读取失败，请通过原帖链接查看。';}
     if(interactive){setFocused(true);heading.focus({preventScroll:true});void transact('GET');}
   }
@@ -253,10 +264,12 @@ export function initFeaturedReader(root) {
     if(!card)return;
     event.preventDefault();select(card,true);
   });
-  const sync=()=>{const visible=cards();if(!selected||!visible.includes(selected))select(visible[0]);};
+  const sync=()=>{if(readingTag)return;const visible=cards();if(!selected||!visible.includes(selected))select(visible[0]);};
   const reindex=()=>{
     const previous=selected;
     originalCards=[...root.querySelectorAll('.featured-card')].filter(card=>card.querySelector('[data-featured-original]'));
+    // An open chapter keeps its source snapshot until the reader returns to the list.
+    if(readingTag)return;
     const replacement=originalCards.find(card=>card.dataset.featuredId===previous?.dataset.featuredId);
     if(!replacement){
       if(split.classList.contains('is-focused'))setFocused(false);
@@ -277,7 +290,11 @@ export function initFeaturedReader(root) {
   async function allQuotes(){
     return {rows:await store.transact(null, 'GET'), warning:store.warning};
   }
-  return {sync,reindex,allQuotes};
+  return {sync,reindex,allQuotes,
+    readTag(card,tag){select(card,true,tag);},
+    exitTag(){if(readingTag)setFocused(false);},
+    get readingTag(){return readingTag;},
+  };
 }
 
 export function initQuoteCollection(container, readers) {

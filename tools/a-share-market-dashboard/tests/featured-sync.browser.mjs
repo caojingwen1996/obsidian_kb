@@ -43,14 +43,13 @@ try {
   await enter();await waitSync();
   const root=page.locator('#featured-author-bbxm'),calendar=page.locator('[data-featured-calendar]');
   assert.equal(await root.locator('.featured-card').count(),1);
-  await page.locator('[data-featured-filter="industry"]').click();
   await calendar.locator('[data-featured-month="2026-10"]').click();
   await writeFile(join(bbxm,'2026-11-26_110000_新增.md'),post('无需构建的新文章'),'utf8');
   await writeFile(join(bbxm,'2026-11-26_summary.md'),'# 2026-11-26 短文原文合集\n\n## 12:00 新短文\n\n合集完整内容','utf8');
   await page.locator('#refresh-featured-posts').click();await waitSync();
   assert.equal(await root.locator('.featured-card').count(),3);
   assert.equal(await root.getAttribute('data-featured-month'),'2026-10');
-  assert.equal(await page.locator('[data-featured-filter="industry"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('[data-featured-filter]').count(),0);
   assert.equal(await root.locator('.featured-empty-results').isVisible(),true);
   await calendar.locator('[data-featured-month="2026-11"]').click();
   assert.equal(await calendar.locator('[data-featured-month="2026-11"] span').innerText(),'3篇');
@@ -115,7 +114,7 @@ try {
   await page.setViewportSize({width:1440,height:1000});
   await toggle.click();
   assert.equal(await library.isVisible(),false);
-  assert.equal(await page.locator('[data-featured-filter="industry"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('[data-featured-filter]').count(),0);
 
   await page.locator('#featured-tab-laomujiang').click();
   await writeFile(join(laomu,'2026-11-26_120000_新文章.md'),post('老木匠新归档'),'utf8');
@@ -124,7 +123,6 @@ try {
   assert.equal(await page.locator('#featured-author-laomujiang .featured-card').count(),2);
   assert.equal(await calendar.locator('[data-featured-month="2026-11"] span').innerText(),'2篇');
   await page.locator('#featured-tab-bbxm').click();
-  await page.locator('[data-featured-filter="all"]').click();
   await root.locator('.featured-summary-card h3 a').click();
   assert.match(await reader.innerText(),/合集完整内容/);
   await reader.locator('[data-reader-focus]').click();

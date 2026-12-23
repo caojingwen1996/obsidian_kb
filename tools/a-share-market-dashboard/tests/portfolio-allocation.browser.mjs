@@ -130,6 +130,22 @@ try {
   assert.deepEqual(await field('.account-top h3').allTextContents(), names);
   assert.deepEqual(await field('#from option').allTextContents(), [...names, '生活账户']);
   assert.deepEqual(await tags.allTextContents(), ['进取', '稳健', '防守', '进取']);
+  await view.getByRole('button', {name:'编辑持仓 · 交易账户',exact:true}).click();
+  await field('#holdingStrategyMode').check();
+  const unassigned = field('#holdingStrategies [data-strategy="0"]');
+  assert.equal(await unassigned.count(), 0);
+  assert.ok(await field('#emptyHoldingStrategies').isVisible());
+  await field('#addStrategyHolding').click();
+  const strategyEditor = field('#strategyEditor');
+  await strategyEditor.getByLabel('标的名称').fill('待建仓标的');
+  assert.equal(await strategyEditor.getByLabel('归属策略').inputValue(), '0');
+  await strategyEditor.getByRole('button', {name:'确认',exact:true}).click();
+  assert.ok(await unassigned.isVisible(), 'A zero-value holding remains visible in the group');
+  await unassigned.getByRole('button', {name:/编辑/}).click();
+  await strategyEditor.getByRole('button', {name:'移除标的',exact:true}).click();
+  assert.equal(await unassigned.count(), 0);
+  assert.ok(await field('#addStrategyHolding').evaluate(el => el.getRootNode().activeElement === el));
+  await field('#cancelHoldings').click();
   await field('#edit').click();
   assert.equal(await field('#cash2').inputValue(), '8.01');
   assert.deepEqual(await field('#modal thead th').allTextContents(),
@@ -312,7 +328,6 @@ try {
   await field('#mixTab').click();
   await page.setViewportSize({ width: 320, height: 900 });
   assert.ok(await field('#rebalance').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-  const investmentBefore = (await balances())[0];
   const editHoldings = view.getByRole('button', { name: '编辑持仓 · 投资账户', exact: true });
   const holdingDialog = field('#holdingDialog');
   const strategyMode = holdingDialog.getByRole('switch', { name: '启用策略' });
@@ -323,6 +338,7 @@ try {
   const action = (index, name) => group(index).locator('[data-action="' + name + '"]').first().click();
   const addPlan = async name => {
     await field('#addStrategy').click();
+    assert.equal(await editor.locator('[name=cash]').count(), 0);
     await editor.getByLabel('策略名称').fill(name);
     await confirm.click();
   };
@@ -336,10 +352,12 @@ try {
     if (strategy) await groupPicker.selectOption({label:strategy});
     await confirm.click();
   };
-  const setCash = async (index, amount) => {
-    await action(index, 'cash');
-    await editor.getByLabel('现金储备（万元）').fill(amount);
-    await confirm.click();
+  const selectFunding = async (label, amount, returning = false) => {
+    await field('#transferTab').click();
+    await field('#from').selectOption({label: returning ? '投资账户' : '现金储备账户'});
+    await field('#to').selectOption({label: returning ? '现金储备账户' : '投资账户'});
+    await field(returning ? '#fromStrategy' : '#toStrategy').selectOption({label});
+    await field('#transferAmount').fill(amount);
   };
   await editHoldings.click();
   assert.ok(await strategyMode.isChecked());
@@ -350,6 +368,20 @@ try {
   assert.ok(await saveHoldings.isDisabled());
   await addPlan('基线定投');
   await addPlan('温度计定投');
+  const rename = index => group(index).getByRole('button', {name:'编辑策略',exact:true});
+  const strategyName = editor.getByLabel('策略名称');
+  assert.equal(await rename(0).count(), 0);
+  await rename(1).click();
+  assert.equal(await strategyName.inputValue(), '基线定投');
+  await strategyName.fill('   ');
+  await confirm.click();
+  assert.match(await field('#strategyEditError').innerText(), /请输入名称/);
+  await strategyName.fill(' 温度计定投 ');
+  await confirm.click();
+  assert.match(await field('#strategyEditError').innerText(), /已存在/);
+  await strategyName.fill('分批买入');
+  await field('#cancelStrategyEdit').click();
+  assert.equal(await group(1).locator('.strategy-name').innerText(), '基线定投');
   await addPosition('纳指ETF', '159941', '5.0001');
   assert.match(await group(0).locator('tbody').innerText(), /159941/);
   await action(0, 'edit');
@@ -364,16 +396,40 @@ try {
   await addPosition('重复录入', '159941', '2', '温度计定投');
   assert.match(await field('#strategyEditError').innerText(), /已包含/);
   await field('#cancelStrategyEdit').click();
-  await action(0, 'transfer');
-  await editor.getByLabel('转入策略').selectOption({label:'基线定投'});
-  await editor.getByLabel('划转金额（万元）').fill('0.06');
-  await confirm.click();
-  await action(0, 'transfer');
-  await editor.getByLabel('转入策略').selectOption({label:'温度计定投'});
-  await editor.getByLabel('划转金额（万元）').fill('0.1');
-  await confirm.click();
-  assert.equal(await field('#holdingCash').innerText(), '1.2345万元');
-  assert.equal(await field('#unassignedCash').innerText(), '1.0745万元');
+  assert.equal(await holdingDialog.locator('[data-action=cash],[data-action=transfer]').count(), 0);
+  assert.equal(await group(1).locator('[data-strategy-cash]').innerText(), '0万元');
+  await clickAndSettle(saveHoldings);
+  const beforeFunding = await readConfig();
+  const assetsBeforeFunding = await totalAssets();
+  const reserveBefore = (await balances())[2].cash;
+  await field('#transferTab').click();
+  await field('#from').selectOption({label:'现金流账户'});
+  await field('#to').selectOption({label:'投资账户'});
+  assert.ok(await field('#toStrategy').isHidden());
+  await selectFunding('基线定投', '9');
+  assert.ok(await field('#apply').isDisabled());
+  await field('#transferAmount').fill('0.06');
+  assert.match(await field('#preview').innerText(), /基线定投/);
+  for (const width of [1440,390,320]) {
+    await page.setViewportSize({width,height:900});
+    assert.ok(await field('#rebalance').evaluate(el=>el.scrollWidth <= el.clientWidth + 1));
+    if (process.env.DASHBOARD_REVIEW_DIR)
+      await field('#rebalance').screenshot({path:join(process.env.DASHBOARD_REVIEW_DIR,'funding-'+width+'.png')});
+  }
+  failNextSave = true;
+  await clickAndSettle(field('#apply'));
+  assert.match(await field('#simError').innerText(), /保存失败/);
+  assert.deepEqual(await readConfig(), beforeFunding);
+  await clickAndSettle(field('#apply'));
+  assert.equal(await totalAssets(), assetsBeforeFunding);
+  assert.match(await records.first().locator('summary').innerText(), /现金储备账户 → 投资账户 · 基线定投/);
+  await selectFunding('温度计定投','0.1');
+  await clickAndSettle(field('#apply'));
+  assert.equal((await balances())[2].cash, reserveBefore-1600);
+  const investmentBefore = (await balances())[0];
+  await editHoldings.click();
+  assert.equal(await field('#holdingCash').innerText(), '1.3945万元');
+  assert.equal(await field('#unassignedCash').innerText(), '1.2345万元');
   assert.equal(await group(1).locator('[data-strategy-cash]').innerText(), '0.06万元');
   await action(2, 'buy');
   await editor.getByLabel('买入金额（万元）').fill('0.1001');
@@ -381,7 +437,7 @@ try {
   assert.match(await field('#strategyEditError').innerText(), /超过/);
   await editor.getByLabel('买入金额（万元）').fill('0.03');
   await confirm.click();
-  assert.equal(await field('#holdingCash').innerText(), '1.2045万元');
+  assert.equal(await field('#holdingCash').innerText(), '1.3645万元');
   assert.equal(await group(2).locator('[data-strategy-cash]').innerText(), '0.07万元');
   assert.equal(await group(2).locator('[data-strategy-value]').innerText(), '2.03万元');
   assert.equal(await field('#holdingTotal').innerText(), '35.0301万元');
@@ -390,7 +446,7 @@ try {
   assert.ok(await field('#holdingStrategies').isHidden());
   assert.ok(await field('#addStrategy').isHidden());
   assert.equal(await field('#holdingTotal').innerText(), '35.0301万元');
-  assert.equal(await field('#holdingCash').innerText(), '1.2045万元');
+  assert.equal(await field('#holdingCash').innerText(), '1.3645万元');
   const flatRows = field('#holdingFlat tbody tr:not(.flat-sources)');
   assert.equal(await flatRows.count(), 1);
   assert.equal(await flatRows.first().locator('td').nth(1).innerText(), '7.0301');
@@ -408,13 +464,15 @@ try {
   const stored = (await readConfig()).accounts[0];
   assert.equal((await readConfig()).version, 2);
   assert.ok(!Object.hasOwn(stored, 'cash'));
-  assert.deepEqual(stored.strategies.map(strategy => strategy.cash), [10745, 600, 700]);
+  assert.deepEqual(stored.strategies.map(strategy => strategy.cash), [12345, 600, 700]);
   assert.equal((await balances())[0].investment, 350301);
-  assert.equal((await balances())[0].cash, 12045);
+  assert.equal((await balances())[0].cash, 13645);
   await field('#transferTab').click();
   await field('#from').selectOption({label:'投资账户'});
-  assert.equal(await field('#transferAmount').getAttribute('max'), '1.0745');
-  await field('#transferAmount').fill('1.1');
+  await field('#to').selectOption({label:'现金流账户'});
+  assert.ok(await field('#fromStrategy').isHidden());
+  assert.equal(await field('#transferAmount').getAttribute('max'), '1.2345');
+  await field('#transferAmount').fill('1.3');
   assert.ok(await field('#apply').isDisabled());
   await field('#mixTab').click();
   await field('#mixAccount').selectOption({label:'投资账户'});
@@ -425,17 +483,19 @@ try {
   await enter.click({timeout:75000});
   await field('#cur0').waitFor();
   await editHoldings.click();
-  assert.equal(await field('#holdingCash').innerText(), '1.2045万元');
+  assert.equal(await field('#holdingCash').innerText(), '1.3645万元');
   assert.equal(await group(2).locator('[data-strategy-value]').innerText(), '2.03万元');
-  await setCash(1, '0.09');
-  assert.equal(await field('#holdingCash').innerText(), '1.2345万元');
+  await action(1, 'delete');
+  assert.ok(await field('#confirmStrategyEdit').isDisabled());
+  assert.match(await field('#strategyEditHint').innerText(), /划回现金储备账户/);
+  await field('#cancelStrategyEdit').click();
   await field('#cancelHoldings').click();
   assert.deepEqual((await readConfig()).accounts[0], stored);
   for (const name of names) {
     const dialog = view.getByRole('dialog', { name: name + ' · 编辑持仓', exact: true });
     await view.getByRole('button', { name: '编辑持仓 · ' + name, exact: true }).click();
     assert.equal(await strategyMode.isChecked(), name === '投资账户');
-    await dialog.getByRole('button', {name:'调整现金储备',exact:true}).first().waitFor();
+    assert.equal(await dialog.locator('[data-action=cash],[data-action=transfer]').count(), 0);
     await field('#cancelHoldings').click();
   }
   const cashFlowHoldings = view.getByRole('button', {name:'编辑持仓 · 现金流账户',exact:true});
@@ -460,7 +520,9 @@ try {
   });
   assert.equal(response.status, 200);
   await editHoldings.click();
-  await setCash(1, '0.099');
+  await rename(1).click();
+  await strategyName.fill('未保存的名称');
+  await confirm.click();
   await clickAndSettle(saveHoldings);
   assert.match(await field('#holdingError').innerText(), /配置已更新/);
   assert.deepEqual(await readConfig(), remote.config);
@@ -470,7 +532,20 @@ try {
   await enter.click({timeout:75000});
   await field('#cur0').waitFor();
   assert.equal(await field('[data-target="0"]').inputValue(), '31');
-  assert.equal(await records.count(), 6);
+  assert.equal(await records.count(), 8);
+  assert.match(await records.first().locator('summary').innerText(), /温度计定投/);
+  const assetsBeforeReturn = await totalAssets();
+  await selectFunding('基线定投','0.0601',true);
+  assert.ok(await field('#apply').isDisabled());
+  assert.equal(await field('#transferAmount').getAttribute('max'),'0.06');
+  await field('#transferAmount').fill('0.06');
+  await clickAndSettle(field('#apply'));
+  await selectFunding('温度计定投','0.07',true);
+  await clickAndSettle(field('#apply'));
+  assert.equal(await totalAssets(),assetsBeforeReturn);
+  assert.equal((await balances())[2].cash,reserveBefore-300);
+  assert.match(await records.first().locator('summary').innerText(), /投资账户 · 温度计定投 → 现金储备账户/);
+  assert.deepEqual((await readConfig()).accounts[0].strategies.map(item=>item.cash),[12345,0,0]);
   await cashFlowHoldings.click();
   assert.ok(await strategyMode.isChecked());
   await field('#cancelHoldings').click();
@@ -491,7 +566,7 @@ try {
   await confirmDelete.click();
   assert.equal(await holdingDialog.locator('[data-strategy]').count(), 2);
   assert.match(await group(1).locator('.strategy-name').innerText(), /温度计定投/);
-  assert.equal(await field('#holdingCash').innerText(), '1.2045万元');
+  assert.equal(await field('#holdingCash').innerText(), '1.2345万元');
   assert.equal(await field('#holdingTotal').innerText(), '35.0301万元');
   assert.deepEqual(await readConfig(), beforeDelete);
   await field('#cancelHoldings').click();
@@ -504,7 +579,7 @@ try {
   await confirmDelete.click();
   await clickAndSettle(saveHoldings);
   assert.deepEqual((await readConfig()).accounts[0].strategies, [{
-    name:'待归属', cash:12045, unlistedInvestment:280000,
+    name:'待归属', cash:12345, unlistedInvestment:280000,
     holdings:[{ name:'纳指ETF', code:'159941', amount:70301 }],
   }]);
   await page.reload();
@@ -512,16 +587,8 @@ try {
   await field('#cur0').waitFor();
   await editHoldings.click();
   assert.equal(await holdingDialog.locator('[data-strategy]').count(), 1);
-  assert.equal(await field('#holdingCash').innerText(), '1.2045万元');
-  await setCash(0, '3.4');
-  assert.equal(await field('#holdingCash').innerText(), '3.4万元');
-  await setCash(0, '3.4001');
-  await clickAndSettle(saveHoldings);
-  assert.equal((await readConfig()).accounts[0].strategies[0].cash, 34001);
-  await editHoldings.click();
-  await action(0, 'cash');
-  assert.equal(await editor.getByLabel('现金储备（万元）').inputValue(), '3.4001');
-  await field('#cancelStrategyEdit').click();
+  assert.equal(await field('#holdingCash').innerText(), '1.2345万元');
+  assert.equal(await holdingDialog.locator('[data-action=cash]').count(), 0);
   await field('#cancelHoldings').click();
   await field('#edit').click();
   await field('#inv0').fill('7.9301');
@@ -556,10 +623,102 @@ try {
   assert.equal(await field('#holdingTotal').innerText(), '7.0301万元');
   await field('#cancelHoldings').click();
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.clock.setFixedTime(new Date('2026-12-10T08:00:00Z'));
+  await editHoldings.click();
+  const buyPanel = holdingDialog.getByRole('region', {name:'实盘买入'});
+  assert.ok(await buyPanel.isVisible());
+  assert.equal(await buyPanel.getByRole('button', {name:/登记买入/}).count(), 0);
+  await addPlan('温度计');
+  await addPlan('日定投');
+  await addPosition('场内纳指', '999001', '0', '温度计');
+  await addPosition('场外纳指', '999002', '0', '日定投');
+  await group(2).getByRole('button', {name:'每日定投 0 元',exact:true}).click();
+  await editor.getByLabel('场外纳指（元/交易日）').fill('150');
+  await confirm.click();
+  assert.ok(await group(2).getByRole('button', {name:'每日定投 150 元',exact:true}).isVisible());
+  assert.equal(await group(1).getByRole('button', {name:'模拟买入',exact:true}).count(), 0);
+  await group(1).getByRole('button', {name:'登记买入',exact:true}).click();
+  assert.equal(await editor.getByLabel('标的', {exact:true}).locator('option').count(), 1);
+  assert.equal(await editor.getByLabel('标的', {exact:true}).locator('option').textContent(), '场内纳指');
+  await editor.getByLabel('买入日期', {exact:true}).fill('2026-12-10');
+  await editor.getByLabel('成交时间（选填，北京时间）').fill('14:35');
+  await editor.getByLabel('买入金额（万元）').fill('0.3');
+  await confirm.click();
+  assert.match(await field('#portfolioBuySelection').innerText(), /2026-12-10.*0\.3万元/);
+  assert.match(await field('#portfolioBuyLedger').innerText(), /手工登记/);
+  assert.equal(await field('#holdingTotal').innerText(), '7.0301万元');
+  await clickAndSettle(saveHoldings);
+  const liveBuys = (await readConfig()).liveBuys;
+  assert.equal(liveBuys.manual[0].time, '14:35');
+  assert.equal(liveBuys.manual[0].amount, 3000);
+  assert.deepEqual(liveBuys.dailyPlans, [{
+    from:'2026-12-11',
+    allocations:[{ name:'场外纳指', code:'999002', amount:150 }],
+  }]);
+  await page.clock.setFixedTime(new Date('2026-12-11T08:00:00Z'));
+  await page.reload();
+  await enter.click({timeout:75000});
+  await field('#cur0').waitFor();
+  await editHoldings.click();
+  assert.equal(await field('#portfolioBuyCount').innerText(), '2 笔');
+  assert.match(await field('#portfolioBuyLedger').innerText(), /按设置自动记录/);
+  await buyPanel.getByRole('button', {name:'累计买入',exact:true}).click();
+  assert.equal(await field('#portfolioBuyTotal').innerText(), '区间累计买入 0.315万元');
+  const beforeRename = await readConfig();
+  const renameTo = async (index, value) => {
+    await rename(index).click();
+    await strategyName.fill(value);
+    await strategyName.press('Enter');
+  };
+  await renameTo(1, ' 临时名称 ');
+  assert.equal(await group(1).locator('.strategy-name').innerText(), '临时名称');
+  await field('#cancelHoldings').click();
+  await editHoldings.click();
+  assert.equal(await group(1).locator('.strategy-name').innerText(), '温度计');
+  assert.deepEqual(await readConfig(), beforeRename);
+  await renameTo(1, '温度计买入');
+  await renameTo(2, '纳指定投');
+  assert.deepEqual(await readConfig(), beforeRename);
+  assert.ok(await group(2).getByRole('button', {name:'每日定投 150 元',exact:true}).isVisible());
+  assert.match(await field('#portfolioBuyLedger').innerText(), /纳指定投/);
+  assert.match(await field('#portfolioBuyLedger').innerText(), /温度计买入/);
+  await clickAndSettle(saveHoldings);
+  const renamed = structuredClone(beforeRename);
+  Object.assign(renamed.accounts[0].strategies[1], {name:'温度计买入',buyMode:'manual'});
+  Object.assign(renamed.accounts[0].strategies[2], {name:'纳指定投',buyMode:'daily'});
+  assert.deepEqual(await readConfig(), renamed);
+  await page.reload();
+  await enter.click({timeout:75000});
+  await field('#cur0').waitFor();
+  await editHoldings.click();
+  assert.equal(await group(1).locator('.strategy-name').innerText(), '温度计买入');
+  assert.equal(await group(2).locator('.strategy-name').innerText(), '纳指定投');
+  assert.ok(await saveHoldings.isDisabled());
+  await action(1, 'record');
+  assert.match(await field('#strategyEditHint').innerText(), /温度计买入/);
+  await field('#cancelStrategyEdit').click();
+  await action(2, 'daily');
+  assert.equal(await editor.getByLabel('场外纳指（元/交易日）').inputValue(), '150');
+  await field('#cancelStrategyEdit').click();
+  assert.equal(await field('#portfolioBuyTotal').innerText(), '区间累计买入 0.315万元');
+  for (const width of [1440,390,320]) {
+    await page.setViewportSize({width,height:900});
+    await rename(1).scrollIntoViewIfNeeded();
+    assert.ok(await holdingDialog.evaluate(el=>el.scrollWidth <= el.clientWidth + 1));
+    if (process.env.DASHBOARD_REVIEW_DIR)
+      await group(1).screenshot({path:join(process.env.DASHBOARD_REVIEW_DIR,'actions-'+width+'.png')});
+    await rename(1).click();
+    assert.ok(await editor.evaluate(el=>el.scrollWidth <= el.clientWidth + 1));
+    if (process.env.DASHBOARD_REVIEW_DIR)
+      await editor.screenshot({path:join(process.env.DASHBOARD_REVIEW_DIR,'editor-'+width+'.png')});
+    await field('#cancelStrategyEdit').click();
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await field('#cancelHoldings').click();
   await page.locator('[data-view="position-manager"]').click();
   assert.ok(await page.locator('#todo-board').isVisible());
   console.log(
-    'PASS portfolio navigation, targets, transfers, deposits, strategy hierarchy and deletion, rollups, persistence and responsive layout',
+    'PASS portfolio navigation, targets, transfers, deposits, strategy reserve funding, returns, renaming and deletion, rollups, persistence and responsive layout',
   );
 } finally {
   await browser.close();

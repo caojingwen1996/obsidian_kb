@@ -5,11 +5,15 @@ import { mergeDividendIndexHistory, DIVIDEND_BOLLINGER_PERIOD, DIVIDEND_BOLLINGE
 import { cnTradingDay } from './cn-trading-calendar.mjs';
 import { chartReadoutAttributes } from './chart-readout.mjs';
 import { calculateDividendExitPreview } from './dividend-exit-preview.mjs';
+import { dividendMonthlyInvestmentErrors, replayDividendMonthlyInvestment } from './dividend-backtest.mjs';
 
 const priceRsiEscape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const priceRsiDay = 86400000;
+const enhancementRightMargin = 58;
 const priceRsiDate = time => new Date(time).toISOString().slice(0, 10);
 const priceRsiStamp = date => Date.parse(`${date}T00:00:00Z`);
+export const priceRsiAnnualRanges = [[12,'近1年'],[36,'近3年'],[60,'近5年'],[120,'近10年']];
+export const priceRsiAllRangeLabel = '全部区间';
 const priceRsiViews = new Map();
 const priceRsiSelections = new Map();
 const priceRsiCategories = [
@@ -27,7 +31,8 @@ const ndxCategories = [priceRsiQqqCategories[0], ndxMiddleCategory, { key: 'pull
   { key: 'macd-golden', label: '周线 MACD 零轴下金叉', shape: 'ring' }];
 const priceRsiPreviewCategories = [...priceRsiCategories.slice(0, 3),
   { key: 'watch-80', label: '高位观察' }, { key: 'exit-80', label: '转弱确认' }, priceRsiCategories.at(-1)];
-const priceRsiCategoriesFor = data => data.isNdx ? ndxCategories : data?.signalProfile === 'qqq' ? priceRsiQqqCategories
+const ndxEnhancementCategories = [{key:'enhance-buy',label:'增强买入'},{key:'enhance-sell',label:'止盈卖出'}];
+const priceRsiCategoriesFor = data => data.enhancementCycle ? ndxEnhancementCategories : data.isNdx ? ndxCategories : data?.signalProfile === 'qqq' ? priceRsiQqqCategories
   : data.monthlyExitPreview ? priceRsiPreviewCategories : priceRsiCategories;
 const priceRsiChartSignals = data => data.monthlyExitPreview
   ? [...data.signals.filter(signal => signal.timeframe !== 'month'), ...data.monthlyExitPreview] : data.signals;
@@ -58,10 +63,10 @@ export function focusDividendPriceRsiView(points, date) {
   return clampDividendPriceRsiView(points, { start: center - 45 * priceRsiDay, end: center + 45 * priceRsiDay });
 }
 
-function priceRsiTrianglePath(x, y, pointsUp) {
-  const tipOffset = pointsUp ? -7 : 7;
+function priceRsiTrianglePath(x, y, pointsUp, size = 7) {
+  const tipOffset = pointsUp ? -size : size;
   const baseY = y - tipOffset * .65;
-  return `M${x - 7},${baseY} L${x + 7},${baseY} L${x},${y + tipOffset} Z`;
+  return `M${x - size},${baseY} L${x + size},${baseY} L${x},${y + tipOffset} Z`;
 }
 
 function priceRsiSymbol({ key, shape }, event) {
@@ -71,7 +76,7 @@ function priceRsiSymbol({ key, shape }, event) {
     return `<svg viewBox="0 0 32 16" width="32" height="16" aria-hidden="true">${triangle(8, true)}${triangle(24, false)}</svg>`;
   }
   const pointsUp = event?.middleAction === '上穿' || event?.direction === 'up'
-    || key.startsWith('up') || ['watch-80', 'exit-80', 'macd-death'].includes(key);
+    || key.startsWith('up') || ['watch-80', 'exit-80', 'macd-death', 'enhance-sell'].includes(key);
   return `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">${key === 'lower'
     ? '<circle class="price-rsi-lower-touch" cx="8" cy="8" r="4.5"/>'
     : triangle(8, pointsUp)}</svg>`;
@@ -94,6 +99,7 @@ function priceRsiDetailRows(dates, { unit, decimals, data }, pinned) {
       return `<div><span class="price-rsi-event-category">${priceRsiSymbol(category, event)}${label}</span></div>`;
     }).join('');
     const details = day.events.map(event => {
+      if (data.enhancementCycle) return `<div>${priceRsiEscape(event.detail)}</div>`;
       if (event.category === 'pullback-82' && event.direction === 'down') return `<div>月线 RSI(6) ${event.rsi.toFixed(2)}<small>${event.peakDate} 峰值 ${event.peakRsi.toFixed(2)} · 回落 ${event.drop.toFixed(2)} 点</small></div>`;
       if (event.category === 'monthly-middle') return `<div>${event.middleAction}月线中轨 ${event.middle.toFixed(decimals)} ${unit}<small>收盘偏离 ${event.distance.toFixed(2)}%</small></div>`;
       if (event.category === 'watch-80') return `<div>RSI ${event.previousRsi.toFixed(2)} → ${event.rsi.toFixed(2)}<small>动态月线 RSI(6) 上穿80 · 进入高位观察</small><small>候选规则 · 日收盘确认</small></div>`;
@@ -113,11 +119,11 @@ function priceRsiDetailRows(dates, { unit, decimals, data }, pinned) {
 function priceRsiDashboardDetails(data, payload) {
   const summary = summarizeDividendPriceRsi(data);
   const dates = groupDividendPriceRsiEvents(summary.events);
-  const body = `<div class="price-rsi-section-heading">${data.isNdx ? '' : '<h4>触发明细</h4>'}<div class="price-rsi-detail-scope" role="group" aria-label="统计与明细时间范围"><button type="button" data-price-rsi-scope="view" aria-pressed="true">当前区间</button><button type="button" data-price-rsi-scope="all" aria-pressed="false">全部历史</button></div></div>
+  const body = `<div class="price-rsi-section-heading">${data.isNdx ? '' : '<h4>触发明细</h4>'}<div class="price-rsi-detail-scope" role="group" aria-label="统计与明细时间范围"><button type="button" data-price-rsi-scope="view" aria-pressed="true">当前区间</button><button type="button" data-price-rsi-scope="all" aria-pressed="false">${data.enhancementCycle ? '本轮全部' : '全部历史'}</button></div></div>
     <div class="price-rsi-statistics" role="group" aria-label="信号分类统计"><p class="price-rsi-statistics-heading"><span>分类统计（次）</span><span data-price-rsi-stat-scope>当前区间</span></p><div class="price-rsi-stats">${summary.categories.map(category => `<button type="button" data-price-rsi-category="${category.key}" aria-pressed="false" aria-label="筛选${category.label}明细"><span>${priceRsiSymbol(category)}${category.label}</span><strong data-price-rsi-count="${category.key}">${category.count}</strong></button>`).join('')}</div></div>
     <p class="price-rsi-detail-summary"><span data-price-rsi-detail-summary aria-live="polite">${dates.length} 个日期 · ${summary.events.length} 个信号 · 日期由近到远</span><button type="button" data-price-rsi-clear-filter hidden>清除类别筛选</button></p>
     <div class="price-rsi-detail-table"><table><caption>点击日期，查看该触发点前后约45天</caption><thead><tr><th scope="col">触发日期</th><th scope="col">信号类别</th><th scope="col">收盘价</th><th scope="col">触发数据</th></tr></thead><tbody data-price-rsi-detail-rows>${priceRsiDetailRows(dates.slice(0, priceRsiPageSize), { ...payload, data })}</tbody></table></div>
-    <p class="price-rsi-detail-empty" data-price-rsi-detail-empty ${summary.events.length ? 'hidden' : ''}>当前范围内没有此类触发记录。可切换全部历史或清除类别筛选。</p>
+    <p class="price-rsi-detail-empty" data-price-rsi-detail-empty ${summary.events.length ? 'hidden' : ''}>当前范围内没有此类触发记录。可切换${data.enhancementCycle ? '本轮全部' : '全部历史'}或清除类别筛选。</p>
     <div class="price-rsi-pagination"><span data-price-rsi-page-label></span><div><button type="button" data-price-rsi-page="prev" disabled>上一页</button><button type="button" data-price-rsi-page="next" ${dates.length <= priceRsiPageSize ? 'disabled' : ''}>下一页</button></div></div>`;
   if (data.isNdx) {
     return `<details class="price-rsi-details" data-dividend-disclosure="qqq-trigger-details"><summary>触发明细</summary>${body}</details>`;
@@ -131,6 +137,9 @@ export function clampDividendPriceRsiView(points, view) {
     Number.isFinite(view?.minSpan) && view.minSpan > 0 ? view.minSpan : Infinity);
   if (!view || !Number.isFinite(view.start) || !Number.isFinite(view.end) || view.end <= view.start) {
     return { first, last, start: first, end: last, minSpan, zoomed: false };
+  }
+  if (view.start >= first && view.end <= last && view.end - view.start >= minSpan) {
+    return { first, last, start: view.start, end: view.end, minSpan, zoomed: view.start > first || view.end < last };
   }
   const span = Math.min(last - first, Math.max(minSpan, view.end - view.start));
   const start = Math.max(first, Math.min(last - span, (view.start + view.end - span) / 2));
@@ -151,9 +160,13 @@ export function zoomDividendPriceRsiView(points, view, action, anchor = .5, fact
 export function presetDividendPriceRsiView(points, months) {
   const full = clampDividendPriceRsiView(points);
   if (!Number.isInteger(months) || months <= 0) return full;
-  const end = new Date(full.last), year = end.getUTCFullYear(), month = end.getUTCMonth() - months;
-  const day = Math.min(end.getUTCDate(), new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
-  return clampDividendPriceRsiView(points, { start: Date.UTC(year, month, day), end: full.last });
+  return clampDividendPriceRsiView(points, {start:offsetPriceRsiMonths(full.last,-months),end:full.last});
+}
+
+export function offsetPriceRsiMonths(time,months) {
+  const date = new Date(time), year = date.getUTCFullYear(), month = date.getUTCMonth() + months;
+  const day = Math.min(date.getUTCDate(),new Date(Date.UTC(year,month + 1,0)).getUTCDate());
+  return Date.UTC(year,month,day);
 }
 
 export function yearDividendPriceRsiView(points, year) {
@@ -438,12 +451,13 @@ export function calculateDividendPriceRsi(history = [], options = {}) {
     && (p.date < today || p.date === today && hour >= 15));
   const weekly = priceRsiPeriods(points, 'week', today, hour, tradingDay);
   const monthly = priceRsiPeriods(points, 'month', today, hour, tradingDay);
-  const macd = isQqq ? calculateQqqWeeklyMacd(weekly, tradingDay) : null;
-  const dynamicMonthly = priceRsiDailyMonthly(points, monthly, isQqq
+  const enhancementChart = isNdx && options.temperatureHistory;
+  const macd = isQqq && !enhancementChart ? calculateQqqWeeklyMacd(weekly, tradingDay) : null;
+  const dynamicMonthly = enhancementChart ? {signals:[],ready:false} : priceRsiDailyMonthly(points, monthly, isQqq
     ? { direction: 'down', threshold: 39 } : { direction: 'up', threshold: 80 }, tradingDay, isNdx);
   const lowerBand = isQqq ? { touches: [], incomplete: false } : priceRsiLowerTouches(points, weekly);
   const signals = [...dynamicMonthly.signals];
-  if (isNdx) signals.push(...calculateNdxRsiPullbacks(dynamicMonthly.series));
+  if (isNdx && !enhancementChart) signals.push(...calculateNdxRsiPullbacks(dynamicMonthly.series));
   for (const [i, bar] of weekly.entries()) {
     if (isQqq || !bar.confirmed || !weekly[i - 1]?.confirmed || bar.previousRsi === null || bar.rsi === null) continue;
     const crossed = [30, 25, 20].filter(value => bar.previousRsi > value && bar.rsi <= value);
@@ -476,6 +490,10 @@ export function calculateDividendPriceRsi(history = [], options = {}) {
 function priceRsiPointLabel(point, signals, unit, decimals) {
   const lines = [`${point.date} · 收盘 ${point.close.toFixed(decimals)} ${unit}`];
   for (const signal of signals) {
+    if (signal.category === 'enhance-buy' || signal.category === 'enhance-sell') {
+      lines.push((signal.category === 'enhance-buy' ? '增强买入' : '止盈卖出') + ' · ' + signal.detail);
+      continue;
+    }
     if (signal.category === 'pullback-82' && signal.direction === 'down') {
       lines.push(`月线 RSI(6) ${signal.rsi.toFixed(2)} · 较 ${signal.peakDate} 峰值 ${signal.peakRsi.toFixed(2)} 回落 ${signal.drop.toFixed(2)} 点 · 日收盘确认`);
       continue;
@@ -577,18 +595,27 @@ function visibleChartPoints(data, range) {
   }));
 }
 
-export function renderDividendPriceRsiSvg(data, { width = 640, unit = '点', decimals = 2, view, pinned, rsiVisibility = {}, visiblePoints } = {}) {
+const priceRsiYields = [
+  {field:'dividendYield', label:'515450 跟踪指数股息率（TTM）'},
+  {field:'bondYield', label:'中国10年期国债收益率'},
+];
+export function renderDividendPriceRsiSvg(data, { width = 640, unit = '点', decimals = 2, view, pinned, rsiVisibility = {}, visiblePoints, enhancementSeries } = {}) {
   if (data.points.length < 2) return '';
   width = Math.max(240, width);
   const height = width < 430 ? 320 : 370;
   const temperature = data.signalProfile === 'temperature';
   const showRsi = !temperature && data.signalProfile !== 'qqq' && (rsiVisibility.week !== false || rsiVisibility.month !== false);
-  const left = unit === '元' ? 42 : 54, right = showRsi ? 42 : 14, top = 26, bottom = data.showBandStrip ? 54 : 34;
+  const left = unit === '元' ? 42 : 54, right = data.showEnhancementReturn ? enhancementRightMargin : showRsi ? 42 : 14;
+  const top = 26, bottom = data.showBandStrip ? 54 : 34;
   const range = clampDividendPriceRsiView(data.points, view);
   const first = range.start, last = range.end;
-  const points = visiblePoints ?? investmentWindow(data,range)?.points ?? visibleChartPoints(data, range);
+  const replay = visiblePoints ? null : investmentWindow(data,range);
+  const points = visiblePoints ?? replay?.points ?? visibleChartPoints(data, range);
+  const strategies = enhancementSeries ?? replay?.series;
+  const selectedName = strategies?.find(series=>series.selected)?.name;
   const returnSeries = chartReturnSeries(data);
-  if (returnSeries) return dailyReturnSvg(points,range,width,height,pinned,returnSeries,data.signalProfile === 'investment-units');
+  if (returnSeries) return dailyReturnSvg(points,range,width,height,pinned,returnSeries,
+    data.signalProfile === 'investment-units');
   const dates = new Map(points.map((point, index) => [point.date, index]));
   const visibleSignal = signal => !data.isNdx || rsiVisibility[signal.category ?? signal.type ?? `${signal.direction}-${signal.threshold}`] !== false;
   const signals = [...priceRsiChartSignals(data), ...(data.macdSignals ?? [])].filter(signal => dates.has(signal.date) && visibleSignal(signal));
@@ -611,21 +638,27 @@ export function renderDividendPriceRsiSvg(data, { width = 640, unit = '点', dec
   ].filter(series => rsiVisibility[series.key] !== false) : [];
   const rsiY = value => top + (100 - value) / 100 * (height - top - bottom);
   const statusLabel = bar => bar.confirmed ? '已收盘' : bar.closeStatus === 'partial' ? '未收盘暂估' : '周期收盘待核验';
-  const readouts = points.map(p => {
+  const readouts = points.map((p,day) => {
     if (temperature || data.temperatureLine) {
       const band = DIVIDEND_TEMPERATURE_BANDS[p.band];
       const score = band ? band.name + ' · ' + p.score.toFixed(2) + ' 分' : '温度样本不足';
       const heading = data.temperatureLine ? priceRsiPointLabel(p, byDate.get(p.date) ?? [], unit, decimals)
         : p.date + ' · ' + p.close.toFixed(decimals) + ' ' + unit;
       const lines = [heading, score];
-      if (data.showTradeDays && p.tradeSignal?.buys) {
-        lines.push('增强买入 ' + p.tradeSignal.buys.length + ' 笔');
-        for (const {label,level} of p.tradeSignal.buys) lines.push(label + ' · ' + level.toFixed(decimals) + ' 点 · 1 笔');
-      } else if (data.showTradeDays && p.tradeSignal) {
-        const {rsi, previousRsi, decline, maPeriod, average} = p.tradeSignal;
-        lines.push(`交易规则触发 · 月线 RSI(6) ${previousRsi.toFixed(2)} → ${rsi.toFixed(2)}`,
-          `距波段高点跌幅 ${decline.toFixed(2)}% · MA${maPeriod} ${average.toFixed(decimals)} 点`);
-        if (Number.isFinite(p.tradeSignal.vxnClose)) lines.push('VXN 收盘 ' + p.tradeSignal.vxnClose.toFixed(2) + ' 点');
+      if (data.showYieldReadouts) {
+        for (const {field,label} of priceRsiYields) {
+          const value = p[field];
+          lines.push(`${label} ${Number.isFinite(value) ? value.toFixed(2) + '%' : '无当日数据'}`);
+        }
+      }
+      if (data.showEnhancementReturn) {
+        if (strategies) {
+          for (const {name,values} of strategies) lines.push(`${name}　${qqqReturnPercent(values[day])}`);
+        } else lines.push('区间累计收益率 ' + qqqReturnPercent(p.enhancementReturn ?? 0));
+        if (p.enhancementRecovered && (!strategies || selectedName)) {
+          const reason = !data.sellRule || data.sellRule.type === 'reclaim-high' ? '收复前高' : ndxSellLabel(data.sellRule);
+          lines.push((selectedName ? selectedName + ' · ' : '') + reason + ' · 收回本金 ' + ndxEnhancementAmountText(p.enhancementRecovered,data.enhancementUnitYuan ?? qqqDefaultAmounts.unitYuan));
+        }
       }
       for (const [i, metric] of (data.componentMetrics ?? []).entries()) {
         const value = p.componentValues?.[i];
@@ -652,10 +685,12 @@ export function renderDividendPriceRsiSvg(data, { width = 640, unit = '点', dec
     return `<path class="price-rsi-series is-${series.key}" d="${path}"/>${dots}`;
   }).join('');
   const rsiAxis = showRsi ? `<text x="${width - right}" y="13" text-anchor="end">RSI(6) / 右轴</text>${[0,20,50,80,100].map(value => `<text x="${width - right + 8}" y="${rsiY(value) + 4}">${value}</text>`).join('')}` : '';
+  const priceTickX = data.showEnhancementReturn ? width - right + 6 : left - 8;
+  const priceAnchor = data.showEnhancementReturn ? 'start' : 'end';
   const grid = [];
   for (let i = 0; i <= Math.round((yMax - yMin) / step); i++) {
     const value = yMin + i * step, py = y(value);
-    grid.push(`<line x1="${left}" x2="${width - right}" y1="${py}" y2="${py}" class="price-rsi-grid"/><text x="${left - 8}" y="${py + 4}" text-anchor="end">${value.toFixed(Math.max(0, -Math.floor(Math.log10(step))))}</text>`);
+    grid.push(`<line x1="${left}" x2="${width - right}" y1="${py}" y2="${py}" class="price-rsi-grid"/><text x="${priceTickX}" y="${py + 4}" text-anchor="${priceAnchor}">${value.toFixed(Math.max(0, -Math.floor(Math.log10(step))))}</text>`);
   }
   const ticks = priceRsiDateTicks(first, last, width, height, left, right, x);
   const priceLine = temperature || data.temperatureLine ? temperaturePricePaths(points, readouts)
@@ -666,7 +701,7 @@ export function renderDividendPriceRsiSvg(data, { width = 640, unit = '点', dec
     const pointsUp = signal.middleAction === '上穿' || signal.type === 'macd-death' || (!macd && signal.direction === 'up');
     const description = priceRsiEscape(priceRsiPointLabel(signal, [signal], unit, decimals));
     const overlaps = macd ? data.signals.some(other => other.date === signal.date && visibleSignal(other))
-      : signal.category === 'monthly-middle' && data.signals.some(other => other !== signal && other.date === signal.date && visibleSignal(other));
+      : (signal.category === 'monthly-middle' || signal.category === 'enhance-sell') && data.signals.some(other => other !== signal && other.date === signal.date && visibleSignal(other));
     const offset = overlaps ? (py + 23 < height - bottom ? 16 : -16) : 0;
     const cy = py + offset;
     const leader = offset ? `<line class="price-macd-leader is-${signal.type ?? signal.category}" x1="${px}" x2="${px}" y1="${py}" y2="${cy}"/>` : '';
@@ -683,17 +718,109 @@ export function renderDividendPriceRsiSvg(data, { width = 640, unit = '点', dec
     const label = priceRsiEscape(priceRsiPointLabel(touch, byDate.get(touch.date) ?? [], unit, decimals));
     return `${offset ? `<line class="price-rsi-lower-leader" x1="${px}" y1="${py}" x2="${px}" y2="${cy - Math.sign(offset) * 4.5}"/>` : ''}<circle class="price-rsi-lower-touch" data-chart-readout-index="${dates.get(touch.date)}" data-price-bollinger-date="${touch.date}" data-price-bollinger-lower="${touch.lower}" data-price-bollinger-price-y="${py}" cx="${px}" cy="${cy}" r="4.5"><title>${label}</title></circle>`;
   }).join('');
-  const tradeRings = data.showTradeDays ? points.map((p, i) => p.tradeSignal
-    ? `<circle class="ndx-trade-ring" cx="${readouts[i].x}" cy="${readouts[i].y}" r="3.5" data-trade-date="${p.date}" data-chart-readout-index="${i}"/>` : '').join('') : '';
+  const enhancementOverlay = data.showEnhancementReturn
+    ? ndxEnhancementReturnOverlay(points, x, top, height - bottom, left, strategies) : '';
   const selected = points.find(point => point.date === pinned);
   const selection = selected ? `<g class="price-rsi-pinned" aria-hidden="true"><line x1="${x(pinned)}" x2="${x(pinned)}" y1="${top}" y2="${height - bottom}"/><circle cx="${x(pinned)}" cy="${y(selected.close)}" r="10"/></g>` : '';
-  return `<svg class="price-rsi-svg${range.zoomed ? ' is-zoomed' : ''}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="价格走势，${showRsi ? `${rsiSeries.map(series => series.label).join('、')}折线使用右轴0至100；` : ''}${temperature ? (unit === '元' ? 'ETF 每日收盘与温度评分' : 'NDX 每日收盘与温度评分') : data.isNdx ? (ndxCategories.filter(({key}) => rsiVisibility[key] !== false).map(({label}) => label).join('、') || '仅显示指数') : data.signalProfile === 'qqq' ? '深红色倒三角标记月线RSI(6)动态下穿39，按日收盘确认；黄色实心倒三角标记周线MACD(6,13,5)零轴下金叉买入；绿色实心正三角标记周线MACD(6,13,5)零轴上死叉卖出' : '周线RSI(6)下穿30、25、20；空心绿色正三角为高位观察，实心深绿色正三角为首次收盘低于80的转弱确认候选；红色空心圆点标记日收盘触及周线布林下轨'}；左右方向键查看每日价格，+或-缩放，Escape恢复全貌" ${chartReadoutAttributes(readouts, top, height - bottom)}>
-    <text x="${left}" y="13">${unit === '元' ? '价格 / 元' : '指数 / 点'}</text>${grid.join('')}${ticks.join('')}${rsiAxis}
+  const readoutTheme = data.showEnhancementReturn ? ' data-readout-theme="enhancement"' : '';
+  const readoutFocus = data.showEnhancementReturn && selected ? ` data-readout-focus-index="${dates.get(pinned)}"` : '';
+  return `<svg class="price-rsi-svg${range.zoomed ? ' is-zoomed' : ''}" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="价格走势，${showRsi ? `${rsiSeries.map(series => series.label).join('、')}折线使用右轴0至100；` : ''}${temperature ? (unit === '元' ? 'ETF 每日收盘与温度评分' : 'NDX 每日收盘与温度评分') + (data.showEnhancementReturn ? '，左轴为增强策略累计收益率，右轴为指数点位' : '') : data.enhancementCycle ? 'NDX 每日收盘与综合温度，本轮增强买入和止盈卖出' : data.isNdx ? (ndxCategories.filter(({key}) => rsiVisibility[key] !== false).map(({label}) => label).join('、') || '仅显示指数') : data.signalProfile === 'qqq' ? '深红色倒三角标记月线RSI(6)动态下穿39，按日收盘确认；黄色实心倒三角标记周线MACD(6,13,5)零轴下金叉买入；绿色实心正三角标记周线MACD(6,13,5)零轴上死叉卖出' : '周线RSI(6)下穿30、25、20；空心绿色正三角为高位观察，实心深绿色正三角为首次收盘低于80的转弱确认候选；红色空心圆点标记日收盘触及周线布林下轨'}；左右方向键查看每日价格，+或-缩放，Escape恢复全貌"${readoutTheme}${readoutFocus} ${chartReadoutAttributes(readouts, top, height - bottom)}>
+    <text x="${data.showEnhancementReturn ? priceTickX : left}" y="13">${unit === '元' ? '价格 / 元' : '指数 / 点'}</text>${grid.join('')}${ticks.join('')}${rsiAxis}
     <svg x="${left}" y="${top - 4}" width="${width-left-right}" height="${height-top-bottom+8}" viewBox="${left} ${top - 4} ${width-left-right} ${height-top-bottom+8}" overflow="hidden">${rsiLines}</svg>
-    ${data.showBandStrip ? temperatureBandStrip(points, readouts, left, height - bottom + 10) : ''}${priceLine}${!temperature && points.length === 1 ? `<circle cx="${x(points[0].date)}" cy="${y(points[0].close)}" r="2" class="price-rsi-single"/>` : ''}${tradeRings}${selection}${circles}${markers}</svg>`;
+    ${data.showBandStrip ? temperatureBandStrip(points, readouts, left, height - bottom + 10) : ''}${priceLine}${enhancementOverlay}${!temperature && points.length === 1 ? `<circle cx="${x(points[0].date)}" cy="${y(points[0].close)}" r="2" class="price-rsi-single"/>` : ''}${selection}${circles}${markers}</svg>`;
+}
+
+const ndxReturnColors = ['#2758ce','#007e71','#8a43b5','#bc3454','#886412','#28576b'];
+function ndxReturnColor(index) {
+  return ndxReturnColors[index] ?? `hsl(${Math.round(index * 137.508) % 360} 62% 38%)`;
+}
+
+function ndxReturnLegend(plans) {
+  if (!plans?.length) return '<div class="ndx-bt-legend"><span><span class="ndx-enhancement-return-key"></span>区间累计收益率（左轴）</span></div>';
+  const buttons = plans.map(({name,sellRule},i)=>`<button type="button" data-ndx-line="${i}"${sellRule?.type === 'trailing' ? ' data-trailing' : ''} aria-pressed="true" style="--line-color:${ndxReturnColor(i)}">
+    <span>${priceRsiEscape(name)}</span><strong></strong></button>`).join('');
+  return `<div class="ndx-return-legend" role="group" aria-label="显示或隐藏各策略累计收益率">
+    <span class="ndx-legend-label">累计收益率（左轴）</span>${buttons}</div>`;
+}
+
+function ndxEnhancementReturnOverlay(points, x, top, bottom, left, strategies) {
+  const series = strategies ?? [{values:points.map(p=>p.enhancementReturn ?? 0)}];
+  if (!series.length) return '';
+  let low = 0, high = .01;
+  for (const {values} of series) {
+    low = Math.min(low,...values);
+    high = Math.max(high,...values);
+  }
+  const step = 10 ** Math.floor(Math.log10((high - low) / 5));
+  const interval = [1, 2, 2.5, 5, 10].map(factor => step * factor).find(value => value >= (high - low) / 5);
+  const min = Math.floor(low / interval) * interval, max = Math.ceil(high / interval) * interval;
+  const y = value => bottom - (value - min) / (max - min) * (bottom - top);
+  const xs = points.map(p=>x(p.date).toFixed(2));
+  const paths = series.map(({name,index,values,selected,trailing})=>{
+    const path = points.map((p,i)=>`${i && !p.gap ? 'L' : 'M'}${xs[i]},${y(values[i]).toFixed(2)}`).join(' ');
+    const style = strategies ? ` data-ndx-series="${index}"${trailing ? ' data-trailing' : ''} aria-label="${priceRsiEscape(name)}" style="--line-color:${ndxReturnColor(index)};stroke-width:${selected ? 2.1 : 1.65}"` : '';
+    return `<path class="ndx-enhancement-return-line" d="${path}"${style}/>`;
+  }).join('');
+  const first = Math.round(min / interval), last = Math.round(max / interval);
+  const percent = new Intl.NumberFormat('zh-CN',{style:'percent',maximumFractionDigits:2});
+  const ticks = Array.from({length:last - first + 1}, (_, i) => {
+    const value = (first + i) * interval;
+    return `<text x="${left - 6}" y="${y(value) + 4}">${percent.format(value)}</text>`;
+  }).join('');
+  return `<g class="ndx-enhancement-return-axis" text-anchor="end"><text x="${left - 6}" y="13">收益率</text>${ticks}</g>
+    ${paths}`;
+}
+
+function renderNdxCycleSummary({enhancementCycle,points,signals},options) {
+  const {name,peakDate,peakClose,nextBuy,open,sellRule = ndxDefaultSellRule} = enhancementCycle;
+  if (!points.length) return '';
+  if (!name) return '<p class="price-rsi-note">未设置当前增强策略</p>';
+  const {date,close} = points.at(-1);
+  const quote = value => investmentCurrency.format(value) + ' 点';
+  const metric = (label,value,note) => `<div><dt>${label}</dt><dd>${priceRsiEscape(value)}</dd><dd>${priceRsiEscape(note ?? '')}</dd></div>`;
+  const drawdown = Math.min(0,close / peakClose - 1);
+  const buy = nextBuy.level
+    ? metric(`下一档买入 · ${nextBuy.units} 份`,quote(nextBuy.level),
+      `${nextBuy.label} · 还需下跌 ${((1 - nextBuy.level / close) * 100).toFixed(2)}%`)
+    : metric('下一档买入',nextBuy.status,nextBuy.note);
+  const rule = ndxSellLabel(sellRule);
+  const sell = open.length ? open.map(lot=>{
+    const target = ndxSellTarget(sellRule,lot);
+    const trailing = sellRule.type === 'trailing';
+    const label = ndxSellsPerOrder(sellRule) ? `止盈参考位 · ${lot.orders[0].date} 买入`
+      : trailing && !lot.trailingHigh ? '移动止盈启动位' : '止盈参考位';
+    const distance = (target / close - 1) * 100;
+    const remaining = lot.trailingHigh ? `还需回落 ${Math.abs(distance).toFixed(2)}%`
+      : distance > 0 ? `还需上涨 ${distance.toFixed(2)}%` : '下个交易日收盘判断';
+    const basis = sellRule.type === 'recovery'
+      ? ` · 低点 ${quote(lot.referenceLow)}${target === lot.buyPrice && close < target ? ' · 等待回本' : ''}` : '';
+    return metric(label,quote(target),`${rule}${basis} · ${remaining}`);
+  }).join('') : metric('止盈条件','等待买入',rule);
+  const triggered = ndxEnhancementCategories.filter(category=>signals.some(s=>s.date === date && s.category === category.key));
+  const counts = ndxEnhancementCategories.map(category => {
+    const count = signals.filter(s=>s.category === category.key).length;
+    return count ? `<span>${priceRsiSymbol(category)}${category.label} ${count} 次</span>` : '';
+  }).join('');
+  const recent = signals.at(-1);
+  return `<section class="ndx-cycle-summary" aria-label="本轮增强信号">
+    <div class="ndx-cycle-heading"><span>当前方案 <strong>${priceRsiEscape(name)}</strong></span>
+      <span>${options.snapshotDate ? '本地快照 · ' : ''}${date} 收盘 ${quote(close)}</span>
+      <strong role="status">${triggered.length ? '当日触发' + triggered.map(c=>c.label).join('、') : '当日未触发'}</strong></div>
+    ${points.some(p=>p.gap && p.date > peakDate) ? '<p class="price-rsi-note" role="status">本轮日线存在缺口，跨缺口的买入信号不予确认。</p>' : ''}
+    <dl>${metric('本轮回撤',`${(drawdown * 100).toFixed(2)}%`,`本轮前高 ${peakDate} · ${quote(peakClose)}`)}${buy}${sell}</dl>
+    <div class="price-rsi-legend ndx-cycle-legend">${recent ? `${counts}
+      <button type="button" data-price-rsi-locate="${recent.date}">最近信号 ${recent.date}</button>
+      <span>${recent.category === 'enhance-sell' ? '止盈卖出 · ' : ''}${priceRsiEscape(recent.detail)}</span>`
+      : '<span>本轮尚未触发信号</span>'}</div>
+  </section>`;
 }
 
 function priceRsiQqqMethod(data, options) {
+  if (data.enhancementCycle) return `<details class="dividend-bollinger-method" data-dividend-disclosure="qqq-price-rsi-method"><summary>图表操作与计算说明</summary>
+    <p>纳斯达克100指数（NDX） · 日收盘指数点位 · 截至 ${data.priceThrough ?? '暂无数据'}。来源：${priceRsiEscape(options.indexSource ?? '暂无数据')}。</p>
+    <p>按当前方案和完整日线模拟买卖，持仓仅指尚未止盈的模拟持仓。下一档按含容差的实际触发线计算，跳过停用或尚未解锁的档位。按本金回收解锁时，已回本的档位可在同一轮下跌中再次下穿买入。红色倒三角标记买入，绿色正三角标记止盈卖出。同日多档买入合为一笔。</p>
+    <p>本轮从最近一次历史最高收盘开始，收复前高当天仍显示本轮信号。跨过前高仍未卖出的持仓继续跟踪至止盈。缩放仅改变显示区间，点击标记可固定缩放中心。</p></details>`;
+
   if (data.isNdx) return `<details class="dividend-bollinger-method" data-dividend-disclosure="qqq-price-rsi-method"><summary>图表操作与计算说明</summary>
     <p>纳斯达克100指数（NDX） · 日收盘指数点位 · 截至 ${data.priceThrough ?? '暂无数据'}。来源：${priceRsiEscape(options.indexSource ?? '暂无数据')}。</p>
     <p>收盘上穿月线中轨用黄色正三角（▲），下穿或触及用黄色倒三角（▼）。中轨取前19个完整月的月末收盘与当日收盘的均值。日收盘触及中轨，或相邻交易日的收盘从各自中轨的一侧穿到另一侧时，标记当日。连续收在中轨上只标记首日。</p>
@@ -1142,9 +1269,11 @@ function investmentAccounts(points,sessions,amounts,includeDaily,onClose) {
       accountValue.fixed = baselineHoldingValue + baselineCashReserve;
       const totals = {
         temperature:{rate:holdingReturns.cumulative, annualized:holdingReturns.annualized,
+          holdingValueYuan:holdingValue * amounts.unitYuan,accountValueYuan:accountValue.temperature * amounts.unitYuan,
           profitYuan:holdingReturns.profit * amounts.unitYuan,netPrincipalYuan:(principal.temperature - cashReserve) * amounts.unitYuan,
           bought:cumulativeBuys,sold:cumulativeSales},
         fixed:{rate:cumulative.fixed,annualized:annualized.fixed,profitYuan:(baselineHoldingValue - principal.fixed) * amounts.unitYuan,
+          holdingValueYuan:baselineHoldingValue * amounts.unitYuan,accountValueYuan:accountValue.fixed * amounts.unitYuan,
           netPrincipalYuan:principal.fixed * amounts.unitYuan,bought:principal.fixed,sold:0}
       };
       annualAccounts.push({date:day.date,cycle:!!day.cycleYear,startDate:cohort[0].date,executionDate,review,totals,holdingReturns,period,cumulative,annualized,bought,sold,signalSold,deposits,cumulativeDeposits,principal,accountValue,holdingValue,cashReserve,baselineHoldingValue,baselineCashReserve,reserve:day.reserve ?? 0,rebalance});
@@ -1258,7 +1387,7 @@ function investmentView(history,config,zoomed = false,aligned = false,traces) {
     if (fixedDays) traces.push({name:'每日 1 份（基线）',profileKey:'fixed',units:{每日:1},rebalance:false,capped:false,
       columns:investmentTraceColumns,days:fixedDays,years:investmentTraceYears(annualAccounts,'fixed',amounts.unitYuan)});
     const totals = annualAccounts[0]?.totals;
-    const empty = {rate:null,annualized:null,profitYuan:0,netPrincipalYuan:0,bought:0,sold:0};
+    const empty = {rate:null,annualized:null,holdingValueYuan:0,accountValueYuan:0,profitYuan:0,netPrincipalYuan:0,bought:0,sold:0};
     if (!index) summary.fixed = totals?.fixed ?? empty;
     if (key !== 'fixed') {
       summary[key] = totals?.temperature ?? empty;
@@ -1271,13 +1400,294 @@ function investmentView(history,config,zoomed = false,aligned = false,traces) {
 // A manual run collects the first rendered window. Later chart gestures are previews.
 export const pendingInvestmentJournals = new WeakMap();
 
+export function ndxEnhancementOrderUnits(tradeSignal) {
+  return tradeSignal ? tradeSignal.buys?.at(-1)?.units ?? 1 : 0;
+}
+
+export function ndxEnhancementAmountText(units,unitYuan,showUnit = true) {
+  return investmentCurrency.format(units * unitYuan) + (showUnit ? ' 元' : '');
+}
+
+export const ndxDefaultSellRule = Object.freeze({type:'reclaim-high',gain:15,recovery:80,trail:5});
+
+export const ndxSellRuleNames = Object.freeze({
+  'reclaim-high':'前高止盈','fixed-return':'固定收益止盈',recovery:'反弹比例止盈',
+  trailing:'前高后移动止盈',
+});
+
+export function ndxSellLabel(rule = ndxDefaultSellRule,profileName = '') {
+  const name = ndxSellRuleNames[rule.type];
+  const title = name === profileName ? '' : name;
+  switch (rule.type) {
+    case 'reclaim-high': return title;
+    case 'fixed-return': return `${title} ${rule.gain}%`.trim();
+    case 'recovery': return `${title} ${rule.recovery}%`.trim();
+    case 'trailing': return `${title} ${rule.trail}%`.trim();
+    default: throw new RangeError('未知的增强卖出规则');
+  }
+}
+
+export function qqqReboundPrice(low, high, ratio) {
+  return low + (high - low) * ratio;
+}
+
+export function ndxSellsPerOrder(rule) {
+  return rule?.type === 'fixed-return' || rule?.type === 'recovery';
+}
+
+function ndxSellTarget(rule,lot) {
+  switch (rule.type) {
+    case 'reclaim-high': return lot.referenceHigh;
+    case 'fixed-return': return lot.buyPrice * (1 + rule.gain / 100);
+    case 'recovery': {
+      const rebound = qqqReboundPrice(lot.referenceLow,lot.referenceHigh,rule.recovery / 100);
+      return Math.max(lot.buyPrice,rebound);
+    }
+    case 'trailing': return lot.trailingHigh ? lot.trailingHigh * (1 - rule.trail / 100) : lot.referenceHigh;
+    default: throw new RangeError('未知的增强卖出规则');
+  }
+}
+
+function ndxSellTriggered(rule,lot,close) {
+  if (rule.type === 'recovery') lot.referenceLow = Math.min(lot.referenceLow,close);
+  const margin = rule.type === 'reclaim-high' ? 0 : close * 1e-12;
+  if (rule.type === 'trailing') {
+    if (!lot.trailingHigh && close < lot.referenceHigh) return false;
+    lot.trailingHigh = Math.max(lot.trailingHigh ?? 0,close);
+    return close <= ndxSellTarget(rule,lot) + margin;
+  }
+  const target = ndxSellTarget(rule,lot);
+  return close + margin >= target;
+}
+
+function ndxPrincipalRecovered(lot) {
+  return lot.proceeds >= lot.principal * (1 - 1e-12);
+}
+
+function ndxEnhancementBook(sellRule) {
+  const perOrder = ndxSellsPerOrder(sellRule);
+  const open = new Map(), byTier = new Map(), traded = new Set(), rounds = [];
+  let peak = 0, low = Infinity;
+  function step(point) {
+    const {close,date,drawdownCrossing} = point;
+    let {tradeSignal} = point;
+    if (drawdownCrossing) {
+      // 首次买入沿用完整历史的档位状态。区间内买过后，以区间实际回款为准。
+      // 先检查昨日持仓，避免卖出当天用同一次下穿重新买回该档。
+      const buys = drawdownCrossing.buys.filter(({key})=>{
+        return traded.has(key) ? !byTier.has(key) : tradeSignal?.buys.some(tier=>tier.key === key);
+      });
+      tradeSignal = buys.length ? {...drawdownCrossing,buys} : undefined;
+    }
+    peak = Math.max(peak,close,drawdownCrossing?.referenceHigh ?? 0);
+    if (sellRule.type === 'recovery') low = close >= peak ? close : Math.min(low,close);
+    let recovered = 0;
+    for (const [lotKey,lot] of open) {
+      // Mark existing shares before a same-close sale or additional purchase changes the cost basis.
+      lot.maxFloatingLoss = Math.min(lot.maxFloatingLoss,lot.shares * close / lot.principal - 1);
+      if (!ndxSellTriggered(sellRule,lot,close)) continue;
+      const proceeds = Math.min(lot.principal,lot.shares * close);
+      lot.closed = date;
+      lot.proceeds = proceeds;
+      lot.retained = Math.max(0,lot.shares - proceeds / close);
+      recovered += proceeds;
+      open.delete(lotKey);
+    }
+    // 卖光仍亏损的档位只锁到本轮结束。收复前高不解除未卖持仓的锁定。
+    if (recovered > 0 || close >= peak) {
+      for (const [key,lot] of byTier) {
+        if (lot.proceeds !== undefined && (ndxPrincipalRecovered(lot) || close >= peak)) byTier.delete(key);
+      }
+    }
+    const bought = ndxEnhancementOrderUnits(tradeSignal);
+    if (bought > 0) {
+      const referenceHigh = tradeSignal.referenceHigh ?? tradeSignal.waveHigh ?? peak;
+      const quantity = bought / close;
+      // 同日跨档只成交一笔。逐笔止盈按买入日建仓，前高类规则按前高合并。
+      const lotKey = perOrder ? date : referenceHigh;
+      let lot = open.get(lotKey);
+      if (!lot) {
+        lot = {referenceHigh,principal:0,shares:0,orders:[],maxFloatingLoss:0};
+        if (perOrder) lot.buyPrice = close;
+        if (sellRule.type === 'recovery') {
+          lot.referenceHigh = tradeSignal.rebound?.high ?? tradeSignal.referenceHigh ?? peak;
+          lot.referenceLow = tradeSignal.rebound?.low ?? low;
+        }
+        open.set(lotKey,lot);
+        rounds.push(lot);
+      }
+      lot.orders.push({date,units:bought});
+      lot.principal += bought;
+      lot.shares += quantity;
+      if (drawdownCrossing) {
+        for (const {key} of tradeSignal.buys) {
+          traded.add(key);
+          byTier.set(key,lot);
+        }
+      }
+    }
+    return {tradeSignal,bought,recovered};
+  }
+  return {step,rounds,byTier};
+}
+
+export function markNdxPrincipalBuys(points,sellRule = ndxDefaultSellRule) {
+  const book = ndxEnhancementBook(sellRule);
+  for (const point of points) {
+    if (point.tradeSignal) point.drawdownCrossing = point.tradeSignal;
+    const {tradeSignal} = book.step(point);
+    if (tradeSignal) point.tradeSignal = tradeSignal;
+    else if (point.drawdownCrossing) delete point.tradeSignal;
+  }
+  return new Set(book.byTier.keys());
+}
+
+export function replayNdxEnhancement(points,sellRule = ndxDefaultSellRule,{signalsByDate} = {}) {
+  const {step,rounds} = ndxEnhancementBook(sellRule);
+  const flows = [];
+  let peakPrincipal = 0;
+  let shares = 0, buys = 0, sales = 0, boughtUnits = 0, recoveredUnits = 0;
+  const results = points.map((point, index) => {
+    const {close,date} = point;
+    const input = signalsByDate ? signalsByDate[date] ?? {date,close} : point;
+    const {tradeSignal,bought,recovered} = step(input);
+    if (recovered > 0) {
+      shares -= recovered / close;
+      recoveredUnits += recovered;
+      sales++;
+    }
+    if (bought > 0) {
+      shares += bought / close;
+      boughtUnits += bought;
+      buys++;
+    }
+    if (bought !== recovered) flows.push({stamp:priceRsiStamp(date),amount:recovered - bought});
+    peakPrincipal = Math.max(peakPrincipal,boughtUnits - recoveredUnits);
+    const enhancementProfit = shares * close + recoveredUnits - boughtUnits;
+    const enhancementReturn = boughtUnits ? (index ? enhancementProfit / boughtUnits : 0) : null;
+    return {...point,...(signalsByDate || point.drawdownCrossing ? {tradeSignal} : {}),enhancementProfit,enhancementReturn,enhancementRecovered:recovered};
+  });
+  const end = results.at(-1);
+  const {profit,annualized} = end
+    ? holdingPerformance(flows,priceRsiStamp(end.date),shares * end.close,boughtUnits,recoveredUnits)
+    : {profit:0,annualized:null};
+  return {points:results,buys,sales,boughtUnits,recoveredUnits,profit,annualized,netPrincipal:boughtUnits - recoveredUnits,rounds,peakPrincipal};
+}
+
+export function ndxEnhancementMetrics(replay,unitYuan) {
+  const {points,rounds,profit,boughtUnits,peakPrincipal} = replay;
+  const last = points.at(-1);
+  let retained = 0, completed = 0, weightedDays = 0, longestDays = 0, maxFloatingLoss = 0;
+  for (const lot of rounds) {
+    maxFloatingLoss = Math.min(maxFloatingLoss,lot.maxFloatingLoss);
+    if (lot.closed && ndxPrincipalRecovered(lot)) {
+      completed++;
+      retained += lot.retained;
+    }
+    const end = priceRsiStamp(lot.closed ?? last.date);
+    for (const order of lot.orders) {
+      const days = (end - priceRsiStamp(order.date)) / priceRsiDay;
+      weightedDays += days * order.units;
+      longestDays = Math.max(longestDays,days);
+    }
+  }
+  return {
+    retained:retained * unitYuan,profit:profit * unitYuan,annualized:replay.annualized,
+    rate:boughtUnits ? profit / boughtUnits : null,buys:replay.buys,sales:replay.sales,
+    bought:boughtUnits * unitYuan,recovered:replay.recoveredUnits * unitYuan,
+    netPrincipal:replay.netPrincipal * unitYuan,
+    averageDays:boughtUnits ? weightedDays / boughtUnits : null,
+    completed,rounds:rounds.length,completionRate:rounds.length ? completed / rounds.length : null,
+    longestDays:boughtUnits ? longestDays : null,peakCapital:peakPrincipal * unitYuan,
+    maxFloatingLoss:rounds.length ? maxFloatingLoss : null,
+  };
+}
+
+export const ndxEnhancementCoreRows = [
+  ['累计留存份额','份','retained',value=>value.toLocaleString('zh-CN',{maximumFractionDigits:6})],
+  ['累计增强收益','元','profit',investmentCurrency.format],
+  ['本金平均占用天数','天','averageDays',value=>value.toFixed(1)],
+  ['年化收益率','XIRR','annualized',qqqReturnPercent],
+  ['最大资金占用量','元','peakCapital',investmentCurrency.format],
+];
+
+export function renderNdxEnhancementComparison(columns,{coreOnly = false} = {}) {
+  const number = value => investmentCurrency.format(value);
+  const groups = [
+    ['核心指标',ndxEnhancementCoreRows],
+    ['次要指标',[
+      ['已完成交易轮次','','completed',String],
+      ['最长本金占用天数','天','longestDays',String],
+      ['单轮持仓最大浮亏率','','maxFloatingLoss',qqqReturnPercent],
+      ['本金回收完成率','','completionRate',qqqReturnPercent],
+    ]],
+    ['辅助指标',[
+      ['区间累计收益率','','rate',qqqReturnPercent],
+    ]],
+    ['交易对账',[
+      ['累计买入笔数','','buys',String],
+      ['累计卖出次数','','sales',String],
+      ['累计买入金额','元','bought',number],
+      ['累计回收本金','元','recovered',number],
+      ['当前占用本金','元','netPrincipal',number],
+      ['增强交易总轮次','','rounds',String],
+    ]],
+  ];
+  const heads = columns.map(({name,rule,selected,metrics}) => {
+    const note = metrics.rounds ? '' : '无买入';
+    return `<th scope="col"${selected ? ' class="is-selected"' : ''}>${priceRsiEscape(name)}
+      ${rule ? `<small>${priceRsiEscape(rule)}</small>` : ''}${note ? `<small>${note}</small>` : ''}</th>`;
+  }).join('');
+  const renderRow = ([label,unit,key,format]) => {
+    const values = columns.map(({metrics,selected}) =>
+      `<td${selected ? ' class="is-selected"' : ''}>${metrics[key] == null ? '—' : format(metrics[key],metrics)}</td>`).join('');
+    return `<tr><th scope="row">${label}${unit ? ` <small>${unit}</small>` : ''}</th>${values}</tr>`;
+  };
+  const body = coreOnly ? `<tbody>${ndxEnhancementCoreRows.map(renderRow).join('')}</tbody>`
+    : groups.map(([title,rows])=>`<tbody aria-label="${title}">
+    <tr><th scope="rowgroup" colspan="${columns.length + 1}"><span>${title}</span></th></tr>
+    ${rows.map(renderRow).join('')}</tbody>`).join('');
+  const label = coreOnly ? '本轮增强策略核心指标对比' : '增强策略指标对比';
+  return `<table aria-label="${label}"><thead><tr><th scope="col">评价指标</th>${heads}</tr></thead>${body}</table>`;
+}
+
+export function replayNdxComparison(points,plans,unitYuan) {
+  let active;
+  const series = [];
+  const columns = plans.map(({name,selected,sellRule,signalsByDate},index)=>{
+    const replay = replayNdxEnhancement(points,sellRule,{signalsByDate});
+    if (selected || !active) active = replay;
+    const metrics = ndxEnhancementMetrics(replay,unitYuan);
+    series.push({name,index,selected,trailing:sellRule?.type === 'trailing',values:replay.points.map(p=>p.enhancementReturn ?? 0)});
+    return {name,selected,rule:ndxSellLabel(sellRule,name),metrics};
+  });
+  return {...active,columns,series};
+}
+
 function investmentWindow(data,range,traces) {
+  if (data.showEnhancementReturn && data.enhancementPlans?.length)
+    return replayNdxComparison(visibleChartPoints(data,range),data.enhancementPlans,data.enhancementUnitYuan);
+  if (data.showEnhancementReturn)
+    return replayNdxEnhancement(visibleChartPoints(data,range),data.sellRule);
+  if (data.signalProfile === 'dividend-monthly-investment') {
+    const start = Math.ceil(range.start / priceRsiDay) * priceRsiDay;
+    return replayDividendMonthlyInvestment(data.points, priceRsiDate(start), priceRsiDate(range.end), data.monthlySettings);
+  }
   if (!data.replayPlans || (!range.zoomed && (data.cycleStops || !range.cycles))) return null;
   if (traces) traces.length = 0;
   return investmentView(visibleChartPoints(data,range),data,true,range.cycles,traces);
 }
 
 const rebalanceSaleTriangle = '-6,-10 6,-10 0,0';
+const investmentComparisonColumns = [
+  {key:'rate',label:'持仓累计收益率',attribute:'data-holding-return',format:qqqReturnPercent},
+  {key:'holdingValueYuan',label:'期末持仓市值（元）',attribute:'data-ending-holding-value',format:value=>investmentCurrency.format(value)},
+  {key:'accountValueYuan',label:'期末账户总值（元）',attribute:'data-ending-account-value',format:value=>investmentCurrency.format(value)},
+  {key:'netPrincipalYuan',label:'累计净投入（元）',attribute:'data-net-principal-yuan',format:value=>investmentCurrency.format(value)},
+  {key:'annualized',label:'区间年化（XIRR）',attribute:'data-holding-xirr',format:qqqReturnPercent},
+  {key:'bought',label:'区间投入（份）',attribute:'data-units-bought',format:value=>investmentUnitNumber.format(value)},
+  {key:'sold',label:'区间出金（元）',attribute:'data-outflow-yuan',format:(value,unitYuan)=>investmentCurrency.format(value * unitYuan)},
+];
 
 export function renderInvestmentOverview(...args) {
   return buildInvestmentOverview(...args).html;
@@ -1300,8 +1710,9 @@ export function buildInvestmentOverview(points,profiles,key,equalFunding = false
   const rows = series.map(({key,profileKey,label}) => {
     const escaped = priceRsiEscape(label);
     const heading = key === 'fixed' ? escaped : `<button type="button" data-show-investment-profile="${priceRsiEscape(profileKey)}">${escaped}</button>`;
-    const {rate,profitYuan,netPrincipalYuan,annualized,bought,sold} = summary[key];
-    return {rate,html:`<tr data-investment-series="${key}"><th scope="row">${heading}</th><td>${qqqReturnPercent(rate)}</td><td data-profit-yuan>${investmentCurrency.format(profitYuan)}</td><td data-net-principal-yuan>${investmentCurrency.format(netPrincipalYuan)}</td><td>${qqqReturnPercent(annualized)}</td><td data-units-bought>${investmentUnitNumber.format(bought)}</td><td data-outflow-yuan>${investmentCurrency.format(sold * unitYuan)}</td></tr>`};
+    const values = summary[key];
+    const cells = investmentComparisonColumns.map(({key,attribute,format}) => `<td ${attribute}>${format(values[key],unitYuan)}</td>`).join('');
+    return {rate:values.rate,html:`<tr data-investment-series="${key}"><th scope="row">${heading}</th>${cells}</tr>`};
   });
   rows.sort((a,b) => (b.rate ?? -Infinity) - (a.rate ?? -Infinity));
   function lineLabel({key,label}) {
@@ -1320,13 +1731,77 @@ export function buildInvestmentOverview(points,profiles,key,equalFunding = false
     ${priceHistoryPlot(data,{key:key+'-returns',unit:'%',decimals:2,compact:true})}</figure></div>
     <div class="ndx-cold-ranges qqq-profile-comparison"><div class="ndx-cold-scroll" role="region" aria-label="策略收益与区间份额" tabindex="0"><table>
     <caption>日定投方案收益对比<small>${equalFunding ? '每个交易日入金' : '每份'} ${unitYuan} 元${equalFunding ? ` · 各方案累计日常入金 <span data-common-principal>${investmentCurrency.format(summary.fixed.netPrincipalYuan)}</span> 元` : ''} · 回测区间 <span data-investment-window>${points[0].date} — ${points.at(-1).date}</span></small></caption>
-    <thead><tr><th scope="col">查看年度明细</th><th scope="col" aria-sort="descending">持仓累计收益率</th><th scope="col">累计收益金额（元）</th><th scope="col">累计净投入（元）</th><th scope="col">区间年化（XIRR）</th><th scope="col">区间投入（份）</th><th scope="col">区间出金（元）</th></tr></thead>
+    <thead><tr><th scope="col">查看年度明细</th>${investmentComparisonColumns.map(({key,label}) => `<th scope="col"${key === 'rate' ? ' aria-sort="descending"' : ''}>${label}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(row => row.html).join('')}</tbody></table></div></div>`;
   return {html,annualByProfile};
 }
 
+export const rollingInvestmentTerms = Object.freeze({3:'三年',5:'五年',10:'十年'});
+
+// Every cohort starts with fresh balances on a complete December cycle boundary.
+export function renderRollingInvestment(history, stops, plans, equalFunding, amounts, term = 10) {
+  if (!Number.isInteger(term) || !rollingInvestmentTerms[term]) throw new RangeError('定投年限须为 3、5 或 10 年');
+  const duration = rollingInvestmentTerms[term];
+  const firstYear = Number(investmentConfig.backtestRange.start.slice(0,4));
+  const lastYear = Number(investmentConfig.backtestRange.end.slice(0,4)) - term;
+  const count = lastYear - firstYear + 1;
+  const dates = new Map(stops.map(stamp => {
+    const date = priceRsiDate(stamp);
+    return [Number(date.slice(0,4)),date];
+  }));
+  const series = plans.map((plan,i) => ({key:'plan'+i,label:plan.label}));
+  series.push({key:'fixed',label:'每日 1 份'});
+  const cohorts = [];
+  for (let year = firstYear; year <= lastYear; year++) {
+    const start = dates.get(year), end = dates.get(year+term);
+    if (!start || !end) continue;
+    const points = history.filter(point => point.date >= start && point.date <= end);
+    const cohort = {date:year,start,end};
+    const runners = plans.length ? plans : [{units:qqqInvestmentUnitsByBand}];
+    for (const [i,plan] of runners.entries()) {
+      const sessions = qqqInvestmentDays(points,plan.units,equalFunding,plan.rebalance,plan.capped,amounts,true);
+      const {annualAccounts} = investmentAccounts(points,sessions,amounts,false);
+      const {temperature,fixed} = annualAccounts[0].totals;
+      if (plans.length) cohort['plan'+i] = temperature.rate;
+      if (i === 0) cohort.fixed = fixed.rate;
+    }
+    cohorts.push(cohort);
+  }
+  if (!cohorts.length) return `<p class="qqq-details-caption">暂无可计算的完整${duration}行情。</p>`;
+  const qualified = cohorts.filter(row => series.every(s => Number.isFinite(row[s.key])));
+  const tied = (a,b) => Math.abs(a-b) < 1e-10;
+  for (const row of qualified) {
+    const best = Math.max(...series.map(s => row[s.key]));
+    row.leaders = series.filter(s => tied(row[s.key],best)).map(s => s.key);
+  }
+  const stats = series.map(({key,label}) => {
+    const first = qualified.filter(row => row.leaders.length === 1 && row.leaders.includes(key)).length;
+    const joint = qualified.filter(row => row.leaders.length > 1 && row.leaders.includes(key)).length;
+    const wins = qualified.filter(row => row[key] > row.fixed && !tied(row[key],row.fixed)).length;
+    const rates = cohorts.map(row=>row[key]).filter(Number.isFinite).sort((a,b)=>a-b);
+    const mid = Math.floor(rates.length/2);
+    const median = rates.length ? (rates[mid]+rates[Math.floor((rates.length-1)/2)])/2 : null;
+    return `<tr><th scope="row">${priceRsiEscape(label)}</th><td>${first}</td><td>${joint}</td><td>${key === 'fixed' ? '基线' : qualified.length ? wins+'/'+qualified.length+'（'+(100*wins/qualified.length).toFixed(1)+'%）' : '—'}</td><td>${qqqReturnPercent(median)}</td></tr>`;
+  }).join('');
+  const ticks = returnAxisTicks(cohorts,true,series,0.1);
+  const x = year => count === 1 ? 382 : 62+(year-firstYear)*640/(count-1);
+  const y = rate => 170 - (rate-ticks[0])/(ticks.at(-1)-ticks[0])*153;
+  const grid = ticks.map(t => `<line class="price-rsi-grid" x1="62" x2="702" y1="${y(t)}" y2="${y(t)}"/><text x="54" y="${y(t)+4}" text-anchor="end">${Number((t*100).toFixed(2))}%</text>`).join('');
+  const years = Array.from({length:count},(_,i)=>`<text text-anchor="middle" x="${x(firstYear+i)}" y="192">${firstYear+i}</text>`).join('');
+  const dots = series.map(({key}) => cohorts.filter(row=>Number.isFinite(row[key])).map(row=>
+    `<circle class="${key}"${investmentLineStyle(key)} cx="${x(row.date)}" cy="${y(row[key])}" r="2.5"><title>${row.date} 年 · ${qqqReturnPercent(row[key])}</title></circle>`).join('')).join('');
+  const legend = series.map(({key,label})=>`<span class="${key}"${investmentLineStyle(key)}>${priceRsiEscape(label)}</span>`).join('');
+  const matrix = series.map(({label,key})=>`<tr><th scope="row">${priceRsiEscape(label)}</th>${cohorts.map(row=>`<td>${row.leaders?.includes(key) ? '<strong>'+qqqReturnPercent(row[key])+'</strong>' : qqqReturnPercent(row[key])}</td>`).join('')}</tr>`).join('');
+  return `<p class="qqq-details-caption">${firstYear}–${lastYear} 年分别起投，每组持有${duration} · 完整区间 ${cohorts.length}/${count}${qualified.length < cohorts.length ? ' · 有效胜率比较 '+qualified.length+' 组' : ''}</p>
+    <figure class="qqq-return-chart rolling-returns${count > 12 ? ' is-dense' : ''}"><figcaption>${duration}持仓累计收益率</figcaption><div class="return-legend">${legend}</div>
+    <div class="rolling-scroll" role="region" aria-label="持仓累计收益率曲线" tabindex="0"><svg viewBox="0 0 730 202" role="img" aria-label="按起投年份比较${duration}持仓累计收益率，精确值见下方逐年收益率表">${grid}${years}${dailyReturnPaths(cohorts,x,y,series)}${dots}</svg></div></figure>
+    <div class="rolling-scroll" role="region" aria-label="策略胜率" tabindex="0"><table><caption>策略胜率</caption><thead><tr><th>策略</th><th>单独第一</th><th>并列第一</th><th>跑赢每日 1 份</th><th>收益率中位数</th></tr></thead><tbody>${stats}</tbody></table></div>
+    <details><summary>查看各起投年份的收益率</summary><div class="rolling-scroll" role="region" aria-label="各起投年份的收益率" tabindex="0"><table><thead><tr><th>策略</th>${cohorts.map(row=>`<th scope="col" title="${row.start} 至 ${row.end}">${row.date} 年</th>`).join('')}</tr></thead><tbody>${matrix}</tbody></table></div></details>`;
+}
+
 function chartReturnSeries(data) {
   if (data.signalProfile === 'market-comparison') return marketComparisonSeries;
+  if (data.signalProfile === 'dividend-monthly-investment') return data.series;
   if (data.indexSummary) return [...data.series,ndxReturnSeries];
   if (data.signalProfile === 'investment-units') return data.series;
   return data.signalProfile === 'investment-returns' ? data.series ?? investmentSeries(data.investmentName) : null;
@@ -1512,7 +1987,7 @@ function renderAverageInvestmentUnits(years) {
   return `年均定投份额 <strong>${mean.toLocaleString('zh-CN',{maximumFractionDigits:2})} 份</strong> · ${scored.length} 个有评分年份`;
 }
 
-export function renderTemperatureHistory(points, {title, key, unit, decimals, coverage, showBandStrip = false, showAnnualInvestments = false, investmentUnits, investmentName = '', profiles = [], showTradeDays = false, componentMetrics}) {
+export function renderTemperatureHistory(points, {title, key, unit, decimals, coverage, showBandStrip = false, showAnnualInvestments = false, investmentUnits, investmentName = '', profiles = [], showEnhancementReturn = false, enhancementUnitYuan, enhancementPlans, sellRule, componentMetrics, showYieldReadouts = false}) {
   if (points.length < 2) return '<p>有效日收盘不足两条，暂不能绘制回测图。</p>';
   const first = points[0].date, last = points.at(-1).date;
   const missing = points.filter(p => p.band === null).length;
@@ -1526,11 +2001,22 @@ export function renderTemperatureHistory(points, {title, key, unit, decimals, co
       usesColdFiveBudget(investmentUnits),qqqDefaultAmounts,overview.annualByProfile[selected?.key ?? investmentName]);
   }
   const gaps = points.slice(1).some(p => p.gap);
-  return `<h4>${title}</h4><p>${first} 至 ${last} · ${points.length} 个交易日${coverage ? ' · ' + coverage : ''}${gaps ? ' · 缺失交易日处断线' : ''}</p>
-    <div class="ndx-bt-legend">${temperatureLegend()}${showTradeDays ? `<label class="ndx-trade-key"><input type="checkbox" checked>${priceRsiSymbol({shape:'ring'})}交易规则触发</label>` : ''}${missing ? '<span>虚线 · 温度样本不足 ' + missing + ' 天</span>' : ''}</div>
-    <div class="dividend-price-rsi is-qqq">${renderPriceHistoryViewport({points, signals:[], signalProfile:'temperature', showBandStrip, showTradeDays, componentMetrics},
-      {key, unit, decimals, compact:true})}</div>
-      ${investmentHtml}`;
+  const viewport = renderPriceHistoryViewport({points, signals:[], signalProfile:'temperature', showBandStrip,
+    showEnhancementReturn, enhancementUnitYuan, enhancementPlans, sellRule, componentMetrics, showYieldReadouts}, {key, unit, decimals, compact:true});
+  const temperatureKeys = temperatureLegend() + (missing ? '<span>虚线 · 温度样本不足 ' + missing + ' 天</span>' : '');
+  const heading = `${title ? `<h4>${title}</h4>` : ''}<p>${first} 至 ${last} · ${points.length} 个交易日${coverage ? ' · ' + coverage : ''}${gaps ? ' · 缺失交易日处断线' : ''}</p>`;
+  if (showEnhancementReturn) return `${heading}
+    <div class="dividend-price-rsi is-qqq">
+      <div class="ndx-enhancement-viewport">
+        <div class="ndx-enhancement-legend">
+          <div class="ndx-bt-legend"><span class="ndx-legend-label">温区</span>${temperatureKeys}</div>
+          ${ndxReturnLegend(enhancementPlans)}
+        </div>
+        ${viewport}
+      </div>
+    </div>${investmentHtml}`;
+  return `${heading}<div class="ndx-bt-legend">${temperatureKeys}</div>
+    <div class="dividend-price-rsi is-qqq">${viewport}</div>${investmentHtml}`;
 }
 
 export function renderInvestmentDetail(points,investmentUnits = qqqInvestmentUnitsByBand,investmentName = '',equalFunding = false,rebalance = false,capped = usesColdFiveBudget(investmentUnits),amounts = qqqDefaultAmounts,annualAccounts) {
@@ -1548,22 +2034,24 @@ export function renderInvestmentDetail(points,investmentUnits = qqqInvestmentUni
 function priceHistoryControls(data,compact) {
   const returns = chartReturnSeries(data);
   const metric = data.signalProfile === 'investment-units' ? '累计投入份额' : returns ? '收益率' : '价格';
-  const periods = [[3,'近3月'],[6,'近6月'],[12,'近1年'],[36,'近3年'],[60,'近5年'],[120,'近10年']];
+  const periods = [[3,'近3月'],[6,'近6月'],...priceRsiAnnualRanges];
   const periodButton = ([months,label]) => `<button type="button" data-price-rsi-range="${months}" aria-pressed="false">${label}</button>`;
-  const performance = data.signalProfile === 'investment-returns' && Boolean(data.summary);
-  const reset = `<button type="button" data-price-rsi-zoom="reset" aria-pressed="true" disabled>${performance ? '全部区间' : '全部'}</button>`;
+  const dividendInvestment = data.signalProfile === 'dividend-monthly-investment';
+  const performance = dividendInvestment || data.signalProfile === 'investment-returns' && Boolean(data.summary);
+  const reset = `<button type="button" data-price-rsi-zoom="reset" aria-pressed="true" disabled>${performance ? priceRsiAllRangeLabel : '全部'}</button>`;
   const years = data.cycleStops ? data.cycleStops.slice(1).map(t=>priceRsiDate(t).slice(0,4)) : [...new Set(data.points.map(point=>point.date.slice(0,4)))];
   const zoom = `<div class="price-rsi-zoom-buttons"><label class="price-rsi-year">按年<select data-price-rsi-year aria-label="按${data.cycleStops ? '再平衡年度' : '自然年'}查看${metric}走势"><option value="" disabled selected>选择年份</option>${years.reverse().map(year => `<option value="${year}">${year}年</option>`).join('')}</select></label><button type="button" data-price-rsi-zoom="in">放大</button><button type="button" data-price-rsi-zoom="out" disabled>缩小</button></div>`;
   const anchor = `<div class="price-rsi-anchor"><span data-price-rsi-anchor>${compact ? '' : '点击标记可固定缩放中心'}</span><button type="button" data-price-rsi-unpin hidden>取消固定</button></div>`;
+  const windowDate = `<p class="price-rsi-window"><output data-price-rsi-window aria-live="polite">${data.points[0].date} — ${data.points.at(-1).date}</output>${compact ? '' : '<span>指向标记滚轮缩放 · 拖动平移 · 双击复原</span>'}</p>`;
   return performance
     ? `<div class="price-rsi-controls return-tools" role="group" aria-label="收益率图显示范围">
         <span class="return-tool-label">区间工具</span>
-        <div class="return-tool-body"><div class="price-rsi-range-buttons">${periods.filter(([months]) => data.cycleStops ? months >= 12 : months !== 12 && months !== 36).map(periodButton).join('')}${reset}</div>
-          ${zoom}<p class="rotation-period" data-index-summary>${data.indexSummary}</p>${anchor}
+        <div class="return-tool-body"><div class="price-rsi-range-buttons">${(data.cycleStops || dividendInvestment ? priceRsiAnnualRanges : periods.filter(([months])=>months !== 12 && months !== 36)).map(periodButton).join('')}${reset}</div>
+          ${zoom}${dividendInvestment ? '' : `<p class="rotation-period" data-index-summary>${data.indexSummary}</p>`}${anchor}
         </div>
       </div>`
     : `<div class="price-rsi-controls" role="group" aria-label="${metric}图显示范围"><div class="price-rsi-range-buttons">${periods.map(periodButton).join('')}${reset}</div>${zoom}</div>
-       <p class="price-rsi-window"><output data-price-rsi-window aria-live="polite">${data.points[0].date} — ${data.points.at(-1).date}</output>${compact ? '' : '<span>指向标记滚轮缩放 · 拖动平移 · 双击复原</span>'}</p>${anchor}`;
+       ${data.showEnhancementReturn ? `<div class="ndx-enhancement-window">${windowDate}${anchor}</div>` : windowDate + anchor}`;
 }
 
 function priceHistoryPlot(data,{unit,decimals,key,compact}) {
@@ -1575,6 +2063,186 @@ export function renderPriceHistoryViewport(data,{unit = '点',decimals = 2,key,c
   return priceHistoryControls(data,compact) + priceHistoryPlot(data,{unit,decimals,key,compact});
 }
 
+export function initDividendMonthlyBacktest(card) {
+  const form = card.querySelector('[data-dividend-monthly-form]');
+  const day = form.elements.namedItem('day'), amount = form.elements.namedItem('amount');
+  const name = form.elements.namedItem('profileName');
+  const list = card.querySelector('[data-dividend-monthly-list]');
+  const saveStatus = card.querySelector('[data-dividend-monthly-save-status]');
+  const storageKey = 'a-share-market-dashboard:515450-monthly-profiles:v1';
+  const storage = card.ownerDocument.defaultView;
+  const defaultProfile = { name: '默认月定投', day: 15, amount: 1000 };
+  let profiles = [defaultProfile], selected = 0, editing = 0;
+  const run = card.querySelector('[data-dividend-monthly-run]');
+  const status = card.querySelector('[data-dividend-monthly-status]');
+  const error = card.querySelector('[data-dividend-monthly-error]');
+  const result = card.querySelector('[data-dividend-monthly-result]');
+  let history = [], loading = false, sourceError = '', renderedDate, applied;
+  const readSettings = () => ({ day: day.valueAsNumber, amount: amount.valueAsNumber });
+
+  try {
+    const saved = JSON.parse(storage.localStorage.getItem(storageKey));
+    if (saved?.profiles?.length && saved.profiles.every(profile => typeof profile?.name === 'string'
+      && profile.name.trim() && !Object.values(dividendMonthlyInvestmentErrors(profile)).some(Boolean))) {
+      profiles = saved.profiles;
+      selected = Number.isInteger(saved.selected) && profiles[saved.selected] ? saved.selected : 0;
+    }
+  } catch {
+    saveStatus.textContent = '无法读取已保存的方案。';
+  }
+
+  function loadProfile(index) {
+    editing = index;
+    const profile = profiles[index] ?? { ...defaultProfile, name: '' };
+    name.value = profile.name;
+    day.value = profile.day;
+    amount.value = profile.amount;
+    name.removeAttribute('aria-invalid');
+    name.removeAttribute('aria-describedby');
+    validateSettings(profile);
+    list.innerHTML = profiles.map((item, i) => `<li><button class="dividend-monthly-profile button-secondary" type="button" data-monthly-profile="${i}"${i === index ? ' aria-current="true"' : ''}>
+      <strong>${priceRsiEscape(item.name)}</strong><span>每月 ${item.day} 日 · ${investmentCurrency.format(item.amount)} 元</span>
+    </button></li>`).join('');
+    updateStatus();
+  }
+
+  function validateSettings(settings) {
+    const errors = dividendMonthlyInvestmentErrors(settings);
+    for (const field of [day, amount]) {
+      const invalid = Boolean(errors[field.name]);
+      field.setAttribute('aria-invalid', String(invalid));
+      if (invalid) field.setAttribute('aria-describedby', error.id);
+      else field.removeAttribute('aria-describedby');
+    }
+    error.textContent = [errors.day, errors.amount].filter(Boolean).join(' ');
+    return errors.day ? day : errors.amount ? amount : null;
+  }
+
+  function updateStatus() {
+    const through = history.at(-1)?.date;
+    run.disabled = loading && history.length < 2;
+    let note;
+    if (history.length < 2) note = loading ? '正在读取 ETF 日线…' : '有效 ETF 日线不足两条，请在交易策略与信号中刷新。';
+    else if (sourceError) note = `日线更新失败，可使用截至 ${through} 的已保存行情回测。`;
+    else if (renderedDate && renderedDate !== through) note = `日线已更新至 ${through}，可重新运行回测。`;
+    else note = renderedDate ? `回测行情截至 ${renderedDate}` : `可用日线截至 ${through}`;
+    const settings = readSettings();
+    if (applied && (applied.day !== settings.day || applied.amount !== settings.amount)) {
+      note += ' · 参数已修改，点击「收益率回测」应用。';
+    }
+    if (status.textContent !== note) status.textContent = note;
+  }
+
+  form.addEventListener('input', () => {
+    saveStatus.textContent = '';
+    name.removeAttribute('aria-invalid');
+    name.removeAttribute('aria-describedby');
+    if (error.textContent) validateSettings(readSettings());
+    updateStatus();
+  });
+
+  list.addEventListener('click', event => {
+    const button = event.target.closest('[data-monthly-profile]');
+    if (!button) return;
+    selected = Number(button.dataset.monthlyProfile);
+    saveStatus.textContent = '';
+    loadProfile(selected);
+    list.querySelector('[aria-current="true"]').focus();
+  });
+  card.querySelector('[data-dividend-monthly-new]').addEventListener('click', () => {
+    saveStatus.textContent = '';
+    loadProfile(-1);
+    name.focus();
+  });
+  card.querySelector('[data-dividend-monthly-cancel]').addEventListener('click', () => {
+    saveStatus.textContent = '';
+    loadProfile(selected);
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const settings = readSettings();
+    const invalidField = validateSettings(settings);
+    if (invalidField) { invalidField.focus(); return; }
+    const title = name.value.trim();
+    if (!title || title.length > 40 || profiles.some((item, i) => i !== editing && item.name === title)) {
+      name.setAttribute('aria-invalid', 'true');
+      name.setAttribute('aria-describedby', error.id);
+      error.textContent = !title || title.length > 40 ? '请填写 1 至 40 个字符的方案名称。' : '已有同名方案，请更换名称。';
+      name.focus();
+      return;
+    }
+    const next = [...profiles];
+    const index = editing < 0 ? next.length : editing;
+    next[index] = { name: title, ...settings };
+    try {
+      storage.localStorage.setItem(storageKey, JSON.stringify({ profiles: next, selected: index }));
+    } catch {
+      error.textContent = '保存失败，请检查浏览器存储后重试。';
+      return;
+    }
+    profiles = next;
+    selected = index;
+    loadProfile(index);
+    saveStatus.textContent = '方案已保存。';
+  });
+
+  run.addEventListener('click', () => {
+    const settings = readSettings();
+    const invalidField = validateSettings(settings);
+    if (invalidField) { invalidField.focus(); return; }
+    if (history.length < 2) { updateStatus(); return; }
+    const { points } = replayDividendMonthlyInvestment(history, undefined, undefined, settings);
+    const series = [
+      { key: 'monthlyInvestment', label: `每月 ${settings.day} 日 · ${settings.amount.toLocaleString('zh-CN')} 元` },
+      { key: 'dividendBuyHold', label: 'ETF 买入持有' },
+    ];
+    const data = { points, series, monthlySettings: settings,
+      signalProfile: 'dividend-monthly-investment' };
+    result.innerHTML = `<div class="dividend-price-rsi is-qqq investment-window">
+      ${priceHistoryControls(data, true)}
+      <figure class="qqq-return-chart investment-performance"><figcaption>账户累计收益率走势</figcaption>
+        <output class="return-period" data-price-rsi-window aria-live="polite"></output>
+        <div class="return-legend"><div class="return-references">${data.series.map(({ key, label }) =>
+          `<div class="return-reading"><span class="${key}">${label}</span><bdi data-dividend-monthly-value="${key}">—</bdi></div>`).join('')}</div></div>
+        ${priceHistoryPlot(data, { unit: '%', decimals: 2, key: 'dividend-515450-monthly-returns', compact: true })}
+      </figure>
+      <dl class="dividend-monthly-totals">${[['principal', '累计投入（元）'], ['value', '期末市值（元）'], ['profit', '累计收益（元）'], ['purchases', '买入次数']].map(([key, label]) =>
+        `<div><dt>${label}</dt><dd data-dividend-monthly-value="${key}">—</dd></div>`).join('')}</dl>
+      <p class="dividend-monthly-note" data-dividend-monthly-coverage role="status"></p>
+    </div>`;
+    result.hidden = false;
+    renderedDate = history.at(-1).date;
+    applied = settings;
+    updateStatus();
+  });
+
+  loadProfile(selected);
+  return { setData(points, options) {
+    history = points;
+    ({ loading, error: sourceError } = options);
+    updateStatus();
+  } };
+}
+
+function updateDividendMonthlyResults(card, replay) {
+  const last = replay.points.at(-1);
+  const values = {
+    monthlyInvestment: qqqReturnPercent(last?.monthlyInvestment ?? null),
+    dividendBuyHold: qqqReturnPercent(last?.dividendBuyHold ?? null),
+    principal: investmentCurrency.format(last?.principal ?? 0),
+    value: investmentCurrency.format(last?.value ?? 0),
+    profit: investmentCurrency.format((last?.value ?? 0) - (last?.principal ?? 0)),
+    purchases: replay.purchases.length,
+  };
+  for (const [key, value] of Object.entries(values)) card.querySelector(`[data-dividend-monthly-value="${key}"]`).textContent = value;
+  card.querySelector('[data-dividend-monthly-coverage]').textContent = [
+    !replay.purchases.length && '所选区间没有可执行的定投日',
+    replay.skippedDates.length && `${replay.skippedDates.length} 个计划成交日缺少收盘价，已跳过`,
+    replay.unknownMonths.length && `${replay.unknownMonths.length} 个月无法确认成交日，已跳过`,
+    replay.missingSessions.length && `${replay.missingSessions.length} 个交易日缺少收盘价，曲线在断档处留空`,
+  ].filter(Boolean).join(' · ');
+}
+
 export function renderDividendPriceRsiChart(history = [], options = {}) {
   const data = calculateDividendPriceRsi(history, options);
   if (data.isNdx && options.temperatureHistory) {
@@ -1582,6 +2250,11 @@ export function renderDividendPriceRsiChart(history = [], options = {}) {
     const byDate = new Map(history.points.map(p => [p.date,p]));
     data.points = data.points.map(p => byDate.get(p.date) ?? {...p, band:null, score:null});
     data.componentMetrics = history.componentMetrics;
+    if (history.enhancementCycle) {
+      const {signals,...cycle} = history.enhancementCycle;
+      data.enhancementCycle = cycle;
+      data.signals = signals;
+    }
     data.temperatureLine = true;
     data.showBandStrip = true;
   }
@@ -1602,25 +2275,25 @@ export function renderDividendPriceRsiChart(history = [], options = {}) {
     ? `报价 ${month.quoteAt} · ${month.partial ? '本月未收盘' : '月线未确认'}（报价估算，可能延迟）` : `收盘日 ${month.date} · ${monthStatus}`;
   const showYields = Object.hasOwn(options, 'csiSignal');
   return `<div class="dividend-price-rsi${isQqq ? ' is-qqq' : ''}" data-status="${data.status}">
-    ${data.isNdx && options.snapshotDate ? `<p class="price-rsi-note">本地快照 · 截至 ${priceRsiEscape(options.snapshotDate)}</p>` : ''}
+    ${data.isNdx && !data.enhancementCycle && options.snapshotDate ? `<p class="price-rsi-note">本地快照 · 截至 ${priceRsiEscape(options.snapshotDate)}</p>` : ''}
     ${status === 'loading' ? '<p class="price-rsi-note" role="status">行情更新中…</p>' : ''}
-    <div class="price-rsi-metrics${showYields ? ' has-yields' : ''}"><p class="price-rsi-latest" data-price-rsi-latest role="status"><span>周线 RSI(6)</span><strong data-price-rsi-latest-value>${latestValue}</strong><span class="price-rsi-latest-date">${priceRsiEscape(latestNote)}</span></p>
+    ${data.enhancementCycle ? renderNdxCycleSummary(data,options) : `<div class="price-rsi-metrics${showYields ? ' has-yields' : ''}"><p class="price-rsi-latest" data-price-rsi-latest role="status"><span>周线 RSI(6)</span><strong data-price-rsi-latest-value>${latestValue}</strong><span class="price-rsi-latest-date">${priceRsiEscape(latestNote)}</span></p>
     <p class="price-rsi-latest" data-price-rsi-monthly role="status"><span>月线 RSI(6)</span><strong data-price-rsi-monthly-value>${monthValue}</strong><span class="price-rsi-latest-date">${priceRsiEscape(monthNote)}</span></p>
     ${showYields ? priceRsiYieldMetrics(options.csiSignal) : ''}
-    </div>
+    </div>`}
     ${options.csiSignalError ? `<p class="price-rsi-note is-error" data-price-csi-error role="status">${priceRsiEscape(options.csiSignalError)}</p>` : ''}
     ${data.status === 'ready' ? `
     ${data.temperatureLine ? `<div class="ndx-bt-legend"><span>指数 · 综合温度</span>${temperatureLegend()}${data.points.some(p => p.band === null) ? '<span>虚线 · 温度样本不足</span>' : ''}</div>` : ''}
-    <div class="price-rsi-legend">${!data.temperatureLine ? `<span><i class="price-rsi-line-key" aria-hidden="true"></i>${unit === '元' ? '价格' : '指数'}</span>` : ''}${!isQqq ? [['week','周线'],['month','月线']].map(([period,label]) => `<button type="button" class="price-rsi-series-toggle" data-price-rsi-toggle="${period}" aria-pressed="true" aria-label="显示${label} RSI(6)折线"><i class="price-rsi-line-key is-${period}" aria-hidden="true"></i>${label} RSI(6) · 右轴 <span data-price-rsi-toggle-status>显示</span></button>`).join('') : ''}${priceRsiCategoriesFor(data).map(category => data.isNdx
+    ${data.enhancementCycle ? '' : `<div class="price-rsi-legend">${!data.temperatureLine ? `<span><i class="price-rsi-line-key" aria-hidden="true"></i>${unit === '元' ? '价格' : '指数'}</span>` : ''}${!isQqq ? [['week','周线'],['month','月线']].map(([period,label]) => `<button type="button" class="price-rsi-series-toggle" data-price-rsi-toggle="${period}" aria-pressed="true" aria-label="显示${label} RSI(6)折线"><i class="price-rsi-line-key is-${period}" aria-hidden="true"></i>${label} RSI(6) · 右轴 <span data-price-rsi-toggle-status>显示</span></button>`).join('') : ''}${priceRsiCategoriesFor(data).map(category => data.isNdx
       ? `<button type="button" class="price-rsi-series-toggle" data-price-rsi-toggle="${category.key}" aria-label="显示${category.label}标记" aria-pressed="true">${priceRsiSymbol(category)}${category.label}<span data-price-rsi-toggle-status>显示</span></button>`
-      : `<span>${priceRsiSymbol(category)}${category.label}</span>`).join('')}</div>
+      : `<span>${priceRsiSymbol(category)}${category.label}</span>`).join('')}</div>`}
     ${renderPriceHistoryViewport(data, {unit, decimals, key, compact:isQqq})}
-    ${priceRsiDashboardDetails(data, { unit, decimals })}`
+    ${data.enhancementCycle && !data.signals.length ? '' : priceRsiDashboardDetails(data, { unit, decimals })}`
       : `<p class="price-rsi-note" role="status">${data.status === 'missing' ? '暂无有效收盘价，请刷新行情后重试。' : '有效收盘价不足2条，暂不能绘制价格走势。'}</p>`}
-    ${data.incompleteHistory ? '<p class="price-rsi-note" role="status">部分历史周期末收盘价缺失或交易日历未覆盖，对应穿越点暂不确认。</p>' : ''}
-    ${data.macdIncomplete ? '<p class="price-rsi-note" role="status">MACD历史存在缺失周或未确认周收盘，缺口后重新积累完整样本。</p>' : ''}
-    ${data.monthlyDynamicIncomplete ? '<p class="price-rsi-note" role="status">动态月线RSI历史存在缺失交易日或月末收盘，缺口处不确认穿越；缺失月末后重新积累月线样本。</p>' : ''}
-    ${isQqq && data.points.length && !data.macdThrough ? '<p class="price-rsi-note" role="status">周线MACD样本不足，至少需要17个完整周收盘生成读数，再与下一周比较交叉。</p>' : ''}
+    ${!data.enhancementCycle && data.incompleteHistory ? `<p class="price-rsi-note" role="status">部分历史周期末收盘价缺失或交易日历未覆盖，对应穿越点暂不确认。</p>` : ''}
+    ${!data.enhancementCycle && data.macdIncomplete ? '<p class="price-rsi-note" role="status">MACD历史存在缺失周或未确认周收盘，缺口后重新积累完整样本。</p>' : ''}
+    ${!data.enhancementCycle && data.monthlyDynamicIncomplete ? '<p class="price-rsi-note" role="status">动态月线RSI历史存在缺失交易日或月末收盘，缺口处不确认穿越；缺失月末后重新积累月线样本。</p>' : ''}
+    ${isQqq && !data.enhancementCycle && data.points.length && !data.macdThrough ? '<p class="price-rsi-note" role="status">周线MACD样本不足，至少需要17个完整周收盘生成读数，再与下一周比较交叉。</p>' : ''}
     ${data.lowerBandIncomplete ? '<p class="price-rsi-note" role="status">部分20周窗口存在周收盘缺失或日历未覆盖，对应下轨圆点暂不标记。</p>' : ''}
     ${status === 'error' ? `<p class="price-rsi-note is-error" role="status">更新失败：${priceRsiEscape(options.indexError || '行情暂不可用')}。${data.points.length ? '保留已有数据，请以所示日期为准。' : '请稍后重试。'}</p>` : ''}
     ${isQqq ? priceRsiQqqMethod(data, options) : `<details class="dividend-bollinger-method" data-dividend-disclosure="price-rsi-method"><summary>数据来源与计算说明</summary>
@@ -1656,7 +2329,7 @@ export function initDividendPriceRsiCharts(document) {
     const { payload, view } = cache.get(element), selection = selectionFor(element), card = element.closest('.dividend-price-rsi');
     if (!card.querySelector('[data-price-rsi-stat-scope]')) return;
     const summary = summarizeDividendPriceRsi(payload.data, view, selection.scope);
-    const scopeLabel = selection.scope === 'all' ? '全部历史' : '当前区间';
+    const scopeLabel = selection.scope === 'all' ? (payload.data.enhancementCycle ? '本轮全部' : '全部历史') : '当前区间';
     card.querySelector('[data-price-rsi-stat-scope]').textContent = scopeLabel;
     for (const category of summary.categories) {
       card.querySelector(`[data-price-rsi-count="${category.key}"]`).textContent = category.count;
@@ -1683,7 +2356,15 @@ export function initDividendPriceRsiCharts(document) {
     const width = Math.round(element.getBoundingClientRect().width);
     if (width < 1 || !force && cache.get(element)?.width === width) return;
     const payload = payloadFor(element);
-    const selectedYear = selectionFor(element).year;
+    const cycle = payload.data.enhancementCycle;
+    const selection = selectionFor(element);
+    if (cycle?.peakDate && !selection.manualRange && !cache.has(element)) {
+      const first = Math.min(priceRsiStamp(cycle.peakDate),priceRsiStamp(payload.data.signals[0]?.date ?? cycle.peakDate));
+      const initial = [3,6,12,36,60,120,0].map(months=>presetDividendPriceRsiView(payload.data.points,months))
+        .find(range=>range.start <= first);
+      priceRsiViews.set(payload.key,initial);
+    }
+    const selectedYear = selection.year;
     const view = selectedYear && !payload.data.cycleStops ? yearDividendPriceRsiView(payload.data.points, selectedYear)
       : clampDividendPriceRsiView(payload.data.points, priceRsiViews.get(payload.key));
     if (selectedYear) {
@@ -1700,9 +2381,28 @@ export function initDividendPriceRsiCharts(document) {
     pendingInvestmentJournals.delete(element);
     cache.set(element, { width, payload, view, replay });
     const visiblePoints = replay?.points ?? visibleChartPoints(payload.data, view);
-    element.innerHTML = renderDividendPriceRsiSvg(payload.data, { ...payload, width, view, visiblePoints, pinned: selectionFor(element).pinned, rsiVisibility: selectionFor(element).rsiVisibility });
-    Object.assign(element.dataset, { viewStart: String(view.start), viewEnd: String(view.end), zoomed: String(view.zoomed) });
     const card = element.closest('.dividend-price-rsi');
+    let enhancementSeries;
+    if (replay?.series) {
+      const buttons = card.querySelectorAll('[data-ndx-line]');
+      if (!sameWindow) buttons.forEach((button,i)=>{
+        const rate = replay.columns[i].metrics.rate;
+        button.querySelector('strong').textContent = rate == null ? '无买入' : qqqReturnPercent(rate);
+      });
+      enhancementSeries = replay.series.filter(({index})=>buttons[index]?.getAttribute('aria-pressed') !== 'false');
+    }
+    element.innerHTML = renderDividendPriceRsiSvg(payload.data, { ...payload, width, view, visiblePoints, enhancementSeries, pinned: selectionFor(element).pinned, rsiVisibility: selectionFor(element).rsiVisibility });
+    Object.assign(element.dataset, { viewStart: String(view.start), viewEnd: String(view.end), zoomed: String(view.zoomed) });
+    if (payload.data.signalProfile === 'dividend-monthly-investment') updateDividendMonthlyResults(card, replay);
+    // 拖动边界可能落在两日之间，首日取区间内第一个日历日，与日线筛选一致。
+    const startLabel = priceRsiDate(payload.data.showEnhancementReturn ? Math.ceil(view.start / priceRsiDay) * priceRsiDay : view.start);
+    const endLabel = priceRsiDate(view.end);
+    const windowLabel = `${startLabel} — ${endLabel}`;
+    if (payload.data.showEnhancementReturn && !sameWindow) {
+      const {buys,sales,boughtUnits,recoveredUnits,profit,netPrincipal,annualized} = replay;
+      element.dispatchEvent(new win.CustomEvent('ndx-enhancement-window-changed',{bubbles:true,
+        detail:{label:windowLabel,columns:replay.columns,start:visiblePoints[0]?.date,end:visiblePoints.at(-1)?.date,rate:visiblePoints.at(-1)?.enhancementReturn,buys,sales,boughtUnits,recoveredUnits,profit,netPrincipal,annualized}}));
+    }
     if (payload.data.summary) {
       card.querySelector('[data-index-summary]').textContent = replay?.indexSummary ?? payload.data.indexSummary;
       const table = card.nextElementSibling;
@@ -1713,7 +2413,6 @@ export function initDividendPriceRsiCharts(document) {
         if (reading) reading.textContent = qqqReturnPercent(rate);
         card.querySelector(`.return-legend span.${key}`).textContent = label + (stats[key]?.bought === 0 ? '（无投入）' : '');
       }
-      const windowLabel = `${priceRsiDate(view.start)} — ${priceRsiDate(view.end)}`;
       table.querySelector('[data-investment-window]').textContent = windowLabel;
       if (!sameWindow) {
         element.dispatchEvent(new win.CustomEvent('qqq-investment-window-changed',{bubbles:true,
@@ -1724,14 +2423,12 @@ export function initDividendPriceRsiCharts(document) {
       const body = table.querySelector('tbody');
       const rows = new Map([...body.rows].map(row => [row.dataset.investmentSeries,row]));
       const order = Object.keys(stats).sort((a,b) => (stats[b].rate ?? -Infinity) - (stats[a].rate ?? -Infinity));
+      const {unitYuan} = payload.data.amounts ?? qqqDefaultAmounts;
       order.forEach((key,i) => {
         const row = rows.get(key), values = stats[key];
-        row.cells[1].textContent = qqqReturnPercent(values.rate);
-        row.cells[2].textContent = investmentCurrency.format(values.profitYuan);
-        row.cells[3].textContent = investmentCurrency.format(values.netPrincipalYuan);
-        row.cells[4].textContent = qqqReturnPercent(values.annualized);
-        row.cells[5].textContent = investmentUnitNumber.format(values.bought);
-        row.cells[6].textContent = investmentCurrency.format(values.sold * (payload.data.amounts ?? qqqDefaultAmounts).unitYuan);
+        for (const {key,attribute,format} of investmentComparisonColumns) {
+          row.querySelector(`[${attribute}]`).textContent = format(values[key],unitYuan);
+        }
         if (body.rows[i] !== row) body.insertBefore(row,body.rows[i]);
       });
     }
@@ -1760,8 +2457,8 @@ export function initDividendPriceRsiCharts(document) {
       if (stops) Object.assign(preset,snapRebalanceWindow([stops],preset,'resize',preset));
       button.setAttribute('aria-pressed', String(view.zoomed && Math.abs(preset.start - view.start) < 1 && Math.abs(preset.end - view.end) < 1));
     });
-    card.querySelector('[data-price-rsi-window]').textContent = `${priceRsiDate(view.start)} — ${priceRsiDate(view.end)}`;
-    card.querySelector('[data-price-rsi-nav-window]').textContent = `${priceRsiDate(view.start)} — ${priceRsiDate(view.end)}`;
+    card.querySelector('[data-price-rsi-window]').textContent = windowLabel;
+    card.querySelector('[data-price-rsi-nav-window]').textContent = windowLabel;
     const navigator = card.querySelector('[data-price-rsi-navigator]'), span = view.last - view.first;
     navigator.style.setProperty('--range-start', `${(view.start - view.first) / span * 100}%`);
     navigator.style.setProperty('--range-end', `${(view.end - view.first) / span * 100}%`);
@@ -1771,7 +2468,7 @@ export function initDividendPriceRsiCharts(document) {
       const min = edge === 'end' ? view.start + view.minSpan : view.first;
       const max = edge === 'start' ? view.end - view.minSpan : edge === 'move' ? view.last - (view.end - view.start) : view.last;
       for (const [name, val] of Object.entries({ valuemin: min, valuemax: max, valuenow: value,
-        valuetext: edge === 'move' ? `${priceRsiDate(view.start)} 至 ${priceRsiDate(view.end)}` : priceRsiDate(value) })) control.setAttribute(`aria-${name}`, String(val));
+        valuetext: edge === 'move' ? `${startLabel} 至 ${endLabel}` : edge === 'end' ? endLabel : startLabel })) control.setAttribute(`aria-${name}`, String(val));
     });
     updateAnchor(element);
     updateDetails(element);
@@ -1794,6 +2491,7 @@ export function initDividendPriceRsiCharts(document) {
     }
     if (next.zoomed) priceRsiViews.set(payload.key, next); else priceRsiViews.delete(payload.key);
     const selection = selectionFor(element);
+    if (payload.data.enhancementCycle) selection.manualRange = true;
     selection.year = year;
     selection.cycles = view.cycles === true;
     selection.page = 0;
@@ -1816,8 +2514,8 @@ export function initDividendPriceRsiCharts(document) {
     setView(element, zoomDividendPriceRsiView(payload.data.points, priceRsiViews.get(payload.key), action, anchor, factor));
   };
   const markerAt = (event, element) => {
-    const direct = event.target.closest('[data-price-rsi-date],[data-price-bollinger-date],[data-trade-date]');
-    if (direct) return direct.dataset.priceRsiDate ?? direct.dataset.priceBollingerDate ?? direct.dataset.tradeDate;
+    const direct = event.target.closest('[data-price-rsi-date],[data-price-bollinger-date]');
+    if (direct) return direct.dataset.priceRsiDate ?? direct.dataset.priceBollingerDate;
     let nearest = null, distance = 18;
     for (const marker of element.querySelectorAll('[data-price-rsi-date],[data-price-bollinger-date],[data-price-macd-date]')) {
       const rect = marker.getBoundingClientRect();
@@ -1830,7 +2528,8 @@ export function initDividendPriceRsiCharts(document) {
     const marker = markerAt(event, element);
     if (marker) return marker;
     const { payload, width, view } = cache.get(element), left = payload.unit === '元' ? 42 : 54;
-    const ratio = Math.max(0, Math.min(1, (event.clientX - element.getBoundingClientRect().left - left) / (width - left - 14)));
+    const right = payload.data.showEnhancementReturn ? enhancementRightMargin : 14;
+    const ratio = Math.max(0, Math.min(1, (event.clientX - element.getBoundingClientRect().left - left) / (width - left - right)));
     const time = view.start + (view.end - view.start) * ratio;
     const points = payload.data.points;
     let lo = 0, hi = points.length;
@@ -1880,6 +2579,12 @@ export function initDividendPriceRsiCharts(document) {
     const card = event.target.closest('.dividend-price-rsi'), plot = card?.querySelector('[data-dividend-price-rsi]');
     if (!plot) return;
     const selection = selectionFor(plot);
+    const strategy = event.target.closest('[data-ndx-line]');
+    if (strategy) {
+      strategy.setAttribute('aria-pressed',String(strategy.getAttribute('aria-pressed') !== 'true'));
+      draw(plot,true);
+      return;
+    }
     const toggle = event.target.closest('[data-price-rsi-toggle]');
     if (toggle) {
       const key = toggle.dataset.priceRsiToggle;
@@ -1891,7 +2596,8 @@ export function initDividendPriceRsiCharts(document) {
     const locate = event.target.closest('[data-price-rsi-locate]');
     if (locate) {
       const previousPage = selection.page;
-      selection.pinned = selection.anchor = locate.dataset.priceRsiLocate;
+      const date = locate.dataset.priceRsiLocate;
+      selection.pinned = selection.anchor = date;
       setView(plot, focusDividendPriceRsiView(payloadFor(plot).data.points, selection.pinned));
       if (selection.scope === 'all') { selection.page = previousPage; updateDetails(plot); }
       plot.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -1916,7 +2622,7 @@ export function initDividendPriceRsiCharts(document) {
     if (event.target.closest('.price-rsi-svg')) {
       if (suppressClick) { suppressClick = false; return; }
       const svg = plot.querySelector('svg');
-      const selectDay = ['temperature','investment-returns','investment-units','market-comparison'].includes(payloadFor(plot).data.signalProfile);
+      const selectDay = ['temperature','investment-returns','investment-units','market-comparison','dividend-monthly-investment'].includes(payloadFor(plot).data.signalProfile);
       const activeIndex = selectDay ? svg.querySelector('.chart-readout-overlay')?.dataset.readoutIndex : undefined;
       const readouts = JSON.parse(svg.dataset.chartReadout ?? '[]');
       const selected = readouts[activeIndex];
@@ -1984,7 +2690,8 @@ export function initDividendPriceRsiCharts(document) {
       const overlay = element.querySelector('.chart-readout-overlay line');
       const { view, width, payload } = cache.get(element), left = payload.unit === '元' ? 42 : 54;
       if (overlay && !selectionFor(element).pinned) {
-        const time = view.start + (Number(overlay.getAttribute('x1')) - left) / (width - left - 14) * (view.end - view.start);
+        const right = payload.data.showEnhancementReturn ? enhancementRightMargin : 14;
+        const time = view.start + (Number(overlay.getAttribute('x1')) - left) / (width - left - right) * (view.end - view.start);
         selectionFor(element).anchor = priceRsiDate(Math.round(time / priceRsiDay) * priceRsiDay);
         updateAnchor(element);
       }
@@ -2046,8 +2753,9 @@ export function initDividendPriceRsiCharts(document) {
     event.preventDefault();
     event.stopPropagation();
     const overview = drag.mode !== 'plot';
+    const right = drag.payload.data.showEnhancementReturn ? enhancementRightMargin : 14;
     const shift = overview ? dx / drag.width * (drag.view.last - drag.view.first)
-      : -dx / (drag.width - (drag.payload.unit === '元' ? 42 : 54) - 14) * (drag.view.end - drag.view.start);
+      : -dx / (drag.width - (drag.payload.unit === '元' ? 42 : 54) - right) * (drag.view.end - drag.view.start);
     const requested = drag.mode === 'start' || drag.mode === 'end'
       ? resizeDividendPriceRsiView(drag.payload.data.points,drag.view,drag.mode,drag.view[drag.mode]+shift)
       : {start:drag.view.start+shift,end:drag.view.end+shift};

@@ -34,6 +34,7 @@ from scripts.local_proxy import (
     fetch_us_dollar_index,
     fetch_us_treasury_yield,
     parse_damodaran_erp,
+    parse_fed_policy_targets,
     fetch_youzhiyouxing_temperature,
     list_review_diaries,
     normalize_nasdaq100_chart,
@@ -187,6 +188,20 @@ class RouteTests(unittest.TestCase):
                     )
 
 class PayloadTests(unittest.TestCase):
+    def test_fed_policy_targets_use_effective_dates_and_omit_future_changes(self):
+        document = '''<h4>2026</h4><div><table><thead><tr><th>Level (%)</th></tr></thead><tbody>
+          <tr><td>December 10</td><td>25</td><td>0</td><td>4.00-4.25</td></tr>
+          <tr><td>September 17</td><td>25</td><td>0</td><td>3.75–4.00</td></tr></tbody></table></div>
+          <h4>2025</h4><table><tr><th>Level (%)</th></tr>
+          <tr><td>December 11</td><td>0</td><td>25</td><td>3.50-3.75</td></tr></table>'''
+        payload = parse_fed_policy_targets(document, date(2026, 12, 9))
+        self.assertEqual(payload, {"asOf": "2026-12-09", "rows": [
+            {"date": "2025-12-11", "lower": 3.50, "upper": 3.75},
+            {"date": "2026-09-17", "lower": 3.75, "upper": 4.00},
+        ]})
+        with self.assertRaises(UpstreamError):
+            parse_fed_policy_targets(document.replace('3.75–4.00', 'unexpected'), date(2026, 12, 9))
+
     def test_damodaran_erp_uses_only_current_trailing_cash_yield(self):
         current = ('<p><strong>Implied ERP on December 1, 2026 </strong>= 4.62%'
                    ' (Trailing 12 month, with adjusted payout); <span>3.97%</span>'

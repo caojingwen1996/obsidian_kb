@@ -45,6 +45,13 @@ class TushareClientTests(unittest.TestCase):
         with self.assertRaises(TushareClientError):
             validate_params("daily_basic", {})
 
+    def test_daily_basic_allows_market_query_for_one_trade_date(self):
+        params = validate_params("daily_basic", {"trade_date": "2026-12-15"})
+        self.assertNotIn("ts_code", params)
+        self.assertEqual(params["trade_date"], "20261215")
+        with self.assertRaises(TushareClientError):
+            validate_params("daily_basic", {"start_date": "2026-12-14", "end_date": "2026-12-15"})
+
     def test_moneyflow_param_validation(self):
         params = validate_params("moneyflow", {"ts_code": "600879", "start_date": "2026-07-01"})
         self.assertEqual(params["ts_code"], "600879.SH")

@@ -59,10 +59,20 @@ try {
   const thermometer = page.locator('#nasdaq-signals-panel > #ndx-temperature:first-child');
   const checkTodayLayout = async () => {
     assert.ok(await thermometer.getByRole('heading',{name:'今日温度',exact:true}).isVisible());
-    assert.ok(await thermometer.getByRole('table',{name:'技术面温度计评分',exact:true}).isVisible());
+    const breakdown = thermometer.getByRole('region',{name:'技术面温度指标明细'});
+    const table = breakdown.getByRole('table',{name:'技术面温度计评分',exact:true});
+    assert.ok(await table.isVisible());
+    assert.deepEqual(await table.getByRole('columnheader').allTextContents(), ['指标','实际值','计算日期','评分','权重','加权分']);
+    assert.equal(await table.locator('tfoot th').getAttribute('colspan'), '5');
+    assert.ok(await breakdown.evaluate(el => el.getBoundingClientRect().right <= innerWidth));
     const signal = thermometer.getByRole('region',{name:'日定投信号'});
     assert.ok(await signal.isVisible());
-    assert.ok(await signal.locator('[data-ndx-date]').isVisible());
+    assert.equal(await signal.locator('[data-ndx-date]').count(),0);
+    const refresh = thermometer.locator('[data-ndx-date] + [data-ndx-refresh]');
+    const dateBox = await thermometer.locator('[data-ndx-date]').boundingBox();
+    const refreshBox = await refresh.boundingBox();
+    assert.ok(dateBox && refreshBox && dateBox.x + dateBox.width <= refreshBox.x);
+    assert.ok(Math.abs(dateBox.y + dateBox.height / 2 - refreshBox.y - refreshBox.height / 2) < 2);
     const summary = signal.locator('summary');
     const scale = signal.locator('dl');
     assert.ok(await scale.isHidden());
@@ -99,50 +109,81 @@ try {
     assert.equal(await panel.getByText('初始化金额设置',{exact:true}).count(),0);
     const placeholder = panel.getByRole('region',{name:'回测仓位管理',exact:true});
     assert.ok(await placeholder.isVisible());
-    assert.ok(await placeholder.evaluate(el=>{
-      const returns = el.parentElement.querySelector('#ndx-returns-card');
-      return Boolean(returns.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)
-        && el.getBoundingClientRect().right <= innerWidth;
-    }));
+    assert.ok(await placeholder.evaluate(el=>el.parentElement.id === 'ndx-investment-backtests'
+      && el.getBoundingClientRect().right <= innerWidth));
     assert.equal(await placeholder.locator('button,input,select,output').count(),0);
     const details = panel.getByRole('region',{name:'增强仓位交易策略',exact:true});
     const rebalance = panel.locator('#qqq-daily-investment + #qqq-annual-rebalance');
+    const returns = strategyGroup.locator(':scope > #ndx-returns-card');
+    const rolling = strategyGroup.locator(':scope > #ndx-returns-card + #ndx-rolling-card');
+    const technicalGroup = page.locator('#nasdaq-strategy-panel > details:has(> #ndx-temperature-parameters)');
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    const nav = await page.getByRole('navigation',{name:'QQQ策略页面'}).boundingBox();
+    const heading = await technicalGroup.locator(':scope > summary').boundingBox();
+    assert.ok(await technicalGroup.evaluate(el=>el === el.parentElement.firstElementChild));
+    const gap = heading.y - nav.y - nav.height;
+    assert.ok(gap >= 0 && gap <= 32, `Unexpected gap above the first strategy section: ${gap}px`);
     assert.equal(await strategyGroup.evaluate(el=>el.open),false);
+    assert.ok(await returns.isHidden());
+    assert.ok(await rolling.isHidden());
+    assert.match(await returns.getAttribute('aria-labelledby'),/^ndx-returns-title$/);
     assert.ok(await details.isHidden());
     assert.ok(await rebalance.isHidden());
     await strategyToggle.press('Enter');
     await details.waitFor({state:'visible'});
     assert.ok(await rebalance.isVisible());
+    assert.ok(await returns.evaluate(el=>el.previousElementSibling.id === 'qqq-annual-rebalance'
+      && el.querySelector('[data-ndx-returns-backtest]').form === null
+      && el.querySelector('[data-ndx-returns-status]').getAttribute('role') === 'status'
+      && el.getBoundingClientRect().right <= innerWidth));
     assert.deepEqual(await rebalance.locator('dt').allTextContents(), ['再平衡日期','减仓触发规则','减仓金额']);
     assert.match(await rebalance.locator('dd').first().innerText(), /12 月 1 日.*下一交易日/);
     assert.ok(await rebalance.getByRole('heading',{name:'再平衡策略',exact:true}).isVisible());
     assert.equal(await rebalance.getByRole('spinbutton',{name:'提取比例（%）'}).inputValue(),'30');
     assert.ok(await rebalance.evaluate(el=>el.scrollWidth<=el.clientWidth));
     const groups = panel.locator(':scope > details');
-    assert.deepEqual(await groups.locator(':scope > summary').allTextContents(), ['613策略','技术面温度计','基本面温度计']);
-    assert.ok(await details.isVisible());
-    assert.equal(await groups.nth(1).evaluate(el=>el.open),false);
-    await groups.first().locator('summary').first().press('Space');
+    assert.deepEqual(await groups.locator(':scope > summary').allTextContents(), ['技术面温度计','基本面温度计','613策略']);
+    assert.equal(await technicalGroup.evaluate(el=>el.open),false);
+    const periods = rolling.getByRole('group',{name:'定投年限'});
+    assert.equal(await periods.getByRole('button',{pressed:true}).innerText(),'十年');
+    const originalOverview = await returns.locator('[data-ndx-returns-overview] [data-dividend-price-rsi]').elementHandle();
+    for (const term of ['三年','五年','十年']) {
+      const button = periods.getByRole('button',{name:term,exact:true});
+      await button.press('Enter');
+      assert.equal(await periods.getByRole('button',{pressed:true}).innerText(),term);
+      assert.ok(await rolling.getByRole('heading',{name:`不同起投年份的${term}定投收益对比`,exact:true}).isVisible());
+      assert.ok((await rolling.locator('[data-ndx-rolling-results]').innerText()).includes(term));
+      assert.ok(await originalOverview.evaluate(el=>el.isConnected));
+    }
+    const previousResult = await returns.locator('[data-ndx-returns-overview] [data-dividend-price-rsi]').elementHandle();
+    const previousRolling = await rolling.locator('[data-ndx-rolling-results] > *').first().elementHandle();
+    assert.ok(previousResult && previousRolling);
+    assert.ok(await rolling.evaluate(el=>el.getBoundingClientRect().right <= innerWidth
+      && getComputedStyle(el).borderTopWidth === '1px'
+      && el.getBoundingClientRect().top > el.previousElementSibling.getBoundingClientRect().bottom));
+    await strategyToggle.press('Space');
     await details.waitFor({state:'hidden'});
     assert.ok(await rebalance.isHidden());
+    assert.ok(await returns.isHidden());
+    assert.ok(await rolling.isHidden());
+    assert.ok(await placeholder.isVisible());
     assert.ok(await panel.locator('#qqq-daily-investment').isHidden());
-    await groups.nth(1).locator(':scope > summary').press('Enter');
-    await groups.nth(1).locator('#ndx-temperature-parameters').waitFor({state:'visible'});
-    assert.equal(await groups.first().evaluate(el=>el.open),false);
-    await groups.first().locator(':scope > summary').click();
+    await technicalGroup.locator(':scope > summary').press('Enter');
+    await technicalGroup.locator('#ndx-temperature-parameters').waitFor({state:'visible'});
+    assert.equal(await strategyGroup.evaluate(el=>el.open),false);
+    await strategyToggle.click();
     await details.waitFor({state:'visible'});
+    assert.ok(await returns.isVisible());
+    assert.ok(await rolling.isVisible());
+    assert.ok(await previousResult.evaluate(el=>el.isConnected));
+    assert.ok(await previousRolling.evaluate(el=>el.isConnected));
     assert.equal(await panel.locator('[data-fib-direction]').count(), 0);
     assert.ok(await panel.locator('#ndx-temperature-parameters form :is(input,select,button)').evaluateAll(fields =>
       fields.every(field => field.offsetWidth > 0 && field.getBoundingClientRect().right <= innerWidth)));
     assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
-    const nav = await page.getByRole('navigation',{name:'QQQ策略页面'}).boundingBox();
     const daily = await panel.locator('#qqq-daily-investment').boundingBox();
     const annual = await rebalance.boundingBox();
     assert.ok(daily.y + daily.height < annual.y);
-    const heading = await groups.first().locator(':scope > summary').boundingBox();
-    assert.ok(await groups.first().evaluate(el=>el === el.parentElement.firstElementChild));
-    const gap = heading.y - nav.y - nav.height;
-    assert.ok(gap >= 0 && gap <= 32, `Unexpected gap above the strategy title: ${gap}px`);
   };
   const high = editor.locator('[name="high"]'), low = editor.locator('[name="low"]');
   const save = editor.getByRole('button',{name:'保存并重算'});
@@ -153,8 +194,12 @@ try {
   await page.locator('#startup-enter').click({timeout:75000});
   await page.locator('[data-open-nasdaq-grid]').click();
   await checkTodayLayout();
+  const calculationDate = metric => thermometer.locator(`[data-ndx-metric="${metric}"] td`).nth(1);
   const vxnReading = thermometer.locator('[data-ndx-metric="vxnPercentile"] td').first();
-  assert.equal(await vxnReading.innerText(), '样本不足');
+  assert.equal(await vxnReading.innerText(), '缺同日收盘');
+  assert.equal(await calculationDate('vxnPercentile').innerText(), '—');
+  assert.equal(await calculationDate('rsi').locator('time').getAttribute('datetime'), signalDate);
+  assert.equal(await calculationDate('peakDrawdown').innerText(), signalDate);
   assert.equal(await thermometer.locator('[data-qqq-daily-verdict]').innerText(),'暂无法判定');
   assert.match(await thermometer.locator('[data-qqq-daily-basis]').innerText(),/VXN/);
   assert.equal(await thermometer.locator('[data-qqq-daily-dial] .qqq-gauge-needle line').count(),0);
@@ -170,7 +215,10 @@ try {
   const latestClose = aligned.at(-1)[1];
   const expected = (100 * aligned.filter(([,close]) => close <= latestClose).length / aligned.length).toFixed(2) + '%';
   await page.waitForFunction(value => document.querySelector('[data-ndx-metric="vxnPercentile"] td')?.textContent === value, expected);
+  assert.equal(await calculationDate('vxnPercentile').innerText(), signalDate);
   assert.equal(await thermometer.locator('[data-qqq-daily-dial] .qqq-gauge-needle line').count(),1);
+  assert.equal(await thermometer.locator('[data-ndx-date]').innerText(), '收盘 ' + signalDate);
+  assert.ok(await thermometer.locator('[data-qqq-daily-basis]').isHidden());
   const technicalGauge = thermometer.locator('[data-qqq-technical-gauge]');
   const [score, bandName] = (await technicalGauge.locator('.qqq-gauge-value').textContent()).split(' · ');
   assert.match(score, /^[1-5]\.\d{2}$/);
@@ -191,6 +239,7 @@ try {
   ]);
   assert.equal(vxnRequests, initialRequests + 2);
   await page.locator('[data-nasdaq-tab="strategy"]').click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await checkStrategyLayout();
   const activeBand = await thermometer.locator('[data-qqq-daily-scale] [aria-current] dt').textContent();
   const activeField = page.getByRole('spinbutton',{name:activeBand+'每日定投份额'});
@@ -207,7 +256,7 @@ try {
   const buyIndicators = buyRules.getByRole('table', {name:'交易指标'});
   const buyRsi = buyIndicators.getByRole('spinbutton', {name:'动态月线 RSI(6) 下穿门槛'});
   const drawdownCut = buyIndicators.getByRole('spinbutton', {name:'距波段高点跌幅门槛（%）'});
-  const rsiScore = thermometer.locator('[data-ndx-metric="rsi"] td').nth(1);
+  const rsiScore = thermometer.locator('[data-ndx-metric="rsi"] td').nth(2);
   const settings = page.getByRole('region', {name:'技术面温度计参数', exact:true});
   assert.equal(await buyRsi.inputValue(), '39');
   assert.deepEqual(await buyIndicators.locator('thead th').allTextContents(), ['指标', '门槛']);
@@ -217,22 +266,24 @@ try {
   assert.deepEqual(await settings.locator('thead th').allTextContents(), ['指标','冷/凉界','凉/平界','平/温界','温/热界']);
   assert.equal(await settings.locator('[name="drawdownCold"]').count(), 0);
   assert.equal(await thermometer.locator('[data-ndx-metric]').count(), 5);
-  assert.deepEqual(await thermometer.locator('[data-ndx-metric] td:nth-child(4)').allTextContents(), ['50%', '50%', '0%', '0%', '0%']);
+  assert.deepEqual(await thermometer.locator('[data-ndx-metric] td:nth-child(5)').allTextContents(), ['50%', '50%', '0%', '0%', '0%']);
   assert.equal(await settings.locator('.ndx-thresholds tbody tr').count(), 5);
   assert.equal(await thermometer.locator('[data-ndx-metric="threeYearDrawdown"] td').first().innerText(), '样本不足');
   assert.equal(await thermometer.locator('[data-ndx-metric="peakDrawdown"] td').first().innerText(), '-25.00%');
   assert.equal(await settings.locator('[name="ma200Percentile0"]').inputValue(), '5');
   assert.equal(await thermometer.locator('[data-ndx-metric="ma200Percentile"] td').first().innerText(), '样本不足');
-  const replayCard = page.getByRole('region',{name:'策略回测',exact:true});
+  const replayCard = page.getByRole('region',{name:'温度计回测',exact:true});
+  const returnsCard = page.getByRole('region',{name:'日定投收益率',exact:true});
   const replay = replayCard.getByRole('button', {name:'温度计回测',exact:true});
   const result = replayCard.getByRole('region', {name:'温度回测结果'});
   const temperatureViewport = result.locator('div.dividend-price-rsi').first();
   const technicalToggle = page.locator('#nasdaq-strategy-panel > details > summary').filter({hasText:/^技术面温度计$/});
-  await technicalToggle.press('Enter');
-  await settings.waitFor({state:'hidden'});
   await result.waitFor({state:'visible'});
-  assert.ok(await settings.isHidden());
-  assert.ok(await result.isVisible());
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.ok(await replayCard.evaluate(card => card.previousElementSibling.id === 'ndx-temperature-parameters'
+    && card.parentElement.tagName === 'DETAILS' && card.querySelector('button').form === null));
+  const [parametersBox, replayBox] = await Promise.all([settings.boundingBox(), replayCard.boundingBox()]);
+  assert.ok(replayBox.y > parametersBox.y + parametersBox.height);
   assert.match(await replayCard.locator('[data-ndx-backtest-status]').innerText(), /完成回测/);
   const monthDistribution = result.getByRole('region',{name:'温区月份分布'});
   const monthChart = monthDistribution.getByRole('region',{name:'按温区排列的年月'});
@@ -297,21 +348,29 @@ try {
   assert.ok(selectedMonths.length < allMonthLabels.length);
   await checkMonthDays();
   await checkMonthShares();
+  const plotBeforeFold = await temperatureViewport.locator('[data-dividend-price-rsi]').elementHandle();
+  await technicalToggle.press('Enter');
+  await replayCard.waitFor({state:'hidden'});
+  assert.ok(await settings.isHidden());
+  assert.ok(await returnsCard.isVisible());
+  await technicalToggle.press('Enter');
+  await result.waitFor({state:'visible'});
+  assert.ok(await plotBeforeFold.evaluate(el=>el.isConnected));
+  assert.equal(await monthRange.inputValue(), '2026');
+  assert.deepEqual(await allMonths.allTextContents(), selectedMonths);
   await result.locator('[data-price-rsi-zoom="reset"]').click();
   assert.deepEqual(await allMonths.allTextContents(),allMonthLabels);
   assert.ok(await monthDistribution.evaluate(el=>el.scrollWidth<=el.clientWidth));
-  await technicalToggle.press('Enter');
   assert.match(await result.innerText(), /起始行情不完整/);
   const profileEditor = page.locator('#qqq-daily-investment');
   const nameField = profileEditor.getByLabel('回测方案名称');
   const saveProfile = profileEditor.getByRole('button',{name:'保存',exact:true});
-  const returnsCard = replayCard.getByRole('region',{name:'日定投收益率',exact:true});
   const returnsReplay = returnsCard.getByRole('button',{name:'收益率回测',exact:true});
   const waitForReturnReplay = () => returnsCard.locator('[data-ndx-returns-backtest]:enabled').waitFor();
-  const returnsBody = returnsCard.locator('[data-ndx-returns-body]');
+  const returnsBody = page.locator('#ndx-returns-result');
   assert.ok(await returnsCard.getByRole('heading',{name:'年度回测明细',level:4}).isVisible());
   const selector = returnsCard.locator('[data-ndx-profile]');
-  assert.equal(await replayCard.getByRole('region',{name:'温度计回测',exact:true}).locator('select[data-ndx-profile]').count(),0);
+  assert.equal(await replayCard.locator('select[data-ndx-profile]').count(),0);
   assert.ok(await returnsBody.isVisible());
   await returnsReplay.evaluate(button => {
     button.addEventListener('click',() => requestAnimationFrame(() => {
@@ -328,7 +387,7 @@ try {
   const recordStatus = await returnsCard.locator('[data-ndx-returns-status]').innerText();
   const savedRun = recordStatus.match(/已保存 (\d+) 份计算记录至 (data\/日定投回测记录\/\S+)/);
   assert.ok(savedRun,recordStatus);
-  const statusAppearance = await replayCard.locator('.qqq-backtest-status').evaluateAll(statuses => statuses.map(status => {
+  const statusAppearance = await replayCard.locator('.qqq-backtest-status').or(returnsCard.locator('.qqq-backtest-status')).evaluateAll(statuses => statuses.map(status => {
     const button = status.previousElementSibling.getBoundingClientRect();
     const message = status.getBoundingClientRect();
     const {color,fontSize,lineHeight,textAlign} = getComputedStyle(status);
@@ -399,13 +458,14 @@ try {
   assert.deepEqual(allLabels,['当前日定投',namedPlan,zeroPlan+'（无投入）','每日 1 份','纳斯达克100指数']);
   const overlayNode = await returnsViewport.locator('.price-rsi-plot').elementHandle();
   const zeroRow = comparison.getByRole('row').filter({has:page.getByRole('button',{name:zeroPlan})});
-  assert.deepEqual(await zeroRow.locator('td').allTextContents(),['—','0.00','0.00','—','0','0.00']);
+  assert.deepEqual(await zeroRow.locator('td').allTextContents(),['—','0.00','150,000.00','0.00','—','0','0.00']);
   const metrics = await firstProfileRow.locator('td').allTextContents();
   await firstProfileRow.getByRole('button').press('Enter');
   assert.equal(await selector.inputValue(),'base:'+namedPlan);
   assert.equal(await returnsCard.locator('.qqq-account-returns [data-annual-series="temperature"] [scope="row"]').first().textContent(),namedPlan);
   assert.deepEqual(await firstProfileRow.locator('td').allTextContents(),metrics);
-  assert.deepEqual(await returnsCard.locator('.qqq-account-returns [data-annual-series="temperature"]').first().locator('td').allTextContents().then(cells=>cells.slice(-2)),[metrics[0],metrics[3]]);
+  assert.deepEqual(await returnsCard.locator('.qqq-account-returns [data-annual-series="temperature"]').first().locator('td').allTextContents().then(cells=>cells.slice(-2)),
+    [await firstProfileRow.locator('[data-holding-return]').textContent(),await firstProfileRow.locator('[data-holding-xirr]').textContent()]);
   assert.ok(await firstProfileRow.getByRole('button').evaluate(el=>el===document.activeElement));
   assert.equal(await savedLive(),originalLiveUnits);
   await selector.selectOption('base:');
@@ -417,7 +477,7 @@ try {
   assert.equal(await temperatureViewport.locator('[data-price-rsi-window]').innerText(),tempWindow);
   await temperatureViewport.locator('[data-price-rsi-zoom="reset"]').click();
   await temperatureViewport.locator('[data-price-rsi-unpin]').click();
-  assert.match(await replayCard.locator('[data-profile-amounts]').innerText(),/冷 .* · 热 /);
+  assert.match(await returnsCard.locator('[data-profile-amounts]').innerText(),/冷 .* · 热 /);
   await profileEditor.getByRole('button',{name:'取消',exact:true}).click(); await waitForSave();
   const signalPlot = page.locator('#qqq-weekly-rsi [data-dividend-price-rsi]');
   const dailyTemperatures = plot => plot.evaluate(el=>JSON.parse(el.dataset.dividendPriceRsi).data.points.map(p=>[p.date,p.close,p.band,p.score,p.componentValues,p.componentScores]));
@@ -436,21 +496,20 @@ try {
   assert.equal(await firstCut.inputValue(), '25');
   assert.equal(await drawdownCut.inputValue(), '20');
   await drawdownCut.fill('39');
-  assert.ok(await result.isHidden());
+  assert.ok(await result.isVisible());
   await returnsReplay.press('Enter');
   await waitForReturnReplay();
   assert.ok(await returnsBody.isVisible());
-  assert.ok(await result.isHidden());
+  assert.ok(await result.isVisible());
   await drawdownCut.fill('20');
   await result.waitFor({state:'visible'});
   await drawdownCut.fill('39');
   await strategy.getByRole('button',{name:'修改保存',exact:true}).click();
   assert.equal(await drawdownCut.inputValue(), '39');
-  assert.ok(await result.isHidden());
-  assert.match(await replayCard.locator('[data-ndx-backtest-status]').innerText(), /参数已修改/);
+  assert.ok(await result.isVisible());
+  assert.match(await replayCard.locator('[data-ndx-backtest-status]').innerText(), /完成回测/);
   await firstCut.fill('49');
   assert.equal(await result.isVisible(),false);
-  await technicalToggle.press('Enter');
   await replay.click();
   assert.ok(await settings.isVisible());
   assert.match(await replayCard.locator('[data-ndx-backtest-status]').innerText(), /递增/);
@@ -567,7 +626,7 @@ try {
   assert.match(await scale.locator('.ndx-band-block').nth(1).getAttribute('title'), /2.5 ≤ 分数/);
   assert.equal(await coldBoundary.inputValue(),'2.5');
   await settings.getByText('保存并重算').click();
-  assert.deepEqual(await thermometer.locator('[data-ndx-metric] td:nth-child(4)').allTextContents(), ['70%', '20%', '10%', '0%', '0%']);
+  assert.deepEqual(await thermometer.locator('[data-ndx-metric] td:nth-child(5)').allTextContents(), ['70%', '20%', '10%', '0%', '0%']);
   assert.match(await settings.locator('[data-ndx-formula]').innerText(), /RSI评分 × 70%.*VXN 历史分位评分 × 20%.*历史高点回撤评分 × 10%/);
   await page.reload();
   await page.locator('#startup-enter').click({timeout:75000});
@@ -575,10 +634,13 @@ try {
   assert.equal(await upPrice.innerText(), '238.20 点');
   assert.equal(await downPrice.innerText(), '411.80 点');
   await page.locator('[data-nasdaq-tab="strategy"]').click();
+  await technicalToggle.click();
   assert.ok(await result.isHidden());
   assert.match(await replayCard.locator('[data-ndx-backtest-status]').innerText(), /参数已修改/);
   await replay.click();
   await result.waitFor({state:'visible'});
+  assert.ok(await returnsBody.isHidden());
+  await strategyToggle.click();
   assert.ok(await returnsBody.isHidden());
   assert.match(await returnsCard.locator('[data-ndx-returns-status]').innerText(),/收益率回测/);
   const independentTemperature = await tempPlot.elementHandle();
@@ -589,9 +651,9 @@ try {
   await page.reload();
   await page.locator('#startup-enter').click({timeout:75000});
   await page.locator('[data-nasdaq-tab="strategy"]').click();
+  await technicalToggle.click();
   await result.waitFor({state:'visible'});
   assert.match(await result.innerText(), /2006–2026 年温度回测/);
-  await page.locator('#nasdaq-strategy-panel > details > summary').filter({hasText:/^技术面温度计$/}).click();
   const savedReplay = await page.evaluate(() => localStorage.getItem('a-share-market-dashboard:ndx-backtest-parameters:v1'));
   await firstCut.fill('0');
   assert.ok(await result.isHidden());
@@ -688,6 +750,7 @@ try {
   await page.locator('[data-nasdaq-tab="signals"]').click();
   await thermometer.getByRole('button', {name:'刷新数据'}).click();
   await page.waitForFunction(() => document.querySelector('[data-ndx-status]').textContent.includes('503'));
+  assert.equal(await calculationDate('rsi').innerText(), signalDate);
   assert.match(await thermometer.locator('[data-qqq-technical-note]').innerText(), /参考基础温度/);
   const activeScore = await rsiScore.innerText();
   await page.evaluate(() => {
@@ -712,6 +775,7 @@ try {
   await page.locator('[data-nasdaq-tab="signals"]').click();
   await thermometer.getByRole('button',{name:'刷新数据'}).click();
   await page.waitForFunction(date => document.querySelector('[data-ndx-date]').textContent.includes(date),snapshot.daily.at(-1).date);
+  assert.equal(await calculationDate('rsi').innerText(), snapshot.daily.at(-1).date);
   await page.locator('[data-nasdaq-tab="strategy"]').click();
   await replay.click();
   await result.waitFor({state:'visible'});
@@ -759,18 +823,9 @@ try {
   assert.equal(await chart.locator(':scope > path:not(.dt-segment-missing)').count(),5);
   assert.match(readouts[0].label,/历史高点回撤　-\d+\.\d{2}% · [1-5] 分/);
   assert.match(readouts[0].label,/日线 MA200 偏离率历史分位　样本不足/);
-  const rings = chart.locator('[data-trade-date]');
-  const marked = readouts.filter(point => point.label.includes('交易规则触发 · 月线 RSI(6)'));
-  assert.ok(marked.length > 0);
-  assert.ok(marked.every(p => p.label.includes('· MA200 ')));
-  assert.deepEqual(await rings.evaluateAll(items => items.map(el => [el.dataset.tradeDate, +el.getAttribute('cx'), +el.getAttribute('cy')])),
-    marked.map(point => [point.label.slice(0,10),point.x,point.y]));
-  const tradeToggle = result.getByRole('checkbox',{name:'交易规则触发'});
-  assert.ok(await tradeToggle.isChecked());
-  await tradeToggle.uncheck();
-  assert.equal(await rings.filter({visible:true}).count(),0);
-  await tradeToggle.press('Space');
-  assert.equal(await rings.filter({visible:true}).count(),marked.length);
+  assert.equal(await chart.locator('[data-trade-date]').count(),0);
+  assert.equal(await result.getByRole('checkbox',{name:'交易规则触发'}).count(),0);
+  assert.ok(readouts.every(point => !/交易规则触发|增强买入/.test(point.label)));
   const strip = chart.locator('.temperature-band-strip');
   assert.deepEqual(await strip.locator('rect').evaluateAll(rects=>[...new Set(rects.map(r=>r.getAttribute('class')))].sort()),
     await chart.locator(':scope > path:not(.dt-segment-missing)').evaluateAll(paths=>paths.map(p=>p.getAttribute('class')).sort()));
@@ -937,21 +992,25 @@ try {
     assert.equal(await rangeTools.locator('[data-index-summary]').innerText(),
       `指数区间涨跌幅 ${indexChange} · 最大回撤 ${(drawdown*100).toFixed(2)}% · 最大上涨 ${(rise*100).toFixed(2)}%`);
     assert.equal(await returnsViewport.locator('[data-period-return="ndxChange"]').textContent(),indexChange);
-    const baselineProfit = sessions.slice(1).reduce((sum,p)=>sum + 100*(endClose/p.close-1),0);
-    const displayedProfit = await comparison.locator('[data-investment-series="fixed"] [data-profit-yuan]').textContent();
-    assert.ok(Math.abs(Number(displayedProfit.replaceAll(',',''))-baselineProfit)<0.0051);
+    const parseMoney = text=>Number(text.replaceAll(',',''));
+    const baselineHolding = sessions.slice(1).reduce((sum,p)=>sum + 100*endClose/p.close,0);
+    const baseline = comparison.locator('[data-investment-series="fixed"]');
+    const displayedHolding = parseMoney(await baseline.locator('[data-ending-holding-value]').textContent());
+    const displayedAccount = parseMoney(await baseline.locator('[data-ending-account-value]').textContent());
+    assert.ok(Math.abs(displayedHolding-baselineHolding)<0.0051);
+    assert.ok(Math.abs(displayedAccount-baselineHolding-100000)<0.0051);
     const displayedPrincipal = await comparison.locator('[data-investment-series="fixed"] [data-net-principal-yuan]').textContent();
     const baselinePrincipal = 100 * (sessions.length-1);
     assert.equal(Number(displayedPrincipal.replaceAll(',','')),baselinePrincipal);
     const last = await returnChart.evaluate(svg=>JSON.parse(svg.dataset.chartReadout).at(-1).label);
     for (const row of await comparison.locator('tbody tr').all()) {
       const label = await row.locator('th').innerText();
-      const profit = Number((await row.locator('[data-profit-yuan]').innerText()).replaceAll(',',''));
+      const account = parseMoney(await row.locator('[data-ending-account-value]').innerText());
       const invested = Number((await row.locator('[data-net-principal-yuan]').innerText()).replaceAll(',',''));
       const key = await row.getAttribute('data-investment-series');
       let reserve = 100000;
       for (const period of byYear.values()) reserve = Math.max(0,reserve + 100*(period.fixed - (period[key] ?? 0)));
-      const rate = (100 * profit / (invested + reserve)).toFixed(2) + '%';
+      const rate = (100 * (account / (invested + reserve) - 1)).toFixed(2) + '%';
       assert.ok(last.split('\n').includes(label+' '+rate),label+' '+rate+' in '+last);
       const reading = returnsViewport.locator(`[data-period-return="${key}"]`);
       if (key === 'fixed') assert.equal(await reading.textContent(),rate);
@@ -963,7 +1022,6 @@ try {
     const firstGroup = accountsTable.locator('tbody').first();
     const strategyRate = await comparison.locator('[data-investment-series="temperature"] td').first().textContent();
     const baselineRate = await comparison.locator('[data-investment-series="fixed"] td').first().textContent();
-    const parseMoney = text=>Number(text.replaceAll(',',''));
     for (const [key,rate] of [['temperature',strategyRate],['fixed',baselineRate]]) {
       const firstRow = firstGroup.locator(`[data-annual-series="${key}"]`);
       const value = parseMoney(await firstRow.locator('[data-ending-holding-value]').textContent());
@@ -971,11 +1029,12 @@ try {
       const row = comparison.locator(`[data-investment-series="${key}"]`);
       assert.equal(await firstRow.locator('td').nth(-2).textContent(),rate);
       assert.equal(principal,parseMoney(await row.locator('[data-net-principal-yuan]').textContent()));
+      assert.equal(value,parseMoney(await row.locator('[data-ending-holding-value]').textContent()));
+      assert.equal(await firstRow.locator('[data-ending-account-value]').textContent(),
+        await row.locator('[data-ending-account-value]').textContent());
       if (key === 'temperature') {
         const allocation = await firstRow.locator('.annual-allocation').getAttribute('title');
         assert.equal(value,parseMoney(allocation.match(/持仓市值 ([\d,.]+) 元/)[1]));
-      } else {
-        assert.ok(Math.abs(value-principal-parseMoney(await row.locator('[data-profit-yuan]').textContent()))<0.011);
       }
     }
   }
@@ -1095,7 +1154,7 @@ try {
   assert.equal(await chart.locator('.dt-segment-missing').count(),1);
   const firstYearPoints = allPoints.filter(p => p.date.startsWith('2006-'));
   assert.equal(await strip.locator('rect').count() > 0, firstYearPoints.some(p => p.band !== null));
-  assert.equal(await rings.count(),firstYearPoints.filter(p => p.tradeSignal).length);
+  assert.equal(await chart.locator('[data-trade-date]').count(),0);
   const labels = new Set(readouts.map(point => point.label));
   for (const months of [3,6,12,36,60,120]) {
     const preset = temperatureViewport.locator(`[data-price-rsi-range="${months}"]`);
@@ -1228,7 +1287,7 @@ try {
   const selectedComparison = comparison.getByRole('button',{name:'冷区5倍 · 年再平衡',exact:true}).locator('xpath=ancestor::tr');
   assert.equal(await shortDetail.locator('td').nth(-2).locator('span').first().textContent(),shortRate);
   assert.equal(await selectedComparison.locator('td').first().textContent(),shortRate);
-  assert.equal(await selectedComparison.locator('td').nth(3).textContent(),await shortDetail.locator('td').last().locator('span').first().textContent());
+  assert.equal(await selectedComparison.locator('[data-holding-xirr]').textContent(),await shortDetail.locator('td').last().locator('span').first().textContent());
   function annualBuyBudget(year) {
     let budget = 0;
     for (let t = Date.parse(cycleEnd(Number(year)-1))+86400000; t <= Date.parse(cycleEnd(year)); t += 86400000) {

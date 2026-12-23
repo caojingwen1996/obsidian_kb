@@ -114,7 +114,7 @@ try {
   await page.setViewportSize({width:1440,height:1000});
   await page.waitForFunction(()=>!document.querySelector('#sidebar .nav-stack').inert);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.evaluate(()=>{document.querySelector('[data-view="featured-digest"]').click();document.querySelector('[data-featured-filter="industry"]').click();});
+  await page.evaluate(()=>{document.querySelector('[data-view="featured-digest"]').click();document.querySelector('[data-featured-month="2026-10"]').click();});
   assert.equal(await page.evaluate(()=>document.getAnimations().length),0,'reduced motion covers the complete app');
   assert.deepEqual(errors,[]);
   report.checks=['interrupted show/hide/show','closing inert','live reduced-motion change','one animation per target','final values immediate','FLIP cleanup','263-day archive rapid filtering','light/dark surfaces at 390/1024/1440/1920','no horizontal overflow','no script errors'];

@@ -1,4 +1,5 @@
 import { loadInvestmentFile } from './qqq-investment-config.mjs';
+import { qqqReboundPrice } from './dividend-price-rsi.mjs';
 import { initNdxTemperature } from './qqq-temperature.mjs';
 import { initQqqStrategyDetails } from './qqq-strategy-details.mjs';
 
@@ -7,10 +8,6 @@ const QQQ_FIB_LEVELS = [
   { ratio: .618, title: '支撑加仓', condition: '61.8% 回撤位 + MA200', action: '回撤位与 MA200 重合或接近，观察支撑确认后，再分批加仓。', note: '强支撑候选区域', tone: 'support' },
   { ratio: .786, title: '深回撤低吸', condition: '78.6% 回撤位 + RSI(6) < 40', action: '价格到达深回撤位，且 RSI(6) 严格低于 40 时，考虑预留资金低吸。', note: '低吸观察机会', tone: 'deep' },
 ];
-
-function qqqReboundPrice(low, high, ratio) {
-  return low + (high - low) * ratio;
-}
 
 export function qqqFibonacciPrices(low, high, direction = 'up', levels = QQQ_FIB_LEVELS) {
   if (String(low).trim() === '' || String(high).trim() === '') return null;
@@ -183,7 +180,7 @@ export const QQQ_RETRACEMENT_LEVELS = [
   { ratio: 1, title: '上涨起点' },
 ];
 const qqqRetracementEscape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-function qqqYearStart(date) {
+export function qqqYearStart(date) {
   const start = new Date(`${date}T00:00:00Z`);
   start.setUTCFullYear(start.getUTCFullYear() - 1);
   return start.toISOString().slice(0, 10);
@@ -302,9 +299,10 @@ function initQqqWavePlan(root, dialog) {
   let wave, sourceStatus, envelope, ndx, lastHtml, direction;
   const dailyPanel = doc.getElementById('qqq-daily-investment');
   const returnsPanel = doc.getElementById('ndx-returns-card');
-  dailyPanel.inert = returnsPanel.inert = true;
-  function startStrategyPanels(fileError = '') {
-    const readRules = initQqqStrategyDetails(doc.getElementById('qqq-strategy-details'));
+  const enhancementPanel = doc.getElementById('qqq-strategy-details');
+  dailyPanel.inert = returnsPanel.inert = enhancementPanel.inert = true;
+  async function startStrategyPanels(fileError = '') {
+    const readRules = await initQqqStrategyDetails(enhancementPanel);
     updateTemperature = calculator && initNdxTemperature(calculator, undefined, readRules, fileError);
     dailyPanel.inert = returnsPanel.inert = false;
     if (fileError) {
@@ -418,8 +416,31 @@ const qqqRateFields = [
   {key:'premium', label:'股权风险溢价', value:0, max:12, unit:'%'},
   {key:'growth', label:'长期增长率', value:3.00, max:10, unit:'%'},
 ];
+export const qqqFedPolicySnapshot = /* FED_POLICY_TARGET_SNAPSHOT */ null;
+const qqqFedPolicyUrl = 'https://www.federalreserve.gov/monetarypolicy/openmarket.htm';
 
-export function renderQqqRateScenarios(price, {riskFree, beta, premium, growth}, high) {
+function qqqPolicyCycle(policy) {
+  if (!policy?.asOf || !Array.isArray(policy.rows)) return null;
+  let previous, start, count = 0, total = 0;
+  for (const {date, lower, upper} of policy.rows) {
+    if (date > policy.asOf) continue;
+    if (!date || !Number.isFinite(lower) || !Number.isFinite(upper) || lower > upper) return null;
+    // Use hundredths of a basis point to compare target midpoints without rounding drift.
+    const midpoint = Math.round((lower + upper) * 5000);
+    const change = previous === undefined ? 0 : midpoint - previous;
+    previous = midpoint;
+    if (!change) continue;
+    if (Math.sign(change) !== Math.sign(total)) {
+      start = date;
+      total = count = 0;
+    }
+    total += change;
+    count++;
+  }
+  return count ? {bp:total / 100, start, count} : null;
+}
+
+export function renderQqqRateScenarios(price, {riskFree, beta, premium, growth}, high, policy = null) {
   const rate = riskFree + beta * premium;
   const spread = rate - growth;
   const hasHigh = Number.isFinite(high?.close) && high.close > 0;
@@ -427,21 +448,34 @@ export function renderQqqRateScenarios(price, {riskFree, beta, premium, growth},
   const impliedBp = hasHigh && validPrice && spread > 1e-10
     ? spread * 100 * (high.close / price - 1) : NaN;
   const impliedText = Number.isFinite(impliedBp) ? `${(Math.abs(impliedBp) < 0.005 ? 0 : impliedBp).toFixed(2)} BP` : '—';
+  const cycle = qqqPolicyCycle(policy);
+  const actualBp = cycle?.bp ?? null;
+  const actual = cycle
+    ? `本轮${actualBp > 0 ? '加息' : '降息'}累计 <b>${actualBp > 0 ? '+' : ''}${actualBp} BP</b> · ${cycle.count} 次 · ${qqqRetracementEscape(cycle.start)} 起 · 截至 ${qqqRetracementEscape(policy.asOf)}${policy.cached ? ' · 缓存' : ''}`
+    : '本轮政策利率累计变动 <b>待核实</b>';
+  const policyNote = `<p data-rate-policy>${actual} · <a href="${qqqFedPolicyUrl}" target="_blank" rel="noopener noreferrer">美联储</a></p>`;
   const summary = `<div class="qqq-rate-readings"><div><p class="qqq-rate-result">初始折现率 <strong>${rate.toFixed(2)}%</strong></p>
     <p>${riskFree.toFixed(2)}% ＋ ${beta.toFixed(2)} × ${premium.toFixed(2)}%</p></div>
     <div><p class="qqq-rate-result">隐含折现率升幅 <strong data-rate-implied>${impliedText}</strong></p>
-    <p>${hasHigh ? `近一年最高收盘 ${qqqFibPoints(high.close)} · ${qqqRetracementEscape(high.date)}` : '暂无参考高点'}</p></div></div>`;
+    <p>${hasHigh ? `近一年最高收盘 ${qqqFibPoints(high.close)} · ${qqqRetracementEscape(high.date)}` : '暂无参考高点'}</p></div></div>${policyNote}`;
   if (spread <= 1e-10) return summary + '<p role="status">初始折现率须高于长期增长率，调整参数后可计算理论点位。</p>';
   if (!hasHigh) return summary;
   const priceHint = validPrice ? '' : '<p role="status">请输入大于零的当前点位，以计算隐含折现率升幅。</p>';
-  const rows = [0, 25, 50, 75, 100, 125, 150, 200].map(bp => {
-    const ratio = spread / (spread + bp / 100);
-    const points = (high.close * ratio).toLocaleString('en-US', {maximumFractionDigits:0});
-    return `<tr${bp === 25 ? ' class="qqq-rate-highlight"' : ''}><th scope="row">${bp} BP</th>
-      <td aria-hidden="true"><span class="qqq-rate-bar" style="width:${ratio * 100}%"></span></td>
-      <td>${points}</td><td>${((ratio - 1) * 100).toFixed(2)}%</td></tr>`;
+  const tiers = [0, 25, 50, 75, 100, 125, 150, 200];
+  if (actualBp !== null && !tiers.includes(actualBp)) tiers.push(actualBp);
+  const scenarios = tiers.sort((a, b) => a - b).map(bp => {
+    const adjusted = spread + bp / 100;
+    return {bp, ratio: adjusted > 1e-10 ? spread / adjusted : null};
+  });
+  const barScale = Math.max(1, ...scenarios.map(row => row.ratio ?? 0));
+  const rows = scenarios.map(({bp, ratio}) => {
+    const points = ratio === null ? '—' : (high.close * ratio).toLocaleString('en-US', {maximumFractionDigits:0});
+    const change = ratio === null ? '—' : `${((ratio - 1) * 100).toFixed(2)}%`;
+    return `<tr${bp === actualBp ? ' class="qqq-rate-highlight" aria-current="true"' : ''}><th scope="row">${bp} BP</th>
+      <td aria-hidden="true">${ratio === null ? '' : `<span class="qqq-rate-bar" style="width:${ratio / barScale * 100}%"></span>`}</td>
+      <td>${points}</td><td>${change}</td></tr>`;
   }).join('');
-  return summary + priceHint + `<table aria-label="以近一年最高收盘为基准的加息情景理论点位"><thead><tr><th scope="col">加息幅度</th><th aria-hidden="true"></th><th scope="col">理论点位</th><th scope="col">较高点</th></tr></thead>
+  return summary + priceHint + `<table aria-label="以近一年最高收盘为基准的利率情景理论点位"><thead><tr><th scope="col">利率变动</th><th aria-hidden="true"></th><th scope="col">理论点位</th><th scope="col">较高点</th></tr></thead>
     <tbody>${rows}</tbody></table>`;
 }
 
@@ -469,7 +503,7 @@ function initQqqRateCalculator(root) {
     field.setAttribute('aria-describedby', feed.noteId);
     return {...feed,field,note:root.querySelector('#'+feed.noteId),follow:root.querySelector(`[data-rate-follow="${feed.key}"]`),manual:false};
   });
-  let current, high, manual = false;
+  let current, high, policy, manual = false;
   function paint() {
     const values = {};
     for (const {key, unit} of qqqRateFields) {
@@ -490,7 +524,7 @@ function initQqqRateCalculator(root) {
       feed.follow.hidden = !feed.manual || !feed.row;
     }
     if (missing.length) chart.textContent = `等待${missing.join('、')}后计算。`;
-    else chart.innerHTML = renderQqqRateScenarios(price.valueAsNumber, values, high);
+    else chart.innerHTML = renderQqqRateScenarios(price.valueAsNumber, values, high, policy);
     source.textContent = manual ? '手动输入点位' : current ? `收盘日 ${current.date}` : '暂无收盘数据，可手动输入点位。';
     reset.hidden = !manual || !current;
   }
@@ -512,8 +546,16 @@ function initQqqRateCalculator(root) {
     paint();
     price.focus();
   });
-  return (wave, status, treasury, erp) => {
+  return (wave, status, treasury, erp, fedPolicy) => {
     const today = qqqCheckDay();
+    if (fedPolicy?.status !== 'loading' || !policy) {
+      const usToday = new Date().toLocaleDateString('sv-SE', {timeZone:'America/New_York'});
+      const feedPolicy = ['latest', 'snapshot', 'expired'].includes(fedPolicy?.status) ? fedPolicy.data : null;
+      const live = feedPolicy && feedPolicy.asOf <= usToday ? feedPolicy : null;
+      const saved = qqqFedPolicySnapshot?.asOf <= usToday ? qqqFedPolicySnapshot : null;
+      const chosen = live && (!saved || live.asOf >= saved.asOf) ? live : saved;
+      policy = chosen ? {...chosen, cached: chosen !== live || fedPolicy.status !== 'latest'} : null;
+    }
     for (const feed of feeds) {
       const monthly = feed.key === 'premium';
       const entry = monthly ? erp : treasury;
@@ -545,7 +587,7 @@ function initQqqRateCalculator(root) {
   };
 }
 
-export function updateQqqRetracement(root, envelope, nasdaq = {}, dialog = null, snapshot = null, rateRoot = null, treasury = null, erp = null, vxnRanks = null, vxnCloses = null) {
+export function updateQqqRetracement(root, envelope, nasdaq = {}, dialog = null, snapshot = null, rateRoot = null, treasury = null, erp = null, vxnRanks = null, vxnCloses = null, fedPolicy = null) {
   if (!root) return;
   const history = nasdaq.data?.returnHistory;
   const validIndex = !nasdaq.data?.symbol || ['NDX', '^NDX'].includes(nasdaq.data.symbol);
@@ -573,7 +615,7 @@ export function updateQqqRetracement(root, envelope, nasdaq = {}, dialog = null,
   wave.vxnCloses = vxnCloses;
   if (rateRoot) {
     rateRoot.updateRateCalculator ??= initQqqRateCalculator(rateRoot);
-    rateRoot.updateRateCalculator(wave, error, treasury, erp);
+    rateRoot.updateRateCalculator(wave, error, treasury, erp, fedPolicy);
   }
   if (dialog) {
     root.updateQqqWavePlan ??= initQqqWavePlan(root, dialog);

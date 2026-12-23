@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "initialized": false,
+  "initialized": true,
   "defaults": {
     "units": {
       "冷": 3,
@@ -25,22 +25,49 @@
     "profitShare": 0.3,
     "triggers": {
       "positiveProfit": true,
-      "lowCashReserve": false,
+      "lowCashReserve": true,
       "cashReserveThreshold": 0.1
     }
   },
   "active": {
-    "name": "",
+    "name": "冷区5倍温1",
     "units": null,
     "useBaseline": false
   },
-  "profiles": [],
-  "rebalanceNames": [],
+  "profiles": [
+    {
+      "name": "冷区5倍温0",
+      "units": {
+        "冷": 5,
+        "凉": 2,
+        "平": 1,
+        "温": 0,
+        "热": 0
+      }
+    },
+    {
+      "name": "冷区5倍温1",
+      "units": {
+        "冷": 5,
+        "凉": 2.5,
+        "平": 1.5,
+        "温": 0.8,
+        "热": 0
+      }
+    }
+  ],
+  "rebalanceNames": [
+    "冷区5倍温1",
+    "冷区5倍温0"
+  ],
   "backtestRange": {
     "start": "2006-01-01",
     "end": "2026-12-31"
   },
-  "funding": "equal",
-  "amounts": null,
+  "funding": "needed",
+  "amounts": {
+    "reserveYuan": 0,
+    "unitYuan": 100
+  },
   "holdings": null
 }

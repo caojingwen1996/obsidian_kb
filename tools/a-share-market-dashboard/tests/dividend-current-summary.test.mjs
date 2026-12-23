@@ -166,7 +166,8 @@ test('summary thermometer reuses configured score and custom bands, with dates i
   const temperature={result,parameterState:'saved',dates:{close:'2026-11-19',dividend:'2026-11-19',bond:'2026-11-19'},request:{}};
   const html=renderDividendCurrentSummary(data,null,{now,temperature});
   assert.match(html,/实时温度计/);assert.match(html,new RegExp(`综合温度${result.score.toFixed(2)}分`));
-  assert.match(html,/按项目已保存参数计算/);assert.match(html,/温度计ETF收盘<\/dt><dd>2026-11-19/);
+  assert.doesNotMatch(html,/dcs-temperature-note|按项目已保存参数计算|随收盘数据更新|最近收盘未满足/);
+  assert.match(html,/温度计ETF收盘<\/dt><dd>2026-11-19/);
   assert.doesNotMatch(html.split('<div class="dcs-grid">')[1].split('<footer>')[0],/2026-11-19/);
   const overview = renderDividendCurrentSummary(data,null,{now,temperature,todayOnly:true});
   assert.doesNotMatch(overview,/按项目已保存参数计算|随收盘数据更新|最近收盘未满足/);
@@ -195,17 +196,18 @@ test('rule hints are separate beneath the thermometer and the action button belo
 });
 
 
-test('thermometer combines 515450 prices with 000922 yield and never substitutes ETF yield', async () => {
+test('thermometer uses the 515450 basket yield as the input for both yield and spread', async () => {
  const {dividendTemperatureETFData,dividendTemperatureMarketModel}=await import('../src/dividend-temperature-view.mjs');
  const {DIVIDEND_TEMPERATURE_DEFAULTS}=await import('../src/dividend-temperature.mjs');
  const market=dividendTemperatureETFData({instrumentId:'515450',priceBasis:'qfq',daily:[{date:'2026-11-19',close:1.5}],valuation:{basis:'fund-distribution-yield-ttm',dividendYield:5.28,date:'2026-11-19'},sourceStatus:{status:'updated'}});
- const signal={dividendYield2:4.6,indexDate:'2026-11-19',bond10yYield:1.8,bondDate:'2026-11-19'};
+ const signal={dividendYield2:9.9,indexDate:'2026-11-19',bond10yYield:1.8,bondDate:'2026-11-19'};
+ market.basketYield={value:4.6,date:'2026-11-19'};
  market.data.unshift({date:'2026-11-17',close:1.4},{date:'2026-11-18',close:1.45});
  const config={...DIVIDEND_TEMPERATURE_DEFAULTS,maPeriod:2,rsiPeriod:2};
  const result=dividendTemperatureMarketModel(signal,market,config).result;
  assert.equal(result.components.find(row=>row.key==='D').value,4.6);
  assert.ok(Math.abs(result.components.find(row=>row.key==='B').value-2.8)<1e-9);
- assert.equal(dividendTemperatureMarketModel({...signal,dividendYield2:null},market,config).result.score,null);
+ assert.equal(dividendTemperatureMarketModel(signal,{...market,basketYield:null},config).result.score,null);
  assert.equal(market.data.at(-1).close,1.5);
  assert.equal(dividendTemperatureETFData({instrumentId:'000922',priceBasis:'qfq',daily:market.data}),null);
  assert.ok(dividendTemperatureMarketModel(signal,market,DIVIDEND_TEMPERATURE_DEFAULTS).result.errors.length>0);

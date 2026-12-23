@@ -155,6 +155,19 @@ test('strategy sidebar lists the three available pages in order', () => {
   }
 });
 
+test('personal sidebar lists the remaining pages in order', () => {
+  for (const path of [sourcePath, artifactPath]) {
+    const html = readFileSync(path, 'utf8');
+    const menu = html.match(/<div class="tree-children" id="tree-personal" hidden>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    assert.deepEqual([...menu.matchAll(/data-view="([^"]+)"><span>(\d+)<\/span>([^<]+)<\/button>/g)]
+      .map(match => match.slice(1)), [
+      ['position-manager', '01', '需求清单'],
+      ['review-diary-view', '02', '复盘日记'],
+      ['portfolio-allocation', '03', '仓位管理'],
+    ]);
+  }
+});
+
 test('sidebar exposes the personal workspace as a first-level tree domain', () => {
   const html = readFileSync(sourcePath, 'utf8');
   const artifact = readFileSync(artifactPath, 'utf8');
@@ -232,18 +245,11 @@ test('sidebar exposes the personal workspace as a first-level tree domain', () =
   assert.doesNotMatch(html, />板块</);
   assert.match(html, /class="tracking-table-wrap"/);
   assert.match(html, /<table class="tracking-table">/);
-  assert.match(html, /id="tree-thermometer"[\s\S]*data-view="market-summary"[^>]*aria-current="page"><span>01<\/span>市场总览<\/button>\s*<button class="nav-item" type="button" data-view="dividend-signal-view"><span>02<\/span>红利信号<\/button>/);
-  assert.match(html, /id="tree-thermometer"[\s\S]*<button class="nav-item" type="button" data-view="featured-digest"><span>03<\/span>每日跟踪<\/button>/);
+  assert.match(html, /id="tree-thermometer"[\s\S]*data-view="market-summary"[^>]*aria-current="page"><span>01<\/span>市场总览<\/button>\s*<button class="nav-item nav-subitem" type="button" data-view="pendulum-view">市场心理钟摆<\/button>/);
+  assert.match(html, /id="tree-thermometer"[\s\S]*<button class="nav-item" type="button" data-view="featured-digest"><span>02<\/span>每日跟踪<\/button>/);
   assert.doesNotMatch(html.match(/<div class="tree-children" id="tree-thermometer">[\s\S]*?<\/div>/)?.[0] ?? '', /data-view="fugui-strategy"/);
-  assert.match(html, /id="tree-thermometer"[\s\S]*<button class="nav-item" type="button" data-view="risk-monitor"><span>04<\/span>风险大屏<\/button>/);
-  assert.match(html, /id="tree-thermometer"[\s\S]*<button class="nav-item" type="button" data-view="topic-map"><span>05<\/span>主题<\/button>/);
-  const personalTree = html.match(/<div class="tree-children" id="tree-personal" hidden>[\s\S]*?<\/div>/)?.[0] ?? '';
-  assert.match(personalTree, /data-view="position-manager"><span>01<\/span>需求清单<\/button>/);
-  assert.match(personalTree, /data-view="holding-tracker"><span>02<\/span>持仓跟踪<\/button>/);
-  assert.match(personalTree, /data-view="review-diary-view"><span>03<\/span>复盘日记<\/button>/);
-  assert.doesNotMatch(personalTree, /data-view="featured-digest"/);
-  assert.doesNotMatch(personalTree, /data-view="fugui-strategy"/);
-  assert.doesNotMatch(personalTree, /data-view="topic-map"/);
+  assert.match(html, /id="tree-thermometer"[\s\S]*<button class="nav-item" type="button" data-view="risk-monitor"><span>03<\/span>风险大屏<\/button>/);
+  assert.match(html, /id="tree-thermometer"[\s\S]*<button class="nav-item" type="button" data-view="topic-map"><span>04<\/span>主题<\/button>/);
   assert.ok(existsSync(todoDataPath));
   assert.doesNotMatch(html, /id="holding-form"/);
   assert.doesNotMatch(html, /id="holdings-table-body"/);
@@ -500,6 +506,21 @@ test('three-factor report summary exposes the overall and each factor judgement'
   });
 });
 
+test('pendulum opens annual history from the last shortcut after the liquidity report', () => {
+  for (const path of [sourcePath, artifactPath]) {
+    const grid = readFileSync(path, 'utf8').split('class="summary-shortcut-grid"')[1].split('id="event-calendar-widget"')[0];
+    const cards = grid.split('class="summary-shortcut-card ').slice(1);
+    assert.equal(cards.length, 4);
+    assert.match(cards[2], /id="liquidity-card"/);
+    assert.match(cards[3], /id="pendulum-card".*aria-controls="pendulum-view"/);
+    assert.match(cards[3], /市场心理钟摆/);
+    assert.doesNotMatch(cards[3], /开发中/);
+    const html = readFileSync(path, 'utf8');
+    assert.ok(html.includes('id="pendulum-view" data-shell-content="thermometer"'));
+    assert.ok(!html.includes('id="pendulum-dialog"'));
+  }
+});
+
 test('market summary renders three overview cards and includes signal sources in data audit', () => {
   const source = readFileSync(sourcePath, 'utf8');
   const artifact = readFileSync(artifactPath, 'utf8');
@@ -677,7 +698,7 @@ test('Nasdaq overview card opens the internal grid strategy view', () => {
     const strategy = html.split('id="nasdaq-strategy-panel"')[1].split('id="nasdaq-monitor-panel"')[0];
     assert.match(html, /id="nasdaq-signals-panel"[^>]*>\s*<section[^>]*id="ndx-temperature"[^>]*>[\s\S]*?<h3 id="ndx-temp-title">今日温度<\/h3>/);
     assert.doesNotMatch(strategy, /id="ndx-temperature"|仓位信号|规则待设置/);
-    assert.match(strategy, /<details class="strategy-disclosure">\s*<summary>613策略<\/summary>[\s\S]*?id="qqq-strategy-details"[\s\S]*?id="qqq-daily-investment"[\s\S]*?id="qqq-annual-rebalance"[\s\S]*?<details class="strategy-disclosure">\s*<summary>技术面温度计<\/summary>[\s\S]*?id="ndx-temperature-parameters"/);
+    assert.match(strategy, /<summary>技术面温度计<\/summary>[\s\S]*?id="ndx-temperature-parameters"[\s\S]*?<summary>基本面温度计<\/summary>[\s\S]*?<summary>613策略<\/summary>[\s\S]*?id="qqq-strategy-details"[\s\S]*?id="qqq-daily-investment"[\s\S]*?id="qqq-annual-rebalance"[\s\S]*?id="ndx-returns-card"[\s\S]*?id="ndx-rolling-card"[\s\S]*?<\/details>\s*<section id="ndx-investment-backtests"/);
     assert.doesNotMatch(html, /id="nasdaq-grid-(?:settings-heading|unit-amount|table-body)"/);
   }
 });
@@ -941,14 +962,15 @@ test('featured digest replaces book list and reads BBXM daily summaries', () => 
     '删除',
     'featured-original',
     'featured-summary-card',
-    'featured-filter-tabs',
+    'ft-selected-topic',
     'featured-card',
-    'data-featured-filter="macro"',
+    'ft-q',
   ]) {
     assert.match(html, new RegExp(marker));
   }
   assert.match(html, /obsidian:\/\/open\?path=[^"]+summary\.md/);
   assert.doesNotMatch(html, /\/操作\.md/);
+  assert.doesNotMatch(html, /class="featured-filter-tabs"|data-featured-filter=|id="ft-hot"/);
   assert.doesNotMatch(html, /READING LIST|这里先作为你的投资阅读书单入口|<!-- BBXM_FEATURED_DIGEST -->/);
 });
 
@@ -1347,12 +1369,12 @@ test('todo actions use the independent local service origin', () => {
 });
 
 
-test('thermometer sidebar includes the funding submenu and existing entries', () => {
+test('thermometer sidebar includes pendulum and funding submenus under market summary', () => {
   for (const path of [sourcePath, join(dirname(sourcePath), '..', 'a-share-market-dashboard.html')]) {
     const html = readFileSync(path, 'utf8');
     const tree = html.match(/id="tree-thermometer">([\s\S]*?)<\/div>/)?.[1] ?? '';
     assert.deepEqual([...tree.matchAll(/data-view="([^"]+)"/g)].map(match => match[1]), [
-      'market-summary', 'liquidity-view', 'featured-digest', 'risk-monitor', 'topic-map', 'source-catalog-view',
+      'market-summary', 'pendulum-view', 'liquidity-view', 'featured-digest', 'risk-monitor', 'macro-liquidity-risk', 'topic-map', 'source-catalog-view',
     ]);
   }
 });

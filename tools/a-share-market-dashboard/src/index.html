@@ -31,9 +31,11 @@
             <button class="tree-root" type="button" data-tree-domain="thermometer" aria-expanded="true" aria-controls="tree-thermometer"><span>温度计</span><span class="tree-chevron" aria-hidden="true"></span></button>
             <div class="tree-children" id="tree-thermometer">
             <button class="nav-item is-active" type="button" data-view="market-summary" aria-current="page"><span>01</span>市场总览</button>
+            <button class="nav-item nav-subitem" type="button" data-view="pendulum-view">市场心理钟摆</button>
             <button class="nav-item nav-subitem" type="button" data-view="liquidity-view">资金面日报</button>
             <button class="nav-item" type="button" data-view="featured-digest"><span>02</span>每日跟踪</button>
             <button class="nav-item" type="button" data-view="risk-monitor"><span>03</span>风险大屏</button>
+            <button class="nav-item nav-subitem" type="button" data-view="macro-liquidity-risk">宏观流动性风险</button>
             <button class="nav-item" type="button" data-view="topic-map"><span>04</span>主题</button>
             <button class="nav-item" type="button" data-view="source-catalog-view"><span>05</span>指标与数据源</button>
             </div>
@@ -58,9 +60,8 @@
             <button class="tree-root" type="button" data-tree-domain="personal" aria-expanded="false" aria-controls="tree-personal"><span>我的</span><span class="tree-chevron" aria-hidden="true"></span></button>
             <div class="tree-children" id="tree-personal" hidden>
             <button class="nav-item" type="button" data-view="position-manager"><span>01</span>需求清单</button>
-            <button class="nav-item" type="button" data-view="holding-tracker"><span>02</span>持仓跟踪</button>
-            <button class="nav-item" type="button" data-view="review-diary-view"><span>03</span>复盘日记</button>
-            <button class="nav-item" type="button" data-view="portfolio-allocation"><span>04</span>仓位管理</button>
+            <button class="nav-item" type="button" data-view="review-diary-view"><span>02</span>复盘日记</button>
+            <button class="nav-item" type="button" data-view="portfolio-allocation"><span>03</span>仓位管理</button>
             </div>
           </section>
           <button class="tree-root tree-leaf" type="button" data-tree-domain="changelog" data-view="changelog-view"><span>更新日志</span></button>
@@ -85,6 +86,8 @@
           </label>
           <button class="button-secondary" id="refresh-data" type="button">刷新数据</button>
         </div>
+        <button class="button-secondary" id="pendulum-back" type="button" hidden>← 返回市场总览</button>
+        <button class="button-secondary" id="macro-liquidity-refresh" type="button" hidden>刷新数据</button>
         <nav class="dividend-page-nav qqq-page-tabs" aria-label="QQQ策略页面">
           <button type="button" data-nasdaq-tab="signals" aria-controls="nasdaq-signals-panel" aria-current="page">指标与信号</button>
           <button type="button" data-nasdaq-tab="history" aria-controls="nasdaq-history-panel">历史数据</button>
@@ -146,7 +149,7 @@
                 </div>
                 <div data-overview-temperature-track></div>
               </div>
-              <div id="nasdaq-overview-changes"></div>
+              <p id="nasdaq-overview-status" class="nasdaq-notice" role="status"></p>
               <p class="nasdaq-notice" data-qqq-daily-basis></p>
               <p class="nasdaq-notice" data-ndx-status role="status"></p>
               <p class="nasdaq-notice" data-ndx-vxn-status role="status"></p>
@@ -186,6 +189,21 @@
             <span class="liquidity-card-market" id="liquidity-card-cn">A股 等待读取</span>
             <span class="liquidity-card-market" id="liquidity-card-us">美股 等待读取</span>
             <span class="liquidity-card-link">查看资金面详情 →</span>
+          </button>
+          <button class="summary-shortcut-card pendulum-card panel" id="pendulum-card" type="button" aria-controls="pendulum-view">
+            <span><span class="eyebrow">PENDULUM</span><span class="pendulum-title">市场心理钟摆</span></span>
+            <span class="pendulum-summary">
+              <span><strong id="pendulum-latest"></strong><span id="pendulum-period"></span><span id="pendulum-alert" hidden></span></span>
+              <svg viewBox="0 0 112 68" fill="none" aria-hidden="true">
+                <path d="M6 27A54 54 0 0 0 56 61" stroke="#639ddb" stroke-width="2"/>
+                <path d="M106 27A54 54 0 0 1 56 61" stroke="#dc9d39" stroke-width="2"/>
+                <path d="M12 25A47.5 47.5 0 0 0 100 25" stroke="#98a8b8" stroke-width="5" stroke-dasharray="1 4"/>
+                <path d="M56 7V62" stroke="#98a8b8" stroke-dasharray="2 3"/>
+                <g class="pendulum-arm"><path d="M56 7V45" stroke="#465969" stroke-width="2.5"/><circle cx="56" cy="45" r="7" fill="currentColor"/></g>
+                <circle cx="56" cy="7" r="5" fill="#465969"/><circle cx="56" cy="7" r="2" fill="white"/>
+              </svg>
+            </span>
+            <span class="liquidity-card-link">查看历年判断 →</span>
           </button>
         </div>
 
@@ -230,6 +248,194 @@
         <div class="metric-list is-render-target" id="metric-list" hidden></div>
       </section>
 
+      <section class="view pendulum-page panel" id="pendulum-view" data-shell-content="thermometer" aria-labelledby="page-title">
+        <select class="button-secondary" id="pendulum-model" aria-label="计算模型">
+          <option value="v2">V2.0 · 四象限</option>
+          <option value="v1">V1.1 · 单轴</option>
+        </select>
+        <div id="pendulum-v2">
+          <nav class="dividend-page-nav ps-nav" aria-label="四象限模型">
+            <button type="button" id="p2-current" aria-current="page">当前结果</button>
+            <button type="button" id="p2-edit">策略编辑与回测</button>
+            <button type="button" id="p2-formulas" aria-controls="p2-method">计算公式</button>
+          </nav>
+          <section id="p2-method" aria-labelledby="p2-formulas" hidden></section>
+          <p id="p2-warning" role="status" hidden></p>
+          <div class="pendulum-controls" id="p2-controls">
+            <button type="button" id="p2-prev" class="button-secondary" aria-label="上一年">‹</button>
+            <select id="p2-year" class="button-secondary" aria-label="指标年份"></select>
+            <button type="button" id="p2-next" class="button-secondary" aria-label="下一年">›</button>
+            <span id="p2-mode">年度复盘</span>
+            <button type="button" class="button-secondary" id="p2-replay">重播</button>
+          </div>
+          <div id="p2-result">
+            <div class="pendulum-hero">
+              <canvas aria-hidden="true" hidden></canvas>
+              <div id="p2-summary" aria-live="polite"></div>
+            </div>
+            <div class="ps-heading"><h3>历年判断</h3><span id="p2-range"></span></div>
+            <div id="p2-years" class="ps-years"></div>
+            <details class="pendulum-tools">
+              <summary>数据版本、历史时点与导入</summary>
+              <p id="p2-version"></p>
+              <p>年度复盘使用查询时已知的修订值。历史时点仅取截止时间前已公开或首次入库的观测。按纽约时间划分年度。</p>
+              <div class="pendulum-tools-row">
+                <label>查询截止时间（本机时区）<input id="p2-asof" type="datetime-local" step="1"></label>
+                <button class="button-secondary" id="p2-query" type="button">按时点重算</button>
+                <button class="button-secondary" id="p2-reset" type="button">回到最新</button>
+              </div>
+              <p>导入 V2 年度特征或纳指 100 盈利快照。仅在本次页面中试算，刷新后清除。日期缺少发布时间时按首次导入时间处理。</p>
+              <div class="pendulum-tools-row">
+                <input type="file" id="p2-file" aria-label="导入 V2 数据" accept=".json,.csv">
+                <a id="p2-template" download="pendulum-v2.csv">CSV 模板</a>
+                <button type="button" class="button-secondary" id="p2-clear" hidden>移除本次导入</button>
+              </div>
+              <p id="p2-feedback" role="status"></p>
+            </details>
+          </div>
+          <form id="p2-form" novalidate hidden>
+            <fieldset>
+              <div class="ps-heading"><h3>实验参数</h3><button id="p2-defaults" type="button">恢复默认</button></div>
+              <div class="p2-params">
+                <label>开始年份<select name="start"></select></label><label>结束年份<select name="end"></select></label>
+                <label>数据口径<select name="mode"><option value="review">年度复盘</option><option value="vintage">各年结束时</option></select></label>
+              </div>
+              <section class="pendulum-tools" id="p2-rules" aria-labelledby="p2-rules-title">
+                <h3 id="p2-rules-title">四象限判断规则</h3>
+                <div class="p2-map">
+                  <div id="p2-rule-chart"></div>
+                  <div class="p2-cutoffs">
+                    <div class="p2-cutoff">
+                      <label for="p2-reality">经济现实强弱分界</label>
+                      <strong><span data-cutoff="R"></span> 分</strong>
+                      <input id="p2-reality" type="range" name="R" min="1" max="99" step="1">
+                      <span>低于 <span data-cutoff="R"></span> 分算弱</span>
+                      <span>达到 <span data-cutoff="R"></span> 分算强</span>
+                    </div>
+                    <div class="p2-cutoff">
+                      <label for="p2-expectation">经济预期强弱分界</label>
+                      <strong><span data-cutoff="E"></span> 分</strong>
+                      <input id="p2-expectation" type="range" name="E" min="1" max="99" step="1">
+                      <span>低于 <span data-cutoff="E"></span> 分算弱</span>
+                      <span>达到 <span data-cutoff="E"></span> 分算强</span>
+                    </div>
+                    <p>缺失指标按 0 至 100 分估算。各组和两轴的覆盖率达标，且现实和预期都能判定强弱时，才给出象限。</p>
+                  </div>
+                </div>
+              </section>
+              <div id="p2-editor"></div>
+              <div class="p2-actions">
+                <button class="button-secondary" type="submit">运行回测</button>
+                <button class="button-secondary" id="p2-save" type="button">保存实验方案</button>
+                <span id="p2-status" role="status"></span>
+              </div>
+            </fieldset>
+            <div id="p2-report" tabindex="-1"></div>
+          </form>
+          <div id="p2-evidence"></div>
+        </div>
+        <div id="pendulum-v1" hidden>
+        <nav class="dividend-page-nav ps-nav" aria-label="市场心理钟摆">
+          <button type="button" id="pendulum-current-tab" aria-current="page" aria-controls="pendulum-current">当前结果</button>
+          <button type="button" id="pendulum-lab-tab" aria-controls="pendulum-lab">策略编辑与回测</button>
+        </nav>
+        <p id="pendulum-warning" role="status" hidden></p>
+        <div id="pendulum-current" aria-labelledby="pendulum-current-tab">
+          <div class="pendulum-controls">
+            <button class="button-secondary" type="button" id="pendulum-prev" aria-label="上一年">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>
+            </button>
+            <select class="button-secondary" id="pendulum-year" aria-label="判断年份"></select>
+            <button class="button-secondary" type="button" id="pendulum-next" aria-label="下一年">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>
+            </button>
+            <span id="pendulum-mode">美股 · 年度</span>
+            <button class="button-secondary" type="button" id="pendulum-replay">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg>重播
+            </button>
+          </div>
+          <div class="pendulum-hero">
+            <canvas aria-hidden="true"></canvas>
+            <div id="pendulum-result" aria-live="polite"></div>
+          </div>
+          <section id="pendulum-indicators" aria-label="指标明细"></section>
+          <section id="pendulum-history" aria-label="历年判断"></section>
+          <details class="pendulum-tools">
+            <summary>计算口径、数据版本与本地导入</summary>
+            <p>美国自然年结束后，以此前连续 15 年为参照。每个低于当年值的年份计 1，等于当年值的计 0.5，合计除以 15 得百分位。「越高越乐观」直接用百分位得分，「越低越乐观」用 100 分减去百分位得分。按未舍入分项加权，缺一项即暂停判断。</p>
+            <p>首次得分达到 50 判乐观。此后，悲观达到 60 转乐观，乐观降至 40 或以下转悲观。缺失年份跳过。判断用于观察风险偏好，不预测下一年涨跌。</p>
+            <p id="pendulum-version"></p>
+            <p>历史年份按查询时点已知的版本重算。仅有首次采集时间的记录，在更早时点不可用。</p>
+            <div class="pendulum-tools-row">
+              <label>查询截止时间（本机时区）<input type="datetime-local" step="1" id="pendulum-asof"></label>
+              <button type="button" class="button-secondary" id="pendulum-query">按时点重算</button>
+              <button type="button" class="button-secondary" id="pendulum-reset">回到最新</button>
+            </div>
+            <p>导入同口径 CSV 或 JSON 年度记录，仅保存在本浏览器。复合指标须在来源引用中记录同年分量与单位。未核实发布时间的记录以导入时间为准。</p>
+            <div class="pendulum-tools-row">
+              <input type="file" id="pendulum-file" aria-label="导入年度观测" accept=".csv,.json">
+              <a id="pendulum-template" download="pendulum.csv">CSV 模板</a>
+              <button type="button" class="button-secondary" id="pendulum-clear" hidden>移除本地补录</button>
+            </div>
+            <p id="pendulum-feedback" role="status"></p>
+          </details>
+        </div>
+        <div id="pendulum-lab" aria-labelledby="pendulum-lab-tab" hidden>
+          <form id="pendulum-form" novalidate>
+            <fieldset>
+              <div class="ps-heading">
+                <h3>实验参数</h3>
+                <button type="button" id="pendulum-defaults">恢复默认</button>
+              </div>
+              <div class="ps-params">
+                <label>开始年份<select name="start"></select></label>
+                <label>结束年份<select name="end"></select></label>
+                <label>参照年数<input name="windowSize" type="number" min="1" max="30"></label>
+                <label>转悲观 ≤<input name="low" type="number" min="0" max="100"></label>
+                <label>初始分界<input name="initial" type="number" min="0" max="100"></label>
+                <label>转乐观 ≥<input name="high" type="number" min="0" max="100"></label>
+              </div>
+              <div class="ps-weight-row">
+                <span>指标</span>
+                <div class="ps-source-head"><span>数据源</span><span>更新频率与年度取值</span></div>
+                <span>情绪判断</span><span>权重 (%)</span>
+              </div>
+              <div id="pendulum-weights"></div>
+              <div class="ps-total"><span>权重为 0 的指标不参与计算</span><strong id="pendulum-sum"></strong></div>
+              <div class="ps-experiment-actions">
+                <label class="ps-basis">数据口径
+                  <select name="mode">
+                    <option value="latest">最新数据复算</option>
+                    <option value="vintage">按当时可用数据回测</option>
+                  </select>
+                </label>
+                <div class="ps-buttons">
+                  <button type="submit" id="pendulum-run">运行回测</button>
+                  <button type="button" class="button-secondary" id="pendulum-save">保存实验方案</button>
+                </div>
+              </div>
+            </fieldset>
+            <p id="pendulum-error" role="alert"></p>
+            <p id="pendulum-storage" role="status"></p>
+            <p class="ps-note">保存只影响实验方案，本页当前结果仍按 V1.1 计算，总览卡片使用 V2.0。</p>
+          </form>
+          <div class="ps-report">
+            <h3 id="pendulum-report-title" tabindex="-1">历年对照</h3>
+            <p id="pendulum-basis"></p>
+            <div id="pendulum-stats" role="status"></div>
+            <div id="pendulum-comparison"></div>
+            <details class="pendulum-tools">
+              <summary>回测口径与判断规则</summary>
+              <p>本地看板按北京时间每日检查数据，按美国自然年评分。<span id="pendulum-checked"></span></p>
+              <p>比较年度情绪信号，不计算交易收益。按纽约时间，在判断年次年末截取当时已知的数据，尚未到次年末时截到运行时刻。没有原始发布时间的记录从首次采集起可用。最新数据复算则对所有年份使用本次运行时的版本。</p>
+              <p>每个快照从 1999 年开始顺序计算，起止年份只限定展示和统计范围。用此前连续指定年数计算百分位，同值计半。「越高越乐观」直接用百分位得分，「越低越乐观」用 100 分减去百分位得分。正权重的指标缺项则跳过该年。</p>
+              <p>首次有效得分达到初始分界判乐观，此后达到上限转乐观，降到下限转悲观，其余延续上一有效判断。判断按未舍入得分计算。V1.1 对照使用相同数据口径。</p>
+            </details>
+          </div>
+        </div>
+        </div>
+      </section>
+
       <section class="view liquidity-page" id="liquidity-view" data-shell-content="thermometer" aria-label="资金面日报详情">
         <header class="liquidity-toolbar">
           <button class="button-secondary" id="liquidity-back" type="button">← 返回市场总览</button>
@@ -265,7 +471,13 @@
       <section class="view" id="nasdaq-grid-view" data-shell-content="strategy" aria-label="QQQ策略">
         <div id="nasdaq-signals-panel" data-nasdaq-panel="signals">
           <section class="qqq-fib-card ndx-temperature" id="ndx-temperature" aria-labelledby="ndx-temp-title">
-            <header class="qqq-fib-card-head"><div><h3 id="ndx-temp-title">今日温度</h3><p>纳斯达克100指数</p></div><button class="button-secondary" type="button" data-ndx-refresh>刷新数据</button></header>
+            <header class="qqq-fib-card-head">
+              <div><h3 id="ndx-temp-title">今日温度</h3><p>纳斯达克100指数</p></div>
+              <div class="ndx-refresh-controls">
+                <span data-ndx-date>收盘数据待取得</span>
+                <button class="button-secondary" type="button" data-ndx-refresh>刷新数据</button>
+              </div>
+            </header>
             <div class="qqq-temperature-gauges">
               <section class="qqq-gauge-card qqq-daily-signal" aria-labelledby="qqq-daily-signal-title">
                 <h4 id="qqq-daily-signal-title">日定投信号</h4>
@@ -273,7 +485,7 @@
                 <div data-qqq-daily-dial></div>
                 <strong class="qqq-gauge-value" data-qqq-daily-verdict>等待收盘数据</strong>
                 <p class="qqq-year-triggered" data-qqq-year-triggered>本年累计已触发 —</p>
-                <p class="qqq-signal-context"><span data-ndx-date>收盘数据待取得</span><span data-qqq-daily-basis></span></p>
+                <p data-qqq-daily-basis></p>
                 <p data-ndx-status role="status"></p>
                 <p data-ndx-vxn-status role="status"></p>
                 <details><summary>查看各温区份额</summary>
@@ -334,13 +546,111 @@
         </div>
         <div class="nasdaq-grid-page" id="nasdaq-strategy-panel" data-nasdaq-panel="strategy" hidden>
           <details class="strategy-disclosure">
+            <summary>技术面温度计</summary>
+            <section class="qqq-fib-card ndx-temperature" id="ndx-temperature-parameters" aria-labelledby="ndx-parameters-title">
+              <form novalidate>
+                <header class="qqq-fib-card-head"><div><h3 id="ndx-parameters-title">技术面温度计参数</h3><p>纳斯达克100指数 · 1～5 分制</p></div><button class="button-secondary" type="button" data-ndx-default>恢复默认</button></header>
+                <h4>01.技术面指标评分</h4>
+                <div class="ndx-period-fields" data-ndx-periods></div>
+                <div data-ndx-fields></div>
+                <div data-ndx-scale></div>
+                <section class="dt-composite-parameters" aria-labelledby="ndx-composite-title">
+                  <header class="dt-composite-heading"><h4 id="ndx-composite-title">02.综合温度分档</h4><span data-ndx-weight-total></span></header>
+                  <fieldset><legend>指标权重</legend><div class="dt-composite-grid" data-ndx-weights></div></fieldset>
+                  <fieldset><legend>综合温度分值区间</legend><div class="ndx-band-ranges" data-ndx-bands></div></fieldset>
+                  <div class="dt-score-formula"><h5>综合评分公式</h5><p data-ndx-formula></p></div>
+                </section>
+                <div class="ndx-temp-actions"><button class="button-primary" type="submit">保存并重算</button><span id="ndx-parameter-status" role="status"></span></div>
+              </form>
+            </section>
+            <section class="qqq-fib-card" id="ndx-backtest-card" aria-labelledby="ndx-backtest-title">
+              <header class="qqq-fib-card-head">
+                <h3 id="ndx-backtest-title">温度计回测</h3>
+                <button type="button" class="button-secondary" data-ndx-backtest aria-controls="ndx-backtest-result">温度计回测</button>
+                <p class="qqq-backtest-status" data-ndx-backtest-status role="status"></p>
+              </header>
+              <section id="ndx-backtest-result" class="ndx-backtest" data-ndx-backtest-result aria-label="温度回测结果" hidden></section>
+            </section>
+          </details>
+          <details class="strategy-disclosure">
+            <summary>基本面温度计</summary>
+            <section id="qqq-fundamentals" aria-label="QQQ 基本面温度计">
+              <div class="qqq-fib-card fund-readings">
+              <header class="fund-head"><div><h3>基本面温度计</h3><strong data-fund-score></strong></div><div><span data-fund-coverage></span> <button class="button-secondary" type="button" data-fund-refresh hidden>刷新数据</button></div></header>
+              <table><caption>基本面温度计评分</caption><thead><tr><th>研究维度 / 指标</th><th>观测值 / 日期</th><th>观测频率</th><th>权重</th><th>评分</th></tr></thead><tbody></tbody></table>
+              <p data-fund-refresh-status role="status"></p>
+              <details class="fund-source-notes"><summary>计算口径与数据来源</summary>
+                <p>进入「指标与信号」、展开「基本面温度计」或点击「刷新数据」时，本地服务会读取八项观测。一小时内复用上次生成的快照，超过一小时后在下次请求时重新取数。离线 HTML 展示构建时的快照。</p>
+                <p>三项 EPS 使用人工核实后录入采集器的 Nasdaq 报告摘录。即使按日查看，刷新也会沿用该份报告；新报告需更新摘录后才会反映在评分中。</p>
+                <ul data-fund-methods></ul>
+                <p>单项按数值分为五档，恰好等于分界时进入数值较高的一档，再按指标方向换算为 1～5 分。八项默认各占 12.5%；有正权重的指标全部有效时，按已保存权重计算综合温度。综合温区分界为 <span data-fund-bands></span>。</p>
+              </details>
+              </div>
+              <section id="qqq-monetary-cycle" aria-labelledby="monetary-cycle-heading">
+                <header class="mc-header">
+                  <h3 id="monetary-cycle-heading">货币周期与纳指100走势</h3>
+                  <div class="mc-ranges" role="group" aria-label="走势区间">
+                    <button type="button" data-range="1">近1年</button>
+                    <button type="button" data-range="3">近3年</button>
+                    <button type="button" data-range="5">近5年</button>
+                    <button type="button" data-range="10">近10年</button>
+                    <button type="button" data-range="all" aria-pressed="true">全部</button>
+                  </div>
+                </header>
+                <p class="mc-status" role="status">正在对齐纳指收盘日和政策利率…</p>
+                <div class="mc-content" hidden>
+                  <div class="mc-key">
+                    <span class="mc-period"></span>
+                    <span class="mc-buffett-key">巴菲特指数 · 右轴</span>
+                    <span class="mc-phases"><span class="mc-cut">降息</span><span class="mc-hike">加息</span><span>维持</span></span>
+                  </div>
+                  <div class="mc-values">
+                    <time></time>
+                    <span>纳指100 · 对数 <b data-mc-close></b></span>
+                    <span>目标利率上限 <b class="mc-gold" data-mc-rate></b></span>
+                    <span class="mc-range-return">区间涨跌幅 <b data-mc-return></b></span>
+                    <span class="mc-buffett-reading">巴菲特指数 <b data-mc-buffett></b> <time data-mc-buffett-date hidden></time></span>
+                    <span class="mc-assets-reading">美联储总资产 <b data-mc-assets></b> <time data-mc-assets-date hidden></time> <span data-mc-asset-phase></span></span>
+                    <strong></strong>
+                  </div>
+                  <div class="mc-plot" role="slider" tabindex="0" aria-label="同步查看纳指100收盘、巴菲特指数、政策利率和美联储总资产" aria-valuemin="0"></div>
+                  <h4>加息期内的涨跌与回撤</h4>
+                  <div class="mc-cycles"></div>
+                </div>
+                <details class="mc-notes">
+                  <summary>图表操作、计算口径与数据来源</summary>
+                  <p>悬停或轻触查看同日数据，点击锁定，再点一次或按 Esc 解除。聚焦图表后用左右键逐日查看，Home 和 End 跳到首尾。横向拖选可放大，点击下方加息期可定位，选择「全部」恢复全貌。</p>
+                  <p>白线为纳斯达克100指数日收盘点位，采用对数刻度，不含股息。沿用看板的 <a href="https://finance.yahoo.com/quote/%5ENDX/">Yahoo Finance ^NDX</a> 日线和 <a href="https://fred.stlouisfed.org/series/NASDAQ100">FRED / Nasdaq</a> 历史快照。金线按<a href="https://www.federalreserve.gov/monetarypolicy/openmarket.htm">美联储公布的生效日</a>绘制，2008 年 12 月 16 日前用单一目标值，此后用联邦基金目标区间上限。</p>
+                  <p>黄绿色线为美国巴菲特指数，按季度用<a href="https://fred.stlouisfed.org/series/BOGZ1LM883164115Q">上市股权市值</a>除以<a href="https://fred.stlouisfed.org/series/GDP">年化名义 GDP</a>，右轴单位为 %。曲线连接季末观测，查值显示所选日期当日或之前最近的季度。本图使用目前可得的历史修订数据，季度标签表示统计期。</p>
+                  <p>蓝线为<a href="https://fred.stlouisfed.org/series/WALCL">美联储 H.4.1 合并总资产（WALCL）</a>，单位为万亿美元。读数取所查日期当日或之前最近的周三观测，并显示观测日。蓝线止于区间内最后一笔观测。阶段色带按政策事件划分，期间总资产可短暂反向波动。2008 年 9 月的分界对应金融危机期间的紧急流动性支持。阶段依据见<a href="https://www.federalreserve.gov/monetarypolicy/timeline-balance-sheet-policies.htm">资产负债表政策时间线</a>、<a href="https://www.federalreserve.gov/monetarypolicy/2022-06-mpr-part2.htm">疫情期购债说明</a>、<a href="https://www.federalreserve.gov/monetarypolicy/policy-normalization.htm">缩表政策</a>及<a href="https://www.newyorkfed.org/markets/opolicy/operating_policy_251210a">储备管理公告</a>。</p>
+                  <p>同向调息从首次到末次合并显示，中间暂停并入该段。末次至反向调整前标为维持，最近一段暂计至两项数据共同覆盖的最后交易日。阶段划分会随后续调息更新。</p>
+                  <p>涨跌幅按区间首尾收盘价计算，最大回撤取区间内收盘价相对此前最高收盘价的最大跌幅。各小图独立缩放，虚线为期初点位。</p>
+                </details>
+              </section>
+              <section id="fund-parameters" class="qqq-fib-card ndx-temperature" aria-labelledby="fund-parameters-title">
+                <form>
+                  <header class="qqq-fib-card-head"><div><h3 id="fund-parameters-title">基本面温度计参数</h3><p>纳斯达克100指数 · 1～5 分制</p></div><button type="button" data-fund-reset class="button-secondary">恢复默认参数</button></header>
+                  <h4>01.基本面指标评分</h4>
+                  <div data-fund-thresholds></div>
+                  <div data-fund-legend></div>
+                  <section class="dt-composite-parameters" aria-labelledby="fund-composite-title">
+                    <header class="dt-composite-heading"><h4 id="fund-composite-title">02.综合温度分档</h4><span data-fund-weight-total></span></header>
+                    <fieldset><legend>指标权重</legend><div class="dt-composite-grid" data-fund-weights></div></fieldset>
+                    <fieldset><legend>综合温度分值区间</legend><div class="ndx-band-ranges" data-fund-sliders></div><div data-fund-composite></div></fieldset>
+                  </section>
+                  <div class="ndx-temp-actions"><button type="submit" class="button-primary">保存并重算</button><span data-fund-status role="status"></span></div>
+                </form>
+              </section>
+            </section>
+          </details>
+          <details class="strategy-disclosure">
             <summary>613策略</summary>
             <section class="qqq-fib-card qqq-strategy-details" id="qqq-strategy-details" aria-labelledby="qqq-strategy-details-title">
               <header class="qqq-fib-card-head"><h3 id="qqq-strategy-details-title">增强仓位交易策略</h3>
                 <div class="qqq-details-toolbar"><span>纳斯达克100指数 · NDX</span></div>
               </header>
               <p>最高指导原则是：<strong>「只处理极端，忽略微波」</strong>。</p>
-              <p class="qqq-details-caption">交易条件用于历史回测。策略参数保存在当前浏览器。</p>
+              <p class="qqq-details-caption" data-enhancement-file-status>正在读取增强策略文件…</p>
               <div class="qqq-enhancement-layout">
                 <section aria-labelledby="qqq-enhancement-list-title">
                   <div class="qqq-fib-card-head"><h4 class="qqq-list-heading" id="qqq-enhancement-list-title">增强策略列表</h4>
@@ -351,13 +661,18 @@
                   <div class="qqq-profile-tools"><label>增强方案名称<input name="enhancementName" maxlength="40" placeholder="输入新名称可另存方案"></label></div>
                   <div class="qqq-details-columns">
                     <section aria-labelledby="qqq-buy-rules-title"><h4 id="qqq-buy-rules-title">交易规则</h4>
-                      <div data-monthly-buy-rules>
-                        <table class="qqq-buy-indicators" aria-label="月线布林带买入规则"><thead><tr><th>日收盘触发条件</th><th>买入</th></tr></thead>
-                          <tbody><tr><th scope="row">跌破月线中轨</th><td>1 笔</td></tr>
-                            <tr><th scope="row">跌至下轨 × 1.05</th><td>1 笔</td></tr>
-                            <tr><th scope="row">跌至下轨</th><td>1 笔</td></tr>
-                            <tr><th scope="row">跌至下轨 × 0.95</th><td>1 笔</td></tr></tbody></table>
-                        <details class="qqq-fib-notes"><summary>触发口径</summary><p>中轨取最近 20 个月收盘的均值，下轨为中轨减去 2 倍总体标准差。当月以当日收盘计算。各档独立触发，同日跨过多档分别计数；持续在档位下方期间只计首次。</p></details>
+                      <div data-drawdown-buy-rules>
+                        <div class="qqq-profile-tools">
+                          <label>触发容差（百分点）<input name="drawdownTolerance" type="number" min="0" step="any" required></label>
+                        </div>
+                        <table class="qqq-buy-indicators" aria-label="增强买入规则">
+                          <thead><tr><th scope="col">日收盘回撤门槛</th><th scope="col">买入份数</th><th scope="col">当日合计</th></tr></thead>
+                          <tbody data-enhancement-buy-levels></tbody>
+                        </table>
+                        <details class="qqq-fib-notes"><summary>触发口径</summary>
+                          <p>回撤为当日收盘价相对截至当天历史最高收盘价的变动。各档实际触发回撤等于目标回撤加上容差。例如目标 −20%、容差 0.5 个百分点时，实际门槛为 −19.5%。前一交易日在实际门槛之上、当日收盘达到或低于实际门槛时触发。各档能否再次买入由下方的频率与重置设置决定。</p>
+                          <p>买入份数可以填小数，0 份跳过该档。同日触发多档时只成交一笔，按最深触发档的份数买入，明细保留全部触发档位。</p>
+                        </details>
                       </div>
                       <div data-legacy-buy-rules hidden>
                       <table class="qqq-buy-indicators" aria-label="交易指标"><thead><tr><th scope="col">指标</th><th scope="col">门槛</th></tr></thead>
@@ -369,16 +684,154 @@
                           <tr><th scope="row"><label for="qqq-buy-temperature-band">市场温度</label></th><td><div class="qqq-buy-threshold"><span aria-hidden="true">=</span><select id="qqq-buy-temperature-band" name="temperatureBand" aria-label="市场温度门槛"></select></div></td></tr></tbody>
                       </table>
                       <details class="qqq-fib-notes"><summary>指标计算说明</summary>
-                        <p>动态月线 RSI(6) 按纳指每日收盘确认。前一交易日高于门槛、当日降至门槛或以下时触发，连续低于门槛只计首次。距波段高点跌幅为高点与收盘的差除以高点，收盘达到或超过高点时记为 0%。市场温度取自纳指100温度计，以选定温区为门槛。VXN 门槛可留空。填写后，当日 VXN 收盘点位须达到门槛，缺少同日读数则跳过该信号。所有已启用条件同时满足时，回测在当日收盘价标红色空心圆。历史跌幅按当时最近一年内已确认的上涨波段高点计算。</p>
+                        <p>动态月线 RSI(6) 按纳指每日收盘确认。前一交易日高于门槛、当日降至门槛或以下时触发，连续低于门槛只计首次。距波段高点跌幅为高点与收盘的差除以高点，收盘达到或超过高点时记为 0%。市场温度取自纳指100温度计，以选定温区为门槛。VXN 门槛可留空。填写后，当日 VXN 收盘点位须达到门槛，缺少同日读数则跳过该信号。历史跌幅按当时最近一年内已确认的上涨波段高点计算。</p>
                       </details>
                       </div>
                     </section>
-                    <section><h4>卖出规则</h4><div data-qqq-rules="sell"></div></section>
+                    <section class="qqq-buy-cycle" aria-labelledby="qqq-buy-cycle-title">
+                        <h4 id="qqq-buy-cycle-title">下跌周期与买入信号</h4>
+                        <p class="qqq-details-caption" data-drawdown-cycle>收盘价收复前高，本轮下跌才结束。</p>
+                        <fieldset>
+                          <legend>触发频率</legend>
+                          <label><input type="radio" name="buyFrequency" value="crossing">每次满足条件均触发</label>
+                          <label><input type="radio" name="buyFrequency" value="cycle" checked><span data-buy-lock-label>各档触发一次后锁定</span></label>
+                        </fieldset>
+                        <fieldset data-buy-cycle-reset aria-describedby="qqq-buy-cycle-note">
+                          <legend>档位解锁条件</legend>
+                          <label><input type="radio" name="buyCycleReset" value="reclaim-high" checked><span data-buy-release-label>对应本金全额收回</span></label>
+                          <label><input type="radio" name="buyCycleReset" value="enter-hot">重新进入温度计热区</label>
+                          <p class="qqq-details-caption" id="qqq-buy-cycle-note" data-buy-cycle-note></p>
+                        </fieldset>
+                    </section>
+                    <section class="qqq-sell-rules" data-qqq-rules="sell" aria-labelledby="qqq-sell-title">
+                      <h4 id="qqq-sell-title">卖出规则</h4>
+                      <details class="qqq-sell-settings">
+                        <summary><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6h3m5 0h8M2 14h8m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="12.5" cy="14" r="2.5"/></svg>参数设置</summary>
+                        <div>
+                          <label data-sell-type="fixed-return">目标收益率（%）<input type="number" name="gain" min="0" step="any" required></label>
+                          <div class="qqq-rebound-target" data-sell-type="recovery" hidden>
+                            <label>目标反弹比例（%）<input type="number" name="recovery" min="0" max="100" step="any" required></label>
+                            <div class="qqq-rebound-presets" role="group" aria-label="快捷反弹比例">
+                              <button type="button" value="23.6" aria-pressed="false">23.6%</button>
+                              <button type="button" value="38.2" aria-pressed="false">38.2%</button>
+                              <button type="button" value="50" aria-pressed="false">50%</button>
+                              <button type="button" value="61.8" aria-pressed="false">61.8%</button>
+                              <button type="button" value="78.6" aria-pressed="false">78.6%</button>
+                              <button type="button" value="100" aria-pressed="false">100%</button>
+                            </div>
+                          </div>
+                          <label data-sell-type="trailing">前高后回撤幅度（%）<input type="number" name="trail" min="0" max="100" step="any" required></label>
+                        </div>
+                      </details>
+                      <table class="qqq-buy-indicators qqq-sell-table" aria-label="增强卖出规则">
+                        <thead><tr><th scope="col">日收盘触发条件</th><th scope="col">卖出处理</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row"><label><input type="radio" name="sellType" value="reclaim-high" checked>
+                            <span>前高止盈<small>收盘达到或超过买入时对应的前高</small></span></label></th><td>收回本轮买入本金</td></tr>
+                          <tr><th scope="row"><label><input type="radio" name="sellType" value="fixed-return">
+                            <span>固定收益止盈<small>每笔按各自买入价计算，收盘涨幅达到 <span data-sell-value="gain"></span> 时卖出该笔。</small></span></label></th><td>逐笔收回本金，解锁对应档位</td></tr>
+                          <tr><th scope="row"><label><input type="radio" name="sellType" value="recovery">
+                            <span>反弹比例止盈<small>以本轮截至当日的最低收盘为 0%，前高为 100%。斐波那契反弹达到 <span data-sell-value="recovery"></span> 且该笔能回本时卖出。</small></span></label>
+                            <details class="qqq-rebound-formula">
+                              <summary>反弹比例计算公式</summary>
+                              <p><strong>反弹比例 = (P−L) ÷ (H−L) × 100%</strong></p>
+                              <p>H 为本轮前高，L 为前高后截至当日的最低收盘价，P 为当日收盘价。</p>
+                              <p>例如，前高 4,704.73 点，低点 804.64 点，当日收盘 2,158.92 点，表示已收复本轮跌幅的 <strong>34.72%</strong>。</p>
+                            </details>
+                          </th><td>逐笔收回本金，解锁对应档位</td></tr>
+                          <tr><th scope="row"><label><input type="radio" name="sellType" value="trailing">
+                            <span>前高后移动止盈<small>收盘达到前高后，较此后最高收盘价回撤 <span data-sell-value="trail"></span></small></span></label></th><td>收回本轮买入本金</td></tr>
+                        </tbody>
+                      </table>
+                      <p class="qqq-details-caption">触发后按收盘价收回本金，剩余份额继续持有。前高后移动止盈触发时，若收盘价低于持仓均价，会卖出全部份额并产生亏损。</p>
+                    </section>
                   </div>
                   <div class="qqq-details-actions"><button class="button-primary" type="submit">保存参数</button><button class="button-secondary" type="button" data-qqq-cancel-rules>取消</button></div>
                   <p id="qqq-strategy-feedback" role="status" data-qqq-rules-status></p>
                 </form>
               </div>
+            </section>
+            <section class="qqq-fib-card" id="ndx-enhancement-backtest" aria-labelledby="ndx-enhancement-backtest-title">
+              <header class="qqq-fib-card-head ndx-enhancement-head">
+                <h3 id="ndx-enhancement-backtest-title">增强策略回测收益率</h3>
+                <form class="qqq-funding-controls" data-ndx-enhancement-amounts aria-label="增强回测金额" novalidate>
+                  <label class="qqq-replay-profile">每份金额（元）<input type="number" name="unitYuan" min="0.01" step="0.01" required aria-describedby="ndx-enhancement-amount-status"></label>
+                  <button type="submit" class="button-secondary">重新回测</button>
+                </form>
+              </header>
+              <p id="ndx-enhancement-amount-status" class="ndx-enhancement-status" role="status" hidden></p>
+              <p class="ndx-enhancement-status" data-ndx-enhancement-status role="status" hidden></p>
+              <div class="ndx-backtest" data-ndx-enhancement-result></div>
+              <section class="ndx-comparison" data-enhancement-comparison hidden aria-labelledby="ndx-comparison-title">
+                <header class="qqq-fib-card-head">
+                  <h4 id="ndx-comparison-title">增强策略指标对比</h4>
+                </header>
+                <p class="qqq-details-caption" data-comparison-caption aria-live="polite"></p>
+                <div class="ndx-comparison-scroll" data-comparison-table role="region" aria-label="增强策略指标数据" tabindex="0"></div>
+                <details class="qqq-fib-notes">
+                  <summary>指标计算说明</summary>
+                  <p>表格按上方折线图所选区间的交易日重新计算，蓝色列对应当前选中的策略。各策略累计收益率共用左轴，右轴显示指数点位，点击图例可显示或隐藏对应折线。同日多档买入算一笔，同日卖出算一次。同一轮下跌可包含多轮交易。固定收益止盈和反弹比例止盈每笔买入单独算一轮交易，前高止盈和前高后移动止盈将同一前高下尚未止盈的买入合为一轮。全额收回本金才算完成一轮。本金回收完成率＝已完成交易轮次 ÷ 增强交易总轮次。</p>
+                  <p>当前占用本金按区间末日的累计净投入计算，等于累计买入金额减去累计回收本金。若某轮全部卖出后仍未回本，差额也计入未收回本金。</p>
+                  <p>累计留存份额只计全额回本后继续持有的模拟指数份额。每笔买入份额＝投入金额 ÷ 当日指数收盘点位。累计增强收益＝期末持仓市值＋累计收回金额－累计买入金额，包含未平仓浮盈亏。</p>
+                  <p>年化收益率（XIRR）从区间内首次买入算起，按实际日期将买入记为支出、收回本金记为收入，期末计入所有剩余持仓的市值，按 365 天折算。无买入或现金流不足时显示“—”。</p>
+                  <p>每笔本金从买入日至卖出日按自然日计时，未卖出计至区间末日。平均天数按各笔投入金额加权，最长天数取单笔最大值。最大资金占用量取每日累计买入金额减去累计收回金额的最大值。</p>
+                  <p>单轮持仓最大浮亏率取所有轮次中最深的一次浮亏。每天按收盘价计算本轮持仓市值 ÷ 本轮已投入本金 − 1，再执行当日买卖。闲置现金和已回本的留存份额不计入。未结束的轮次统计至区间末日。买入后从未浮亏显示 0%，无买入显示“—”。</p>
+                </details>
+              </section>
+              <details class="qqq-fib-notes"><summary>备注与收益率口径</summary>
+                <p><strong>单轮留存份额最大化与本金循环利用效率之间，怎样取得最佳平衡。</strong></p>
+                <p>各策略的买卖日期和触发档位可在下方「增强策略回撤视角」中选择策略查看。</p>
+                <p>每笔买入金额为触发档份数乘以每份金额。固定收益止盈目标价＝该笔买入价 ×（1＋目标收益率）。斐波那契反弹位＝本轮最低收盘＋（前高－本轮最低收盘）× 目标反弹比例。低点只取前高后截至当日已出现的收盘价，创新低时更新。收盘同时达到反弹位和该笔买入价才收回本金。前高止盈和前高后移动止盈按同一前高合并未止盈持仓，均价为本轮投入本金除以实际买入份额。触发所选卖出规则时，按收盘价收回本金，最多卖出本轮全部份额。取回金额记为出金，剩余份额继续持有，不计入下一轮均价。收复前高前均属同一轮下跌。按本金回收解锁时，只解锁已全额回本的持仓所对应的档位，再次下穿才触发。同日跨档合为一笔，相关档位一起解锁。若全部卖出仍亏损，这些档位在收复前高后解锁。仍持仓的档位继续锁定。</p>
+                <p>拖动、缩放或切换日期后，从所选区间的第一个交易日空仓回测。累计净投入＝累计买入金额－累计收回本金。累计收益＝期末持仓市值－累计净投入。累计收益率以累计买入金额为分母，各策略折线使用左轴，首次投入前显示 0%。区间年化按实际买入日、收回本金日和期末持仓市值计算 XIRR。回测采用纳斯达克100价格指数，未计分红、费用及现金利息。</p>
+              </details>
+            </section>
+            <section class="qqq-fib-card ndx-drawdown" id="ndx-enhancement-drawdown" aria-labelledby="ndx-drawdown-title">
+              <header class="qqq-fib-card-head">
+                <h3 id="ndx-drawdown-title">增强策略回撤视角</h3>
+                <label class="qqq-replay-profile" hidden>回撤策略
+                  <select data-ndx-drawdown-profile></select>
+                </label>
+              </header>
+              <p class="ndx-drawdown-status" data-ndx-drawdown-status role="status">等待纳指收盘数据。</p>
+              <div class="ndx-drawdown-layout" data-ndx-drawdown-content hidden>
+                <div class="ndx-drawdown-main">
+                  <div class="ndx-drawdown-toolbar">
+                    <h4>回撤轨迹 <small data-ndx-drawdown-count></small></h4>
+                    <div class="ndx-drawdown-periods" role="group" aria-label="回撤轨迹显示范围" data-ndx-drawdown-periods></div>
+                  </div>
+                  <div class="ndx-drawdown-toolbar ndx-drawdown-options">
+                    <p>相对前高 · 全部卖出后重新编号</p>
+                    <div>
+                      <label><input type="checkbox" data-ndx-drawdown-other-buys>其他轮买点</label>
+                      <label><input type="checkbox" data-ndx-drawdown-only>仅选中轮</label>
+                    </div>
+                  </div>
+                  <div class="ndx-drawdown-legend" data-ndx-drawdown-legend></div>
+                  <div class="ndx-drawdown-plot" data-ndx-drawdown-plot></div>
+                  <div class="ndx-drawdown-rounds">
+                    <h4 id="ndx-drawdown-rounds-title">选择下跌轮次</h4>
+                    <div data-ndx-drawdown-rounds role="group" aria-labelledby="ndx-drawdown-rounds-title"></div>
+                    <p data-ndx-drawdown-window></p>
+                  </div>
+                </div>
+                <section class="ndx-drawdown-detail" aria-label="选中轮次明细" data-ndx-drawdown-detail></section>
+              </div>
+              <section class="ndx-comparison" data-ndx-drawdown-comparison hidden aria-labelledby="ndx-drawdown-comparison-title">
+                <header class="qqq-fib-card-head">
+                  <h4 id="ndx-drawdown-comparison-title">本轮增强策略核心指标对比</h4>
+                </header>
+                <p class="qqq-details-caption ndx-drawdown-caption" aria-live="polite">
+                  <span data-ndx-drawdown-caption></span>
+                  <span data-ndx-drawdown-amount></span>
+                </p>
+                <div class="ndx-comparison-scroll" data-ndx-drawdown-table role="region" aria-label="本轮策略对比数据" tabindex="0"></div>
+              </section>
+              <details class="qqq-fib-notes" data-ndx-drawdown-notes hidden><summary>轮次和回撤口径</summary>
+                <p>展示历史行情中最大回撤达到 15% 的所有轮次。每轮从纳斯达克100创下历史最高收盘价开始，到收盘重新达到前高为止。未收复的轮次统计至最新收盘。横轴为自前高起的交易日数，回撤相对本轮前高计算。</p>
+                <p>本轮核心指标只统计本轮买入，按上方回测的每份金额计算，截止到收复日或最新收盘日。期末未卖出的持仓按当日收盘价估值，收复后的卖出只列入交易记录。对比表中的蓝色列对应右上方选中的回撤策略。切换曲线显示区间不影响本轮统计。</p>
+                <p>切换回撤策略只更新本卡片，不改变当前使用的策略。交易记录按日期从早到晚排列，同日先卖后买。整轮下跌和恢复期间的买入均列入记录，同日多档买入合计一笔。快捷区间只截取各轮前高起指定年数的曲线。收益率仍按原回测区间计算。买入行的「再跌」为从买入日收盘到本轮结束前最低收盘的跌幅。</p>
+                <p>红色圆点表示买入，绿色圆点表示卖出。卖出沿用对应买入的编号和档位颜色深浅。此前买入全部卖出后，下一笔从 1 重新编号。仍有未卖出的买入时，编号继续递增。同日卖出合计一次，回收金额按回测的每份金额计算。收复前高后才卖出的交易在明细中标注「收复后」，不延长回撤曲线。</p>
+              </details>
             </section>
             <section class="qqq-fib-card qqq-strategy-details" id="qqq-daily-investment" aria-labelledby="qqq-investment-title">
               <header class="qqq-fib-card-head"><h3 id="qqq-investment-title">日定投策略</h3></header>
@@ -432,65 +885,6 @@
               </dl>
               </form>
             </section>
-          </details>
-          <details class="strategy-disclosure">
-            <summary>技术面温度计</summary>
-            <section class="qqq-fib-card ndx-temperature" id="ndx-temperature-parameters" aria-labelledby="ndx-parameters-title">
-              <form novalidate>
-                <header class="qqq-fib-card-head"><div><h3 id="ndx-parameters-title">技术面温度计参数</h3><p>纳斯达克100指数 · 1～5 分制</p></div><button class="button-secondary" type="button" data-ndx-default>恢复默认</button></header>
-                <h4>01.技术面指标评分</h4>
-                <div class="ndx-period-fields" data-ndx-periods></div>
-                <div data-ndx-fields></div>
-                <div data-ndx-scale></div>
-                <section class="dt-composite-parameters" aria-labelledby="ndx-composite-title">
-                  <header class="dt-composite-heading"><h4 id="ndx-composite-title">02.综合温度分档</h4><span data-ndx-weight-total></span></header>
-                  <fieldset><legend>指标权重</legend><div class="dt-composite-grid" data-ndx-weights></div></fieldset>
-                  <fieldset><legend>综合温度分值区间</legend><div class="ndx-band-ranges" data-ndx-bands></div></fieldset>
-                  <div class="dt-score-formula"><h5>综合评分公式</h5><p data-ndx-formula></p></div>
-                </section>
-                <div class="ndx-temp-actions"><button class="button-primary" type="submit">保存并重算</button><span id="ndx-parameter-status" role="status"></span></div>
-              </form>
-            </section>
-          </details>
-          <details class="strategy-disclosure">
-            <summary>基本面温度计</summary>
-            <section id="qqq-fundamentals" aria-label="QQQ 基本面温度计">
-              <div class="qqq-fib-card fund-readings">
-              <header class="fund-head"><div><h3>基本面温度计</h3><strong data-fund-score></strong></div><div><span data-fund-coverage></span> <button class="button-secondary" type="button" data-fund-refresh hidden>刷新数据</button></div></header>
-              <table><caption>基本面温度计评分</caption><thead><tr><th>研究维度 / 指标</th><th>观测值 / 日期</th><th>观测频率</th><th>权重</th><th>评分</th></tr></thead><tbody></tbody></table>
-              <p data-fund-refresh-status role="status"></p>
-              <details class="fund-source-notes"><summary>计算口径与数据来源</summary>
-                <p>进入「指标与信号」、展开「基本面温度计」或点击「刷新数据」时，本地服务会读取八项观测。一小时内复用上次生成的快照，超过一小时后在下次请求时重新取数。离线 HTML 展示构建时的快照。</p>
-                <p>三项 EPS 使用人工核实后录入采集器的 Nasdaq 报告摘录。即使按日查看，刷新也会沿用该份报告；新报告需更新摘录后才会反映在评分中。</p>
-                <ul data-fund-methods></ul>
-                <p>单项按数值分为五档，恰好等于分界时进入数值较高的一档，再按指标方向换算为 1～5 分。八项默认各占 12.5%；有正权重的指标全部有效时，按已保存权重计算综合温度。综合温区分界为 <span data-fund-bands></span>。</p>
-              </details>
-              </div>
-              <section id="fund-parameters" class="qqq-fib-card ndx-temperature" aria-labelledby="fund-parameters-title">
-                <form>
-                  <header class="qqq-fib-card-head"><div><h3 id="fund-parameters-title">基本面温度计参数</h3><p>纳斯达克100指数 · 1～5 分制</p></div><button type="button" data-fund-reset class="button-secondary">恢复默认参数</button></header>
-                  <h4>01.基本面指标评分</h4>
-                  <div data-fund-thresholds></div>
-                  <div data-fund-legend></div>
-                  <section class="dt-composite-parameters" aria-labelledby="fund-composite-title">
-                    <header class="dt-composite-heading"><h4 id="fund-composite-title">02.综合温度分档</h4><span data-fund-weight-total></span></header>
-                    <fieldset><legend>指标权重</legend><div class="dt-composite-grid" data-fund-weights></div></fieldset>
-                    <fieldset><legend>综合温度分值区间</legend><div class="ndx-band-ranges" data-fund-sliders></div><div data-fund-composite></div></fieldset>
-                  </section>
-                  <div class="ndx-temp-actions"><button type="submit" class="button-primary">保存并重算</button><span data-fund-status role="status"></span></div>
-                </form>
-              </section>
-            </section>
-          </details>
-          <section id="ndx-backtest-card" aria-label="策略回测">
-            <section class="qqq-fib-card" aria-labelledby="ndx-backtest-title">
-              <header class="qqq-fib-card-head">
-                <h3 id="ndx-backtest-title">温度计回测</h3>
-                <button type="button" class="button-secondary" data-ndx-backtest aria-controls="ndx-backtest-result">温度计回测</button>
-                <p class="qqq-backtest-status" data-ndx-backtest-status role="status"></p>
-              </header>
-              <section id="ndx-backtest-result" class="ndx-backtest" data-ndx-backtest-result aria-label="温度回测结果" hidden></section>
-            </section>
             <section class="qqq-fib-card" id="ndx-returns-card" aria-labelledby="ndx-returns-title">
               <header class="qqq-fib-card-head">
                 <h3 id="ndx-returns-title">日定投收益率</h3>
@@ -514,6 +908,15 @@
                 <div id="ndx-annual-detail"></div>
               </div>
             </section>
+            <section class="qqq-fib-card" id="ndx-rolling-card" aria-labelledby="ndx-rolling-title">
+              <header class="qqq-fib-card-head">
+                <h3 id="ndx-rolling-title">不同起投年份的十年定投收益对比</h3>
+                <div class="ndx-rolling-periods" role="group" aria-label="定投年限" data-ndx-rolling-periods></div>
+              </header>
+              <div id="ndx-rolling-results" data-ndx-rolling-results></div>
+            </section>
+          </details>
+          <section id="ndx-investment-backtests" aria-label="策略回测">
             <section class="qqq-fib-card" aria-labelledby="ndx-position-replay-title">
               <h3 id="ndx-position-replay-title">回测仓位管理</h3>
               <p class="qqq-details-caption">增强仓位预留，后续将自动计入回测占用的资金。</p>
@@ -564,6 +967,37 @@
           <button type="button" data-dividend-view="dividend-task-monitor-view">任务监控</button>
         </nav>
         <div id="dividend-history-refresh-slot"></div>
+        <article id="dividend-market-trend" aria-labelledby="dividend-trend-heading">
+          <header class="mc-header">
+            <h2 id="dividend-trend-heading">515450 与中国10年期国债走势</h2>
+            <div class="mc-ranges" role="group" aria-label="红利走势区间">
+              <button type="button" data-range="1">近1年</button>
+              <button type="button" data-range="3">近3年</button>
+              <button type="button" data-range="5">近5年</button>
+              <button type="button" data-range="all" aria-pressed="true">全部</button>
+            </div>
+          </header>
+          <p class="mc-status" role="status"></p>
+          <div class="mc-content" hidden>
+            <div class="mc-key">
+              <span class="mc-period"></span>
+              <span class="dt-trend-key">南方红利低波50ETF · 前复权</span>
+              <span class="dt-trend-key mc-gold">中国10年期国债收益率</span>
+            </div>
+            <div class="mc-values">
+              <time></time>
+              <span>515450 收盘 <b data-mc-close></b></span>
+              <span>10年国债收益率 <b class="mc-gold" data-mc-rate></b></span>
+              <span class="mc-range-return">区间涨跌幅 <b data-mc-return></b></span>
+              <strong></strong>
+            </div>
+            <div class="mc-plot" role="slider" tabindex="0" aria-label="按交易日查看515450收盘价与中国10年期国债收益率" aria-valuemin="0" aria-valuenow="0"></div>
+            <details class="mc-notes"><summary>数据口径与操作</summary>
+              <p>上图为 515450 前复权收盘价，采用对数刻度。区间涨跌幅按所选区间首尾收盘价计算。下图为中国10年期国债收益率，使用东方财富 / AKShare 历史数据和本地红利记录，按 ETF 交易日对齐，缺数时断线。</p>
+              <p>悬停查值，点击锁定或解锁，横向拖选放大。方向键逐日查看，Home / End 跳到首尾，Esc 解锁。选择“全部”恢复全区间。</p>
+            </details>
+          </div>
+        </article>
         <div class="dividend-instrument-picker" data-dividend-instrument-picker></div>
         <div data-dividend-csi-content>
         <div id="dividend-task-summary" data-motion-content aria-live="polite"></div>
@@ -604,6 +1038,42 @@
           <summary>交易策略与信号</summary>
           <div id="dividend-plan"></div>
         </details>
+        <article class="panel dividend-backtest-panel dividend-monthly-backtest" id="dividend-monthly-backtest" aria-labelledby="dividend-monthly-backtest-title">
+          <header class="dividend-monthly-heading"><h2 id="dividend-monthly-backtest-title">月定投策略</h2></header>
+          <div class="qqq-investment-layout dividend-monthly-layout">
+            <section aria-labelledby="dividend-monthly-list-title">
+              <div class="qqq-fib-card-head">
+                <h3 id="dividend-monthly-list-title">策略列表</h3>
+                <button class="button-secondary" type="button" data-dividend-monthly-new>新建方案</button>
+              </div>
+              <ul class="qqq-investment-list" aria-label="红利月定投策略列表" data-dividend-monthly-list></ul>
+            </section>
+            <section aria-labelledby="dividend-monthly-editor-title">
+              <h3 id="dividend-monthly-editor-title">编辑方案</h3>
+              <form class="dividend-monthly-controls" data-dividend-monthly-form novalidate>
+                <label class="qqq-replay-profile">方案名称<input name="profileName" maxlength="40" autocomplete="off" required></label>
+                <div class="qqq-funding-controls">
+                  <label class="qqq-replay-profile">定投日期（每月）<input name="day" type="number" inputmode="numeric" min="1" max="31" step="1" required></label>
+                  <label class="qqq-replay-profile">定投金额（元）<input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+                </div>
+                <div class="qqq-details-actions">
+                  <button class="button-primary" type="submit">保存方案</button>
+                  <button class="button-secondary" type="button" data-dividend-monthly-cancel>取消</button>
+                  <button class="button-secondary" type="button" data-dividend-monthly-run aria-controls="dividend-monthly-result">收益率回测</button>
+                </div>
+                <p id="dividend-monthly-input-error" class="dividend-monthly-error" data-dividend-monthly-error role="alert"></p>
+                <p class="dividend-monthly-note" data-dividend-monthly-save-status role="status"></p>
+              </form>
+            </section>
+          </div>
+          <p class="dividend-monthly-note" data-dividend-monthly-status role="status"></p>
+          <div id="dividend-monthly-result" data-dividend-monthly-result hidden></div>
+          <details class="dividend-monthly-method"><summary>回测口径</summary>
+            <p>使用南方红利低波50ETF（515450）的前复权日线。每个所选区间从空仓开始，按设定日期的收盘价买入。短月没有该日期时取当月最后一天，遇休市顺延到下一交易日，可能跨月。计划成交日缺价时跳过。</p>
+            <p>累计收益率＝（期末市值－累计投入）÷累计投入。买入持有以区间首个有效收盘价为基准。前复权已反映分红调整，回测不另计现金分红。</p>
+            <p>允许模拟零碎份额，不计手续费、税费和滑点。</p>
+          </details>
+        </article>
         <details class="strategy-disclosure dividend-plan-legacy"><summary>温度模型与模拟器</summary><div id="dividend-temperature-page" class="dt-page"></div></details>
         <!-- Retain legacy mount points for shared initialization; no visible strategy tools. -->
         <div data-dividend-legacy-runtime hidden inert>
@@ -709,6 +1179,13 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
 <section class="panel timeline"><div class="section-head"><div class="trend-head"><h2>风险维度演变</h2><span id="rsv-trend-change" class="trend-change"></span></div><span class="small" id="rsv-trend-label"></span></div><svg class="chart" id="rsv-chart" viewBox="0 0 1200 130" preserveAspectRatio="none" role="img"></svg><p class="empty-chart" id="rsv-empty">尚无同口径的历史风险评分。</p><div id="rsv-dates" class="dates" aria-label="选择历史观察点"></div><p id="rsv-event-note" class="event-note" aria-live="polite"></p><table class="sr-only" id="rsv-accessible-data"><caption>风险维度演变数据</caption><thead><tr><th>日期</th><th>风险分数</th></tr></thead><tbody></tbody></table></section></div><footer class="footer"><details><summary>数据与评分口径</summary><p id="rsv-method"></p></details><span>风险来源 → 传导路径 → 风险维度 → 资产暴露</span></footer>
 </section>
 
+        </div>
+      </section>
+
+      <section class="view" id="macro-liquidity-risk" data-shell-content="thermometer" aria-label="宏观流动性风险">
+        <div class="risk-screen macro-liquidity-surface">
+          <div class="macro-liquidity-content" data-macro-overview></div>
+          <div class="macro-liquidity-content" data-macro-detail hidden></div>
         </div>
       </section>
 
@@ -986,6 +1463,10 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
                     <button id="featured-tab-laomujiang" type="button" role="tab" data-featured-author="laomujiang" aria-selected="false" aria-controls="featured-author-laomujiang" tabindex="-1">老木匠</button>
                   </nav>
                 </div>
+                <nav class="featured-browse-mode" aria-label="浏览方式" hidden>
+                  <button type="button" data-tag-mode="date" aria-pressed="true">按日期</button>
+                  <button type="button" data-tag-mode="tag" aria-pressed="false">按标签</button>
+                </nav>
                 <div class="featured-sync-tools">
                   <button type="button" id="open-quote-collection" aria-expanded="false" aria-controls="quote-collection">金句摘录</button>
                   <button type="button" id="refresh-featured-posts">刷新文章</button>
@@ -993,14 +1474,6 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
                 </div>
               </header>
               <section class="featured-month-calendar" data-featured-calendar aria-label="冰冰小美与老木匠共用文章月份日历"></section>
-              <nav class="featured-filter-tabs" aria-label="每日跟踪筛选">
-                <button class="is-active" type="button" data-featured-filter="all" aria-pressed="true">全部</button>
-                <button type="button" data-featured-filter="macro" aria-pressed="false">宏观</button>
-                <button type="button" data-featured-filter="market" aria-pressed="false">市场</button>
-                <button type="button" data-featured-filter="industry" aria-pressed="false">产业</button>
-                <button type="button" data-featured-filter="trade" aria-pressed="false">交易</button>
-                <button type="button" data-featured-filter="unclassified" aria-pressed="false">未分类</button>
-              </nav>
             </div>
             <section id="quote-collection" aria-labelledby="quote-collection-title" hidden>
               <header class="quote-collection-heading">
@@ -1009,6 +1482,19 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
               </header>
               <p data-collection-status role="status"></p>
               <div data-collection-items></div>
+            </section>
+            <section class="featured-tag-view" aria-label="文章标签浏览" hidden>
+              <section class="tag-facets" id="ft-filters" aria-label="标签筛选">
+              <div class="facet"><strong>研究模块</strong><div id="ft-mods" class="picks"></div></div>
+              <div class="facet"><strong>内容性质</strong><div id="ft-types" class="picks"></div></div>
+              </section>
+              <div class="bar toolbar"><div class="lookup" id="ft-lookup" role="search" aria-label="在分类结果中查找主题"><div class="search"><input type="search" id="ft-q" autocomplete="off" aria-label="搜索研究主题" placeholder="在结果中搜索主题" role="combobox" aria-controls="ft-suggest" aria-expanded="false" aria-autocomplete="list"><div id="ft-suggest" role="listbox" hidden></div></div>
+              <div class="kw" id="ft-selected-topic" hidden></div></div>
+              <div class="resultTools"><div class="inline"><div role="status" id="ft-total"></div><button type="button" class="clear" id="ft-reset">清空筛选</button></div>
+              <div class="inline tools"><select id="ft-year" aria-label="年份"></select><select id="ft-month" aria-label="月份"></select><select id="ft-sort" aria-label="时间排序"><option value="new">最新在前</option><option value="old">最早在前</option></select></div></div></div>
+              <div id="ft-columns" class="entry columns" aria-hidden="true"><span>日期</span><span>文章与主题</span><span>研究模块</span><span>内容性质</span><span>操作</span></div>
+              <div class="rows" id="ft-rows"></div><button type="button" class="box more" id="ft-more">加载更多</button>
+              <footer><span id="ft-coverage"></span><details><summary>筛选和计数规则</summary><p>每一行对应一篇文章、一条短帖或一份直播稿。模块和性质包含主次标签。多个条件须在同一章节或同一条短帖内同时满足，文章只计一次。上方分类计数随年份、月份和另一项分类变化。主题搜索只缩小下方列表范围。日期优先采用原稿文件日期，缺失时使用发布日期。日期不详的文章只计入全部年份。“仅目录”表示已收录但没有研究分类，仍可查看归档内容。直播稿按当前匹配的章节统计模块和性质，含关联和次要标签。正文取本地归档文字，省略图片。</p></details></footer>
             </section>
             <!-- BBXM_FEATURED_DIGEST -->
           </div>

@@ -147,15 +147,10 @@ export function dividendTemperatureScoringRows(rows, timeframe = 'day') {
   return [...periods.values()];
 }
 
-export function backtestDividendTemperature(history, observations, config) {
+export function backtestDividendTemperature(history, {dividends = [], bonds = []} = {}, config) {
   const rows = mergeDividendIndexHistory(history);
-  const byRecordDate = new Map();
-  for (const observation of observations) {
-    const {recordDate, date} = observation;
-    if (!recordDate || !date || date > recordDate || !temperatureFinite(observation.value) || observation.value < 0) continue;
-    const prior = byRecordDate.get(recordDate);
-    if (!prior || date >= prior.date) byRecordDate.set(recordDate, observation);
-  }
+  const dividendByDate = new Map(dividends.filter(({value}) => temperatureFinite(value) && value >= 0).map(({date,value}) => [date,value]));
+  const bondByDate = new Map(bonds.filter(({value}) => temperatureFinite(value)).map(({date,value}) => [date,value]));
   // Replace the unfinished week/month with today's close. Only past periods are final.
   const periodCloses = timeframe => {
     const prices = [];
@@ -176,14 +171,14 @@ export function backtestDividendTemperature(history, observations, config) {
     const rsiPrices = rsiHistory(row);
     const window = maPrices.slice(-config.maPeriod);
     const ma = window.length === config.maPeriod ? window.reduce((sum,v)=>sum+v,0)/window.length : null;
-    const obs = byRecordDate.get(row.date);
-    const bondYield = obs && obs.bondDate === obs.date ? obs.bondYield : null;
+    const dividendYield = dividendByDate.get(row.date) ?? null;
+    const bondYield = bondByDate.get(row.date) ?? null;
     const {score,rawBand} = dividendTemperatureScore({
-      dividendYield:obs?.value, bondYield, maDeviation:ma === null ? null : (row.close/ma-1)*100,
+      dividendYield, bondYield, maDeviation:ma === null ? null : (row.close/ma-1)*100,
       rsi:dividendRsiSeries(rsiPrices, config.rsiPeriod).at(-1),
     }, config);
     const gap = i > 0 && cnMissingSessions(rows[i-1].date,row.date,available).missing.length > 0;
-    return {...row,score,band:rawBand,gap};
+    return {...row,dividendYield,bondYield,score,band:rawBand,gap};
   });
 }
 

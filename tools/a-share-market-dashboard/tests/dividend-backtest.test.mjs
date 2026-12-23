@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dividendWorkbookPayload, runDividendBacktest } from '../src/dividend-backtest.mjs';
+import { dividendWorkbookPayload, runDividendBacktest, replayDividendMonthlyInvestment } from '../src/dividend-backtest.mjs';
 import { DIVIDEND_DEFAULT_STRATEGY } from '../src/dividend-scoring.mjs';
 import { renderDividendBacktest, renderDividendBacktestSignalTable, sortDividendBacktestRows, loadDividendBacktestData, dividendBacktestCompletionNotice } from '../src/app.mjs';
 
@@ -11,6 +11,67 @@ const record = (i = 0, overrides = {}) => ({ dates: { index: dates[i], percentil
   input: { percentile: 70, dividendYield: 5, bondYield: 2 }, sourceKey: '中证官方指数推算', reference: true, kind: 'legacy', ...overrides });
 const run = (records, points = prices, strategy = DIVIDEND_DEFAULT_STRATEGY) => runDividendBacktest({ records, tradingDates: dates }, points, strategy);
 const localLocation = { protocol: 'http:', hostname: '127.0.0.1' };
+
+test('monthly ETF investment buys once on the 15th or the next exchange session and values fractional units', () => {
+  const history = [
+    { date: '2026-01-14', close: 4 }, { date: '2026-01-15', close: 5 },
+    { date: '2026-02-13', close: 5 }, { date: '2026-02-24', close: 10 },
+    { date: '2026-02-25', close: 12 },
+  ];
+  const replay = replayDividendMonthlyInvestment(history);
+  assert.deepEqual(replay.purchases, [history[1], history[3]]);
+  assert.equal(replay.points[0].monthlyInvestment, null);
+  assert.equal(replay.points[1].monthlyInvestment, 0);
+  assert.equal(replay.points.at(-1).principal, 2000);
+  assert.equal(replay.points.at(-1).value, 3600);
+  assert.equal(replay.points.at(-1).monthlyInvestment, 0.8);
+  assert.equal(replay.points.at(-1).dividendBuyHold, 2);
+  const february = replayDividendMonthlyInvestment(history, '2026-02-15', '2026-02-25');
+  assert.equal(february.points.at(-1).principal, 1000);
+  assert.equal(february.points.at(-1).monthlyInvestment, 0.2);
+  assert.deepEqual(replayDividendMonthlyInvestment(history, '2026-02-25').purchases, []);
+  assert.deepEqual(replayDividendMonthlyInvestment(history, '2026-02-15', '2026-02-23').purchases, []);
+});
+
+test('a missing scheduled session is skipped and a partial opening month does not create a late purchase', () => {
+  const history = [
+    { date: '2026-02-25', close: 10 }, { date: '2026-03-13', close: 12 },
+    { date: '2026-03-17', close: 11 }, { date: '2026-04-14', close: 8 },
+    { date: '2026-04-15', close: 8 },
+  ];
+  const replay = replayDividendMonthlyInvestment(history);
+  assert.deepEqual(replay.purchases, [history.at(-1)]);
+  assert.deepEqual(replay.skippedDates, ['2026-03-16']);
+  assert.equal(replay.points.find(({ date }) => date === '2026-03-17').gap, true);
+  assert.equal(replay.points.find(({ date }) => date === '2026-04-14').monthlyInvestment, null);
+  assert.equal(replay.points.at(-1).principal, 1000);
+  assert.deepEqual(replayDividendMonthlyInvestment([]).points, []);
+});
+
+test('editable monthly investment parameters support short months, cross-month closures and cent amounts', () => {
+  const history = [
+    { date: '2026-01-30', close: 10 }, { date: '2026-02-02', close: 20 },
+    { date: '2026-02-27', close: 24 }, { date: '2026-03-02', close: 25 },
+    { date: '2026-03-31', close: 30 },
+  ];
+  const settings = { day: 31, amount: 500.25 };
+  const replay = replayDividendMonthlyInvestment(history, undefined, undefined, settings);
+  assert.deepEqual(replay.purchases, [history[1], history[3], history[4]]);
+  assert.equal(replay.points.at(-1).principal, 1500.75);
+  const february = replayDividendMonthlyInvestment(history, '2026-02-01', '2026-02-28', settings);
+  assert.deepEqual(february.purchases, [history[1]]);
+  assert.equal(february.points.at(-1).principal, 500.25);
+  assert.equal(february.points.at(-1).value, 600.3);
+  assert.deepEqual(replayDividendMonthlyInvestment([
+    { date: '2026-04-29', close: 10 }, { date: '2026-04-30', close: 12 },
+  ], undefined, undefined, settings).purchases, [{ date: '2026-04-30', close: 12 }]);
+  for (const day of [0, 32, 1.5, NaN]) {
+    assert.throws(() => replayDividendMonthlyInvestment(history, undefined, undefined, { day }), /定投日期/);
+  }
+  for (const amount of [0, -1, 12.999, NaN, Infinity]) {
+    assert.throws(() => replayDividendMonthlyInvestment(history, undefined, undefined, { amount }), /定投金额/);
+  }
+});
 
 test('completion notice identifies successful calculation, time, sample counts and actual data source', () => {
   const result = run([record(), record(1)]);

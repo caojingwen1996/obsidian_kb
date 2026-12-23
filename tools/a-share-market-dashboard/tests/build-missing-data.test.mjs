@@ -16,6 +16,7 @@ test('build tolerates absent Nasdaq snapshots but rejects corrupt data', async t
   const data = join(dashboard, 'data', '市场总览');
   const statistics = join(temporaryRoot, 'sources', 'assets', '2026-09-11-index-day-distribution');
   await mkdir(data, { recursive: true });
+  await cp(new URL('../data/qqq-enhancement-strategies.json',import.meta.url),join(dashboard,'data','qqq-enhancement-strategies.json'));
   await cp(new URL('../data/qqq-daily-investment.json',import.meta.url),join(dashboard,'data','qqq-daily-investment.json'));
   const archive = join(temporaryRoot, 'sources', 'automations', '中证红利信号', '历史归档', '历史分位来源-2026-10-15');
   await mkdir(archive, { recursive: true });

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
 import {createExampleSnapshot, createMemoryStorage} from '../src/data-service.mjs';
 import {HOME_DAILY_CACHE_KEY, HOME_DAILY_FIELDS, saveHomeDailyCache} from '../src/startup-checks.mjs';
 import {signalFromDividendPayload} from '../src/app.mjs';
@@ -7,6 +8,7 @@ import {DIVIDEND_INSTRUMENT_STORAGE_KEY} from '../src/dividend-instruments.mjs';
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 assert.ok(executablePath && !executablePath.includes('/Google Chrome.app/'));
+const output=new URL(process.env.DASHBOARD_SCREENSHOTS ? pathToFileURL(`${process.env.DASHBOARD_SCREENSHOTS}/`) : '../.impeccable/review/dividend-temperature/',import.meta.url);
 const saved = JSON.parse(await readFile(new URL('../data/红利信号/中证红利布林日线.json', import.meta.url), 'utf8'));
 // Isolated fixture value proves the restored view performs a request instead of just displaying the build snapshot.
 const daily = {...saved, data: saved.data.map((row, index) => index === saved.data.length - 1 ? {...row, close: 5511.11} : row)};
@@ -27,7 +29,7 @@ const browser = await chromium.launch({headless:true, executablePath});
 try {
  const context = await browser.newContext({viewport:{width:1160,height:1100}});
  const page = await context.newPage(), errors=[];
- let historyMode='updated',forcedHistoryRequests=0;
+ let historyMode='updated',forcedHistoryRequests=0,basketFailure=false;
  let project={schemaVersion:1,revision:0,config:null}, saveFailure=false;
  const etf=()=>({schemaVersion:1,instrumentId:'515450',priceBasis:'qfq',source:'ETF fixture',sourceUrl:'https://example.com/515450',daily:fixturePrices,valuation:{basis:'fund-distribution-yield-ttm',dividendYield:9.9,date:'2026-11-12',sourceUrl:'https://example.com/dividends'},sourceStatus:{status:historyMode},fetchedAt:'2026-11-13T16:00:00+08:00'});
  page.on('pageerror',error=>errors.push(error.message));
@@ -45,6 +47,11 @@ try {
     project={schemaVersion:1,revision:project.revision+1,config:payload.config};
    }
    return route.fulfill({json:project});
+  }
+  if(url.pathname==='/api/dividend-basket-yield') {
+   const date=url.searchParams.get('date');
+   if(basketFailure) return route.fulfill({status:503,json:{error:'申赎清单读取失败'}});
+   return route.fulfill({json:{instrumentId:'515450',date,value:5.2,listedCount:50,positiveCount:49,source:'上海证券交易所'}});
   }
   if(url.pathname==='/api/dividend-index-history') {
    assert.equal(url.searchParams.get('code'),'000922');
@@ -78,7 +85,18 @@ try {
  for (const text of ['记录本轮首笔模拟','调节模拟指标','本次模拟变化记录','模型规则与执行纪律','旧版评分与回测']) assert.equal(visibleText.includes(text),false,text);
  assert.match(visibleText,/已收盘日线/);
  assert.match(visibleText,/当前综合温度/);
- assert.match(await view.locator('[data-dt-component="D"]').innerText(),/中证红利指数股息率（000922）.*5\.20/s);
+ const basketRow=view.locator('[data-dt-component="D"]');
+ await basketRow.getByText('5.20',{exact:false}).waitFor();
+ assert.match(await basketRow.innerText(),/515450 成分股加权股息率（估算）.*5\.20/s);
+ basketFailure=true;
+ await view.getByRole('button',{name:'刷新数据'}).click();
+ await view.getByText(/申赎清单读取失败/).first().waitFor();
+ assert.match(await basketRow.innerText(),/5\.20/);
+ basketFailure=false;
+ await view.getByRole('button',{name:'刷新数据'}).click();
+ await view.getByText(/申赎清单读取失败/).first().waitFor({state:'hidden'});
+ await view.waitFor({state:'visible'});
+ const basketRefreshHistoryRequests=forcedHistoryRequests;
  assert.doesNotMatch(await view.locator('#dt-sim-result').innerText(),/9\.90|现金分红率/);
  const table=view.locator('.dt-indicator-breakdown table');
  assert.deepEqual(await table.locator('thead th').allTextContents(),['指标','实际值','计算日期','评分','权重','加权分']);
@@ -95,10 +113,21 @@ try {
  const chart=view.locator('[data-dt-backtest-result]');
  await view.getByRole('button',{name:'回测计算'}).click();
  await chart.getByRole('heading',{name:'红利综合温度回测'}).waitFor();
- assert.match(await chart.innerText(),/可评分 20 天/);
+ const coverage = (await chart.innerText()).match(/可评分 (\d+) 天/);
+ assert.ok(Number(coverage?.[1]) > 20);
+ const temperatureLine=chart.locator('.price-rsi-plot path[class^="dt-segment-"]').first();
+ const yieldPlotElements=chart.locator('[class*="price-rsi-yield-"]');
+ await temperatureLine.waitFor();
+ assert.equal(await yieldPlotElements.count(),0);
+ assert.doesNotMatch(await chart.locator('.ndx-bt-legend').innerText(),/股息率|国债收益率|右轴/);
+ const readouts=JSON.parse(await chart.locator('svg[data-chart-readout]').getAttribute('data-chart-readout'));
+ assert.ok(readouts.some(point=>point.label.includes('515450 跟踪指数股息率') && /中国10年期国债收益率 \d+\.\d+%/.test(point.label)));
+ await mkdir(output,{recursive:true});
+ await chart.screenshot({path:new URL('replay-desktop.png',output).pathname});
  const range=chart.locator('[data-price-rsi-window]'), full=await range.innerText();
  await chart.getByRole('button',{name:'近3月',exact:true}).click();
  assert.notEqual(await range.innerText(),full);
+ assert.equal(await temperatureLine.isVisible(),true);
  await chart.locator('[data-price-rsi-year]').selectOption('2025');
  assert.match(await range.innerText(),/^2025-.*2025-/);
  await chart.getByRole('button',{name:'全部',exact:true}).click();
@@ -107,10 +136,18 @@ try {
  await chart.getByRole('button',{name:'放大',exact:true}).click();
  assert.notEqual(await range.innerText(),full);
  assert.ok(await chart.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await chart.screenshot({path:new URL('replay-390.png',output).pathname});
  await page.setViewportSize({width:1160,height:1100});
+ const selectedRange=await range.innerText();
+ const replayRefresh=page.waitForResponse(response=>new URL(response.url()).searchParams.get('code')==='515450' && response.url().includes('/api/dividend-signal'));
+ await view.getByRole('button',{name:'刷新数据'}).click();
+ await replayRefresh;
+ assert.equal(await range.innerText(),selectedRange);
  assert.equal(project.revision,0);
  await timeframe.selectOption('month');
- assert.equal(await chart.isVisible(),false);
+ assert.equal(await chart.isVisible(),true);
+ assert.equal(await range.innerText(),selectedRange);
+ assert.equal(await chart.locator('[data-dt-backtest-notice]').isVisible(),true);
  assert.equal(await rsiTimeframe.inputValue(),'day');
  assert.equal(await page.locator('[data-dt-period-label="ma"]').innerText(),'MA 均线周期（月）');
  assert.match(await page.locator('#dt-sim-result').innerText(),/数据不足/);
@@ -120,9 +157,12 @@ try {
  assert.equal(await timeframe.inputValue(),'month');
  assert.match(await view.locator('.dt-metrics').innerText(),/周线评分 RSI\(6\)/);
  const monthlyMetrics=await view.locator('.dt-metrics').innerText();
- await save.click();await page.waitForFunction(()=>!document.querySelector('[data-dt-parameters-save]').disabled);await page.reload();await page.locator('#startup-screen').waitFor({state:'hidden'});await page.locator('.dividend-plan-legacy').evaluate(el=>el.open=true);await page.locator('#dt-simulator-title').waitFor();await page.waitForFunction(()=>!document.querySelector('.dt-parameters').inert);
+ await save.click();await page.waitForFunction(()=>!document.querySelector('[data-dt-parameters-save]').disabled);await page.reload();await page.locator('#startup-screen').waitFor({state:'hidden'});await chart.getByRole('heading',{name:'红利综合温度回测'}).waitFor();await page.waitForFunction(()=>!document.querySelector('.dt-parameters').inert);
+ await temperatureLine.waitFor();
+ assert.equal(await yieldPlotElements.count(),0);
+ assert.equal(await chart.locator('[data-dt-backtest-notice]').isVisible(),true);
  assert.equal(await timeframe.inputValue(),'month');assert.equal(await rsiTimeframe.inputValue(),'week');assert.equal(await ma.inputValue(),'20');assert.equal(await rsi.inputValue(),'6');
- const timeframeOutput=new URL('../.impeccable/review/dividend-temperature/',import.meta.url);await mkdir(timeframeOutput,{recursive:true});
+ const timeframeOutput=output;await mkdir(timeframeOutput,{recursive:true});
  await parameters.evaluate(element=>element.scrollIntoView({block:'start'}));await page.screenshot({path:new URL('timeframe-desktop.png',timeframeOutput).pathname});
  await timeframe.selectOption('week');
  assert.equal(await page.locator('[data-dt-period-label="rsi"]').innerText(),'RSI 周期（周）');
@@ -197,7 +237,7 @@ try {
  await ma.fill('200');await save.click();await page.waitForFunction(()=>!document.querySelector('.dt-parameters').inert);
  assert.match(await status.innerText(),/Version conflict/);assert.equal(project.config.maPeriod,250);
  await reload();
- const output=new URL('../.impeccable/review/dividend-temperature/',import.meta.url);await mkdir(output,{recursive:true});
+ await mkdir(output,{recursive:true});
  await view.locator('.dt-simulator').screenshot({path:new URL('akshare-desktop.png',output).pathname});
  // A failed refresh must retain the successful read time and visibly suppress confirmation.
  assert.equal(await page.locator('[data-dt-market-temperature]').innerText(),'冷');
@@ -215,7 +255,7 @@ try {
  }
  historyMode='updated';await refresh.click();
  await page.waitForFunction(()=>document.querySelector('[data-dt-market-temperature]')?.textContent==='冷');
- assert.equal(forcedHistoryRequests,3);
+ assert.equal(forcedHistoryRequests-basketRefreshHistoryRequests,4);
  await reset.click();await save.click();await page.waitForFunction(()=>!document.querySelector('[data-dt-parameters-save]').disabled);
  await page.setViewportSize({width:390,height:900});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

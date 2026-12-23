@@ -1,9 +1,9 @@
 {
   "version": 1,
   "stats": {
-    "total_sources_ingested": 313,
+    "total_sources_ingested": 316,
     "total_pages": 320,
-    "source_count": 367
+    "source_count": 370
   },
   "sources": {
     "sources/articles/2025-10-02-冰冰小美：长期主义与变通.md": {
@@ -7395,6 +7395,58 @@
         "hot.md",
         "log.md"
       ]
+    },
+    "sources/automations/老木匠每日汇总/2026-12-12 老木匠直播文稿.md": {
+      "ingested_at": "2026-12-14T16:10:05+08:00",
+      "size_bytes": 50008,
+      "modified_at": "2026-12-14T16:03:14+08:00",
+      "content_hash": "sha256:519feee476f4d5f9c27a2f4e032f9b382b46659049b52df19d21eeae63c25c3b",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [
+        "wiki_laomujiang/timelines/买股票的老木匠-AI与科技股判断演化.md",
+        "wiki_laomujiang/timelines/买股票的老木匠-利率与流动性判断演化.md",
+        "wiki_laomujiang/timelines/买股票的老木匠-周期与有色判断演化.md",
+        "wiki_laomujiang/timelines/买股票的老木匠-风险与市场位置判断演化.md",
+        "wiki_laomujiang/index.md",
+        "hot.md",
+        "log.md"
+      ]
+    },
+    "sources/automations/老木匠每日汇总/2026-12-14 老木匠直播稿.md": {
+      "ingested_at": "2026-12-14T18:39:08+08:00",
+      "size_bytes": 27301,
+      "modified_at": "2026-12-14T18:35:17+08:00",
+      "content_hash": "sha256:3a83db478b4abf031c1341a15f337727b1521dc6d0721f3292a6c523bf2a63c2",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [
+        "wiki_laomujiang/timelines/买股票的老木匠-周期与有色判断演化.md",
+        "wiki_laomujiang/timelines/买股票的老木匠-风险与市场位置判断演化.md",
+        "wiki_laomujiang/topics/投资模式.md",
+        "wiki_laomujiang/index.md",
+        "hot.md",
+        "log.md"
+      ]
+    },
+    "sources/automations/老木匠每日汇总/2026.12.16直播.md": {
+      "ingested_at": "2026-12-16T14:56:56+08:00",
+      "size_bytes": 7882,
+      "modified_at": "2026-12-16T14:55:30+08:00",
+      "content_hash": "sha256:118ec14a132ca3f3ebbe65ac088546952a56a3b1f6bf716c0f08854a9d123f28",
+      "source_type": "document",
+      "project": null,
+      "pages_created": [],
+      "pages_updated": [
+        "wiki_laomujiang/topics/政策解读.md",
+        "wiki_laomujiang/timelines/买股票的老木匠-AI与科技股判断演化.md",
+        "wiki_laomujiang/timelines/买股票的老木匠-周期与有色判断演化.md",
+        "wiki_laomujiang/index.md",
+        "hot.md",
+        "log.md"
+      ]
     }
   },
   "research": [
@@ -7455,5 +7507,5 @@
       ]
     }
   ],
-  "updated_at": "2026-11-03T21:22:38+08:00"
+  "updated_at": "2026-12-16T14:56:56+08:00"
 }

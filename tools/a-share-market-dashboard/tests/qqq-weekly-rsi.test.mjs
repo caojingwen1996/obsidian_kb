@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {calculateDividendWeeklyRsi,renderQqqWeeklyIndicator,parseNasdaqEtfHistory} from '../src/app.mjs';
 import {calculateNdxRsiPullbacks, calculateDividendPriceRsi, summarizeDividendPriceRsi, renderDividendPriceRsiSvg, renderDividendPriceRsiChart} from '../src/dividend-price-rsi.mjs';
+import {ndxDefaultDrawdownBuyRule,ndxDefaultBuyCycle,ndxCurrentEnhancementSignals} from '../src/qqq-temperature.mjs';
+import {ndxDefaultSellRule} from '../src/dividend-price-rsi.mjs';
 import {nasdaqTradingDay} from '../src/nasdaq-trading-calendar.mjs';
 const asOf=new Date('2026-11-18T08:00:00Z');
 const prices=[10,12,11,14,13,15,14,16];
@@ -34,16 +36,101 @@ test('current week uses closed prices only; holidays and missing weeks are not f
  const holiday=calculateDividendWeeklyRsi([{date:'2025-12-29',close:10},{date:'2025-12-31',close:11},{date:'2026-01-05',close:12}],{asOf});
  assert.equal(holiday.count,2);
 });
-test('NDX chart uses index daily closes, points and the monthly middle band',()=>{
+const active = {name:'回撤 <测试>',buyThresholds:ndxDefaultDrawdownBuyRule,buyCycle:ndxDefaultBuyCycle,sellRule:ndxDefaultSellRule};
+const cyclePoints = closes=>closes.map((close,i)=>({date:'2026-01-'+['05','06','07','08','09','12','13','14','15'][i],close}));
+
+test('NDX temperature line displays only the active strategy current-cycle fills and recovery',()=>{
+ const closeHistory=cyclePoints([100,80,100,110,88,70,90]);
+ const enhancement={...active,sellRule:{...ndxDefaultSellRule,type:'fixed-return',gain:10}};
+ const html=renderQqqWeeklyIndicator({}, {asOf,closeHistory,enhancement});
+ assert.match(html,/回撤 &lt;测试&gt;/);
+ assert.match(html,/本轮前高 2026-01-08/);
+ assert.match(html,/增强买入 2 次/);
+ assert.match(html,/止盈卖出 1 次/);
+ assert.deepEqual([...html.matchAll(/data-price-rsi-date="([^"]+)"/g)].map(m=>m[1]),['2026-01-09','2026-01-12','2026-01-13']);
+ assert.match(html,/增强买入 · 回撤达到 −34.5% · 买入 1 份/);
+ assert.match(html,/止盈卖出 · 固定收益止盈 10%/);
+ assert.doesNotMatch(html,/data-price-rsi-toggle|down-39|monthly-middle|pullback-82|macd-golden|零轴下金叉/);
+ const empty=renderQqqWeeklyIndicator({}, {asOf,closeHistory:cyclePoints([100,80,100,110,105]),enhancement});
+ assert.match(empty,/本轮尚未触发信号/);
+ assert.doesNotMatch(empty,/data-price-rsi-date=|data-price-rsi-event-date=/);
+});
+
+test('增强信号显示最近交易日、本轮回撤与下一档实际触发线，止盈后不再显示持仓目标',()=>{
+ const render = closes=>renderQqqWeeklyIndicator({}, {asOf,closeHistory:cyclePoints(closes),enhancement:active});
+ const html = render([100,80,90]);
+ assert.doesNotMatch(html,/本轮日线存在缺口/);
+ assert.match(renderQqqWeeklyIndicator({}, {asOf,closeHistory:cyclePoints([100,95,80]).filter((_,i)=>i!==1),enhancement:active}),/本轮日线存在缺口.*本轮尚未触发信号/s);
+ assert.match(html,/2026-01-07 收盘 90.00 点.*当日未触发/s);
+ assert.match(html,/本轮回撤.*-10.00%.*下一档买入 · 1 份.*65.50 点.*回撤 −34.5% · 还需下跌 27.22%/s);
+ assert.match(html,/止盈参考位.*100.00 点.*前高止盈/s);
+ assert.match(html,/data-price-rsi-locate="2026-01-06">最近信号/);
+ assert.match(render([100,80]),/当日触发增强买入/);
+ assert.match(render([100,80,102]),/当日触发止盈卖出.*82.11 点.*等待买入/s);
+ const onlySecond={...active,buyThresholds:{...active.buyThresholds,unitsByTier:[0,2,0,0,0]}};
+ const next = closes=>ndxCurrentEnhancementSignals(cyclePoints(closes),onlySecond).nextBuy;
+ assert.equal(next([100,80]).units,2);
+ assert.equal(next([100,60]).status,'各档已触发');
+ assert.equal(next([100,60,100]).level,65.5);
+});
+
+test('固定收益止盈显示每笔买入的独立目标价和实际收回本金的买入日',()=>{
+ const enhancement={...active,sellRule:{type:'fixed-return',gain:15}};
+ const render = closes=>renderQqqWeeklyIndicator({}, {asOf,closeHistory:cyclePoints(closes),enhancement});
+ const both = render([100,80,60]);
+ assert.match(both,/止盈参考位 · 2026-01-06 买入.*92\.00 点/s);
+ assert.match(both,/止盈参考位 · 2026-01-07 买入.*69\.00 点/s);
+ const one = render([100,80,60,70]);
+ assert.match(one,/止盈参考位 · 2026-01-06 买入/);
+ assert.doesNotMatch(one,/止盈参考位 · 2026-01-07 买入/);
+ assert.match(one,/收回 2026-01-07 买入的本金/);
+});
+
+test('反弹止盈标明各买入日对应的目标价，卖出后仅保留未回本目标',()=>{
+ const enhancement={...active,sellRule:{type:'recovery',recovery:50}};
+ const render = closes=>renderQqqWeeklyIndicator({}, {asOf,closeHistory:cyclePoints(closes),enhancement});
+ const both = render([100,80,56]);
+ assert.match(both,/止盈参考位 · 2026-01-06 买入.*80\.00 点.*等待回本/s);
+ assert.match(both,/止盈参考位 · 2026-01-07 买入.*78\.00 点.*低点 56\.00 点/s);
+ const one = render([100,80,56,78]);
+ assert.match(one,/止盈参考位 · 2026-01-06 买入/);
+ assert.doesNotMatch(one,/止盈参考位 · 2026-01-07 买入/);
+ assert.match(one,/收回 2026-01-07 买入的本金/);
+ assert.match(render([100,80,60,90]),/收回 2026-01-06、2026-01-07 买入的本金/);
+});
+
+test('增强信号按实际持仓和移动止盈阶段显示止盈点位',()=>{
+ const summary = (type,closes=[100,80,90])=>{
+   const enhancement={...active,sellRule:{...ndxDefaultSellRule,type}};
+   return renderQqqWeeklyIndicator({}, {asOf,closeHistory:cyclePoints(closes),enhancement}).split('</dl>')[0].split('止盈参考位').at(-1);
+ };
+ assert.match(summary('fixed-return'),/92.00 点/);
+ assert.match(summary('recovery'),/96.00 点/);
+ assert.match(summary('trailing'),/移动止盈启动位.*100.00 点/s);
+ assert.match(summary('trailing',[100,80,110,120,116]),/114.00 点.*回落/s);
+});
+
+test('增强信号保留收复前高当日和跨前高移动止盈，同日多档只记一笔',()=>{
+ const history=cyclePoints([100,60,70,60,100]);
+ const signals=(points,profile=active)=>ndxCurrentEnhancementSignals(points,profile).signals;
+ assert.deepEqual(signals(history).map(s=>s.category),['enhance-buy','enhance-sell']);
+ assert.match(signals(history)[0].detail,/−19.5%.*−34.5%/);
+ assert.equal(signals(history,{...active,buyCycle:{frequency:'crossing'}}).length,3);
+ assert.equal(signals(history,null).length,0);
+ assert.ok(history.every(point=>!point.tradeSignal));
+ const trailing={...active,sellRule:{...ndxDefaultSellRule,type:'trailing'}};
+ assert.deepEqual(signals(cyclePoints([100,80,110,120,113]),trailing).map(s=>s.date),['2026-01-06','2026-01-09']);
+});
+
+test('NDX chart keeps index closes without old momentum readings',()=>{
  const daily = JSON.parse(readFileSync(new URL('../data/市场总览/nasdaq100-daily-cache.json',import.meta.url),'utf8')).daily;
  const data = {returnHistory:{rows:[{daily}],source:'NDX'}};
  const html = renderQqqWeeklyIndicator({data,status:'missing',error:'离线'},{asOf});
  assert.match(html,/纳斯达克100指数 · NDX/);
  assert.match(html,/指数 \/ 点/);
- assert.match(html,/达到月线中轨/);
- assert.doesNotMatch(html,/进入月线中轨±5%/);
- assert.match(html,/aria-label="显示月线 RSI\(6\) 上穿82 \/ 峰值回落1点标记"/);
- assert.match(html,/aria-label="筛选月线 RSI\(6\) 上穿82 \/ 峰值回落1点明细"/);
+ assert.match(html,/增强策略信号/);
+ assert.match(html,/未设置当前增强策略/);
+ assert.doesNotMatch(html,/动量信号|达到月线中轨|月线动态下穿39|峰值回落1点|周线 MACD|data-price-rsi-toggle/);
  assert.doesNotMatch(html,/斐波那契回撤线/);
  assert.doesNotMatch(html,/159941|零轴上死叉|周线MACD样本不足/);
  const result = calculateDividendPriceRsi(daily,{asOf,signalProfile:'qqq',indexCode:'NDX'});
@@ -62,11 +149,11 @@ test('NDX chart uses index daily closes, points and the monthly middle band',()=
    if (byMonth.size >= 20) expectedMiddle.set(row.date,[...byMonth.values()].slice(-20).reduce((a,b)=>a+b)/20);
  }
  for (const event of events) assert.equal(event.middle, expectedMiddle.get(event.date));
- assert.match(html,/近1年/);assert.match(html,/月线动态下穿39/);assert.match(html,/更新失败/);
+ assert.match(html,/近1年/);assert.match(html,/更新失败/);
  assert.match(html,/dividend-price-rsi is-qqq/);
- assert.match(html,/data-price-rsi-category="down-39"/);
+ assert.doesNotMatch(html,/data-price-rsi-category="down-39"/);
  assert.doesNotMatch(html,/周线下穿20|data-price-rsi-category="down-20"|周线下穿30|周线下穿25|月线上穿80|触及周线下轨|参考报价|每分钟/);
- assert.match(html,/data-price-rsi-latest-value/);
+ assert.doesNotMatch(html,/data-price-rsi-latest-value|data-price-rsi-monthly-value|估值与位置/);
  assert.match(renderQqqWeeklyIndicator({}, {asOf}),/暂无有效收盘价/);
 });
 
