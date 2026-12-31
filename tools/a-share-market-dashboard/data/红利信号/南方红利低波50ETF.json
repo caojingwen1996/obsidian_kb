@@ -6634,17 +6634,41 @@
     {
       "date": "2026-12-22",
       "close": 1.516
+    },
+    {
+      "date": "2026-12-23",
+      "close": 1.527
+    },
+    {
+      "date": "2026-12-24",
+      "close": 1.521
+    },
+    {
+      "date": "2026-12-25",
+      "close": 1.533
+    },
+    {
+      "date": "2026-12-28",
+      "close": 1.539
+    },
+    {
+      "date": "2026-12-29",
+      "close": 1.539
+    },
+    {
+      "date": "2026-12-30",
+      "close": 1.56
     }
   ],
   "records": [],
   "valuation": {
     "basis": "fund-distribution-yield-ttm",
-    "date": "2026-12-22",
-    "dividendYield": 3.2981530343007917,
+    "date": "2026-12-30",
+    "dividendYield": 3.2051282051282057,
     "cashPerShare": 0.05,
-    "price": 1.516,
+    "price": 1.56,
     "priceBasis": "unadjusted-close",
-    "windowStartExclusive": "2025-12-22",
+    "windowStartExclusive": "2025-12-30",
     "eventCount": 3,
     "sourceUrl": "https://finance.yahoo.com/quote/515450.SS/history/"
   },
@@ -6701,22 +6725,22 @@
     }
   ],
   "lastPoint": {
-    "date": "2026-12-22",
-    "close": 1.516,
+    "date": "2026-12-30",
+    "close": 1.56,
     "instrumentId": "515450",
     "kind": "etf-close"
   },
   "historyCoverage": "available-history",
-  "fetchedAt": "2026-12-23T09:00:05+08:00",
-  "checkedAt": "2026-12-23T09:00:05+08:00",
+  "fetchedAt": "2026-12-31T09:00:04+08:00",
+  "checkedAt": "2026-12-31T09:00:04+08:00",
   "sourceStatus": {
     "status": "updated",
-    "lastAttemptAt": "2026-12-23T09:00:05+08:00",
-    "daily": "已读取1657条ETF前复权日线；最新收盘2026-12-22。",
+    "lastAttemptAt": "2026-12-31T09:00:04+08:00",
+    "daily": "已读取1663条ETF前复权日线；最新收盘2026-12-30。",
     "task": "每天北京时间09:00后台更新，非交易日跳过；页面每分钟读取保存结果，支持手动刷新。",
     "valuation": "近365天已除息现金分红合计 / ETF未复权收盘价；非跟踪指数股息率。"
   },
-  "distributionsFetchedAt": "2026-12-23T09:00:05+08:00",
+  "distributionsFetchedAt": "2026-12-31T09:00:04+08:00",
   "distributionsSource": "Yahoo Finance chart · 515450.SS",
   "distributionsSourceUrl": "https://finance.yahoo.com/quote/515450.SS/history/",
   "unadjustedDaily": [
@@ -13347,6 +13371,30 @@
     {
       "date": "2026-12-22",
       "close": 1.516
+    },
+    {
+      "date": "2026-12-23",
+      "close": 1.527
+    },
+    {
+      "date": "2026-12-24",
+      "close": 1.521
+    },
+    {
+      "date": "2026-12-25",
+      "close": 1.533
+    },
+    {
+      "date": "2026-12-28",
+      "close": 1.539
+    },
+    {
+      "date": "2026-12-29",
+      "close": 1.539
+    },
+    {
+      "date": "2026-12-30",
+      "close": 1.56
     }
   ],
   "unadjustedPriceBasis": "unadjusted-close"

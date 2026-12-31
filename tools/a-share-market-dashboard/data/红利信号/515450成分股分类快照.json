@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-31",
+  "indexCode": "SPCLLHCP.SPI",
+  "weightSource": "Wind 2026-12-31 指数成份权重（%），单次快照",
+  "yieldSource": "Tushare daily_basic.dv_ttm（%）",
+  "profitSource": "Tushare income.n_income_attr_p（元），合并报表，按实际公告日截取",
+  "profitPeriod": "2026-09-30",
+  "priorPeriod": "2025-09-30",
+  "groups": [
+    {
+      "title": "享受资本冗余对金融资产的正面影响",
+      "industries": [
+        {
+          "industry": "通信",
+          "risk": "关注资费变化和算力投资回报。",
+          "stocks": [
+            {"name":"中国移动","code":"600941","weight":2.6776,"yieldTTM":4.4228,"profitPrior":115353000000,"profitCurrent":106198000000},
+            {"name":"中国电信","code":"601728","weight":2.7602,"yieldTTM":3.4676,"profitPrior":30773321357.4,"profitCurrent":26207460755.24}
+          ]
+        },
+        {
+          "industry": "电力",
+          "risk": "水电看来水和电价，火电看燃料成本，扩张还要看负债。",
+          "stocks": [
+            {"name":"长江电力","code":"600900","weight":1.7538,"yieldTTM":3.2082,"profitPrior":28192874494.95,"profitCurrent":26343828523.43},
+            {"name":"国投电力","code":"600886","weight":1.5879,"yieldTTM":3.224,"profitPrior":6517030546.19,"profitCurrent":6071177478.79},
+            {"name":"申能股份","code":"600642","weight":2.6342,"yieldTTM":4.6324,"profitPrior":3314673863.08,"profitCurrent":2128781765.17}
+          ]
+        },
+        {
+          "industry": "收费公路",
+          "risk": "关注车流量、收费期限和改扩建支出。",
+          "stocks": [
+            {"name":"宁沪高速","code":"600377","weight":2.2042,"yieldTTM":5.1034,"profitPrior":3837103959.45,"profitCurrent":3853386731.31},
+            {"name":"山东高速","code":"600350","weight":1.8568,"yieldTTM":3.9257,"profitPrior":2619001648.12,"profitCurrent":2432732356.01},
+            {"name":"招商公路","code":"001965","weight":2.1672,"yieldTTM":3.422,"profitPrior":4012365445.14,"profitCurrent":4013457949.72}
+          ]
+        }
+      ],
+      "question": "需求相对稳定，扣除资本开支后的现金流能否维持分红？"
+    },
+    {
+      "title": "靠竞争优势抵御需求不足和价格战",
+      "industries": [
+        {
+          "industry": "家电与电工",
+          "risk": "关注终端销量和价格竞争对毛利率的影响。",
+          "stocks": [
+            {"name":"美的集团","code":"000333","weight":2.7686,"yieldTTM":4.5569,"profitPrior":37883383000,"profitCurrent":41393371000},
+            {"name":"格力电器","code":"000651","weight":3.3743,"yieldTTM":7.6199,"profitPrior":21461336806.54,"profitCurrent":17273815437.66},
+            {"name":"苏泊尔","code":"002032","weight":3.1558,"yieldTTM":4.7798,"profitPrior":1366135690.98,"profitCurrent":1272657369.95},
+            {"name":"公牛集团","code":"603195","weight":1.4798,"yieldTTM":4.3882,"profitPrior":2978823094.86,"profitCurrent":2831187096.9}
+          ]
+        },
+        {
+          "industry": "食品饮料",
+          "risk": "关注销量、产品售价和原料成本。",
+          "stocks": [
+            {"name":"伊利股份","code":"600887","weight":3.2913,"yieldTTM":3.8039,"profitPrior":10426102617.04,"profitCurrent":8803770151.52},
+            {"name":"双汇发展","code":"000895","weight":3.1275,"yieldTTM":2.9347,"profitPrior":3958690910,"profitCurrent":3642364222.13},
+            {"name":"青岛啤酒","code":"600600","weight":1.9181,"yieldTTM":4.0123,"profitPrior":5274352712,"profitCurrent":5054944675},
+            {"name":"重庆啤酒","code":"600132","weight":1.2598,"yieldTTM":5.8452,"profitPrior":1240930863.97,"profitCurrent":1119260845.54}
+          ]
+        },
+        {
+          "industry": "白酒",
+          "risk": "核对渠道库存、批发价和经销商回款。",
+          "stocks": [
+            {"name":"贵州茅台","code":"600519","weight":2.3474,"yieldTTM":3.4199,"profitPrior":64626746712.18,"profitCurrent":64467425981.95},
+            {"name":"五粮液","code":"000858","weight":3.0116,"yieldTTM":3.3346,"profitPrior":6474551792.18,"profitCurrent":9710647471.03}
+          ]
+        },
+        {
+          "industry": "医药",
+          "risk": "关注核心产品需求、价格及行业竞争。",
+          "stocks": [
+            {"name":"东阿阿胶","code":"000423","weight":2.6301,"yieldTTM":5.0771,"profitPrior":1273820095.44,"profitCurrent":1329723256.33},
+            {"name":"华润三九","code":"000999","weight":1.0959,"yieldTTM":3.7017,"profitPrior":2352826955.66,"profitCurrent":2157652262.88},
+            {"name":"华兰生物","code":"002007","weight":0.4135,"yieldTTM":6.5482,"profitPrior":784423022.36,"profitCurrent":430602531.47},
+            {"name":"安图生物","code":"603658","weight":0.73,"yieldTTM":3.1453,"profitPrior":859515131.82,"profitCurrent":847091041.28}
+          ]
+        },
+        {
+          "industry": "服装及投资",
+          "risk": "区分主业现金流和投资收益。",
+          "stocks": [
+            {"name":"雅戈尔","code":"600177","weight":3.1294,"yieldTTM":5.0573,"profitPrior":2349136538.17,"profitCurrent":3081270540.08}
+          ]
+        }
+      ],
+      "question": "销量走弱时，品牌和渠道优势能否守住售价与利润率？"
+    },
+    {
+      "title": "低利率利好估值，也挤压净息差",
+      "industries": [
+        {
+          "industry": "国有大行",
+          "risk": "关注净息差和资本充足率能否支持分红。",
+          "stocks": [
+            {"name":"工商银行","code":"601398","weight":1.419,"yieldTTM":3.4601,"profitPrior":269908000000,"profitCurrent":285640000000},
+            {"name":"农业银行","code":"601288","weight":1.359,"yieldTTM":3.165,"profitPrior":220859000000,"profitCurrent":236546000000},
+            {"name":"中国银行","code":"601988","weight":1.2739,"yieldTTM":3.3991,"profitPrior":177660000000,"profitCurrent":187482000000},
+            {"name":"建设银行","code":"601939","weight":1.284,"yieldTTM":3.464,"profitPrior":257360000000,"profitCurrent":274226000000},
+            {"name":"交通银行","code":"601328","weight":1.8012,"yieldTTM":3.7671,"profitPrior":69994000000,"profitCurrent":74262000000},
+            {"name":"邮储银行","code":"601658","weight":1.386,"yieldTTM":3.9092,"profitPrior":76562000000,"profitCurrent":80056000000}
+          ]
+        },
+        {
+          "industry": "股份制银行",
+          "risk": "对照存款成本、贷款收益率和不良贷款变化。",
+          "stocks": [
+            {"name":"招商银行","code":"600036","weight":1.8402,"yieldTTM":4.495,"profitPrior":113772000000,"profitCurrent":116476000000},
+            {"name":"兴业银行","code":"601166","weight":1.9928,"yieldTTM":5.2746,"profitPrior":63083000000,"profitCurrent":60691000000},
+            {"name":"平安银行","code":"000001","weight":1.8119,"yieldTTM":5.0164,"profitPrior":38339000000,"profitCurrent":39186000000},
+            {"name":"民生银行","code":"600016","weight":1.6244,"yieldTTM":4.858,"profitPrior":28542000000,"profitCurrent":24323000000},
+            {"name":"华夏银行","code":"600015","weight":1.7906,"yieldTTM":6.0258,"profitPrior":17982000000,"profitCurrent":14741000000},
+            {"name":"光大银行","code":"601818","weight":1.7097,"yieldTTM":5.3681,"profitPrior":37018000000,"profitCurrent":28271000000},
+            {"name":"浙商银行","code":"601916","weight":1.4254,"yieldTTM":4.3667,"profitPrior":11668000000,"profitCurrent":11780000000}
+          ]
+        },
+        {
+          "industry": "城商行及农商行",
+          "risk": "关注区域信用风险和贷款集中度。",
+          "stocks": [
+            {"name":"江苏银行","code":"600919","weight":1.6844,"yieldTTM":4.1752,"profitPrior":30582688000,"profitCurrent":33094710000},
+            {"name":"南京银行","code":"601009","weight":1.7031,"yieldTTM":4.2368,"profitPrior":18004866000,"profitCurrent":19450694000},
+            {"name":"上海银行","code":"601229","weight":1.5914,"yieldTTM":5.3314,"profitPrior":18075000000,"profitCurrent":13648864000},
+            {"name":"北京银行","code":"601169","weight":1.8707,"yieldTTM":4.5277,"profitPrior":21064000000,"profitCurrent":22349000000},
+            {"name":"成都银行","code":"601838","weight":1.6163,"yieldTTM":6.5429,"profitPrior":9492539000,"profitCurrent":9917974000},
+            {"name":"沪农商行","code":"601825","weight":0.8439,"yieldTTM":4.4703,"profitPrior":10567377000,"profitCurrent":10679269000}
+          ]
+        }
+      ],
+      "question": "贷款收益率下降后，利息收入和资产质量还能否支撑分红？"
+    },
+    {
+      "title": "盈利易受需求不足和产能过剩冲击",
+      "industries": [
+        {
+          "industry": "钢铁与石化",
+          "risk": "宝钢看产能与钢价，石化看油价与炼化利润。",
+          "stocks": [
+            {"name":"宝钢股份","code":"600019","weight":2.5285,"yieldTTM":5.0321,"profitPrior":7959428806.93,"profitCurrent":6738546667.33},
+            {"name":"中国石化","code":"600028","weight":2.2772,"yieldTTM":3.6308,"profitPrior":29984000000,"profitCurrent":38988000000}
+          ]
+        },
+        {
+          "industry": "工程建设",
+          "risk": "关注地产需求、地方财政和工程回款。",
+          "stocks": [
+            {"name":"中国建筑","code":"601668","weight":2.7853,"yieldTTM":5.5244,"profitPrior":38182402000,"profitCurrent":28714343000},
+            {"name":"中国铁建","code":"601186","weight":2.1401,"yieldTTM":4.7468,"profitPrior":14811266000,"profitCurrent":9348187000}
+          ]
+        },
+        {
+          "industry": "轨交与铁路",
+          "risk": "中车看设备订单，大秦铁路看煤炭运量。",
+          "stocks": [
+            {"name":"中国中车","code":"601766","weight":2.3717,"yieldTTM":3.2717,"profitPrior":9964248000,"profitCurrent":10313856000},
+            {"name":"大秦铁路","code":"601006","weight":2.1364,"yieldTTM":4.5111,"profitPrior":6223959089,"profitCurrent":5824329996}
+          ]
+        },
+        {
+          "industry": "港口",
+          "risk": "跟踪大宗商品吞吐量和外贸货运需求。",
+          "stocks": [
+            {"name":"唐山港","code":"601000","weight":1.7938,"yieldTTM":3.7383,"profitPrior":1387855383.8,"profitCurrent":1496775430.81},
+            {"name":"青岛港","code":"601298","weight":2.5641,"yieldTTM":2.8582,"profitPrior":4180431877,"profitCurrent":4148837227}
+          ]
+        }
+      ],
+      "question": "景气回落后，盈利和现金回款还能否支撑当前分红？"
+    }
+  ]
+}

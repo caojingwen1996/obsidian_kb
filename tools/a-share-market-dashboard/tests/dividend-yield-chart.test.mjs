@@ -208,7 +208,7 @@ test('built workbook history retains collection dates and agrees with backtest p
       assert.equal(Number(marker.match(/data-buy-close="([^"]+)"/)[1]), closes.get(date));
     }
   }
-  assert.match(html, /data-buy-date="2026-06-30" data-buy-grade="A" data-buy-close="5022.46" data-signal-date="2026-06-29"/);
+  assert.match(html, /data-buy-date="2026-06-30" data-buy-grade="A" data-buy-close="5022\.4598" data-signal-date="2026-06-29"/);
   assert.doesNotMatch(html, /data-buy-date="2026-06-18"/);
 });
 

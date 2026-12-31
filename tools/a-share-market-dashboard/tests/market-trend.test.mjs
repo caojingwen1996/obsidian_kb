@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {dividendTrendPoints, dividendTrendChart} from '../src/dividend-market-trend.mjs';
+import {dividendGrowthPoints, dividendTrendPoints, dividendTrendChart} from '../src/dividend-market-trend.mjs';
 import etf from '../data/红利信号/南方红利低波50ETF.json' with {type:'json'};
 import bonds from '../data/红利信号/中国10年期国债收益率.json' with {type:'json'};
 
@@ -34,4 +34,35 @@ test('历史全区间使用 515450 前复权与国债百分数',()=>{
   assert.doesNotMatch(chart.svg,/NaN|Infinity|undefined/);
   assert.ok(chart.x(rows[0].day)<chart.x(rows.at(-1).day));
   assert.ok(Math.abs((chart.y(.8)+chart.y(1.25))/2-chart.y(1))<1e-6);
+});
+
+const sample = (date, value, coverage=100) => ({
+  date, profit:{value, coverage}, dividend:{value:0, coverage:95},
+});
+
+test('成分股增长只沿用之前的观测，超过35天或缺价时中断，不填零',()=>{
+  const rows=dividendGrowthPoints([...daily,{date:'2026-07-09',close:2},{date:'2026-07-10',close:2}],
+    [sample('2026-06-04',-2),sample('2026-06-02',4),{date:'2026-06-03',error:'缺少同日收盘价'}]);
+  assert.deepEqual(rows.map(r=>r.profit),[null,4,null,-2,-2,-2,null]);
+  assert.equal(rows[2].reason,'缺少同日收盘价');
+  assert.equal(rows[5].asOf,'2026-06-04');
+  assert.equal(rows[6].dividend,null);
+  assert.match(rows[6].reason,/35天/);
+});
+
+test('两项覆盖率独立，百分比刻度共用，缺口不跨接',()=>{
+  const rows=dividendGrowthPoints(daily,[sample(daily[0].date,3,90),sample(daily[1].date,2,89.99),
+    sample(daily[3].date,-3),sample(daily[4].date,0)]);
+  assert.deepEqual(rows.map(r=>r.profit),[3,null,null,-3,0]);
+  assert.deepEqual(rows.map(r=>r.dividend),[0,0,0,0,0]);
+  for(const width of [320,1024]) {
+    const {svg,ry}=dividendTrendChart(rows,width,true);
+    assert.ok(ry(3)<ry(0) && ry(0)<ry(-3));
+    assert.equal(svg.match(/data-series="profit"[^>]* d="([^"]+)"/)[1].match(/M/g).length,2);
+    assert.equal(svg.match(/data-series="dividend"[^>]* d="([^"]+)"/)[1].match(/M/g).length,1);
+    assert.doesNotMatch(svg,/NaN|Infinity|undefined/);
+  }
+  const {svg}=dividendTrendChart(dividendGrowthPoints(daily,[]),320,true);
+  assert.match(svg,/mc-index-line/);
+  assert.match(svg,/暂无有效增长数据/);
 });

@@ -42,7 +42,7 @@ try:
     from .dividend_recalculation import iso_date, number, save_and_recalculate
     from .dividend_metrics import DividendMetrics
     from .dividend_basket_yield import BASKET_YIELD_FILENAME, SINA_PCF_URL, SSE_PCF_PAGE, SSE_PCF_URL, load_dividend_basket_yield, read_saved_basket_yield
-    from . import reader_quotes, temperature_settings, qqq_backtest_records
+    from . import reader_quotes, temperature_settings, qqq_backtest_records, dividend_growth
 except ImportError:
     from macro_liquidity import read_observations
     from update_qqq_fundamentals import read_qqq_fundamentals
@@ -57,7 +57,7 @@ except ImportError:
     from dividend_recalculation import iso_date, number, save_and_recalculate
     from dividend_metrics import DividendMetrics
     from dividend_basket_yield import BASKET_YIELD_FILENAME, SINA_PCF_URL, SSE_PCF_PAGE, SSE_PCF_URL, load_dividend_basket_yield, read_saved_basket_yield
-    import reader_quotes, temperature_settings, qqq_backtest_records
+    import reader_quotes, temperature_settings, qqq_backtest_records, dividend_growth
 
 
 VENDOR_PYTHON_PATH = Path(__file__).resolve().parents[1] / "vendor" / "python"
@@ -3188,7 +3188,7 @@ def create_server(
             if urlparse(self.path).path in parameter_files:
                 return self.parameter_config()
             parsed = urlparse(self.path)
-            if parsed.path == "/api/dividend-basket-yield":
+            if parsed.path in ("/api/dividend-basket-yield", "/api/dividend-growth"):
                 query = parse_qs(parsed.query, keep_blank_values=True)
                 if (set(query) - {"date", "refresh"} or len(query.get("date", [])) != 1
                         or query.get("refresh", ["0"]) not in (["0"], ["1"])):
@@ -3199,6 +3199,21 @@ def create_server(
                         raise ValueError
                 except ValueError:
                     return self.send_json(400, {"error": "请提供一个有效的收盘日期"})
+                if parsed.path == "/api/dividend-growth":
+                    reader = fetch_upstream_text if fetcher is fetch_upstream else fetcher
+                    try:
+                        report = dividend_growth.snapshot(artifact.parent / 'data' / '红利信号', day,
+                                                          reader, query.get("refresh") == ["1"])
+                    except TushareClientError as error:
+                        reason = '权限不足' if error.source == 'tushare-permission' else '取数失败'
+                        return self.send_json(503, {'error': f'Tushare 成分股数据{reason}'})
+                    except UpstreamError:
+                        return self.send_json(503, {'error': '申赎清单读取失败'})
+                    except ValueError:
+                        return self.send_json(503, {'error': '清单、收盘价或财报数据无法核验'})
+                    except OSError:
+                        return self.send_json(503, {'error': '基本面快照读写失败'})
+                    return self.send_json(200, report)
                 if query.get("refresh") != ["1"]:
                     path = vault_root / DIVIDEND_WORKBOOK_PATH.parent / '每日更新' / BASKET_YIELD_FILENAME
                     saved = read_saved_basket_yield(path, day)

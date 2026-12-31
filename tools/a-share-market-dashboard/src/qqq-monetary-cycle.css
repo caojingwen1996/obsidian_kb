@@ -1,4 +1,4 @@
-:is(#qqq-monetary-cycle, #dividend-market-trend) {
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) {
   --mc-bg:#0c1c2b;
   --mc-ink:#f7f8f6;
   --mc-muted:#b1c5d6;
@@ -17,7 +17,7 @@
   min-width:0;
   font-variant-numeric:tabular-nums;
 }
-:is(#qqq-monetary-cycle, #dividend-market-trend) [hidden] { display:none; }
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) [hidden] { display:none; }
 .mc-header, .mc-key, .mc-values, .mc-phases, .mc-ranges {
   display:flex;
   align-items:center;
@@ -27,7 +27,7 @@
 .mc-header, .mc-key { justify-content:space-between; }
 .mc-header :is(h2,h3) { margin:0; color:inherit; font-size:clamp(18px,2.1cqw,26px); letter-spacing:0; }
 .mc-ranges { gap:3px; }
-:is(#qqq-monetary-cycle, #dividend-market-trend) button {
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) button {
   color:var(--mc-muted);
   font-size:13px;
   background:transparent;
@@ -36,9 +36,9 @@
   padding:8px 12px;
   min-height:38px;
 }
-:is(#qqq-monetary-cycle, #dividend-market-trend) button:hover { color:var(--mc-ink); background:#192f42; }
-:is(#qqq-monetary-cycle, #dividend-market-trend) button[aria-pressed="true"] { color:var(--mc-ink); background:#253f55; border-color:#688399; }
-:is(#qqq-monetary-cycle, #dividend-market-trend) :focus-visible { outline:2px solid var(--mc-gold); outline-offset:2px; }
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) button:hover { color:var(--mc-ink); background:#192f42; }
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) button[aria-pressed="true"] { color:var(--mc-ink); background:#253f55; border-color:#688399; }
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) :focus-visible { outline:2px solid var(--mc-gold); outline-offset:2px; }
 .mc-status { margin:12px 0 0; color:#ffda94; font-size:13px; }
 .mc-status:empty { display:none; }
 .mc-key, .mc-values { font-size:13px; color:var(--mc-muted); }
@@ -110,7 +110,7 @@
 .mc-notes p { margin:8px 0; }
 @container (max-width:660px) {
   .mc-ranges { width:100%; }
-  :is(#qqq-monetary-cycle, #dividend-market-trend) .mc-ranges button { flex:1; padding:6px 0; min-height:42px; font-size:12px; }
+  :is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) .mc-ranges button { flex:1; padding:6px 0; min-height:42px; font-size:12px; }
   .mc-values { display:grid; grid-template-columns:1fr auto; gap:4px 8px; }
   .mc-values strong { grid-row:1; grid-column:2; }
   .mc-values span { display:flex; flex-direction:column; }

@@ -4823,6 +4823,97 @@ fieldset > .ps-weight-row { color: #516375; font-size: 12px; }
   #p2-form .p2-actions button { font-size: 13px; padding-inline: 8px; }
 }
 
+/* Financial observations stay separate from the scored temperature inputs. */
+.dt-growth { color:var(--ink); font-variant-numeric:tabular-nums; }
+#dividend-signal-view .dt-growth { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px 28px 12px; margin:0 0 20px; }
+.dt-sim-output .dt-growth { margin-top:20px; border-top:1px solid var(--line); padding-top:20px; }
+.dt-growth-head,.dt-growth-meta { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; }
+.dt-growth-head h3 { margin:0; font-size:16px; font-weight:650; }
+.dt-growth-head span,.dt-growth small,.dt-growth-meta,.dt-growth details { color:#53616c; font-size:13px; line-height:1.65; }
+.dt-growth dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 24px; margin:16px 0 12px; }
+.dt-growth dl div { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 16px; }
+.dt-growth dt { font-size:14px; }
+.dt-growth dd { margin:0; font-size:22px; font-weight:650; }
+.dt-growth small { flex-basis:100%; }
+.dt-growth-meta span { color:#83500b; }
+.dt-growth summary { cursor:pointer; color:#2464bf; width:fit-content; padding:10px 0; }
+.dt-growth summary:focus-visible { outline:2px solid #2464bf; outline-offset:2px; }
+.dt-growth details p { margin:0 0 8px; max-width:68ch; }
+@media(max-width:760px) {
+  #dividend-signal-view .dt-growth { padding:16px 20px 8px; }
+  .dt-growth dl { grid-template-columns:1fr; }
+  .dt-growth dd { margin-left:auto; }
+}
+.dt-growth-head a { margin-left:auto; color:#2464bf; font-size:14px; text-underline-offset:4px; }
+.dt-growth-head a:focus-visible { outline:2px solid #2464bf; outline-offset:3px; }
+#dividend-growth-trend { margin-bottom:24px; scroll-margin-top:12px; }
+#dividend-growth-trend .dt-trend-key.mc-cut { color:var(--mc-teal); }
+#dividend-growth-trend .growth-asof { min-height:1.6em; color:var(--mc-muted); margin:0 0 12px; font-size:13px; line-height:1.6; }
+#dividend-growth-trend .mc-values { padding-bottom:6px; }
+#dividend-growth-trend .mc-plot .growth-series { fill:none; stroke-width:2; stroke-linejoin:round; }
+#dividend-growth-trend .growth-zero { stroke:var(--mc-muted); opacity:.7; }
+@container (max-width:660px) {
+  #dividend-growth-trend .mc-values { grid-template-columns:1fr 1fr; }
+  #dividend-growth-trend .mc-values strong { justify-self:end; }
+  #dividend-growth-trend .mc-key { font-size:12px; }
+  #dividend-growth-trend .growth-asof { min-height:4.8em; }
+}
+
+.dt-classes { border-top:1px solid var(--line); margin-top:6px; padding-top:18px; }
+.dt-classes > p { margin:8px 0 14px; font-size:14px; line-height:1.65; }
+.dt-classes details { border-top:1px solid var(--line); }
+.dt-classes details:not([open])::details-content { transition:none; }
+@media (prefers-reduced-motion:reduce) {
+  .dt-classes details::details-content { transition:none; }
+}
+.dt-classes summary {
+  display:grid; grid-template-columns:12px 17em 4em 1fr; gap:4px 12px;
+  width:100%; align-items:center; padding:13px 0; font-size:14px; color:#53616c;
+}
+.dt-classes summary::-webkit-details-marker { display:none; }
+.dt-classes summary::before {
+  content:""; width:7px; height:7px; margin-left:1px;
+  border:solid #2464bf; border-width:0 2px 2px 0; transform:rotate(-45deg);
+}
+.dt-classes details[open] summary::before { transform:rotate(45deg); }
+.dt-classes summary b { color:var(--ink); font-weight:600; text-wrap:balance; }
+.dt-classes summary:hover b, .dt-classes details[open] summary b { color:#2464bf; }
+.dt-classes summary span:first-of-type { color:var(--ink); white-space:nowrap; }
+.dt-classes .dt-stock-period { color:#53616c; font-size:13px; margin-top:-6px; }
+.dt-stocks {
+  width:100%; border-collapse:collapse; table-layout:fixed; margin:0 0 12px;
+  font-size:14px; color:var(--ink); font-variant-numeric:tabular-nums;
+}
+.dt-stocks th, .dt-stocks td {
+  padding:9px 14px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap;
+}
+.dt-stocks th:first-child { text-align:left; }
+.dt-stocks thead th { font-size:13px; font-weight:600; color:#53616c; }
+.dt-stocks thead th:first-child { width:32%; }
+.dt-stocks th[scope="rowgroup"] { background:var(--paper,#f3f5f6); font-weight:600; white-space:normal; }
+.dt-stocks th[scope="rowgroup"] span { margin-left:18px; font-size:13px; font-weight:400; color:#53616c; }
+.dt-stocks th[scope="row"] { font-weight:500; }
+.dt-stocks small { margin-left:8px; font-weight:400; }
+.dt-stocks tbody tr:hover { background:#f3f7fd; }
+.dt-classes footer { padding:12px 0 4px; font-size:13px; color:#53616c; line-height:1.65; border-top:1px solid var(--line); }
+@media (max-width:940px) {
+  .dt-classes summary { grid-template-columns:12px 1fr auto; gap:4px 10px; }
+  .dt-classes summary span:last-child { grid-column:2/-1; font-size:13px; }
+  .dt-stocks th, .dt-stocks td { padding:8px; }
+}
+@media (max-width:540px) {
+  .dt-stocks { font-size:13px; }
+  .dt-stocks th, .dt-stocks td { padding:8px 2px; }
+  .dt-stocks thead th, .dt-stocks small { font-size:12px; }
+  .dt-stocks thead th:first-child { width:27%; }
+  .dt-stocks small, .dt-stocks th[scope="rowgroup"] span { display:block; margin-left:0; }
+  .dt-stocks th[scope="rowgroup"] { padding:8px; }
+}
+@media (max-width:355px) {
+  .dt-stocks { font-size:12px; }
+  .dt-stocks th, .dt-stocks td { padding-inline:0; }
+}
+
 /* The calendar and the tag list share the author tabs, reader and quote store. */
 .featured-browse-mode { display:flex; padding:2px; gap:2px; border:1px solid var(--line); border-radius:8px; }
 .featured-browse-mode button { display:flex; align-items:center; gap:6px; min-height:34px; background:none; border:0; padding:4px 12px; border-radius:5px; color:#546675; font:inherit; font-size:14px; cursor:pointer; }
@@ -5237,7 +5328,7 @@ footer p { margin-top: 8px; line-height: 1.8; }
 
 }
 
-:is(#qqq-monetary-cycle, #dividend-market-trend) {
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) {
   --mc-bg:#0c1c2b;
   --mc-ink:#f7f8f6;
   --mc-muted:#b1c5d6;
@@ -5256,7 +5347,7 @@ footer p { margin-top: 8px; line-height: 1.8; }
   min-width:0;
   font-variant-numeric:tabular-nums;
 }
-:is(#qqq-monetary-cycle, #dividend-market-trend) [hidden] { display:none; }
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) [hidden] { display:none; }
 .mc-header, .mc-key, .mc-values, .mc-phases, .mc-ranges {
   display:flex;
   align-items:center;
@@ -5266,7 +5357,7 @@ footer p { margin-top: 8px; line-height: 1.8; }
 .mc-header, .mc-key { justify-content:space-between; }
 .mc-header :is(h2,h3) { margin:0; color:inherit; font-size:clamp(18px,2.1cqw,26px); letter-spacing:0; }
 .mc-ranges { gap:3px; }
-:is(#qqq-monetary-cycle, #dividend-market-trend) button {
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) button {
   color:var(--mc-muted);
   font-size:13px;
   background:transparent;
@@ -5275,9 +5366,9 @@ footer p { margin-top: 8px; line-height: 1.8; }
   padding:8px 12px;
   min-height:38px;
 }
-:is(#qqq-monetary-cycle, #dividend-market-trend) button:hover { color:var(--mc-ink); background:#192f42; }
-:is(#qqq-monetary-cycle, #dividend-market-trend) button[aria-pressed="true"] { color:var(--mc-ink); background:#253f55; border-color:#688399; }
-:is(#qqq-monetary-cycle, #dividend-market-trend) :focus-visible { outline:2px solid var(--mc-gold); outline-offset:2px; }
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) button:hover { color:var(--mc-ink); background:#192f42; }
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) button[aria-pressed="true"] { color:var(--mc-ink); background:#253f55; border-color:#688399; }
+:is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) :focus-visible { outline:2px solid var(--mc-gold); outline-offset:2px; }
 .mc-status { margin:12px 0 0; color:#ffda94; font-size:13px; }
 .mc-status:empty { display:none; }
 .mc-key, .mc-values { font-size:13px; color:var(--mc-muted); }
@@ -5349,7 +5440,7 @@ footer p { margin-top: 8px; line-height: 1.8; }
 .mc-notes p { margin:8px 0; }
 @container (max-width:660px) {
   .mc-ranges { width:100%; }
-  :is(#qqq-monetary-cycle, #dividend-market-trend) .mc-ranges button { flex:1; padding:6px 0; min-height:42px; font-size:12px; }
+  :is(#qqq-monetary-cycle, #dividend-market-trend, #dividend-growth-trend) .mc-ranges button { flex:1; padding:6px 0; min-height:42px; font-size:12px; }
   .mc-values { display:grid; grid-template-columns:1fr auto; gap:4px 8px; }
   .mc-values strong { grid-row:1; grid-column:2; }
   .mc-values span { display:flex; flex-direction:column; }
@@ -6906,6 +6997,287 @@ footer p { margin-top: 8px; line-height: 1.8; }
           <button type="button" data-dividend-view="dividend-task-monitor-view">任务监控</button>
         </nav>
         <div id="dividend-current-summary"></div>
+        <section class="dt-growth" aria-label="515450 成分股基本面观察">
+          <div data-dt-growth></div>
+          <section class="dt-classes" aria-labelledby="dt-classes-title">
+            <div class="dt-growth-head">
+              <h3 id="dt-classes-title">资本冗余如何影响 50 只成分股</h3>
+              <span>2026-12-31 固定快照 · 仅观察，不计分</span>
+            </div>
+            <p>按老木匠的框架，资本冗余可能压低利率，让稳定分红更有吸引力，也可能加剧竞争、压低利润。以下按企业更可能受到的主要影响分组。</p>
+            <p class="dt-stock-period">股息率取近 12 个月，利润增长为 2026 年前三季度归母净利润同比。</p>
+            <details>
+      <summary><b>享受资本冗余对金融资产的正面影响</b><span>8 只</span><span>需求相对稳定，扣除资本开支后的现金流能否维持分红？</span></summary>
+      <table class="dt-stocks" aria-label="享受资本冗余对金融资产的正面影响逐股数据">
+        <thead><tr><th scope="col">标的</th><th scope="col">指数权重</th><th scope="col">股息率</th><th scope="col">利润增长</th></tr></thead>
+        <tbody>
+      <tr><th colspan="4" scope="rowgroup">通信<span>关注资费变化和算力投资回报。</span></th></tr>
+      <tr>
+      <th scope="row">中国移动 <small>600941</small></th>
+      <td>2.68%</td><td>4.42%</td><td>-7.94%</td>
+    </tr>
+<tr>
+      <th scope="row">中国电信 <small>601728</small></th>
+      <td>2.76%</td><td>3.47%</td><td>-14.84%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">电力<span>水电看来水和电价，火电看燃料成本，扩张还要看负债。</span></th></tr>
+      <tr>
+      <th scope="row">长江电力 <small>600900</small></th>
+      <td>1.75%</td><td>3.21%</td><td>-6.56%</td>
+    </tr>
+<tr>
+      <th scope="row">国投电力 <small>600886</small></th>
+      <td>1.59%</td><td>3.22%</td><td>-6.84%</td>
+    </tr>
+<tr>
+      <th scope="row">申能股份 <small>600642</small></th>
+      <td>2.63%</td><td>4.63%</td><td>-35.78%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">收费公路<span>关注车流量、收费期限和改扩建支出。</span></th></tr>
+      <tr>
+      <th scope="row">宁沪高速 <small>600377</small></th>
+      <td>2.20%</td><td>5.10%</td><td>+0.42%</td>
+    </tr>
+<tr>
+      <th scope="row">山东高速 <small>600350</small></th>
+      <td>1.86%</td><td>3.93%</td><td>-7.11%</td>
+    </tr>
+<tr>
+      <th scope="row">招商公路 <small>001965</small></th>
+      <td>2.17%</td><td>3.42%</td><td>+0.03%</td>
+    </tr>
+    </tbody>
+      </table>
+    </details>
+<details>
+      <summary><b>靠竞争优势抵御需求不足和价格战</b><span>15 只</span><span>销量走弱时，品牌和渠道优势能否守住售价与利润率？</span></summary>
+      <table class="dt-stocks" aria-label="靠竞争优势抵御需求不足和价格战逐股数据">
+        <thead><tr><th scope="col">标的</th><th scope="col">指数权重</th><th scope="col">股息率</th><th scope="col">利润增长</th></tr></thead>
+        <tbody>
+      <tr><th colspan="4" scope="rowgroup">家电与电工<span>关注终端销量和价格竞争对毛利率的影响。</span></th></tr>
+      <tr>
+      <th scope="row">美的集团 <small>000333</small></th>
+      <td>2.77%</td><td>4.56%</td><td>+9.27%</td>
+    </tr>
+<tr>
+      <th scope="row">格力电器 <small>000651</small></th>
+      <td>3.37%</td><td>7.62%</td><td>-19.51%</td>
+    </tr>
+<tr>
+      <th scope="row">苏泊尔 <small>002032</small></th>
+      <td>3.16%</td><td>4.78%</td><td>-6.84%</td>
+    </tr>
+<tr>
+      <th scope="row">公牛集团 <small>603195</small></th>
+      <td>1.48%</td><td>4.39%</td><td>-4.96%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">食品饮料<span>关注销量、产品售价和原料成本。</span></th></tr>
+      <tr>
+      <th scope="row">伊利股份 <small>600887</small></th>
+      <td>3.29%</td><td>3.80%</td><td>-15.56%</td>
+    </tr>
+<tr>
+      <th scope="row">双汇发展 <small>000895</small></th>
+      <td>3.13%</td><td>2.93%</td><td>-7.99%</td>
+    </tr>
+<tr>
+      <th scope="row">青岛啤酒 <small>600600</small></th>
+      <td>1.92%</td><td>4.01%</td><td>-4.16%</td>
+    </tr>
+<tr>
+      <th scope="row">重庆啤酒 <small>600132</small></th>
+      <td>1.26%</td><td>5.85%</td><td>-9.80%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">白酒<span>核对渠道库存、批发价和经销商回款。</span></th></tr>
+      <tr>
+      <th scope="row">贵州茅台 <small>600519</small></th>
+      <td>2.35%</td><td>3.42%</td><td>-0.25%</td>
+    </tr>
+<tr>
+      <th scope="row">五粮液 <small>000858</small></th>
+      <td>3.01%</td><td>3.33%</td><td>+49.98%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">医药<span>关注核心产品需求、价格及行业竞争。</span></th></tr>
+      <tr>
+      <th scope="row">东阿阿胶 <small>000423</small></th>
+      <td>2.63%</td><td>5.08%</td><td>+4.39%</td>
+    </tr>
+<tr>
+      <th scope="row">华润三九 <small>000999</small></th>
+      <td>1.10%</td><td>3.70%</td><td>-8.30%</td>
+    </tr>
+<tr>
+      <th scope="row">华兰生物 <small>002007</small></th>
+      <td>0.41%</td><td>6.55%</td><td>-45.11%</td>
+    </tr>
+<tr>
+      <th scope="row">安图生物 <small>603658</small></th>
+      <td>0.73%</td><td>3.15%</td><td>-1.45%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">服装及投资<span>区分主业现金流和投资收益。</span></th></tr>
+      <tr>
+      <th scope="row">雅戈尔 <small>600177</small></th>
+      <td>3.13%</td><td>5.06%</td><td>+31.17%</td>
+    </tr>
+    </tbody>
+      </table>
+    </details>
+<details>
+      <summary><b>低利率利好估值，也挤压净息差</b><span>19 只</span><span>贷款收益率下降后，利息收入和资产质量还能否支撑分红？</span></summary>
+      <table class="dt-stocks" aria-label="低利率利好估值，也挤压净息差逐股数据">
+        <thead><tr><th scope="col">标的</th><th scope="col">指数权重</th><th scope="col">股息率</th><th scope="col">利润增长</th></tr></thead>
+        <tbody>
+      <tr><th colspan="4" scope="rowgroup">国有大行<span>关注净息差和资本充足率能否支持分红。</span></th></tr>
+      <tr>
+      <th scope="row">工商银行 <small>601398</small></th>
+      <td>1.42%</td><td>3.46%</td><td>+5.83%</td>
+    </tr>
+<tr>
+      <th scope="row">农业银行 <small>601288</small></th>
+      <td>1.36%</td><td>3.17%</td><td>+7.10%</td>
+    </tr>
+<tr>
+      <th scope="row">中国银行 <small>601988</small></th>
+      <td>1.27%</td><td>3.40%</td><td>+5.53%</td>
+    </tr>
+<tr>
+      <th scope="row">建设银行 <small>601939</small></th>
+      <td>1.28%</td><td>3.46%</td><td>+6.55%</td>
+    </tr>
+<tr>
+      <th scope="row">交通银行 <small>601328</small></th>
+      <td>1.80%</td><td>3.77%</td><td>+6.10%</td>
+    </tr>
+<tr>
+      <th scope="row">邮储银行 <small>601658</small></th>
+      <td>1.39%</td><td>3.91%</td><td>+4.56%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">股份制银行<span>对照存款成本、贷款收益率和不良贷款变化。</span></th></tr>
+      <tr>
+      <th scope="row">招商银行 <small>600036</small></th>
+      <td>1.84%</td><td>4.50%</td><td>+2.38%</td>
+    </tr>
+<tr>
+      <th scope="row">兴业银行 <small>601166</small></th>
+      <td>1.99%</td><td>5.27%</td><td>-3.79%</td>
+    </tr>
+<tr>
+      <th scope="row">平安银行 <small>000001</small></th>
+      <td>1.81%</td><td>5.02%</td><td>+2.21%</td>
+    </tr>
+<tr>
+      <th scope="row">民生银行 <small>600016</small></th>
+      <td>1.62%</td><td>4.86%</td><td>-14.78%</td>
+    </tr>
+<tr>
+      <th scope="row">华夏银行 <small>600015</small></th>
+      <td>1.79%</td><td>6.03%</td><td>-18.02%</td>
+    </tr>
+<tr>
+      <th scope="row">光大银行 <small>601818</small></th>
+      <td>1.71%</td><td>5.37%</td><td>-23.63%</td>
+    </tr>
+<tr>
+      <th scope="row">浙商银行 <small>601916</small></th>
+      <td>1.43%</td><td>4.37%</td><td>+0.96%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">城商行及农商行<span>关注区域信用风险和贷款集中度。</span></th></tr>
+      <tr>
+      <th scope="row">江苏银行 <small>600919</small></th>
+      <td>1.68%</td><td>4.18%</td><td>+8.21%</td>
+    </tr>
+<tr>
+      <th scope="row">南京银行 <small>601009</small></th>
+      <td>1.70%</td><td>4.24%</td><td>+8.03%</td>
+    </tr>
+<tr>
+      <th scope="row">上海银行 <small>601229</small></th>
+      <td>1.59%</td><td>5.33%</td><td>-24.49%</td>
+    </tr>
+<tr>
+      <th scope="row">北京银行 <small>601169</small></th>
+      <td>1.87%</td><td>4.53%</td><td>+6.10%</td>
+    </tr>
+<tr>
+      <th scope="row">成都银行 <small>601838</small></th>
+      <td>1.62%</td><td>6.54%</td><td>+4.48%</td>
+    </tr>
+<tr>
+      <th scope="row">沪农商行 <small>601825</small></th>
+      <td>0.84%</td><td>4.47%</td><td>+1.06%</td>
+    </tr>
+    </tbody>
+      </table>
+    </details>
+<details>
+      <summary><b>盈利易受需求不足和产能过剩冲击</b><span>8 只</span><span>景气回落后，盈利和现金回款还能否支撑当前分红？</span></summary>
+      <table class="dt-stocks" aria-label="盈利易受需求不足和产能过剩冲击逐股数据">
+        <thead><tr><th scope="col">标的</th><th scope="col">指数权重</th><th scope="col">股息率</th><th scope="col">利润增长</th></tr></thead>
+        <tbody>
+      <tr><th colspan="4" scope="rowgroup">钢铁与石化<span>宝钢看产能与钢价，石化看油价与炼化利润。</span></th></tr>
+      <tr>
+      <th scope="row">宝钢股份 <small>600019</small></th>
+      <td>2.53%</td><td>5.03%</td><td>-15.34%</td>
+    </tr>
+<tr>
+      <th scope="row">中国石化 <small>600028</small></th>
+      <td>2.28%</td><td>3.63%</td><td>+30.03%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">工程建设<span>关注地产需求、地方财政和工程回款。</span></th></tr>
+      <tr>
+      <th scope="row">中国建筑 <small>601668</small></th>
+      <td>2.79%</td><td>5.52%</td><td>-24.80%</td>
+    </tr>
+<tr>
+      <th scope="row">中国铁建 <small>601186</small></th>
+      <td>2.14%</td><td>4.75%</td><td>-36.88%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">轨交与铁路<span>中车看设备订单，大秦铁路看煤炭运量。</span></th></tr>
+      <tr>
+      <th scope="row">中国中车 <small>601766</small></th>
+      <td>2.37%</td><td>3.27%</td><td>+3.51%</td>
+    </tr>
+<tr>
+      <th scope="row">大秦铁路 <small>601006</small></th>
+      <td>2.14%</td><td>4.51%</td><td>-6.42%</td>
+    </tr>
+    </tbody>
+<tbody>
+      <tr><th colspan="4" scope="rowgroup">港口<span>跟踪大宗商品吞吐量和外贸货运需求。</span></th></tr>
+      <tr>
+      <th scope="row">唐山港 <small>601000</small></th>
+      <td>1.79%</td><td>3.74%</td><td>+7.85%</td>
+    </tr>
+<tr>
+      <th scope="row">青岛港 <small>601298</small></th>
+      <td>2.56%</td><td>2.86%</td><td>-0.76%</td>
+    </tr>
+    </tbody>
+      </table>
+    </details>
+            <footer>分组为研究判断，非老木匠本人逐股评价。指数权重来自 Wind 单次快照，与上方按 ETF 申赎股数估算的权重口径不同。股息率和利润数据来自 Tushare。名单和逐股数值不随行情刷新。</footer>
+          </section>
+        </section>
         <div id="dividend-price-dashboard"></div>
       </section>
 
@@ -6917,6 +7289,42 @@ footer p { margin-top: 8px; line-height: 1.8; }
           <button type="button" data-dividend-view="dividend-task-monitor-view">任务监控</button>
         </nav>
         <div id="dividend-history-refresh-slot"></div>
+        <article id="dividend-growth-trend" tabindex="-1" aria-labelledby="growth-trend-heading">
+          <header class="mc-header">
+            <h2 id="growth-trend-heading">515450 价格与成分股增长</h2>
+            <div class="mc-ranges" role="group" aria-label="价格与增长对比区间">
+              <button type="button" data-range="1">近1年</button>
+              <button type="button" data-range="3">近3年</button>
+              <button type="button" data-range="5">近5年</button>
+              <button type="button" data-range="all" aria-pressed="true">全部</button>
+            </div>
+          </header>
+          <p class="mc-status" role="status"></p>
+          <div class="mc-content" hidden>
+            <div class="mc-key">
+              <span class="mc-period"></span>
+              <span class="dt-trend-key">ETF 前复权收盘价</span>
+              <span class="dt-trend-key mc-cut">加权归母净利润同比</span>
+              <span class="dt-trend-key mc-gold">加权每股现金分红同比</span>
+            </div>
+            <div class="mc-values">
+              <time></time>
+              <span>收盘 <b data-mc-close></b></span>
+              <span>盈利 <b class="mc-cut" data-growth-profit></b></span>
+              <span>分红 <b class="mc-gold" data-growth-dividend></b></span>
+              <span class="mc-range-return">区间涨跌幅 <b data-mc-return></b></span>
+              <strong></strong>
+            </div>
+            <p class="growth-asof"></p>
+            <div class="mc-plot" role="slider" tabindex="0" aria-label="按交易日查看 ETF 收盘价和当时可见的两项加权同比" aria-valuemin="0" aria-valuenow="0"></div>
+            <details class="mc-notes"><summary>历史口径与操作</summary>
+              <p>上图为 515450 每日的前复权收盘价，区间涨跌幅按首尾收盘价计算。下图两项同比共用百分比刻度，按观测日的申赎股数与个股收盘价估算权重。换股和价格变化也会影响加权值。仅供观察，不参与温度计评分及回测。</p>
+              <p>历史清单来自南方基金，利润表、税前每股现金分红及股票收盘价来自 Tushare。历史取上市首日、月末和报告期切换后的首个交易日，后续追加看板实际更新日。阶梯线沿用上一观测值，不向前回填。缺少价格、有效权重低于 90% 或观测超过 35 天时断线。</p>
+              <p>5 月、9 月、11 月起分别使用一季度、半年和前三季度累计归母净利润同比。9 月切换分红年度，按归属年度汇总已实施并除息的每股现金分红，未复权。低基数和特别分红会放大波动。</p>
+              <p>悬停查值，点击锁定或解锁，拖选放大。方向键逐日查看，Home 和 End 跳到首尾，Esc 解锁。选择“全部”恢复全区间。</p>
+            </details>
+          </div>
+        </article>
         <article id="dividend-market-trend" aria-labelledby="dividend-trend-heading">
           <header class="mc-header">
             <h2 id="dividend-trend-heading">515450 与中国10年期国债走势</h2>
@@ -43194,6 +43602,31 @@ ERP = 前瞻盈利收益率 - 10年期国债收益率
             <p>最近发生了什么——新功能、调整与修复，都写在这里。</p>
           </header>
         <section class="changelog-day">
+          <header><h3>2026 年 12 月 31 日</h3><span>星期四</span></header>
+          <div class="changelog-entries">
+            <article class="changelog-entry">
+              <div class="changelog-meta"><span><i aria-hidden="true"></i>新增</span></div>
+              <div class="changelog-copy"><h4>红利低波 50 成分股逐股对比</h4><p>指标与信号页展开任一分类，每只股票单列一行，可对比指数权重、近 12 个月股息率和前三季度归母净利润同比。使用 2026-12-31 固定快照，与上方 ETF 申赎清单估算权重区分，不参与评分。</p></div>
+            </article>
+            <article class="changelog-entry">
+              <div class="changelog-meta"><span><i aria-hidden="true"></i>调整</span></div>
+              <div class="changelog-copy"><h4>按资本冗余对估值和经营的影响划分红利成分股</h4><p>指标与信号页按估值受益、竞争优势、净息差压力和产能过剩风险展示四组标的，展开可查行业和个股。原有 50 只标的分组及温度评分不变。</p></div>
+            </article>
+            <article class="changelog-entry">
+              <div class="changelog-meta"><span><i aria-hidden="true"></i>新增</span></div>
+              <div class="changelog-copy"><h4>红利低波 50 成分股四类观察</h4><p>红利信号策略的指标与信号页在基本面观察下方展示四类企业及数量，展开可查行业、名称、代码和风险。分类沿用 2026-12-31 研究快照，不随调仓自动更新，不参与评分或交易信号。</p></div>
+            </article>
+            <article class="changelog-entry">
+              <div class="changelog-meta"><span><i aria-hidden="true"></i>新增</span></div>
+              <div class="changelog-copy"><h4>红利低波价格与基本面历史对比</h4><p>红利信号策略的历史数据页新增 515450 前复权收盘价与成分股加权归母净利润、每股现金分红同比对照图。从基本面观察区可直接进入。按当期申赎清单估算权重，缺价或覆盖不足时断线，不参与温度计评分或回测。</p></div>
+            </article>
+            <article class="changelog-entry">
+              <div class="changelog-meta"><span><i aria-hidden="true"></i>新增</span></div>
+              <div class="changelog-copy"><h4>红利成分股基本面观察</h4><p>在指标与信号和温度计明细查看加权归母净利润同比与每股现金分红同比。按 515450 申赎清单估算权重，分别标注报告期，覆盖不足 90% 时不显示增速。两项均不参与评分、交易信号和回测。</p></div>
+            </article>
+          </div>
+        </section>
+        <section class="changelog-day">
           <header><h3>2026 年 12 月 23 日</h3><span>星期三</span></header>
           <div class="changelog-entries">
             <article class="changelog-entry">
@@ -50236,7 +50669,7 @@ function renderDividendTemperatureParameters(config = DIVIDEND_TEMPERATURE_DEFAU
 
 function renderDividendTemperaturePage(config = DIVIDEND_TEMPERATURE_DEFAULTS, {live=false} = {}) {
   const example = calculateDividendTemperature(dividendTemperatureExample, {}, config);
-  return `<section class="panel dt-simulator" aria-labelledby="dt-simulator-title"><header class="dt-section-head"><div><h3 id="dt-simulator-title">温度计模型</h3><p>温度模型 V2.1 · ${live ? '已收盘日线' : '示例预览 · 非实时行情'}</p></div>${live ? '<button type="button" class="dt-reset" data-dt-data-refresh>刷新数据</button>' : ''}</header><div class="dt-sim-output"><div id="dt-sim-result">${live ? '<p role="status">等待读取ETF日线</p>' : renderDividendTemperatureCalculator(example)}</div></div></section>${renderDividendTemperatureParameters(config,{live})}${live ? '<section id="dt-backtest-result" class="panel ndx-backtest" data-dt-backtest-result aria-label="红利温度回测结果" hidden></section>' : ''}`;
+  return `<section class="panel dt-simulator" aria-labelledby="dt-simulator-title"><header class="dt-section-head"><div><h3 id="dt-simulator-title">温度计模型</h3><p>温度模型 V2.1 · ${live ? '已收盘日线' : '示例预览 · 非实时行情'}</p></div>${live ? '<button type="button" class="dt-reset" data-dt-data-refresh>刷新数据</button>' : ''}</header><div class="dt-sim-output"><div id="dt-sim-result">${live ? '<p role="status">等待读取ETF日线</p>' : renderDividendTemperatureCalculator(example)}</div>${live ? '<section class="dt-growth" aria-label="515450 成分股基本面观察" data-dt-growth></section>' : ''}</div></section>${renderDividendTemperatureParameters(config,{live})}${live ? '<section id="dt-backtest-result" class="panel ndx-backtest" data-dt-backtest-result aria-label="红利温度回测结果" hidden></section>' : ''}`;
 }
 
 function initDividendTemperaturePage(root, {live=false,fetcher=globalThis.fetch,externalMarket=false,backtestHistory} = {}) {
@@ -50469,6 +50902,88 @@ function initDividendTemperaturePage(root, {live=false,fetcher=globalThis.fetch,
     if(!request.loading) restoreBacktest();
     if(live && !request.loading) void refreshBasket();
   },setSignal(value,error=''){signal=value;signalError=error;if(live) renderResult();}};
+}
+
+// Keep the two observation panels independent of the temperature result and its backtest.
+function validDividendGrowth(data) {
+  return data?.instrumentId==='515450' && /^\d{4}-\d\d-\d\d$/.test(data.date)
+    && /^\d{4}-(03-31|06-30|09-30)$/.test(data.quarter) && Number.isInteger(data.year)
+    && data.listed===50 && Number.isInteger(data.positive) && data.positive>0 && data.positive<=50
+    && [data.profit,data.dividend].every(item=>item && Number.isInteger(item.count)
+      && item.count>=0 && item.count<=data.positive && Number.isFinite(item.coverage)
+      && item.coverage>=0 && item.coverage<=100 && (item.coverage<90 ? item.value===null : Number.isFinite(item.value)));
+}
+
+function renderDividendGrowth(snapshot, {day, expected, loading, error} = {}) {
+  const data=validDividendGrowth(snapshot) ? snapshot : null;
+  const signed=value=>(value>0 ? '+' : '') + value.toFixed(2);
+  const quarter=data && data.quarter.slice(0,4)+({ '03':'年一季度','06':'年上半年','09':'年前三季度' })[data.quarter.slice(5,7)];
+  const measures=[['加权归母净利润同比',quarter,data?.profit],['加权每股现金分红同比',data && data.year+'年度',data?.dividend]];
+  const rows=measures.map(([label,period,item])=>{
+    const coverage=item && item.count<data.positive ? ' · 覆盖 '+item.count+' 只（'+item.coverage.toFixed(1)+'% 权重）' : '';
+    const value=Number.isFinite(item?.value) ? signed(item.value)+'%' : '—';
+    return `<div><dt>${label}</dt><dd>${value}</dd><small>${period || '待取得报告期'}${coverage}${item?.coverage<90 ? ' · 覆盖不足' : ''}</small></div>`;
+  }).join('');
+  const impacts=measures.map(([label,,item])=>Number.isFinite(item?.value) && Number.isFinite(item?.leader?.points)
+    ? `<p>${label}中，贡献绝对值最大的是 ${temperatureEscape(item.leader.code)}（${signed(item.leader.points)} 个百分点）。</p>` : '').join('');
+  const warning=[error, day && data && day!==data.date ? '权重日期与 ETF 收盘日 '+day+' 未对齐' : '',
+    !day ? 'ETF 收盘日待核对' : data && expected && day===data.date && day<expected ? '权重待更新，应有收盘 '+expected : '', !data && !loading ? '暂无有效快照' : ''].filter(Boolean).join(' · ');
+  return `<div class="dt-growth-head"><h3>成分股基本面观察</h3><span>515450 · 仅观察，不计分</span><a href="#dividend-growth-trend" data-dividend-view="dividend-history-view" data-dividend-target="dividend-growth-trend">对比历史走势</a></div>
+    <dl>${rows}</dl>
+    <div class="dt-growth-meta">${data ? '估算权重 '+data.date+' · '+data.positive+'/'+data.listed+' 只非零权重' : ''}
+      <span role="status">${loading ? '更新中…' : ''}${temperatureEscape(warning)}</span></div>
+    <details><summary>计算口径与主要贡献</summary>
+      <p>${temperatureEscape(data?.source || '515450')}申赎清单股数 × Tushare 同日收盘价估算权重，与指数官方权重有差异。按有效权重加权个股同比，剔除缺数及基期非正的样本，覆盖低于 90% 时不显示增速。</p>
+      <p>盈利取合并报表年初至报告期末归母净利润，与上年同期比较。分红按所属年度合计已实施并除息的税前每股现金分红，与上一年比较。未复权，送转股及特别分红可能影响同比。</p>
+      ${impacts}</details>`;
+}
+
+function initDividendGrowth(roots, initial, fetcher=globalThis.fetch, onUpdate=()=>{}) {
+  let snapshot=validDividendGrowth(initial) ? initial : null;
+  let active=null, checked='', expected='', error='';
+  function paint(day) {
+    for (const root of roots) {
+      const open=root.querySelector('details')?.open;
+      const focused=root.querySelector('summary')===root.ownerDocument.activeElement;
+      root.innerHTML=renderDividendGrowth(snapshot,{day,expected,loading:Boolean(active),error});
+      if(open) root.querySelector('details').open=true;
+      if(focused) root.querySelector('summary').focus({preventScroll:true});
+    }
+  }
+  paint();
+  return async (day,force=false,expectedDate)=>{
+    expected=expectedDate;
+    if(!day || active?.day===day) return;
+    active?.controller.abort();
+    active=null;
+    if(!force && checked===day && !error) {paint(day);return;}
+    if(globalThis.location?.protocol==='file:') {
+      error='离线快照，启动本地服务后可更新';paint(day);return;
+    }
+    const controller=new AbortController();
+    active={day,controller};error='';paint(day);
+    const timeout=setTimeout(()=>controller.abort(),120000);
+    try {
+      const response=await fetcher('/api/dividend-growth?date='+encodeURIComponent(day)+(force?'&refresh=1':''),{cache:'no-store',signal:controller.signal});
+      const data=await response.json().catch(()=>null);
+      if(active?.controller!==controller) return;
+      if(!response.ok || data?.date!==day || !validDividendGrowth(data)) {
+        error=data?.error || '基本面数据无法核验，请检查本地服务';
+      } else {
+        snapshot=data;checked=day;
+      }
+    } catch {
+      if(active?.controller===controller) error='基本面刷新失败，请重试';
+    } finally {
+      clearTimeout(timeout);
+      if(active?.controller===controller) {
+        active=null;
+        if(error && snapshot) error+='，保留上次读数';
+        paint(day);
+        onUpdate(snapshot,error);
+      }
+    }
+  };
 }
 
 // ---- dividend-backtest.mjs ----
@@ -57600,17 +58115,41 @@ const SP_DIVIDEND_BOOTSTRAP = Object.freeze(
     {
       "date": "2026-12-22",
       "close": 1.516
+    },
+    {
+      "date": "2026-12-23",
+      "close": 1.527
+    },
+    {
+      "date": "2026-12-24",
+      "close": 1.521
+    },
+    {
+      "date": "2026-12-25",
+      "close": 1.533
+    },
+    {
+      "date": "2026-12-28",
+      "close": 1.539
+    },
+    {
+      "date": "2026-12-29",
+      "close": 1.539
+    },
+    {
+      "date": "2026-12-30",
+      "close": 1.56
     }
   ],
   "records": [],
   "valuation": {
     "basis": "fund-distribution-yield-ttm",
-    "date": "2026-12-22",
-    "dividendYield": 3.2981530343007917,
+    "date": "2026-12-30",
+    "dividendYield": 3.2051282051282057,
     "cashPerShare": 0.05,
-    "price": 1.516,
+    "price": 1.56,
     "priceBasis": "unadjusted-close",
-    "windowStartExclusive": "2025-12-22",
+    "windowStartExclusive": "2025-12-30",
     "eventCount": 3,
     "sourceUrl": "https://finance.yahoo.com/quote/515450.SS/history/"
   },
@@ -57667,22 +58206,22 @@ const SP_DIVIDEND_BOOTSTRAP = Object.freeze(
     }
   ],
   "lastPoint": {
-    "date": "2026-12-22",
-    "close": 1.516,
+    "date": "2026-12-30",
+    "close": 1.56,
     "instrumentId": "515450",
     "kind": "etf-close"
   },
   "historyCoverage": "available-history",
-  "fetchedAt": "2026-12-23T09:00:05+08:00",
-  "checkedAt": "2026-12-23T09:00:05+08:00",
+  "fetchedAt": "2026-12-31T09:00:04+08:00",
+  "checkedAt": "2026-12-31T09:00:04+08:00",
   "sourceStatus": {
     "status": "updated",
-    "lastAttemptAt": "2026-12-23T09:00:05+08:00",
-    "daily": "已读取1657条ETF前复权日线；最新收盘2026-12-22。",
+    "lastAttemptAt": "2026-12-31T09:00:04+08:00",
+    "daily": "已读取1663条ETF前复权日线；最新收盘2026-12-30。",
     "task": "每天北京时间09:00后台更新，非交易日跳过；页面每分钟读取保存结果，支持手动刷新。",
     "valuation": "近365天已除息现金分红合计 / ETF未复权收盘价；非跟踪指数股息率。"
   },
-  "distributionsFetchedAt": "2026-12-23T09:00:05+08:00",
+  "distributionsFetchedAt": "2026-12-31T09:00:04+08:00",
   "distributionsSource": "Yahoo Finance chart · 515450.SS",
   "distributionsSourceUrl": "https://finance.yahoo.com/quote/515450.SS/history/",
   "unadjustedDaily": [
@@ -64313,6 +64852,30 @@ const SP_DIVIDEND_BOOTSTRAP = Object.freeze(
     {
       "date": "2026-12-22",
       "close": 1.516
+    },
+    {
+      "date": "2026-12-23",
+      "close": 1.527
+    },
+    {
+      "date": "2026-12-24",
+      "close": 1.521
+    },
+    {
+      "date": "2026-12-25",
+      "close": 1.533
+    },
+    {
+      "date": "2026-12-28",
+      "close": 1.539
+    },
+    {
+      "date": "2026-12-29",
+      "close": 1.539
+    },
+    {
+      "date": "2026-12-30",
+      "close": 1.56
     }
   ],
   "unadjustedPriceBasis": "unadjusted-close"
@@ -71887,16 +72450,16 @@ function dividendTrendScale(values, top, bottom, count, log = false) {
   return {ticks,y};
 }
 
-function dividendTrendChart(rows,width) {
+function dividendTrendChart(rows,width,growth=false) {
   const compact = width < 550;
   const left = compact ? 53 : 66, right = width-(compact ? 8 : 20);
   const top = 26, base = compact ? 220 : 295;
-  const rateTop = base+40, bottom = rateTop+(compact ? 136 : 174);
+  const rateTop = base+40, bottom = rateTop+(growth ? (compact ? 190 : 226) : (compact ? 136 : 174));
   const first = rows[0], last = rows.at(-1);
   const x = day => left+(day-first.day)/(last.day-first.day)*(right-left);
   const prices = dividendTrendScale(rows.map(r=>r.close),top,base,compact ? 5 : 7,true);
-  const rates = rows.filter(r=>r.rate !== null);
-  const yields = rates.length ? dividendTrendScale(rates.map(r=>r.rate),rateTop,bottom,4) : null;
+  const rates = (growth ? rows.flatMap(r=>[r.profit,r.dividend]) : rows.map(r=>r.rate)).filter(Number.isFinite);
+  const yields = rates.length ? dividendTrendScale(growth ? [0,...rates] : rates,rateTop,bottom,growth ? 5 : 4) : null;
   const parts = [];
   const text = (px,py,str,cls='',anchor='start') =>
     parts.push(`<text x="${px}" y="${py}" text-anchor="${anchor}" class="${cls}">${str}</text>`);
@@ -71927,8 +72490,36 @@ function dividendTrendChart(rows,width) {
   parts.push(`<path d="M${line}V${base}H${left}Z" fill="var(--mc-ink)" opacity=".07"/>
     <path d="M${line}" class="mc-index-line"/>
     <path d="M0 ${base+6}H${width}" stroke="var(--mc-divider)"/>`);
-  text(0,base+27,'中国10年期国债收益率','mc-gold');
-  if (yields) {
+  if (growth) {
+    text(0,base+27,'成分股加权同比（%）','mc-label');
+    if (yields) {
+      axis(yields,'%');
+      parts.push(`<path class="growth-zero" d="M${left} ${yields.y(0)}H${right}"/>`);
+      for(const [key,color] of [['profit','teal'],['dividend','gold']]) {
+        let path='', active=false, value;
+        for(const row of rows) {
+          const px=x(row.day).toFixed(2);
+          if(!Number.isFinite(row[key])) {
+            if(active) path+='H'+px;
+            active=false;
+            continue;
+          }
+          const py=yields.y(row[key]).toFixed(2);
+          if(!active) path+='M'+px+' '+py;
+          else if(value!==row[key]) path+='H'+px+'V'+py;
+          if(row.date===row.asOf && (row===last || (compact ? span<440 : span<1100)))
+            parts.push(`<circle cx="${px}" cy="${py}" r="2.5" fill="var(--mc-${color})"/>`);
+          active=true;
+          value=row[key];
+        }
+        if(active) path+='H'+right;
+        parts.push(`<path class="growth-series" data-series="${key}" stroke="var(--mc-${color})" d="${path}"/>`);
+      }
+    } else text((left+right)/2,(rateTop+bottom)/2,'区间内暂无有效增长数据','','middle');
+  } else {
+    text(0,base+27,'中国10年期国债收益率','mc-gold');
+  }
+  if (!growth && yields) {
     axis(yields,'%');
     const path = rows.map((r,i) => {
       if (r.rate === null) return '';
@@ -71940,7 +72531,7 @@ function dividendTrendChart(rows,width) {
       return (start ? 'M' : 'L')+point;
     }).join('');
     parts.push(`<path class="mc-rate-line" d="${path}"/>`);
-  } else text((left+right)/2,(rateTop+bottom)/2,'区间内暂无同期国债数据','','middle');
+  } else if(!growth) text((left+right)/2,(rateTop+bottom)/2,'区间内暂无同期国债数据','','middle');
 
   if (!compact && rows.length > 10) {
     for (const high of [true,false]) {
@@ -71952,7 +72543,7 @@ function dividendTrendChart(rows,width) {
     }
   }
   parts.push(`<g data-cursor><path d="M0 ${top}V${bottom}" stroke="currentColor" stroke-dasharray="4 3"/>
-    <circle r="4" fill="var(--mc-ink)"/><circle r="4" fill="var(--mc-gold)"/></g>
+    <circle r="4" fill="var(--mc-ink)"/><circle r="4" fill="var(--mc-gold)"/>${growth ? '<circle r="4" fill="var(--mc-teal)"/>' : ''}</g>
     <rect data-selection y="${top}" height="${bottom-top}" fill="currentColor" opacity=".2" width="0"/>`);
   return {svg:`<svg width="100%" viewBox="0 0 ${width} ${bottom+32}" aria-hidden="true">${parts.join('')}</svg>`,x,y:prices.y,ry:yields?.y};
 }
@@ -71997,6 +72588,90 @@ function initDividendMarketTrend(root,bonds) {
       draw();
     }
     status.textContent = warnings.join(' · ');
+  };
+}
+
+// Carry only an already observed value, never a later month's membership or report.
+function dividendGrowthPoints(daily, history) {
+  const observed = new Map(history.map(row=>[row.date,row]));
+  let current;
+  return daily.map(({date,close})=>{
+    const day=Date.parse(date)/86400000;
+    if(observed.has(date)) current=observed.get(date);
+    const stale=!current || day-Date.parse(current.date)/86400000>35;
+    const point={date,day,close,asOf:current?.date,observation:current,profit:null,dividend:null};
+    if(stale || current.error) {
+      point.reason=stale ? (current ? '观测已超过35天' : '尚无观测') : current.error;
+      return point;
+    }
+    for(const key of ['profit','dividend']) {
+      const metric=current[key];
+      if(Number.isFinite(metric?.value) && metric.coverage>=90 && metric.coverage<=100) point[key]=metric.value;
+    }
+    return point;
+  });
+}
+
+function initDividendGrowthTrend(root, initial) {
+  const plot=root.querySelector('.mc-plot');
+  const time=root.querySelector('time');
+  const price=root.querySelector('[data-mc-close]');
+  const profit=root.querySelector('[data-growth-profit]');
+  const dividend=root.querySelector('[data-growth-dividend]');
+  const info=root.querySelector('.growth-asof');
+  const lock=root.querySelector('.mc-values strong');
+  const status=root.querySelector('.mc-status');
+  let history=initial, data, lastDaily, error='';
+  const draw=bindMarketTrend(root,()=>data,(rows,width)=>dividendTrendChart(rows,width,true),({row,chart,cursor,pinned})=>{
+    time.dateTime=time.textContent=row.date;
+    price.textContent=row.close.toFixed(4)+' 元';
+    lock.textContent=pinned ? '已锁定' : '';
+    const source=row.observation;
+    const labels=[];
+    if(row.asOf) labels.push('权重估算日 '+row.asOf);
+    if(row.reason) labels.push(row.reason);
+    else {
+      const q=source.quarter;
+      labels.push('盈利 '+q.slice(0,4)+({'03':'年一季度','06':'年上半年','09':'年前三季度'})[q.slice(5,7)]);
+      labels.push('分红 '+source.year+'年度');
+      labels.push(source.positive+'/'+source.listed+' 只非零权重');
+    }
+    for(const [key,label,target,i] of [['profit','盈利',profit,3],['dividend','分红',dividend,2]]) {
+      const value=row[key], valid=Number.isFinite(value);
+      const dot=cursor.children[i];
+      dot.setAttribute('visibility',valid?'visible':'hidden');
+      if(valid) dot.setAttribute('cy',chart.ry(value));
+      target.textContent=valid ? (value>0?'+':'')+value.toFixed(2)+'%' : '—';
+      if(!row.reason && source[key]?.coverage<100)
+        labels.push(label+'覆盖 '+source[key].coverage.toFixed(1)+'%'+(valid?'':'，不足90%'));
+    }
+    info.textContent=labels.join(' · ');
+    plot.setAttribute('aria-valuetext',row.date+' 收盘 '+price.textContent+' 盈利同比 '+profit.textContent+
+      ' 分红同比 '+dividend.textContent+' '+info.textContent+' '+lock.textContent);
+  });
+  return (daily,snapshot,updateError)=>{
+    if(updateError!==undefined) error=updateError;
+    if(snapshot?.date && !error) {
+      const rows=Array.isArray(snapshot.history) ? snapshot.history : history;
+      const {history:_,...latest}=snapshot;
+      history=[...rows.filter(r=>r.date!==latest.date),latest];
+    } else if(lastDaily===daily && updateError===undefined) return;
+    lastDaily=daily;
+    const points=dividendGrowthPoints(daily || [],history);
+    data=points.length>=2 ? {points} : null;
+    root.querySelector('.mc-content').hidden=!data;
+    root.querySelector('.mc-ranges').hidden=!data;
+    const warnings=[];
+    if(error) warnings.push(error);
+    if(!data) warnings.push('缺少 ETF 日线');
+    else {
+      const expected=dividendExpectedClose(), latest=points.at(-1);
+      if(expected && latest.date<expected) warnings.push('ETF 收盘待更新至 '+expected);
+      if(!latest.asOf) warnings.push('尚无历史增长记录');
+      else if(latest.asOf!==latest.date) warnings.push('基本面仅更新至 '+latest.asOf);
+      draw();
+    }
+    status.textContent=warnings.join(' · ');
   };
 }
 
@@ -106651,6 +107326,15 @@ function startApp() {
   initRsiChartRanges(document, instrumentStorage);
   let selectedDividendInstrument = dividendInstrument(instrumentStorage.getItem(DIVIDEND_INSTRUMENT_STORAGE_KEY)).id;
   let spData = null;
+  const growthTrend = initDividendGrowthTrend(document.getElementById('dividend-growth-trend'), [{"instrumentId":"515450","date":"2020-02-26","source":"南方基金","quarter":"2019-09-30","year":2018,"positive":50,"listed":50,"profit":{"leader":{"code":"600688.SH","points":-2.3834},"value":-4.6371,"count":50,"coverage":100},"dividend":{"leader":{"code":"600000.SH","points":2.8245},"value":4.6606,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-02-28","source":"南方基金","quarter":"2019-09-30","year":2018,"positive":50,"listed":50,"profit":{"leader":{"code":"600688.SH","points":-2.6029},"value":-4.6949,"count":50,"coverage":100},"dividend":{"leader":{"code":"600000.SH","points":2.809},"value":4.3589,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-03-31","source":"南方基金","quarter":"2019-09-30","year":2018,"positive":50,"listed":50,"profit":{"leader":{"code":"600688.SH","points":-2.6176},"value":-4.6468,"count":50,"coverage":100},"dividend":{"leader":{"code":"600000.SH","points":2.7173},"value":4.2106,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-04-30","source":"南方基金","quarter":"2019-09-30","year":2018,"positive":50,"listed":50,"profit":{"leader":{"code":"600688.SH","points":-2.7198},"value":-4.4567,"count":50,"coverage":100},"dividend":{"leader":{"code":"600000.SH","points":2.804},"value":4.4568,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-05-06","source":"南方基金","quarter":"2020-03-31","year":2018,"positive":50,"listed":50,"profit":{"leader":{"code":"600688.SH","points":-12.6761},"value":-44.2935,"count":50,"coverage":100},"dividend":{"leader":{"code":"600000.SH","points":2.7704},"value":4.4111,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-05-29","source":"南方基金","quarter":"2020-03-31","year":2018,"positive":50,"listed":50,"profit":{"leader":{"code":"600688.SH","points":-11.49},"value":-42.2665,"count":50,"coverage":100},"dividend":{"leader":{"code":"600000.SH","points":2.8726},"value":4.5427,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-06-30","source":"南方基金","quarter":"2020-03-31","year":2018,"positive":50,"listed":50,"profit":{"leader":{"code":"600688.SH","points":-11.2526},"value":-41.6375,"count":50,"coverage":100},"dividend":{"leader":{"code":"600000.SH","points":3.389},"value":5.4856,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-07-31","source":"南方基金","quarter":"2020-03-31","year":2018,"positive":50,"listed":50,"profit":{"leader":{"code":"600688.SH","points":-11.0141},"value":-40.8839,"count":50,"coverage":100},"dividend":{"leader":{"code":"600000.SH","points":3.0298},"value":5.4325,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-08-31","source":"南方基金","quarter":"2020-03-31","year":2018,"positive":50,"listed":50,"profit":{"leader":{"code":"600028.SH","points":-10.7805},"value":-37.0041,"count":50,"coverage":100},"dividend":{"leader":{"code":"600025.SH","points":5.7062},"value":12.1527,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-09-01","source":"南方基金","quarter":"2020-06-30","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"600028.SH","points":-7.9442},"value":-23.4011,"count":50,"coverage":100},"dividend":{"leader":{"code":"600085.SH","points":3.1519},"value":6.7714,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-09-30","source":"南方基金","quarter":"2020-06-30","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"600028.SH","points":-8.0401},"value":-23.7509,"count":50,"coverage":100},"dividend":{"leader":{"code":"600085.SH","points":2.9838},"value":6.5175,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-10-30","source":"南方基金","quarter":"2020-06-30","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"600028.SH","points":-7.913},"value":-23.7864,"count":50,"coverage":100},"dividend":{"leader":{"code":"600085.SH","points":2.9354},"value":6.1822,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-11-02","source":"南方基金","quarter":"2020-09-30","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"600028.SH","points":-2.0874},"value":-5.0356,"count":50,"coverage":100},"dividend":{"leader":{"code":"600085.SH","points":2.8554},"value":6.0053,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-11-30","source":"南方基金","quarter":"2020-09-30","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"600028.SH","points":-2.0754},"value":-5.0524,"count":50,"coverage":100},"dividend":{"leader":{"code":"600085.SH","points":2.7137},"value":6.1936,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2020-12-31","source":"南方基金","quarter":"2020-09-30","year":2019,"positive":49,"listed":49,"profit":{"leader":{"code":"600028.SH","points":-2.1271},"value":-5.1519,"count":49,"coverage":100},"dividend":{"leader":{"code":"600085.SH","points":2.5285},"value":5.5311,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2021-01-29","source":"南方基金","quarter":"2020-09-30","year":2019,"positive":49,"listed":49,"profit":{"leader":{"code":"600028.SH","points":-2.0722},"value":-5.2778,"count":49,"coverage":100},"dividend":{"leader":{"code":"600085.SH","points":2.4847},"value":4.979,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2021-02-26","source":"南方基金","quarter":"2020-09-30","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"001979.SZ","points":-1.9284},"value":-7.751,"count":50,"coverage":100},"dividend":{"leader":{"code":"600027.SH","points":2.7472},"value":8.579,"count":48,"coverage":96.63777943917361}},{"instrumentId":"515450","date":"2021-03-31","source":"南方基金","quarter":"2020-09-30","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"001979.SZ","points":-1.7361},"value":-7.0219,"count":50,"coverage":100},"dividend":{"leader":{"code":"600027.SH","points":2.9909},"value":8.9344,"count":48,"coverage":96.84060793333796}},{"instrumentId":"515450","date":"2021-04-30","source":"南方基金","quarter":"2020-09-30","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"600028.SH","points":-1.7116},"value":-7.6369,"count":50,"coverage":100},"dividend":{"leader":{"code":"600027.SH","points":2.8516},"value":8.7138,"count":48,"coverage":96.738095033769}},{"instrumentId":"515450","date":"2021-05-06","source":"南方基金","quarter":"2021-03-31","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"601898.SH","points":12.177},"value":null,"count":44,"coverage":85.07378509824706},"dividend":{"leader":{"code":"600027.SH","points":2.8385},"value":8.7815,"count":48,"coverage":96.75607174829997}},{"instrumentId":"515450","date":"2021-05-31","source":"南方基金","quarter":"2021-03-31","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"601898.SH","points":11.1476},"value":null,"count":44,"coverage":85.40147448046689},"dividend":{"leader":{"code":"600027.SH","points":2.8164},"value":8.9044,"count":48,"coverage":96.69703016589993}},{"instrumentId":"515450","date":"2021-06-30","source":"南方基金","quarter":"2021-03-31","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"601898.SH","points":11.6283},"value":null,"count":44,"coverage":85.11962765623606},"dividend":{"leader":{"code":"600027.SH","points":2.8445},"value":8.6566,"count":48,"coverage":96.84538418596047}},{"instrumentId":"515450","date":"2021-07-30","source":"南方基金","quarter":"2021-03-31","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"601898.SH","points":13.2421},"value":null,"count":44,"coverage":85.10851765168927},"dividend":{"leader":{"code":"600027.SH","points":2.9492},"value":8.71,"count":48,"coverage":96.7550129672971}},{"instrumentId":"515450","date":"2021-08-31","source":"南方基金","quarter":"2021-03-31","year":2019,"positive":50,"listed":50,"profit":{"leader":{"code":"000651.SZ","points":4.5769},"value":null,"count":43,"coverage":89.5285861209636},"dividend":{"leader":{"code":"600027.SH","points":5.032},"value":9.9531,"count":47,"coverage":95.2606439788505}},{"instrumentId":"515450","date":"2021-09-01","source":"南方基金","quarter":"2021-06-30","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"600377.SH","points":10.6527},"value":38.2749,"count":46,"coverage":94.34936495341168},"dividend":{"leader":{"code":"000651.SZ","points":7.8229},"value":16.8192,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2021-09-30","source":"南方基金","quarter":"2021-06-30","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"001979.SZ","points":12.1988},"value":40.5907,"count":46,"coverage":93.97692807871918},"dividend":{"leader":{"code":"000651.SZ","points":6.8522},"value":15.9813,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2021-10-29","source":"南方基金","quarter":"2021-06-30","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"600377.SH","points":10.5184},"value":38.6875,"count":46,"coverage":94.0749247788466},"dividend":{"leader":{"code":"000651.SZ","points":6.8872},"value":16.2794,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2021-11-01","source":"南方基金","quarter":"2021-09-30","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"601857.SH","points":11.9471},"value":25.9769,"count":49,"coverage":98.56121603363826},"dividend":{"leader":{"code":"000651.SZ","points":6.954},"value":16.536,"count":50,"coverage":100}},{"date":"2021-11-30","error":"缺少同日收盘价"},{"instrumentId":"515450","date":"2021-12-31","source":"南方基金","quarter":"2021-09-30","year":2020,"positive":46,"listed":46,"profit":{"leader":{"code":"601857.SH","points":10.7544},"value":27.2467,"count":46,"coverage":100},"dividend":{"leader":{"code":"000651.SZ","points":6.9703},"value":19.1521,"count":46,"coverage":100}},{"instrumentId":"515450","date":"2022-01-28","source":"南方基金","quarter":"2021-09-30","year":2020,"positive":46,"listed":46,"profit":{"leader":{"code":"601857.SH","points":11.2664},"value":29.5998,"count":46,"coverage":100},"dividend":{"leader":{"code":"000651.SZ","points":7.2965},"value":18.6011,"count":46,"coverage":100}},{"instrumentId":"515450","date":"2022-02-28","source":"南方基金","quarter":"2021-09-30","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"601857.SH","points":16.925},"value":39.656,"count":50,"coverage":100},"dividend":{"leader":{"code":"000651.SZ","points":9.9883},"value":23.0162,"count":49,"coverage":97.4406552233775}},{"instrumentId":"515450","date":"2022-03-31","source":"南方基金","quarter":"2021-09-30","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"601857.SH","points":16.3136},"value":39.3861,"count":50,"coverage":100},"dividend":{"leader":{"code":"000651.SZ","points":8.8256},"value":20.9101,"count":49,"coverage":97.60179865101175}},{"instrumentId":"515450","date":"2022-04-29","source":"南方基金","quarter":"2021-09-30","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"601857.SH","points":16.1088},"value":39.6657,"count":50,"coverage":100},"dividend":{"leader":{"code":"000651.SZ","points":8.6294},"value":20.3954,"count":49,"coverage":97.71932494532798}},{"instrumentId":"515450","date":"2022-05-05","source":"南方基金","quarter":"2022-03-31","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"600177.SH","points":11.3599},"value":10.9646,"count":50,"coverage":100},"dividend":{"leader":{"code":"000651.SZ","points":9.3985},"value":21.6162,"count":49,"coverage":97.73694676812333}},{"instrumentId":"515450","date":"2022-05-31","source":"南方基金","quarter":"2022-03-31","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"600177.SH","points":11.0499},"value":10.5786,"count":50,"coverage":100},"dividend":{"leader":{"code":"000651.SZ","points":9.0368},"value":21.3068,"count":49,"coverage":97.44720788362271}},{"instrumentId":"515450","date":"2022-06-30","source":"南方基金","quarter":"2022-03-31","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"600177.SH","points":10.3036},"value":9.5483,"count":50,"coverage":100},"dividend":{"leader":{"code":"000651.SZ","points":9.3728},"value":21.3592,"count":49,"coverage":97.36897920767798}},{"instrumentId":"515450","date":"2022-07-29","source":"南方基金","quarter":"2022-03-31","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"600177.SH","points":10.7762},"value":10.1913,"count":50,"coverage":100},"dividend":{"leader":{"code":"000651.SZ","points":9.5574},"value":21.9055,"count":49,"coverage":97.46112470443802}},{"instrumentId":"515450","date":"2022-08-31","source":"南方基金","quarter":"2022-03-31","year":2020,"positive":50,"listed":50,"profit":{"leader":{"code":"600177.SH","points":10.4659},"value":7.6941,"count":50,"coverage":100},"dividend":{"leader":{"code":"600489.SH","points":12.7799},"value":40.6561,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2022-09-01","source":"南方基金","quarter":"2022-06-30","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"600177.SH","points":3.6347},"value":2.3058,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":7.0762},"value":25.9241,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2022-09-30","source":"南方基金","quarter":"2022-06-30","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"600177.SH","points":3.704},"value":2.8657,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":7.3713},"value":25.4737,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2022-10-31","source":"南方基金","quarter":"2022-06-30","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"600177.SH","points":3.6555},"value":2.4644,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":7.294},"value":25.7051,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2022-11-01","source":"南方基金","quarter":"2022-09-30","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"000725.SZ","points":-2.0212},"value":-3.4119,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":7.247},"value":25.7938,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2022-11-30","source":"南方基金","quarter":"2022-09-30","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"000725.SZ","points":-1.9089},"value":-3.2431,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":7.354},"value":25.3104,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2022-12-30","source":"南方基金","quarter":"2022-09-30","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"000725.SZ","points":-1.8297},"value":-3.1317,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":7.2189},"value":25.6783,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2023-01-31","source":"南方基金","quarter":"2022-09-30","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"000725.SZ","points":-2.0793},"value":-3.5259,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":7.2223},"value":26.0718,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2023-02-28","source":"南方基金","quarter":"2022-09-30","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"000725.SZ","points":-2.0486},"value":-7.3621,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":7.2529},"value":34.1046,"count":47,"coverage":91.22945263797577}},{"instrumentId":"515450","date":"2023-03-31","source":"南方基金","quarter":"2022-09-30","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"000725.SZ","points":-2.0664},"value":-6.6237,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":8.2623},"value":36.4772,"count":47,"coverage":91.49810441606999}},{"instrumentId":"515450","date":"2023-04-28","source":"南方基金","quarter":"2022-09-30","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"601857.SH","points":2.1802},"value":-5.1746,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":9.2234},"value":35.2008,"count":47,"coverage":91.77826166926742}},{"instrumentId":"515450","date":"2023-05-04","source":"南方基金","quarter":"2023-03-31","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"000783.SZ","points":18.9563},"value":23.833,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":9.0676},"value":34.9934,"count":47,"coverage":92.03139828531906}},{"instrumentId":"515450","date":"2023-05-31","source":"南方基金","quarter":"2023-03-31","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"000783.SZ","points":19.0994},"value":23.8575,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":8.7892},"value":35.3979,"count":47,"coverage":92.33391294954639}},{"date":"2023-06-30","error":"缺少同日收盘价"},{"instrumentId":"515450","date":"2023-07-31","source":"南方基金","quarter":"2023-03-31","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"000783.SZ","points":19.9573},"value":23.6702,"count":50,"coverage":100},"dividend":{"leader":{"code":"600028.SH","points":8.3142},"value":36.0659,"count":47,"coverage":92.43287834548848}},{"instrumentId":"515450","date":"2023-08-31","source":"南方基金","quarter":"2023-03-31","year":2021,"positive":50,"listed":50,"profit":{"leader":{"code":"601766.SH","points":2.6595},"value":4.2492,"count":50,"coverage":100},"dividend":{"leader":{"code":"000785.SZ","points":5.5474},"value":23.7326,"count":47,"coverage":93.89741631442571}},{"instrumentId":"515450","date":"2023-09-01","source":"南方基金","quarter":"2023-06-30","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":5.4699},"value":6.9856,"count":50,"coverage":100},"dividend":{"leader":{"code":"601857.SH","points":2.6466},"value":1.1005,"count":48,"coverage":95.40521177824253}},{"instrumentId":"515450","date":"2023-09-28","source":"南方基金","quarter":"2023-06-30","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":5.3992},"value":7.0904,"count":50,"coverage":100},"dividend":{"leader":{"code":"601857.SH","points":2.7029},"value":1.2133,"count":48,"coverage":95.46543017936065}},{"instrumentId":"515450","date":"2023-10-31","source":"南方基金","quarter":"2023-06-30","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":4.8797},"value":6.5464,"count":50,"coverage":100},"dividend":{"leader":{"code":"601857.SH","points":2.4914},"value":1.0162,"count":48,"coverage":95.59286276458519}},{"instrumentId":"515450","date":"2023-11-01","source":"南方基金","quarter":"2023-09-30","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":3.6908},"value":5.3556,"count":50,"coverage":100},"dividend":{"leader":{"code":"601857.SH","points":2.5082},"value":1.0381,"count":48,"coverage":95.65218687309788}},{"instrumentId":"515450","date":"2023-11-30","source":"南方基金","quarter":"2023-09-30","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":3.7016},"value":5.1617,"count":50,"coverage":100},"dividend":{"leader":{"code":"601857.SH","points":2.5261},"value":0.9561,"count":48,"coverage":95.66747658206718}},{"instrumentId":"515450","date":"2023-12-29","source":"南方基金","quarter":"2023-09-30","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":3.5632},"value":5.2068,"count":50,"coverage":100},"dividend":{"leader":{"code":"601857.SH","points":2.4842},"value":1.1194,"count":48,"coverage":95.63660728788781}},{"instrumentId":"515450","date":"2024-01-31","source":"南方基金","quarter":"2023-09-30","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":3.3893},"value":5.5151,"count":50,"coverage":100},"dividend":{"leader":{"code":"601857.SH","points":2.7882},"value":1.3254,"count":48,"coverage":95.6664730815015}},{"instrumentId":"515450","date":"2024-02-29","source":"南方基金","quarter":"2023-09-30","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":3.2889},"value":0.799,"count":50,"coverage":100},"dividend":{"leader":{"code":"600039.SH","points":3.4723},"value":4.9367,"count":49,"coverage":97.86780056725709}},{"instrumentId":"515450","date":"2024-03-29","source":"南方基金","quarter":"2023-09-30","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":3.0467},"value":0.6795,"count":50,"coverage":100},"dividend":{"leader":{"code":"600039.SH","points":3.231},"value":4.7271,"count":49,"coverage":97.75142080553496}},{"instrumentId":"515450","date":"2024-04-30","source":"南方基金","quarter":"2023-09-30","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":2.8652},"value":0.0626,"count":50,"coverage":100},"dividend":{"leader":{"code":"600039.SH","points":2.9976},"value":4.2373,"count":49,"coverage":97.81029726331846}},{"instrumentId":"515450","date":"2024-05-06","source":"南方基金","quarter":"2024-03-31","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600295.SH","points":-2.1578},"value":-5.935,"count":49,"coverage":96.01899407137714},"dividend":{"leader":{"code":"600039.SH","points":3.0001},"value":4.3057,"count":49,"coverage":97.82612231980846}},{"instrumentId":"515450","date":"2024-05-31","source":"南方基金","quarter":"2024-03-31","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600295.SH","points":-2.1602},"value":-6.0646,"count":49,"coverage":96.26013976191312},"dividend":{"leader":{"code":"600039.SH","points":3.1919},"value":4.478,"count":49,"coverage":97.81987803022322}},{"instrumentId":"515450","date":"2024-06-28","source":"南方基金","quarter":"2024-03-31","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600295.SH","points":-1.8658},"value":-4.9889,"count":49,"coverage":96.89145522862492},"dividend":{"leader":{"code":"600039.SH","points":3.3065},"value":4.7416,"count":49,"coverage":97.94283609770213}},{"instrumentId":"515450","date":"2024-07-31","source":"南方基金","quarter":"2024-03-31","year":2022,"positive":50,"listed":50,"profit":{"leader":{"code":"600295.SH","points":-1.5993},"value":-5.0704,"count":49,"coverage":96.73384799035134},"dividend":{"leader":{"code":"600039.SH","points":2.7001},"value":4.4356,"count":49,"coverage":97.82256532690089}},{"date":"2024-08-30","error":"缺少同日收盘价"},{"date":"2024-09-02","error":"缺少同日收盘价"},{"instrumentId":"515450","date":"2024-09-30","source":"南方基金","quarter":"2024-06-30","year":2023,"positive":49,"listed":49,"profit":{"leader":{"code":"600039.SH","points":-1.3167},"value":-2.3404,"count":49,"coverage":100},"dividend":{"leader":{"code":"601216.SH","points":3.9563},"value":5.2451,"count":48,"coverage":97.81694163362477}},{"instrumentId":"515450","date":"2024-10-31","source":"南方基金","quarter":"2024-06-30","year":2023,"positive":49,"listed":49,"profit":{"leader":{"code":"600039.SH","points":-1.5167},"value":-2.5982,"count":49,"coverage":100},"dividend":{"leader":{"code":"601216.SH","points":3.8787},"value":4.9394,"count":48,"coverage":97.79214569955352}},{"instrumentId":"515450","date":"2024-11-01","source":"南方基金","quarter":"2024-09-30","year":2023,"positive":49,"listed":49,"profit":{"leader":{"code":"600039.SH","points":-1.2785},"value":-3.4088,"count":49,"coverage":100},"dividend":{"leader":{"code":"601216.SH","points":3.8311},"value":4.9145,"count":48,"coverage":97.82260479259511}},{"instrumentId":"515450","date":"2024-11-29","source":"南方基金","quarter":"2024-09-30","year":2023,"positive":49,"listed":49,"profit":{"leader":{"code":"600039.SH","points":-1.2604},"value":-3.462,"count":49,"coverage":100},"dividend":{"leader":{"code":"601216.SH","points":4.1807},"value":5.2022,"count":48,"coverage":97.84570745570328}},{"instrumentId":"515450","date":"2024-12-31","source":"南方基金","quarter":"2024-09-30","year":2023,"positive":49,"listed":49,"profit":{"leader":{"code":"600039.SH","points":-1.1803},"value":-3.2041,"count":49,"coverage":100},"dividend":{"leader":{"code":"601216.SH","points":4.4017},"value":6.1496,"count":48,"coverage":97.98846212236222}},{"instrumentId":"515450","date":"2025-01-27","source":"南方基金","quarter":"2024-09-30","year":2023,"positive":49,"listed":49,"profit":{"leader":{"code":"600039.SH","points":-1.1803},"value":-3.1306,"count":49,"coverage":100},"dividend":{"leader":{"code":"601216.SH","points":4.4937},"value":5.8278,"count":48,"coverage":98.05657663872564}},{"instrumentId":"515450","date":"2025-02-28","source":"南方基金","quarter":"2024-09-30","year":2023,"positive":50,"listed":50,"profit":{"leader":{"code":"600219.SH","points":1.392},"value":-0.8068,"count":50,"coverage":100},"dividend":{"leader":{"code":"600219.SH","points":4.5084},"value":10.2524,"count":49,"coverage":98.11856765195097}},{"instrumentId":"515450","date":"2025-03-31","source":"南方基金","quarter":"2024-09-30","year":2023,"positive":50,"listed":50,"profit":{"leader":{"code":"600219.SH","points":1.3932},"value":-0.7262,"count":50,"coverage":100},"dividend":{"leader":{"code":"600219.SH","points":4.5134},"value":9.9959,"count":49,"coverage":98.09145918063685}},{"instrumentId":"515450","date":"2025-04-30","source":"南方基金","quarter":"2024-09-30","year":2023,"positive":50,"listed":50,"profit":{"leader":{"code":"600219.SH","points":1.3422},"value":-0.6084,"count":50,"coverage":100},"dividend":{"leader":{"code":"600219.SH","points":4.3458},"value":9.7599,"count":49,"coverage":98.1437304946347}},{"instrumentId":"515450","date":"2025-05-06","source":"南方基金","quarter":"2025-03-31","year":2023,"positive":50,"listed":50,"profit":{"leader":{"code":"600219.SH","points":2.1552},"value":2.8796,"count":50,"coverage":100},"dividend":{"leader":{"code":"600219.SH","points":4.3839},"value":9.8268,"count":49,"coverage":98.13547529839809}},{"instrumentId":"515450","date":"2025-05-30","source":"南方基金","quarter":"2025-03-31","year":2023,"positive":50,"listed":50,"profit":{"leader":{"code":"600219.SH","points":2.1345},"value":2.6795,"count":50,"coverage":100},"dividend":{"leader":{"code":"600219.SH","points":4.3401},"value":10.0245,"count":49,"coverage":98.17345144515158}},{"instrumentId":"515450","date":"2025-06-30","source":"南方基金","quarter":"2025-03-31","year":2023,"positive":50,"listed":50,"profit":{"leader":{"code":"600219.SH","points":2.2076},"value":2.7241,"count":50,"coverage":100},"dividend":{"leader":{"code":"600219.SH","points":4.4904},"value":9.9776,"count":49,"coverage":98.13741846582893}},{"instrumentId":"515450","date":"2025-07-31","source":"南方基金","quarter":"2025-03-31","year":2023,"positive":50,"listed":50,"profit":{"leader":{"code":"600219.SH","points":2.2591},"value":3.1559,"count":50,"coverage":100},"dividend":{"leader":{"code":"600219.SH","points":4.5934},"value":9.9226,"count":49,"coverage":98.17359521317384}},{"instrumentId":"515450","date":"2025-08-29","source":"南方基金","quarter":"2025-03-31","year":2023,"positive":50,"listed":50,"profit":{"leader":{"code":"600219.SH","points":2.1186},"value":-1.0053,"count":50,"coverage":100},"dividend":{"leader":{"code":"600219.SH","points":4.325},"value":10.7621,"count":49,"coverage":97.78323632294254}},{"instrumentId":"515450","date":"2025-09-01","source":"南方基金","quarter":"2025-06-30","year":2024,"positive":50,"listed":50,"profit":{"leader":{"code":"002304.SZ","points":-1.8899},"value":-5.6326,"count":50,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":1.653},"value":4.1751,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2025-09-30","source":"南方基金","quarter":"2025-06-30","year":2024,"positive":50,"listed":50,"profit":{"leader":{"code":"002304.SZ","points":-1.7752},"value":-5.667,"count":50,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":1.6086},"value":4.0096,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2025-10-31","source":"南方基金","quarter":"2025-06-30","year":2024,"positive":50,"listed":50,"profit":{"leader":{"code":"002304.SZ","points":-1.778},"value":-5.4959,"count":50,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":1.633},"value":4.2707,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2025-11-03","source":"南方基金","quarter":"2025-09-30","year":2024,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":-2.13},"value":-4.0426,"count":50,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":1.6577},"value":4.2945,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2025-11-28","source":"南方基金","quarter":"2025-09-30","year":2024,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":-2.0993},"value":-3.9833,"count":50,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":1.6164},"value":4.2086,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2025-12-31","source":"南方基金","quarter":"2025-09-30","year":2024,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":-2.0807},"value":-3.7958,"count":50,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":1.7043},"value":4.2536,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2026-01-30","source":"南方基金","quarter":"2025-09-30","year":2024,"positive":50,"listed":50,"profit":{"leader":{"code":"600655.SH","points":-2.2479},"value":-3.6829,"count":50,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":2.4125},"value":5.337,"count":50,"coverage":100}},{"instrumentId":"515450","date":"2026-02-27","source":"南方基金","quarter":"2025-09-30","year":2024,"positive":49,"listed":50,"profit":{"leader":{"code":"600873.SH","points":1.3324},"value":-0.1937,"count":49,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":2.7693},"value":6.6757,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-03-31","source":"南方基金","quarter":"2025-09-30","year":2024,"positive":49,"listed":50,"profit":{"leader":{"code":"600873.SH","points":1.3137},"value":-0.2863,"count":49,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":2.1692},"value":6.1342,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-04-30","source":"南方基金","quarter":"2025-09-30","year":2024,"positive":49,"listed":50,"profit":{"leader":{"code":"000858.SZ","points":-1.9897},"value":-1.9879,"count":49,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":2.1794},"value":6.1659,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-05-06","source":"南方基金","quarter":"2026-03-31","year":2024,"positive":49,"listed":50,"profit":{"leader":{"code":"600873.SH","points":-1.9105},"value":-0.3396,"count":49,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":2.174},"value":6.1081,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-05-29","source":"南方基金","quarter":"2026-03-31","year":2024,"positive":49,"listed":50,"profit":{"leader":{"code":"600873.SH","points":-1.8622},"value":-0.5195,"count":49,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":1.8813},"value":5.9492,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-06-30","source":"南方基金","quarter":"2026-03-31","year":2024,"positive":49,"listed":50,"profit":{"leader":{"code":"600873.SH","points":-1.5886},"value":0.122,"count":49,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":2.2201},"value":6.0409,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-07-31","source":"南方基金","quarter":"2026-03-31","year":2024,"positive":49,"listed":50,"profit":{"leader":{"code":"600873.SH","points":-1.5866},"value":0.2362,"count":49,"coverage":100},"dividend":{"leader":{"code":"600352.SH","points":2.1982},"value":5.9081,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-08-31","source":"南方基金","quarter":"2026-03-31","year":2024,"positive":49,"listed":50,"profit":{"leader":{"code":"000858.SZ","points":-1.3908},"value":0.6107,"count":49,"coverage":100},"dividend":{"leader":{"code":"000651.SZ","points":1.0101},"value":1.5509,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-09-01","source":"南方基金","quarter":"2026-06-30","year":2025,"positive":49,"listed":50,"profit":{"leader":{"code":"000858.SZ","points":2.7087},"value":0.8303,"count":49,"coverage":100},"dividend":{"leader":{"code":"002007.SZ","points":2.211},"value":2.2423,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-09-30","source":"南方基金","quarter":"2026-06-30","year":2025,"positive":49,"listed":50,"profit":{"leader":{"code":"000858.SZ","points":2.6715},"value":0.8206,"count":49,"coverage":100},"dividend":{"leader":{"code":"002007.SZ","points":2.2785},"value":2.2836,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-10-30","source":"南方基金","quarter":"2026-06-30","year":2025,"positive":49,"listed":50,"profit":{"leader":{"code":"000858.SZ","points":2.7092},"value":0.7791,"count":49,"coverage":100},"dividend":{"leader":{"code":"002007.SZ","points":1.9527},"value":2.0325,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-11-02","source":"南方基金","quarter":"2026-09-30","year":2025,"positive":49,"listed":50,"profit":{"leader":{"code":"000858.SZ","points":1.5102},"value":-2.9495,"count":49,"coverage":100},"dividend":{"leader":{"code":"002007.SZ","points":1.9712},"value":2.0301,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-11-30","source":"南方基金","quarter":"2026-09-30","year":2025,"positive":49,"listed":50,"profit":{"leader":{"code":"000858.SZ","points":1.4523},"value":-2.856,"count":49,"coverage":100},"dividend":{"leader":{"code":"002007.SZ","points":1.84},"value":1.8225,"count":49,"coverage":100}},{"instrumentId":"515450","date":"2026-12-30","source":"南方基金","quarter":"2026-09-30","year":2025,"positive":49,"listed":50,"profit":{"leader":{"code":"000858.SZ","points":1.4763},"value":-2.8188,"count":49,"coverage":100},"dividend":{"leader":{"code":"002007.SZ","points":1.6342},"value":1.6177,"count":49,"coverage":100}}]);
+  const growthView = initDividendGrowth(document.querySelectorAll('[data-dt-growth]'), {"instrumentId":"515450","date":"2026-12-30","source":"新浪财经（同日申赎清单）","quarter":"2026-09-30","year":2025,"positive":49,"listed":50,"profit":{"leader":{"code":"000858.SZ","points":1.4763},"value":-2.8188,"count":49,"coverage":100},"dividend":{"leader":{"code":"002007.SZ","points":1.6342},"value":1.6177,"count":49,"coverage":100}},
+    globalThis.fetch, (snapshot,error)=>growthTrend(spData?.daily, snapshot, error));
+  function updateDividendGrowth(force = false) {
+    if (!document.hidden && !spLoading && document.querySelector('#dividend-signal-view.is-active, #dividend-management-view.is-active, #dividend-history-view.is-active')) {
+      growthTrend(spData?.daily);
+      void growthView(spData?.daily?.at(-1)?.date, force, dividendExpectedClose());
+    }
+  }
   let spNotice = '';
   let spError = '';
   let spLoading = false;
@@ -108401,11 +109085,12 @@ function startApp() {
     return normalizeDividendInstrumentData(result.etf, '515450');
   }
 
-  function renderAlternateDividendInstrument() {
+  function renderAlternateDividendInstrument(forceGrowth = false) {
     updateRotationComparison();
     updateDividendTrend(spData?.daily, state.dividendYieldHistory, state.dividendSignal, {
       loading:spLoading, error:spError || spData?.sourceStatus?.error, signalError:state.dividendSignalError,
     });
+    updateDividendGrowth(forceGrowth);
     temperatureController?.setInstrument(spData,{loading:spLoading,error:spError});
     temperatureController?.setSignal(state.dividendSignal,state.dividendSignalError);
     renderInstrumentPickers();
@@ -108459,7 +109144,7 @@ function startApp() {
     finally {
       spLoading = false;
       spLoadedAt = Date.now();
-      renderAlternateDividendInstrument();
+      renderAlternateDividendInstrument(force);
     }
   }
 
@@ -109470,6 +110155,12 @@ function startApp() {
     const viewId = button.dataset.dividendView;
     event.preventDefault();
     setShell('strategy', viewId);
+    if (button.dataset.dividendTarget === 'dividend-growth-trend') {
+      const target=document.getElementById('dividend-growth-trend');
+      target.scrollIntoView({block:'start'});
+      target.focus({preventScroll:true});
+      return;
+    }
     if (button.dataset.dividendTarget === 'dt-simulator-title') {
       const target=document.getElementById('dt-simulator-title');
       const disclosure=target?.closest('details');
@@ -110068,6 +110759,7 @@ function startApp() {
   };
   function refreshActiveDividendData() {
     if (document.hidden) return;
+    updateDividendGrowth();
     if (document.getElementById('market-summary').classList.contains('is-active')) {
       void temperatureController?.refresh();
       void refreshAlternateDividendInstrument();

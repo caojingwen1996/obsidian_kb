@@ -956,6 +956,19 @@
           <button type="button" data-dividend-view="dividend-task-monitor-view">任务监控</button>
         </nav>
         <div id="dividend-current-summary"></div>
+        <section class="dt-growth" aria-label="515450 成分股基本面观察">
+          <div data-dt-growth></div>
+          <section class="dt-classes" aria-labelledby="dt-classes-title">
+            <div class="dt-growth-head">
+              <h3 id="dt-classes-title">资本冗余如何影响 50 只成分股</h3>
+              <span><!-- DT_STOCK_DATE --> 固定快照 · 仅观察，不计分</span>
+            </div>
+            <p>按老木匠的框架，资本冗余可能压低利率，让稳定分红更有吸引力，也可能加剧竞争、压低利润。以下按企业更可能受到的主要影响分组。</p>
+            <p class="dt-stock-period">股息率取近 12 个月，利润增长为 2026 年前三季度归母净利润同比。</p>
+            <!-- DT_STOCK_TABLES -->
+            <footer>分组为研究判断，非老木匠本人逐股评价。指数权重来自 Wind 单次快照，与上方按 ETF 申赎股数估算的权重口径不同。股息率和利润数据来自 Tushare。名单和逐股数值不随行情刷新。</footer>
+          </section>
+        </section>
         <div id="dividend-price-dashboard"></div>
       </section>
 
@@ -967,6 +980,42 @@
           <button type="button" data-dividend-view="dividend-task-monitor-view">任务监控</button>
         </nav>
         <div id="dividend-history-refresh-slot"></div>
+        <article id="dividend-growth-trend" tabindex="-1" aria-labelledby="growth-trend-heading">
+          <header class="mc-header">
+            <h2 id="growth-trend-heading">515450 价格与成分股增长</h2>
+            <div class="mc-ranges" role="group" aria-label="价格与增长对比区间">
+              <button type="button" data-range="1">近1年</button>
+              <button type="button" data-range="3">近3年</button>
+              <button type="button" data-range="5">近5年</button>
+              <button type="button" data-range="all" aria-pressed="true">全部</button>
+            </div>
+          </header>
+          <p class="mc-status" role="status"></p>
+          <div class="mc-content" hidden>
+            <div class="mc-key">
+              <span class="mc-period"></span>
+              <span class="dt-trend-key">ETF 前复权收盘价</span>
+              <span class="dt-trend-key mc-cut">加权归母净利润同比</span>
+              <span class="dt-trend-key mc-gold">加权每股现金分红同比</span>
+            </div>
+            <div class="mc-values">
+              <time></time>
+              <span>收盘 <b data-mc-close></b></span>
+              <span>盈利 <b class="mc-cut" data-growth-profit></b></span>
+              <span>分红 <b class="mc-gold" data-growth-dividend></b></span>
+              <span class="mc-range-return">区间涨跌幅 <b data-mc-return></b></span>
+              <strong></strong>
+            </div>
+            <p class="growth-asof"></p>
+            <div class="mc-plot" role="slider" tabindex="0" aria-label="按交易日查看 ETF 收盘价和当时可见的两项加权同比" aria-valuemin="0" aria-valuenow="0"></div>
+            <details class="mc-notes"><summary>历史口径与操作</summary>
+              <p>上图为 515450 每日的前复权收盘价，区间涨跌幅按首尾收盘价计算。下图两项同比共用百分比刻度，按观测日的申赎股数与个股收盘价估算权重。换股和价格变化也会影响加权值。仅供观察，不参与温度计评分及回测。</p>
+              <p>历史清单来自南方基金，利润表、税前每股现金分红及股票收盘价来自 Tushare。历史取上市首日、月末和报告期切换后的首个交易日，后续追加看板实际更新日。阶梯线沿用上一观测值，不向前回填。缺少价格、有效权重低于 90% 或观测超过 35 天时断线。</p>
+              <p>5 月、9 月、11 月起分别使用一季度、半年和前三季度累计归母净利润同比。9 月切换分红年度，按归属年度汇总已实施并除息的每股现金分红，未复权。低基数和特别分红会放大波动。</p>
+              <p>悬停查值，点击锁定或解锁，拖选放大。方向键逐日查看，Home 和 End 跳到首尾，Esc 解锁。选择“全部”恢复全区间。</p>
+            </details>
+          </div>
+        </article>
         <article id="dividend-market-trend" aria-labelledby="dividend-trend-heading">
           <header class="mc-header">
             <h2 id="dividend-trend-heading">515450 与中国10年期国债走势</h2>

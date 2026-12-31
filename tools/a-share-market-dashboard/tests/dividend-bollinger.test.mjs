@@ -133,11 +133,11 @@ test('built dashboard computes real weekly bands from its embedded official hist
   assert.ok(count >= 200);
   assert.equal(bands.status, 'ready');
   assert.equal(bands.date, '2026-10-14');
-  assert.equal(bands.close, 5672.93);
+  assert.equal(bands.close, 5672.928);
   assert.ok(bands.upper > bands.middle && bands.middle > bands.lower);
-  assert.ok(Math.abs(bands.upper - 5828.583453022601) < 1e-6);
-  assert.ok(Math.abs(bands.middle - 5478.306) < 1e-6);
-  assert.ok(Math.abs(bands.lower - 5128.0285469774) < 1e-6);
+  assert.ok(Math.abs(bands.upper - 5828.58394717233) < 1e-6);
+  assert.ok(Math.abs(bands.middle - 5478.30714) < 1e-6);
+  assert.ok(Math.abs(bands.lower - 5128.03033282767) < 1e-6);
   assert.equal(bands.label, '中轨至上轨');
   assert.match(card, /data-status="ready"/);
   assert.match(card, /本周未收盘/);

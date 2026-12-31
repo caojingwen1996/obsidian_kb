@@ -2,7 +2,7 @@ import { initQqqFundamentals } from './qqq-fundamentals.mjs';
 import { initMotion, setMotionVisibility, moveWithMotion, motionScrollOptions, requestMotion } from './motion.mjs';
 import { initFeaturedMonths } from './featured-months.mjs';
 import { vxnHistoricalPercentiles, ndxTemperatureHistory, ndxCurrentEnhancementSignals, NDX_TEMPERATURE_DEFAULTS } from './qqq-temperature.mjs';
-import { initDividendMarketTrend } from './dividend-market-trend.mjs';
+import { initDividendMarketTrend, initDividendGrowthTrend } from './dividend-market-trend.mjs';
 import { initQqqMonetaryCycle } from './qqq-monetary-cycle.mjs';
 import { qqqFedPolicySnapshot, renderEtfFibonacciPlan, updateQqqRetracement, createQqqDailyLoader } from './qqq-fibonacci.mjs';
 import { initEtfRatio } from './broad-etf-ratio.mjs';
@@ -15,9 +15,9 @@ import { initFeaturedSync } from './featured-sync.mjs';
 import { dividendTemperatureTechnicals, dividendRsiSeries } from './dividend-temperature.mjs';
 import { initFiveYearPlan } from './five-year-plan.mjs';
 import { renderDividendYearComparison, initDividendYearComparisons } from './dividend-year-comparison.mjs';
-import { initDividendTemperaturePage } from './dividend-temperature-view.mjs';
+import { initDividendTemperaturePage, initDividendGrowth } from './dividend-temperature-view.mjs';
 import { initDividendPlan } from './dividend-plan-view.mjs';
-import { renderDividendCurrentSummaryFromStorage } from './dividend-current-summary.mjs';
+import { dividendExpectedClose, renderDividendCurrentSummaryFromStorage } from './dividend-current-summary.mjs';
 import { initEventCalendar } from './event-calendar.mjs';
 import { dailyDropComparisons, dailyDropViewState, bindDailyDropDetails } from './daily-drop-detail.mjs';
 import { initMarketPendulum } from './market-pendulum.mjs';
@@ -3156,6 +3156,15 @@ function startApp() {
   initRsiChartRanges(document, instrumentStorage);
   let selectedDividendInstrument = dividendInstrument(instrumentStorage.getItem(DIVIDEND_INSTRUMENT_STORAGE_KEY)).id;
   let spData = null;
+  const growthTrend = initDividendGrowthTrend(document.getElementById('dividend-growth-trend'), /* DIVIDEND_GROWTH_HISTORY */ []);
+  const growthView = initDividendGrowth(document.querySelectorAll('[data-dt-growth]'), /* DIVIDEND_GROWTH */ null,
+    globalThis.fetch, (snapshot,error)=>growthTrend(spData?.daily, snapshot, error));
+  function updateDividendGrowth(force = false) {
+    if (!document.hidden && !spLoading && document.querySelector('#dividend-signal-view.is-active, #dividend-management-view.is-active, #dividend-history-view.is-active')) {
+      growthTrend(spData?.daily);
+      void growthView(spData?.daily?.at(-1)?.date, force, dividendExpectedClose());
+    }
+  }
   let spNotice = '';
   let spError = '';
   let spLoading = false;
@@ -4906,11 +4915,12 @@ function startApp() {
     return normalizeDividendInstrumentData(result.etf, '515450');
   }
 
-  function renderAlternateDividendInstrument() {
+  function renderAlternateDividendInstrument(forceGrowth = false) {
     updateRotationComparison();
     updateDividendTrend(spData?.daily, state.dividendYieldHistory, state.dividendSignal, {
       loading:spLoading, error:spError || spData?.sourceStatus?.error, signalError:state.dividendSignalError,
     });
+    updateDividendGrowth(forceGrowth);
     temperatureController?.setInstrument(spData,{loading:spLoading,error:spError});
     temperatureController?.setSignal(state.dividendSignal,state.dividendSignalError);
     renderInstrumentPickers();
@@ -4964,7 +4974,7 @@ function startApp() {
     finally {
       spLoading = false;
       spLoadedAt = Date.now();
-      renderAlternateDividendInstrument();
+      renderAlternateDividendInstrument(force);
     }
   }
 
@@ -5975,6 +5985,12 @@ function startApp() {
     const viewId = button.dataset.dividendView;
     event.preventDefault();
     setShell('strategy', viewId);
+    if (button.dataset.dividendTarget === 'dividend-growth-trend') {
+      const target=document.getElementById('dividend-growth-trend');
+      target.scrollIntoView({block:'start'});
+      target.focus({preventScroll:true});
+      return;
+    }
     if (button.dataset.dividendTarget === 'dt-simulator-title') {
       const target=document.getElementById('dt-simulator-title');
       const disclosure=target?.closest('details');
@@ -6573,6 +6589,7 @@ function startApp() {
   };
   function refreshActiveDividendData() {
     if (document.hidden) return;
+    updateDividendGrowth();
     if (document.getElementById('market-summary').classList.contains('is-active')) {
       void temperatureController?.refresh();
       void refreshAlternateDividendInstrument();

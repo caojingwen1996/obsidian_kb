@@ -6,6 +6,7 @@ import { inflateRawSync } from 'node:zlib';
 import { renderIndexDayChart } from './index-day-chart.mjs';
 import { archivePendulum } from './pendulum-snapshots.mjs';
 import { syncChangelog } from './changelog.mjs';
+import { renderDividendConstituents } from './dividend-constituents.mjs';
 import { parseCsindexPerformance } from '../src/adapters.mjs';
 import { backtestDate } from '../src/dividend-backtest.mjs';
 import { parseNasdaqEtfHistory } from '../src/app.mjs';
@@ -982,6 +983,15 @@ for (const code of ['159915', '510500']) {
 }
 const chinextHistory = JSON.parse(await readFile(join(marketOverviewDataDir, 'chinext-history.json'), 'utf8')).daily;
 const dividendAnnualPerformance = parseDividendAnnualPerformance(await readFile(dividendAnnualPerformancePath, 'utf8').catch(() => ''));
+const constituentSnapshot = JSON.parse(await readFile(join(dividendTemperatureDataDir, '515450成分股分类快照.json'), 'utf8'));
+const growthHistory = JSON.parse(await readFile(join(dataDir, '红利信号/515450成分股增长历史.json'), 'utf8').catch(error => {
+  if (error.code !== 'ENOENT') throw error;
+  return '[]';
+}));
+const growthSnapshot = JSON.parse(await readFile(join(dataDir, '红利信号/515450成分股增长.json'), 'utf8').catch(error => {
+  if (error.code !== 'ENOENT') throw error;
+  return 'null';
+}));
 const spDividendBootstrap = JSON.parse(await readFile(join(dataDir, '红利信号/南方红利低波50ETF.json'), 'utf8').catch(error => {
   if (error.code !== 'ENOENT') throw error;
   return JSON.stringify({ schemaVersion: 1, instrumentId: '515450', source: '腾讯行情', priceBasis: 'qfq',
@@ -1036,6 +1046,8 @@ const bundle = modules
         .replace('  // CSI_DIVIDEND_SCORE_PAYLOAD', JSON.stringify(dividendScorePayload, null, 2))
         .replace('  // CSI_DIVIDEND_SIGNAL', JSON.stringify(dividendSignal, null, 2))
         .replace('  // CSI_DIVIDEND_YIELD_HISTORY', JSON.stringify(dividendYieldHistory, null, 2))
+        .replace('/* DIVIDEND_GROWTH_HISTORY */ []', () => JSON.stringify(growthHistory).replaceAll('<', '\\u003c'))
+        .replace('/* DIVIDEND_GROWTH */ null', () => JSON.stringify(growthSnapshot).replaceAll('<', '\\u003c'))
         .replace('/* DIVIDEND_TEMPERATURE_BACKTEST_DATA */ null', JSON.stringify(dividendTemperatureBacktestData))
         .replace('  // CSI500_HISTORY\n  []', JSON.stringify(csi500History))
         .replace('  // CHINEXT_HISTORY\n  []', JSON.stringify(chinextHistory))
@@ -1072,6 +1084,8 @@ const output = renderedTemplate
   .replace('              <!-- TOPIC_FILTER_TABS -->', renderTopicFilterTabs(topicPages))
   .replace('            <!-- TOPIC_CARDS -->', renderTopicCards(topicPages))
   .replace('        <!-- CHANGELOG_ENTRIES -->', () => renderChangelog(changelog))
+  .replace('<!-- DT_STOCK_DATE -->', () => escapeHtml(constituentSnapshot.date))
+  .replace('<!-- DT_STOCK_TABLES -->', () => renderDividendConstituents(constituentSnapshot, escapeHtml))
   .replace('<!-- DASHBOARD_STYLES -->', `<style>${styles.trim()}</style>`)
   .replace('<!-- NDX_DAY_CHART -->', nasdaqDayStatistics === null
     ? '<section class="panel index-day-chart" data-index-day-chart="NDX"><h3>纳斯达克100（NDX） · 逐年涨跌震荡天数</h3><p>年度统计数据缺失，待验证。请补充 data/市场总览/nasdaq-day-statistics.csv 后重新构建。</p></section>'

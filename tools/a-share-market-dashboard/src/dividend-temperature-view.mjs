@@ -197,7 +197,7 @@ export function renderDividendTemperatureParameters(config = DIVIDEND_TEMPERATUR
 
 export function renderDividendTemperaturePage(config = DIVIDEND_TEMPERATURE_DEFAULTS, {live=false} = {}) {
   const example = calculateDividendTemperature(dividendTemperatureExample, {}, config);
-  return `<section class="panel dt-simulator" aria-labelledby="dt-simulator-title"><header class="dt-section-head"><div><h3 id="dt-simulator-title">温度计模型</h3><p>温度模型 V2.1 · ${live ? '已收盘日线' : '示例预览 · 非实时行情'}</p></div>${live ? '<button type="button" class="dt-reset" data-dt-data-refresh>刷新数据</button>' : ''}</header><div class="dt-sim-output"><div id="dt-sim-result">${live ? '<p role="status">等待读取ETF日线</p>' : renderDividendTemperatureCalculator(example)}</div></div></section>${renderDividendTemperatureParameters(config,{live})}${live ? '<section id="dt-backtest-result" class="panel ndx-backtest" data-dt-backtest-result aria-label="红利温度回测结果" hidden></section>' : ''}`;
+  return `<section class="panel dt-simulator" aria-labelledby="dt-simulator-title"><header class="dt-section-head"><div><h3 id="dt-simulator-title">温度计模型</h3><p>温度模型 V2.1 · ${live ? '已收盘日线' : '示例预览 · 非实时行情'}</p></div>${live ? '<button type="button" class="dt-reset" data-dt-data-refresh>刷新数据</button>' : ''}</header><div class="dt-sim-output"><div id="dt-sim-result">${live ? '<p role="status">等待读取ETF日线</p>' : renderDividendTemperatureCalculator(example)}</div>${live ? '<section class="dt-growth" aria-label="515450 成分股基本面观察" data-dt-growth></section>' : ''}</div></section>${renderDividendTemperatureParameters(config,{live})}${live ? '<section id="dt-backtest-result" class="panel ndx-backtest" data-dt-backtest-result aria-label="红利温度回测结果" hidden></section>' : ''}`;
 }
 
 export function initDividendTemperaturePage(root, {live=false,fetcher=globalThis.fetch,externalMarket=false,backtestHistory} = {}) {
@@ -430,4 +430,86 @@ export function initDividendTemperaturePage(root, {live=false,fetcher=globalThis
     if(!request.loading) restoreBacktest();
     if(live && !request.loading) void refreshBasket();
   },setSignal(value,error=''){signal=value;signalError=error;if(live) renderResult();}};
+}
+
+// Keep the two observation panels independent of the temperature result and its backtest.
+function validDividendGrowth(data) {
+  return data?.instrumentId==='515450' && /^\d{4}-\d\d-\d\d$/.test(data.date)
+    && /^\d{4}-(03-31|06-30|09-30)$/.test(data.quarter) && Number.isInteger(data.year)
+    && data.listed===50 && Number.isInteger(data.positive) && data.positive>0 && data.positive<=50
+    && [data.profit,data.dividend].every(item=>item && Number.isInteger(item.count)
+      && item.count>=0 && item.count<=data.positive && Number.isFinite(item.coverage)
+      && item.coverage>=0 && item.coverage<=100 && (item.coverage<90 ? item.value===null : Number.isFinite(item.value)));
+}
+
+export function renderDividendGrowth(snapshot, {day, expected, loading, error} = {}) {
+  const data=validDividendGrowth(snapshot) ? snapshot : null;
+  const signed=value=>(value>0 ? '+' : '') + value.toFixed(2);
+  const quarter=data && data.quarter.slice(0,4)+({ '03':'年一季度','06':'年上半年','09':'年前三季度' })[data.quarter.slice(5,7)];
+  const measures=[['加权归母净利润同比',quarter,data?.profit],['加权每股现金分红同比',data && data.year+'年度',data?.dividend]];
+  const rows=measures.map(([label,period,item])=>{
+    const coverage=item && item.count<data.positive ? ' · 覆盖 '+item.count+' 只（'+item.coverage.toFixed(1)+'% 权重）' : '';
+    const value=Number.isFinite(item?.value) ? signed(item.value)+'%' : '—';
+    return `<div><dt>${label}</dt><dd>${value}</dd><small>${period || '待取得报告期'}${coverage}${item?.coverage<90 ? ' · 覆盖不足' : ''}</small></div>`;
+  }).join('');
+  const impacts=measures.map(([label,,item])=>Number.isFinite(item?.value) && Number.isFinite(item?.leader?.points)
+    ? `<p>${label}中，贡献绝对值最大的是 ${temperatureEscape(item.leader.code)}（${signed(item.leader.points)} 个百分点）。</p>` : '').join('');
+  const warning=[error, day && data && day!==data.date ? '权重日期与 ETF 收盘日 '+day+' 未对齐' : '',
+    !day ? 'ETF 收盘日待核对' : data && expected && day===data.date && day<expected ? '权重待更新，应有收盘 '+expected : '', !data && !loading ? '暂无有效快照' : ''].filter(Boolean).join(' · ');
+  return `<div class="dt-growth-head"><h3>成分股基本面观察</h3><span>515450 · 仅观察，不计分</span><a href="#dividend-growth-trend" data-dividend-view="dividend-history-view" data-dividend-target="dividend-growth-trend">对比历史走势</a></div>
+    <dl>${rows}</dl>
+    <div class="dt-growth-meta">${data ? '估算权重 '+data.date+' · '+data.positive+'/'+data.listed+' 只非零权重' : ''}
+      <span role="status">${loading ? '更新中…' : ''}${temperatureEscape(warning)}</span></div>
+    <details><summary>计算口径与主要贡献</summary>
+      <p>${temperatureEscape(data?.source || '515450')}申赎清单股数 × Tushare 同日收盘价估算权重，与指数官方权重有差异。按有效权重加权个股同比，剔除缺数及基期非正的样本，覆盖低于 90% 时不显示增速。</p>
+      <p>盈利取合并报表年初至报告期末归母净利润，与上年同期比较。分红按所属年度合计已实施并除息的税前每股现金分红，与上一年比较。未复权，送转股及特别分红可能影响同比。</p>
+      ${impacts}</details>`;
+}
+
+export function initDividendGrowth(roots, initial, fetcher=globalThis.fetch, onUpdate=()=>{}) {
+  let snapshot=validDividendGrowth(initial) ? initial : null;
+  let active=null, checked='', expected='', error='';
+  function paint(day) {
+    for (const root of roots) {
+      const open=root.querySelector('details')?.open;
+      const focused=root.querySelector('summary')===root.ownerDocument.activeElement;
+      root.innerHTML=renderDividendGrowth(snapshot,{day,expected,loading:Boolean(active),error});
+      if(open) root.querySelector('details').open=true;
+      if(focused) root.querySelector('summary').focus({preventScroll:true});
+    }
+  }
+  paint();
+  return async (day,force=false,expectedDate)=>{
+    expected=expectedDate;
+    if(!day || active?.day===day) return;
+    active?.controller.abort();
+    active=null;
+    if(!force && checked===day && !error) {paint(day);return;}
+    if(globalThis.location?.protocol==='file:') {
+      error='离线快照，启动本地服务后可更新';paint(day);return;
+    }
+    const controller=new AbortController();
+    active={day,controller};error='';paint(day);
+    const timeout=setTimeout(()=>controller.abort(),120000);
+    try {
+      const response=await fetcher('/api/dividend-growth?date='+encodeURIComponent(day)+(force?'&refresh=1':''),{cache:'no-store',signal:controller.signal});
+      const data=await response.json().catch(()=>null);
+      if(active?.controller!==controller) return;
+      if(!response.ok || data?.date!==day || !validDividendGrowth(data)) {
+        error=data?.error || '基本面数据无法核验，请检查本地服务';
+      } else {
+        snapshot=data;checked=day;
+      }
+    } catch {
+      if(active?.controller===controller) error='基本面刷新失败，请重试';
+    } finally {
+      clearTimeout(timeout);
+      if(active?.controller===controller) {
+        active=null;
+        if(error && snapshot) error+='，保留上次读数';
+        paint(day);
+        onUpdate(snapshot,error);
+      }
+    }
+  };
 }

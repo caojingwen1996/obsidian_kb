@@ -1,0 +1,2745 @@
+[
+  {
+    "instrumentId": "515450",
+    "date": "2020-02-26",
+    "source": "南方基金",
+    "quarter": "2019-09-30",
+    "year": 2018,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600688.SH",
+        "points": -2.3834
+      },
+      "value": -4.6371,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600000.SH",
+        "points": 2.8245
+      },
+      "value": 4.6606,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-02-28",
+    "source": "南方基金",
+    "quarter": "2019-09-30",
+    "year": 2018,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600688.SH",
+        "points": -2.6029
+      },
+      "value": -4.6949,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600000.SH",
+        "points": 2.809
+      },
+      "value": 4.3589,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-03-31",
+    "source": "南方基金",
+    "quarter": "2019-09-30",
+    "year": 2018,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600688.SH",
+        "points": -2.6176
+      },
+      "value": -4.6468,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600000.SH",
+        "points": 2.7173
+      },
+      "value": 4.2106,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-04-30",
+    "source": "南方基金",
+    "quarter": "2019-09-30",
+    "year": 2018,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600688.SH",
+        "points": -2.7198
+      },
+      "value": -4.4567,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600000.SH",
+        "points": 2.804
+      },
+      "value": 4.4568,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-05-06",
+    "source": "南方基金",
+    "quarter": "2020-03-31",
+    "year": 2018,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600688.SH",
+        "points": -12.6761
+      },
+      "value": -44.2935,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600000.SH",
+        "points": 2.7704
+      },
+      "value": 4.4111,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-05-29",
+    "source": "南方基金",
+    "quarter": "2020-03-31",
+    "year": 2018,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600688.SH",
+        "points": -11.49
+      },
+      "value": -42.2665,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600000.SH",
+        "points": 2.8726
+      },
+      "value": 4.5427,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-06-30",
+    "source": "南方基金",
+    "quarter": "2020-03-31",
+    "year": 2018,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600688.SH",
+        "points": -11.2526
+      },
+      "value": -41.6375,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600000.SH",
+        "points": 3.389
+      },
+      "value": 5.4856,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-07-31",
+    "source": "南方基金",
+    "quarter": "2020-03-31",
+    "year": 2018,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600688.SH",
+        "points": -11.0141
+      },
+      "value": -40.8839,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600000.SH",
+        "points": 3.0298
+      },
+      "value": 5.4325,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-08-31",
+    "source": "南方基金",
+    "quarter": "2020-03-31",
+    "year": 2018,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600028.SH",
+        "points": -10.7805
+      },
+      "value": -37.0041,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600025.SH",
+        "points": 5.7062
+      },
+      "value": 12.1527,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-09-01",
+    "source": "南方基金",
+    "quarter": "2020-06-30",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600028.SH",
+        "points": -7.9442
+      },
+      "value": -23.4011,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600085.SH",
+        "points": 3.1519
+      },
+      "value": 6.7714,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-09-30",
+    "source": "南方基金",
+    "quarter": "2020-06-30",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600028.SH",
+        "points": -8.0401
+      },
+      "value": -23.7509,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600085.SH",
+        "points": 2.9838
+      },
+      "value": 6.5175,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-10-30",
+    "source": "南方基金",
+    "quarter": "2020-06-30",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600028.SH",
+        "points": -7.913
+      },
+      "value": -23.7864,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600085.SH",
+        "points": 2.9354
+      },
+      "value": 6.1822,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-11-02",
+    "source": "南方基金",
+    "quarter": "2020-09-30",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600028.SH",
+        "points": -2.0874
+      },
+      "value": -5.0356,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600085.SH",
+        "points": 2.8554
+      },
+      "value": 6.0053,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-11-30",
+    "source": "南方基金",
+    "quarter": "2020-09-30",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600028.SH",
+        "points": -2.0754
+      },
+      "value": -5.0524,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600085.SH",
+        "points": 2.7137
+      },
+      "value": 6.1936,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2020-12-31",
+    "source": "南方基金",
+    "quarter": "2020-09-30",
+    "year": 2019,
+    "positive": 49,
+    "listed": 49,
+    "profit": {
+      "leader": {
+        "code": "600028.SH",
+        "points": -2.1271
+      },
+      "value": -5.1519,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600085.SH",
+        "points": 2.5285
+      },
+      "value": 5.5311,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-01-29",
+    "source": "南方基金",
+    "quarter": "2020-09-30",
+    "year": 2019,
+    "positive": 49,
+    "listed": 49,
+    "profit": {
+      "leader": {
+        "code": "600028.SH",
+        "points": -2.0722
+      },
+      "value": -5.2778,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600085.SH",
+        "points": 2.4847
+      },
+      "value": 4.979,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-02-26",
+    "source": "南方基金",
+    "quarter": "2020-09-30",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "001979.SZ",
+        "points": -1.9284
+      },
+      "value": -7.751,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600027.SH",
+        "points": 2.7472
+      },
+      "value": 8.579,
+      "count": 48,
+      "coverage": 96.63777943917361
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-03-31",
+    "source": "南方基金",
+    "quarter": "2020-09-30",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "001979.SZ",
+        "points": -1.7361
+      },
+      "value": -7.0219,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600027.SH",
+        "points": 2.9909
+      },
+      "value": 8.9344,
+      "count": 48,
+      "coverage": 96.84060793333796
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-04-30",
+    "source": "南方基金",
+    "quarter": "2020-09-30",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600028.SH",
+        "points": -1.7116
+      },
+      "value": -7.6369,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600027.SH",
+        "points": 2.8516
+      },
+      "value": 8.7138,
+      "count": 48,
+      "coverage": 96.738095033769
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-05-06",
+    "source": "南方基金",
+    "quarter": "2021-03-31",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "601898.SH",
+        "points": 12.177
+      },
+      "value": null,
+      "count": 44,
+      "coverage": 85.07378509824706
+    },
+    "dividend": {
+      "leader": {
+        "code": "600027.SH",
+        "points": 2.8385
+      },
+      "value": 8.7815,
+      "count": 48,
+      "coverage": 96.75607174829997
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-05-31",
+    "source": "南方基金",
+    "quarter": "2021-03-31",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "601898.SH",
+        "points": 11.1476
+      },
+      "value": null,
+      "count": 44,
+      "coverage": 85.40147448046689
+    },
+    "dividend": {
+      "leader": {
+        "code": "600027.SH",
+        "points": 2.8164
+      },
+      "value": 8.9044,
+      "count": 48,
+      "coverage": 96.69703016589993
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-06-30",
+    "source": "南方基金",
+    "quarter": "2021-03-31",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "601898.SH",
+        "points": 11.6283
+      },
+      "value": null,
+      "count": 44,
+      "coverage": 85.11962765623606
+    },
+    "dividend": {
+      "leader": {
+        "code": "600027.SH",
+        "points": 2.8445
+      },
+      "value": 8.6566,
+      "count": 48,
+      "coverage": 96.84538418596047
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-07-30",
+    "source": "南方基金",
+    "quarter": "2021-03-31",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "601898.SH",
+        "points": 13.2421
+      },
+      "value": null,
+      "count": 44,
+      "coverage": 85.10851765168927
+    },
+    "dividend": {
+      "leader": {
+        "code": "600027.SH",
+        "points": 2.9492
+      },
+      "value": 8.71,
+      "count": 48,
+      "coverage": 96.7550129672971
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-08-31",
+    "source": "南方基金",
+    "quarter": "2021-03-31",
+    "year": 2019,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 4.5769
+      },
+      "value": null,
+      "count": 43,
+      "coverage": 89.5285861209636
+    },
+    "dividend": {
+      "leader": {
+        "code": "600027.SH",
+        "points": 5.032
+      },
+      "value": 9.9531,
+      "count": 47,
+      "coverage": 95.2606439788505
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-09-01",
+    "source": "南方基金",
+    "quarter": "2021-06-30",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600377.SH",
+        "points": 10.6527
+      },
+      "value": 38.2749,
+      "count": 46,
+      "coverage": 94.34936495341168
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 7.8229
+      },
+      "value": 16.8192,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-09-30",
+    "source": "南方基金",
+    "quarter": "2021-06-30",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "001979.SZ",
+        "points": 12.1988
+      },
+      "value": 40.5907,
+      "count": 46,
+      "coverage": 93.97692807871918
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 6.8522
+      },
+      "value": 15.9813,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-10-29",
+    "source": "南方基金",
+    "quarter": "2021-06-30",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600377.SH",
+        "points": 10.5184
+      },
+      "value": 38.6875,
+      "count": 46,
+      "coverage": 94.0749247788466
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 6.8872
+      },
+      "value": 16.2794,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-11-01",
+    "source": "南方基金",
+    "quarter": "2021-09-30",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 11.9471
+      },
+      "value": 25.9769,
+      "count": 49,
+      "coverage": 98.56121603363826
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 6.954
+      },
+      "value": 16.536,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "date": "2021-11-30",
+    "error": "缺少同日收盘价"
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2021-12-31",
+    "source": "南方基金",
+    "quarter": "2021-09-30",
+    "year": 2020,
+    "positive": 46,
+    "listed": 46,
+    "profit": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 10.7544
+      },
+      "value": 27.2467,
+      "count": 46,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 6.9703
+      },
+      "value": 19.1521,
+      "count": 46,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-01-28",
+    "source": "南方基金",
+    "quarter": "2021-09-30",
+    "year": 2020,
+    "positive": 46,
+    "listed": 46,
+    "profit": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 11.2664
+      },
+      "value": 29.5998,
+      "count": 46,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 7.2965
+      },
+      "value": 18.6011,
+      "count": 46,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-02-28",
+    "source": "南方基金",
+    "quarter": "2021-09-30",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 16.925
+      },
+      "value": 39.656,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 9.9883
+      },
+      "value": 23.0162,
+      "count": 49,
+      "coverage": 97.4406552233775
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-03-31",
+    "source": "南方基金",
+    "quarter": "2021-09-30",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 16.3136
+      },
+      "value": 39.3861,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 8.8256
+      },
+      "value": 20.9101,
+      "count": 49,
+      "coverage": 97.60179865101175
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-04-29",
+    "source": "南方基金",
+    "quarter": "2021-09-30",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 16.1088
+      },
+      "value": 39.6657,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 8.6294
+      },
+      "value": 20.3954,
+      "count": 49,
+      "coverage": 97.71932494532798
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-05-05",
+    "source": "南方基金",
+    "quarter": "2022-03-31",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600177.SH",
+        "points": 11.3599
+      },
+      "value": 10.9646,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 9.3985
+      },
+      "value": 21.6162,
+      "count": 49,
+      "coverage": 97.73694676812333
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-05-31",
+    "source": "南方基金",
+    "quarter": "2022-03-31",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600177.SH",
+        "points": 11.0499
+      },
+      "value": 10.5786,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 9.0368
+      },
+      "value": 21.3068,
+      "count": 49,
+      "coverage": 97.44720788362271
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-06-30",
+    "source": "南方基金",
+    "quarter": "2022-03-31",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600177.SH",
+        "points": 10.3036
+      },
+      "value": 9.5483,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 9.3728
+      },
+      "value": 21.3592,
+      "count": 49,
+      "coverage": 97.36897920767798
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-07-29",
+    "source": "南方基金",
+    "quarter": "2022-03-31",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600177.SH",
+        "points": 10.7762
+      },
+      "value": 10.1913,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 9.5574
+      },
+      "value": 21.9055,
+      "count": 49,
+      "coverage": 97.46112470443802
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-08-31",
+    "source": "南方基金",
+    "quarter": "2022-03-31",
+    "year": 2020,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600177.SH",
+        "points": 10.4659
+      },
+      "value": 7.6941,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600489.SH",
+        "points": 12.7799
+      },
+      "value": 40.6561,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-09-01",
+    "source": "南方基金",
+    "quarter": "2022-06-30",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600177.SH",
+        "points": 3.6347
+      },
+      "value": 2.3058,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 7.0762
+      },
+      "value": 25.9241,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-09-30",
+    "source": "南方基金",
+    "quarter": "2022-06-30",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600177.SH",
+        "points": 3.704
+      },
+      "value": 2.8657,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 7.3713
+      },
+      "value": 25.4737,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-10-31",
+    "source": "南方基金",
+    "quarter": "2022-06-30",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600177.SH",
+        "points": 3.6555
+      },
+      "value": 2.4644,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 7.294
+      },
+      "value": 25.7051,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-11-01",
+    "source": "南方基金",
+    "quarter": "2022-09-30",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000725.SZ",
+        "points": -2.0212
+      },
+      "value": -3.4119,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 7.247
+      },
+      "value": 25.7938,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-11-30",
+    "source": "南方基金",
+    "quarter": "2022-09-30",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000725.SZ",
+        "points": -1.9089
+      },
+      "value": -3.2431,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 7.354
+      },
+      "value": 25.3104,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2022-12-30",
+    "source": "南方基金",
+    "quarter": "2022-09-30",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000725.SZ",
+        "points": -1.8297
+      },
+      "value": -3.1317,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 7.2189
+      },
+      "value": 25.6783,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-01-31",
+    "source": "南方基金",
+    "quarter": "2022-09-30",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000725.SZ",
+        "points": -2.0793
+      },
+      "value": -3.5259,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 7.2223
+      },
+      "value": 26.0718,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-02-28",
+    "source": "南方基金",
+    "quarter": "2022-09-30",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000725.SZ",
+        "points": -2.0486
+      },
+      "value": -7.3621,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 7.2529
+      },
+      "value": 34.1046,
+      "count": 47,
+      "coverage": 91.22945263797577
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-03-31",
+    "source": "南方基金",
+    "quarter": "2022-09-30",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000725.SZ",
+        "points": -2.0664
+      },
+      "value": -6.6237,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 8.2623
+      },
+      "value": 36.4772,
+      "count": 47,
+      "coverage": 91.49810441606999
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-04-28",
+    "source": "南方基金",
+    "quarter": "2022-09-30",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 2.1802
+      },
+      "value": -5.1746,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 9.2234
+      },
+      "value": 35.2008,
+      "count": 47,
+      "coverage": 91.77826166926742
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-05-04",
+    "source": "南方基金",
+    "quarter": "2023-03-31",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000783.SZ",
+        "points": 18.9563
+      },
+      "value": 23.833,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 9.0676
+      },
+      "value": 34.9934,
+      "count": 47,
+      "coverage": 92.03139828531906
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-05-31",
+    "source": "南方基金",
+    "quarter": "2023-03-31",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000783.SZ",
+        "points": 19.0994
+      },
+      "value": 23.8575,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 8.7892
+      },
+      "value": 35.3979,
+      "count": 47,
+      "coverage": 92.33391294954639
+    }
+  },
+  {
+    "date": "2023-06-30",
+    "error": "缺少同日收盘价"
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-07-31",
+    "source": "南方基金",
+    "quarter": "2023-03-31",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000783.SZ",
+        "points": 19.9573
+      },
+      "value": 23.6702,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600028.SH",
+        "points": 8.3142
+      },
+      "value": 36.0659,
+      "count": 47,
+      "coverage": 92.43287834548848
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-08-31",
+    "source": "南方基金",
+    "quarter": "2023-03-31",
+    "year": 2021,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "601766.SH",
+        "points": 2.6595
+      },
+      "value": 4.2492,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000785.SZ",
+        "points": 5.5474
+      },
+      "value": 23.7326,
+      "count": 47,
+      "coverage": 93.89741631442571
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-09-01",
+    "source": "南方基金",
+    "quarter": "2023-06-30",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": 5.4699
+      },
+      "value": 6.9856,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 2.6466
+      },
+      "value": 1.1005,
+      "count": 48,
+      "coverage": 95.40521177824253
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-09-28",
+    "source": "南方基金",
+    "quarter": "2023-06-30",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": 5.3992
+      },
+      "value": 7.0904,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 2.7029
+      },
+      "value": 1.2133,
+      "count": 48,
+      "coverage": 95.46543017936065
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-10-31",
+    "source": "南方基金",
+    "quarter": "2023-06-30",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": 4.8797
+      },
+      "value": 6.5464,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 2.4914
+      },
+      "value": 1.0162,
+      "count": 48,
+      "coverage": 95.59286276458519
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-11-01",
+    "source": "南方基金",
+    "quarter": "2023-09-30",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": 3.6908
+      },
+      "value": 5.3556,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 2.5082
+      },
+      "value": 1.0381,
+      "count": 48,
+      "coverage": 95.65218687309788
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-11-30",
+    "source": "南方基金",
+    "quarter": "2023-09-30",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": 3.7016
+      },
+      "value": 5.1617,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 2.5261
+      },
+      "value": 0.9561,
+      "count": 48,
+      "coverage": 95.66747658206718
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2023-12-29",
+    "source": "南方基金",
+    "quarter": "2023-09-30",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": 3.5632
+      },
+      "value": 5.2068,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 2.4842
+      },
+      "value": 1.1194,
+      "count": 48,
+      "coverage": 95.63660728788781
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-01-31",
+    "source": "南方基金",
+    "quarter": "2023-09-30",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": 3.3893
+      },
+      "value": 5.5151,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601857.SH",
+        "points": 2.7882
+      },
+      "value": 1.3254,
+      "count": 48,
+      "coverage": 95.6664730815015
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-02-29",
+    "source": "南方基金",
+    "quarter": "2023-09-30",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": 3.2889
+      },
+      "value": 0.799,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600039.SH",
+        "points": 3.4723
+      },
+      "value": 4.9367,
+      "count": 49,
+      "coverage": 97.86780056725709
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-03-29",
+    "source": "南方基金",
+    "quarter": "2023-09-30",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": 3.0467
+      },
+      "value": 0.6795,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600039.SH",
+        "points": 3.231
+      },
+      "value": 4.7271,
+      "count": 49,
+      "coverage": 97.75142080553496
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-04-30",
+    "source": "南方基金",
+    "quarter": "2023-09-30",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": 2.8652
+      },
+      "value": 0.0626,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600039.SH",
+        "points": 2.9976
+      },
+      "value": 4.2373,
+      "count": 49,
+      "coverage": 97.81029726331846
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-05-06",
+    "source": "南方基金",
+    "quarter": "2024-03-31",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600295.SH",
+        "points": -2.1578
+      },
+      "value": -5.935,
+      "count": 49,
+      "coverage": 96.01899407137714
+    },
+    "dividend": {
+      "leader": {
+        "code": "600039.SH",
+        "points": 3.0001
+      },
+      "value": 4.3057,
+      "count": 49,
+      "coverage": 97.82612231980846
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-05-31",
+    "source": "南方基金",
+    "quarter": "2024-03-31",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600295.SH",
+        "points": -2.1602
+      },
+      "value": -6.0646,
+      "count": 49,
+      "coverage": 96.26013976191312
+    },
+    "dividend": {
+      "leader": {
+        "code": "600039.SH",
+        "points": 3.1919
+      },
+      "value": 4.478,
+      "count": 49,
+      "coverage": 97.81987803022322
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-06-28",
+    "source": "南方基金",
+    "quarter": "2024-03-31",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600295.SH",
+        "points": -1.8658
+      },
+      "value": -4.9889,
+      "count": 49,
+      "coverage": 96.89145522862492
+    },
+    "dividend": {
+      "leader": {
+        "code": "600039.SH",
+        "points": 3.3065
+      },
+      "value": 4.7416,
+      "count": 49,
+      "coverage": 97.94283609770213
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-07-31",
+    "source": "南方基金",
+    "quarter": "2024-03-31",
+    "year": 2022,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600295.SH",
+        "points": -1.5993
+      },
+      "value": -5.0704,
+      "count": 49,
+      "coverage": 96.73384799035134
+    },
+    "dividend": {
+      "leader": {
+        "code": "600039.SH",
+        "points": 2.7001
+      },
+      "value": 4.4356,
+      "count": 49,
+      "coverage": 97.82256532690089
+    }
+  },
+  {
+    "date": "2024-08-30",
+    "error": "缺少同日收盘价"
+  },
+  {
+    "date": "2024-09-02",
+    "error": "缺少同日收盘价"
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-09-30",
+    "source": "南方基金",
+    "quarter": "2024-06-30",
+    "year": 2023,
+    "positive": 49,
+    "listed": 49,
+    "profit": {
+      "leader": {
+        "code": "600039.SH",
+        "points": -1.3167
+      },
+      "value": -2.3404,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601216.SH",
+        "points": 3.9563
+      },
+      "value": 5.2451,
+      "count": 48,
+      "coverage": 97.81694163362477
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-10-31",
+    "source": "南方基金",
+    "quarter": "2024-06-30",
+    "year": 2023,
+    "positive": 49,
+    "listed": 49,
+    "profit": {
+      "leader": {
+        "code": "600039.SH",
+        "points": -1.5167
+      },
+      "value": -2.5982,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601216.SH",
+        "points": 3.8787
+      },
+      "value": 4.9394,
+      "count": 48,
+      "coverage": 97.79214569955352
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-11-01",
+    "source": "南方基金",
+    "quarter": "2024-09-30",
+    "year": 2023,
+    "positive": 49,
+    "listed": 49,
+    "profit": {
+      "leader": {
+        "code": "600039.SH",
+        "points": -1.2785
+      },
+      "value": -3.4088,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601216.SH",
+        "points": 3.8311
+      },
+      "value": 4.9145,
+      "count": 48,
+      "coverage": 97.82260479259511
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-11-29",
+    "source": "南方基金",
+    "quarter": "2024-09-30",
+    "year": 2023,
+    "positive": 49,
+    "listed": 49,
+    "profit": {
+      "leader": {
+        "code": "600039.SH",
+        "points": -1.2604
+      },
+      "value": -3.462,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601216.SH",
+        "points": 4.1807
+      },
+      "value": 5.2022,
+      "count": 48,
+      "coverage": 97.84570745570328
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2024-12-31",
+    "source": "南方基金",
+    "quarter": "2024-09-30",
+    "year": 2023,
+    "positive": 49,
+    "listed": 49,
+    "profit": {
+      "leader": {
+        "code": "600039.SH",
+        "points": -1.1803
+      },
+      "value": -3.2041,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601216.SH",
+        "points": 4.4017
+      },
+      "value": 6.1496,
+      "count": 48,
+      "coverage": 97.98846212236222
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-01-27",
+    "source": "南方基金",
+    "quarter": "2024-09-30",
+    "year": 2023,
+    "positive": 49,
+    "listed": 49,
+    "profit": {
+      "leader": {
+        "code": "600039.SH",
+        "points": -1.1803
+      },
+      "value": -3.1306,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "601216.SH",
+        "points": 4.4937
+      },
+      "value": 5.8278,
+      "count": 48,
+      "coverage": 98.05657663872564
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-02-28",
+    "source": "南方基金",
+    "quarter": "2024-09-30",
+    "year": 2023,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 1.392
+      },
+      "value": -0.8068,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 4.5084
+      },
+      "value": 10.2524,
+      "count": 49,
+      "coverage": 98.11856765195097
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-03-31",
+    "source": "南方基金",
+    "quarter": "2024-09-30",
+    "year": 2023,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 1.3932
+      },
+      "value": -0.7262,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 4.5134
+      },
+      "value": 9.9959,
+      "count": 49,
+      "coverage": 98.09145918063685
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-04-30",
+    "source": "南方基金",
+    "quarter": "2024-09-30",
+    "year": 2023,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 1.3422
+      },
+      "value": -0.6084,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 4.3458
+      },
+      "value": 9.7599,
+      "count": 49,
+      "coverage": 98.1437304946347
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-05-06",
+    "source": "南方基金",
+    "quarter": "2025-03-31",
+    "year": 2023,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 2.1552
+      },
+      "value": 2.8796,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 4.3839
+      },
+      "value": 9.8268,
+      "count": 49,
+      "coverage": 98.13547529839809
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-05-30",
+    "source": "南方基金",
+    "quarter": "2025-03-31",
+    "year": 2023,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 2.1345
+      },
+      "value": 2.6795,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 4.3401
+      },
+      "value": 10.0245,
+      "count": 49,
+      "coverage": 98.17345144515158
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-06-30",
+    "source": "南方基金",
+    "quarter": "2025-03-31",
+    "year": 2023,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 2.2076
+      },
+      "value": 2.7241,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 4.4904
+      },
+      "value": 9.9776,
+      "count": 49,
+      "coverage": 98.13741846582893
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-07-31",
+    "source": "南方基金",
+    "quarter": "2025-03-31",
+    "year": 2023,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 2.2591
+      },
+      "value": 3.1559,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 4.5934
+      },
+      "value": 9.9226,
+      "count": 49,
+      "coverage": 98.17359521317384
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-08-29",
+    "source": "南方基金",
+    "quarter": "2025-03-31",
+    "year": 2023,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 2.1186
+      },
+      "value": -1.0053,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600219.SH",
+        "points": 4.325
+      },
+      "value": 10.7621,
+      "count": 49,
+      "coverage": 97.78323632294254
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-09-01",
+    "source": "南方基金",
+    "quarter": "2025-06-30",
+    "year": 2024,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "002304.SZ",
+        "points": -1.8899
+      },
+      "value": -5.6326,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 1.653
+      },
+      "value": 4.1751,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-09-30",
+    "source": "南方基金",
+    "quarter": "2025-06-30",
+    "year": 2024,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "002304.SZ",
+        "points": -1.7752
+      },
+      "value": -5.667,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 1.6086
+      },
+      "value": 4.0096,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-10-31",
+    "source": "南方基金",
+    "quarter": "2025-06-30",
+    "year": 2024,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "002304.SZ",
+        "points": -1.778
+      },
+      "value": -5.4959,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 1.633
+      },
+      "value": 4.2707,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-11-03",
+    "source": "南方基金",
+    "quarter": "2025-09-30",
+    "year": 2024,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": -2.13
+      },
+      "value": -4.0426,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 1.6577
+      },
+      "value": 4.2945,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-11-28",
+    "source": "南方基金",
+    "quarter": "2025-09-30",
+    "year": 2024,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": -2.0993
+      },
+      "value": -3.9833,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 1.6164
+      },
+      "value": 4.2086,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2025-12-31",
+    "source": "南方基金",
+    "quarter": "2025-09-30",
+    "year": 2024,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": -2.0807
+      },
+      "value": -3.7958,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 1.7043
+      },
+      "value": 4.2536,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-01-30",
+    "source": "南方基金",
+    "quarter": "2025-09-30",
+    "year": 2024,
+    "positive": 50,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600655.SH",
+        "points": -2.2479
+      },
+      "value": -3.6829,
+      "count": 50,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 2.4125
+      },
+      "value": 5.337,
+      "count": 50,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-02-27",
+    "source": "南方基金",
+    "quarter": "2025-09-30",
+    "year": 2024,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600873.SH",
+        "points": 1.3324
+      },
+      "value": -0.1937,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 2.7693
+      },
+      "value": 6.6757,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-03-31",
+    "source": "南方基金",
+    "quarter": "2025-09-30",
+    "year": 2024,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600873.SH",
+        "points": 1.3137
+      },
+      "value": -0.2863,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 2.1692
+      },
+      "value": 6.1342,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-04-30",
+    "source": "南方基金",
+    "quarter": "2025-09-30",
+    "year": 2024,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000858.SZ",
+        "points": -1.9897
+      },
+      "value": -1.9879,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 2.1794
+      },
+      "value": 6.1659,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-05-06",
+    "source": "南方基金",
+    "quarter": "2026-03-31",
+    "year": 2024,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600873.SH",
+        "points": -1.9105
+      },
+      "value": -0.3396,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 2.174
+      },
+      "value": 6.1081,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-05-29",
+    "source": "南方基金",
+    "quarter": "2026-03-31",
+    "year": 2024,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600873.SH",
+        "points": -1.8622
+      },
+      "value": -0.5195,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 1.8813
+      },
+      "value": 5.9492,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-06-30",
+    "source": "南方基金",
+    "quarter": "2026-03-31",
+    "year": 2024,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600873.SH",
+        "points": -1.5886
+      },
+      "value": 0.122,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 2.2201
+      },
+      "value": 6.0409,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-07-31",
+    "source": "南方基金",
+    "quarter": "2026-03-31",
+    "year": 2024,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "600873.SH",
+        "points": -1.5866
+      },
+      "value": 0.2362,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "600352.SH",
+        "points": 2.1982
+      },
+      "value": 5.9081,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-08-31",
+    "source": "南方基金",
+    "quarter": "2026-03-31",
+    "year": 2024,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000858.SZ",
+        "points": -1.3908
+      },
+      "value": 0.6107,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "000651.SZ",
+        "points": 1.0101
+      },
+      "value": 1.5509,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-09-01",
+    "source": "南方基金",
+    "quarter": "2026-06-30",
+    "year": 2025,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000858.SZ",
+        "points": 2.7087
+      },
+      "value": 0.8303,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "002007.SZ",
+        "points": 2.211
+      },
+      "value": 2.2423,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-09-30",
+    "source": "南方基金",
+    "quarter": "2026-06-30",
+    "year": 2025,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000858.SZ",
+        "points": 2.6715
+      },
+      "value": 0.8206,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "002007.SZ",
+        "points": 2.2785
+      },
+      "value": 2.2836,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-10-30",
+    "source": "南方基金",
+    "quarter": "2026-06-30",
+    "year": 2025,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000858.SZ",
+        "points": 2.7092
+      },
+      "value": 0.7791,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "002007.SZ",
+        "points": 1.9527
+      },
+      "value": 2.0325,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-11-02",
+    "source": "南方基金",
+    "quarter": "2026-09-30",
+    "year": 2025,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000858.SZ",
+        "points": 1.5102
+      },
+      "value": -2.9495,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "002007.SZ",
+        "points": 1.9712
+      },
+      "value": 2.0301,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-11-30",
+    "source": "南方基金",
+    "quarter": "2026-09-30",
+    "year": 2025,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000858.SZ",
+        "points": 1.4523
+      },
+      "value": -2.856,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "002007.SZ",
+        "points": 1.84
+      },
+      "value": 1.8225,
+      "count": 49,
+      "coverage": 100.0
+    }
+  },
+  {
+    "instrumentId": "515450",
+    "date": "2026-12-30",
+    "source": "南方基金",
+    "quarter": "2026-09-30",
+    "year": 2025,
+    "positive": 49,
+    "listed": 50,
+    "profit": {
+      "leader": {
+        "code": "000858.SZ",
+        "points": 1.4763
+      },
+      "value": -2.8188,
+      "count": 49,
+      "coverage": 100.0
+    },
+    "dividend": {
+      "leader": {
+        "code": "002007.SZ",
+        "points": 1.6342
+      },
+      "value": 1.6177,
+      "count": 49,
+      "coverage": 100.0
+    }
+  }
+]

@@ -101,7 +101,7 @@ def calculate_basket_yield(quantities, daily_rows, day):
     return fsum(contributions) / fsum(basket_values)
 
 
-def load_dividend_basket_yield(day, fetch_text, client=None):
+def load_basket_inputs(day, fetch_text, client=None):
     from tushare_client import TushareClient
 
     quantities = parse_sse_pcf(fetch_text(SSE_PCF_URL, "dividend-basket-pcf"), day)
@@ -112,6 +112,11 @@ def load_dividend_basket_yield(day, fetch_text, client=None):
     if client is None:
         client = TushareClient(extra_env_paths=(Path(__file__).resolve().parents[1] / ".env",), retries=0)
     market_rows = client.call("daily_basic", trade_date=day, fields="ts_code,trade_date,close,dv_ttm")
+    return quantities, market_rows, source, source_url
+
+
+def load_dividend_basket_yield(day, fetch_text, client=None):
+    quantities, market_rows, source, source_url = load_basket_inputs(day, fetch_text, client)
     return {
         "instrumentId": "515450",
         "date": day,

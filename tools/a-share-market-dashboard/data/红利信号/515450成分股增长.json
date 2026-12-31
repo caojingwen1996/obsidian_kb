@@ -1,0 +1,27 @@
+{
+  "instrumentId": "515450",
+  "date": "2026-12-30",
+  "source": "新浪财经（同日申赎清单）",
+  "quarter": "2026-09-30",
+  "year": 2025,
+  "positive": 49,
+  "listed": 50,
+  "profit": {
+    "leader": {
+      "code": "000858.SZ",
+      "points": 1.4763
+    },
+    "value": -2.8188,
+    "count": 49,
+    "coverage": 100.0
+  },
+  "dividend": {
+    "leader": {
+      "code": "002007.SZ",
+      "points": 1.6342
+    },
+    "value": 1.6177,
+    "count": 49,
+    "coverage": 100.0
+  }
+}
